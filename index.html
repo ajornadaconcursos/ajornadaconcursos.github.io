@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="A Jornada">
 <script src="/config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="/claude-shim.js?v=202611301200"></script>
+<script src="/claude-shim.js?v=202611301215"></script>
 <meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 .jw-s.jw-fade{animation:jwFade 1s ease}@keyframes jwFade{from{opacity:.35}}@media (prefers-reduced-motion:reduce){.jw-s.jw-fade{animation:none}}
 
@@ -4711,10 +4711,10 @@ function gsAnimate(b){try{if(matchMedia("(prefers-reduced-motion:reduce)").match
   b.querySelectorAll(".gs-kp b,.gs-big,.gs-gv,.gs-ring text,.gs-mt span").forEach(gsCount)}
 function gsPaint(){const b=$("gsBox"),C=window.UI_GS;if(!b||!C||!C.r)return;const ae=document.activeElement,qk=ae&&ae.dataset&&ae.dataset.gsQ,pos=qk?ae.selectionStart:0;b.innerHTML=gsHTML(C.r);if(C.anim){C.anim=false;gsAnimate(b)}
   if(qk){const i=b.querySelector(`[data-gs-q="${qk}"]`);if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(e){}}}}
-async function gsLoad(force){const box=$("gsBox");if(!box)return;window.UI_GS=window.UI_GS||{sec:"painel",fil:{},q:{},rng:7};const C=window.UI_GS;
-  if(C.r&&!force&&Date.now()-C.t<120000){C.anim=true;gsPaint();return}
+async function gsLoad(force,calm){const box=$("gsBox");if(!box)return;window.UI_GS=window.UI_GS||{sec:"painel",fil:{},q:{},rng:7};const C=window.UI_GS;
+  if(C.r&&!force&&Date.now()-C.t<120000){C.anim=!calm;gsPaint();return}
   if(!C.r)box.innerHTML='<p class="muted"><span class="spin"></span> Carregando os números…</p>';
-  try{if(!window.jxGestao)throw new Error("offline");const r=await window.jxGestao();C.r=r;C.t=Date.now();if(force)C.fin=null;C.anim=true;gsPaint();if(force)try{toast("Números atualizados")}catch(e){}}
+  try{if(!window.jxGestao)throw new Error("offline");const had=!!C.r,r=await window.jxGestao();C.r=r;C.t=Date.now();if(force)C.fin=null;C.anim=!(calm&&had);gsPaint();if(force)try{toast("Números atualizados")}catch(e){}}
   catch(e){const m=String(e&&e.message||e);const b=$("gsBox");if(!b)return;
     if(/permission|denied/i.test(m)){b.innerHTML='<section class="card"><div class="card-b"><p style="margin:0">Esta área é só da equipe do Grupo RP.</p></div></section>';return}
     C.r=gsDemo();C.t=Date.now();C.fin=null;C.anim=true;gsPaint()}}
@@ -4726,7 +4726,10 @@ function gsCSV(k){const R=(window.UI_GS||{}).r;if(!R)return;let L;
   const cs=v=>{const s=String(v??"");return/[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
   const b=new Blob(["﻿"+L.map(r=>r.map(cs).join(";")).join("\n")],{type:"text/csv"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="a-jornada-"+k+"-"+new Date().toISOString().slice(0,10)+(R.exemplo?"-exemplo":"")+".csv";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 function vGestao(){if(!gsAdm()){setTimeout(()=>{if(TAB==="gestao"){TAB="meta";render()}},0);return""}
-  setTimeout(()=>gsLoad(false),30);
+  /* re-render da mesma aba (relógio, sincronização) não pode apagar nem reanimar o painel: isso fazia a tela piscar */
+  const C=window.UI_GS,same=render.lt==="gestao";
+  if(C&&C.r&&same){let h="";try{h=gsHTML(C.r)}catch(e){}if(h)return`<div id="gsBox">${h}</div>`}
+  setTimeout(()=>gsLoad(false,same),30);
   return`<div id="gsBox"><p class="muted"><span class="spin"></span> Carregando os números…</p></div>`}
 window.jxGoGestao=()=>{if(!gsAdm())return;TAB="gestao";try{history.replaceState(null,"",location.pathname+"#gestao")}catch(e){}const go=()=>{try{render();window.scrollTo(0,0)}catch(e){}};go();setTimeout(()=>{if(TAB==="meta"&&gsAdm()){TAB="gestao";go()}},1500)};
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-gs]");if(!b)return;const C=window.UI_GS;if(!C)return;const k=b.dataset.gs,v=b.dataset.v;

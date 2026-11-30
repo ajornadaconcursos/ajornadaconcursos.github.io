@@ -312,7 +312,8 @@
 /* ===== Entrada nova: dois lados (aluno | gestão) com faixa que desliza ===== */
 #jx-gate.jx-v2{display:block!important;position:fixed;inset:0;background:#0b0820!important;overflow-y:auto!important;font-family:Figtree,system-ui,sans-serif;color:#f6f2ff}
 #jx-gate.jx-v2 .jxv-bg{position:fixed;inset:0;overflow:hidden;pointer-events:none}
-#jx-gate.jx-v2 .jxv-bg i{position:absolute;width:46vmax;height:46vmax;border-radius:50%;filter:blur(90px);opacity:.38;animation:jxvBlob 22s ease-in-out infinite alternate}
+#jx-gate.jx-v2 .jxv-bg{background:radial-gradient(46vmax 46vmax at 8% 6%,rgba(109,47,255,.34),transparent 70%),radial-gradient(48vmax 48vmax at 96% 100%,rgba(255,95,143,.22),transparent 70%),radial-gradient(30vmax 30vmax at 52% 66%,rgba(176,63,208,.14),transparent 70%)}
+#jx-gate.jx-v2 .jxv-bg i{display:none}
 #jx-gate.jx-v2 .jxv-bg i:nth-child(1){background:#6d2fff;left:-12vmax;top:-14vmax}
 #jx-gate.jx-v2 .jxv-bg i:nth-child(2){background:#ff5f8f;right:-16vmax;bottom:-18vmax;animation-delay:-7s;opacity:.26}
 #jx-gate.jx-v2 .jxv-bg i:nth-child(3){background:#b03fd0;left:40%;top:55%;width:28vmax;height:28vmax;animation-delay:-13s;opacity:.2}
@@ -320,10 +321,10 @@
 #jx-gate.jx-v2 .jxv-wrap{position:relative;min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:28px 18px}
 #jx-gate.jx-v2 .jxv-top{display:flex;align-items:center;gap:12px}
 #jx-gate.jx-v2 .jxv-top .jx-name{font-weight:800;letter-spacing:.14em;font-size:18px}
-#jx-gate.jx-v2 .jxv-card{position:relative;width:min(1000px,100%);min-height:600px;display:grid;grid-template-columns:1fr 1fr;border-radius:28px;overflow:hidden;background:rgba(20,14,44,.82);border:1px solid rgba(180,140,255,.16);box-shadow:0 40px 90px -30px rgba(0,0,0,.9);backdrop-filter:blur(14px)}
+#jx-gate.jx-v2 .jxv-card{position:relative;width:min(1000px,100%);min-height:600px;display:grid;grid-template-columns:1fr 1fr;border-radius:28px;overflow:hidden;background:rgba(20,14,44,.82);border:1px solid rgba(180,140,255,.16);box-shadow:0 40px 90px -30px rgba(0,0,0,.9);}
 #jx-gate.jx-v2 .jxv-pane{display:flex;align-items:center;justify-content:center;padding:44px clamp(28px,4vw,56px);min-width:0}
 #jx-gate.jx-v2 .jxv-form{width:100%;max-width:380px;animation:jxvIn .5s ease both}
-#jx-gate.jx-v2.no-in .jxv-form{animation-delay:.05s}
+#jx-gate.jx-v2.jxv-still .jxv-form{animation:none}
 @keyframes jxvIn{from{opacity:0;transform:translateY(10px)}}
 #jx-gate.jx-v2 .jxv-form h1{font-size:30px;line-height:1.15;margin:12px 0 6px;font-weight:800}
 #jx-gate.jx-v2 .jxv-sub{color:#cbbfe8;margin:0 0 8px;font-size:15px;line-height:1.45}
@@ -340,9 +341,9 @@
 #jx-gate.jx-v2 .jxv-ghost{text-align:center;opacity:.35}
 #jx-gate.jx-v2 .jxv-ghost h2{margin:0 0 6px;font-size:22px}
 #jx-gate.jx-v2 .jxv-ghost p{margin:0;color:#cbbfe8}
-#jx-gate.jx-v2 .jxv-ov{position:absolute;top:0;bottom:0;left:50%;width:50%;z-index:3;overflow:hidden;background:linear-gradient(140deg,#6d2fff 0%,#b03fd0 52%,#ff5f8f 100%);border-radius:120px 0 0 120px;box-shadow:0 0 60px -10px rgba(176,63,208,.55)}
+#jx-gate.jx-v2 .jxv-ov{position:absolute;top:0;bottom:0;left:50%;width:50%;z-index:3;overflow:hidden;isolation:isolate;background:linear-gradient(140deg,#6d2fff 0%,#b03fd0 52%,#ff5f8f 100%);border-radius:120px 0 0 120px;box-shadow:0 0 60px -10px rgba(176,63,208,.55)}
 #jx-gate.jx-v2.is-adm .jxv-ov{left:0;border-radius:0 120px 120px 0}
-#jx-gate.jx-v2 .jxv-film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.16;mix-blend-mode:luminosity;pointer-events:none}
+#jx-gate.jx-v2 .jxv-film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.14;filter:grayscale(1);pointer-events:none;transform:translateZ(0)}
 #jx-gate.jx-v2 .jxv-ovc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px clamp(30px,4vw,60px);transition:opacity .35s ease,transform .5s ease}
 #jx-gate.jx-v2 .jxv-ovc h2{font-size:32px;line-height:1.15;margin:10px 0 10px;font-weight:800;color:#fff}
 #jx-gate.jx-v2 .jxv-ovc p{margin:0 0 26px;color:rgba(255,255,255,.88);font-size:15.5px;line-height:1.5;max-width:330px}
@@ -453,8 +454,16 @@
         : mode === "cfg" ? [] : mode === "adm" ? [["in", "Sou aluno", "Entrar na área de estudos com o seu e-mail e a sua senha."], ["reset", "Esqueci a senha", "Receba um link no e-mail para criar outra."]] : [["in", "Voltar para entrar", "Entre com o seu e-mail e a sua senha."], ["up", "Criar conta", "Primeira vez aqui? Cadastre-se."]];
     const V2 = ["in", "up", "reset", "adm"].includes(mode);
     g.classList.toggle("jx-v2", V2); g.classList.remove("go-adm", "go-alu"); g.classList.toggle("is-adm", V2 && mode === "adm"); g.classList.toggle("is-alu", V2 && mode !== "adm");
-    g.classList.toggle("no-in", !!gate.quiet); gate.quiet = false;
-    if (V2) g.innerHTML = gateV2(mode, msg, T0, pws); else g.innerHTML = `${ART}<div class="jx-wrap">
+    gate.quiet = false; const prevMode = g.dataset.mode || ""; g.dataset.mode = mode;
+    /* mesma tela de novo (ex.: aviso de erro): sem animação de entrada, para não piscar */
+    g.classList.toggle("jxv-still", V2 && prevMode === mode);
+    const keep = V2 && g.querySelector(".jxv-card");
+    if (keep) {
+      /* troca só o conteúdo dos lados; a faixa colorida e o filme continuam no lugar (recriá-los fazia a tela piscar) */
+      const t = document.createElement("div"); t.innerHTML = gateV2(mode, msg, T0, pws);
+      [".jxv-alu", ".jxv-ges", ".jxv-tabs"].forEach(sel => { const a = g.querySelector(sel), b = t.querySelector(sel); if (a && b) a.replaceWith(b); });
+    }
+    else if (V2) g.innerHTML = gateV2(mode, msg, T0, pws); else g.innerHTML = `${ART}<div class="jx-wrap">
       <div class="jx-top"><div class="jx-tile">${LOGO}</div><span class="jx-name">A JORNADA</span>
 </div>
       <form class="jx-card jx-hero" novalidate>
