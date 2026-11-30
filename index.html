@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="A Jornada">
 <script src="/config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="/claude-shim.js?v=202611261020"></script>
+<script src="/claude-shim.js?v=202611302230"></script>
 <meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 .jw-s.jw-fade{animation:jwFade 1s ease}@keyframes jwFade{from{opacity:.35}}@media (prefers-reduced-motion:reduce){.jw-s.jw-fade{animation:none}}
 
@@ -9291,7 +9291,7 @@ document.addEventListener("keydown",e=>{if(TAB!=="arena"||!UI.ar||$("layer3").in
 
 /* ================= Assinatura: planos, status, pagamento (Hotmart/Kiwify) e termos ================= */
 const ASN_PL=[["mensal","Premium mensal","mês",1,"Cobrança todo mês. Cancele quando quiser.","79,90"],["semestral","Premium semestral","semestre",6,"","299,40"],["anual","Premium anual","ano",12,"","549,90"]];
-const ASN_BAS=[["basico_mensal","Básico mensal","mês",1,"Cobrança todo mês. Cancele quando quiser.","49,90"],["basico_anual","Básico anual","ano",12,"","358,80"]];
+const ASN_BAS=[["basico_mensal","Básico mensal","mês",1,"Cobrança todo mês. Cancele quando quiser.","39,90"],["basico_anual","Básico anual","ano",12,"","299,00"]];
 /* O que só o Premium tem. O Básico experimenta cada um algumas vezes (degustação) antes do bloqueio. */
 const PREM_F={popup:["Scribax em janela própria",3],duvida:["Tire sua dúvida",3],resIA:["Incluir no resumo com IA",3],prio:["Matriz de prioridade",2],comp:["Desvio por matéria e ranking do Comparativo",1],lzAn:["Análise aprofundada da lei seca",3]};
 const ASN_CMP=[["Metas diárias, edital, revisões e Trilha da Jornada",1,1],["Resumos, cards, mapas mentais e questões com IA",1,1],["Cantinho da Motivação e Pomodoro em tela cheia",1,1],["Erradas com Favoritas e questões gerais",1,1],["Comparativo: você contra a média geral",1,1],["Scribax em janela própria",0,1],["Tire sua dúvida na atividade",0,1],["Incluir no resumo com IA",0,1],["Matriz de prioridade",0,1],["Comparativo: desvio por matéria e ranking",0,1],["Lei seca: análise aprofundada por artigo",0,1],["Pedidos de IA por dia","30","50"]];
@@ -9317,7 +9317,7 @@ function vAssinatura(){const A=window.JX_ACESSO||(window.jxAcesso?{st:"teste",pl
    :A.st==="teste"?`<span class="chip warn">Teste grátis</span><p>${A.left<=1?"O seu teste termina <b>hoje</b>.":"Faltam <b>"+A.left+" dias</b> de teste."} Assine para não perder o ritmo: seus dados continuam todos com você.</p>`
    :`<span class="chip bad">Sem acesso</span><p>O seu acesso terminou. Assine para continuar.</p>`;
   const cap=A.st==="dono"?"sem limite":A.st==="teste"?50:TIER()==="basico"?30:50;
-  const pb=V.preco_basico_mensal||"49,90",plan=(t,nome,per,mes,sub0,def)=>{const bfA=t==="anual"&&window.jxBf?window.jxBf():null,preco=bfA?bfA.p:(V["preco_"+t]||def),u=window.jxCheckout?window.jxCheckout(t):"",best=t==="anual",bm=/^basico/.test(t)?pb:pm,eco=mes>1&&asnNum(bm)?Math.round((1-asnNum(preco)/(asnNum(bm)*mes))*100):0,sub=sub0||("Equivale a R$ "+(asnNum(preco)/mes).toFixed(2).replace(".",",")+" por mês."+(eco>0?" Economize "+eco+"%.":""));
+  const pb=V.preco_basico_mensal||"39,90",plan=(t,nome,per,mes,sub0,def)=>{const bfA=t==="anual"&&window.jxBf?window.jxBf():null,preco=bfA?bfA.p:(V["preco_"+t]||def),u=window.jxCheckout?window.jxCheckout(t):"",best=t==="anual",bm=/^basico/.test(t)?pb:pm,eco=mes>1&&asnNum(bm)?Math.round((1-asnNum(preco)/(asnNum(bm)*mes))*100):0,sub=sub0||("Equivale a R$ "+(asnNum(preco)/mes).toFixed(2).replace(".",",")+" por mês."+(eco>0?" Economize "+eco+"%.":""));
     return`<div class="asn-p ${best?"best":""}">${bfA?`<span class="asn-tag">Black Friday até ${bfA.d}</span>`:best?`<span class="asn-tag">Melhor preço</span>`:""}<b>${nome}</b>${bfA?`<span class="muted small" style="text-decoration:line-through">R$ ${esc(V.preco_anual||def)}</span>`:""}<div class="asn-v"><small>R$</small>${esc(preco)}<em>/${per}</em></div><p class="muted small">${sub}</p>
     ${A.st==="dono"?`<span class="muted small">${u?"Link configurado ✓":"Link ainda não configurado"}</span>`:u?`<a class="btn ${best?"pri":""}" href="${esc(u)}" target="_blank" rel="noopener">${A.st==="ativo"?"Trocar para o "+nome.toLowerCase():"Assinar o "+nome.toLowerCase()}</a>`:`<span class="muted small">Pagamento em breve.</span>`}</div>`};
   const cfg=A.st!=="dono"?"":`<section class="card"><div class="card-h"><h2>${ic("gear")} Configuração da venda</h2><span class="r muted small">só você vê</span></div><div class="card-b" style="display:grid;gap:12px">

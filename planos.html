@@ -247,8 +247,8 @@ body>*:not(.bgv):not(.nav){position:relative;z-index:1}.nav{z-index:20}
    <li><i><svg viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></svg></i>Lei seca com o texto oficial do Planalto.</li>
   </ul></div>
  <div class="center"><p style="margin:0;color:var(--fg2);font-size:17px">No Básico anual, a partir de</p>
-  <div class="price"><small>R$</small><span id="pAno">45,82</span><em>/MÊS</em></div>
-  <p class="note" id="pAnoTot">R$ 358,80 por ano no Básico</p>
+  <div class="price"><small>R$</small><span id="pAno">24,92</span><em>/MÊS</em></div>
+  <p class="note" id="pAnoTot">R$ 299,00 por ano no Básico</p>
   <div class="cta"><a class="btn pri" href="#planos">Escolher meu plano</a></div></div>
 </div></div></section>
 
@@ -312,12 +312,12 @@ body>*:not(.bgv):not(.nav){position:relative;z-index:1}.nav{z-index:20}
 (function(){
  document.getElementById("yr").textContent=new Date().getFullYear();
  const PL=[["mensal","Mensal","mês",1,"79,90"],["semestral","Semestral","semestre",6,"299,40"],["anual","Anual","ano",12,"549,90"]];
- const PB=[["basico_mensal","Mensal","mês",1,"49,90"],["basico_anual","Anual","ano",12,"358,80"]];
+ const PB=[["basico_mensal","Mensal","mês",1,"39,90"],["basico_anual","Anual","ano",12,"299,00"]];
  const CMP=[["Metas diárias, edital, revisões e Trilha da Jornada",1,1],["Resumos, cards, mapas mentais e questões com IA",1,1],["Cantinho da Motivação e Pomodoro em tela cheia",1,1],["Erradas com Favoritas e questões gerais",1,1],["Comparativo: você contra a média geral",1,1],["Scribax em janela própria",0,1],["Tire sua dúvida na atividade",0,1],["Incluir no resumo com IA",0,1],["Matriz de prioridade",0,1],["Comparativo: desvio por matéria e ranking",0,1],["Lei seca: análise aprofundada por artigo",0,1],["Pedidos de IA por dia","30","50"]];
  const num=v=>parseFloat(String(v||"0").replace(/\./g,"").replace(",","."))||0,brl=n=>n.toFixed(2).replace(".",",");
  const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
  function bfOn(V){const p=String(V.bf_preco_anual||"").trim();if(!p)return null;const m=String(V.bf_ate||"").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);const end=m?Date.parse(m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0")+"T23:59:59-04:00"):0;if(!end||Date.now()>end)return null;return{p:p,d:m[1].padStart(2,"0")+"/"+m[2].padStart(2,"0")}}
- function draw(V){const bf=bfOn(V);const pm=num(V.preco_mensal||"79,90"),pbm=num(V.preco_basico_mensal||"49,90"),pa=V.preco_basico_anual||"358,80";
+ function draw(V){const bf=bfOn(V);const pm=num(V.preco_mensal||"79,90"),pbm=num(V.preco_basico_mensal||"39,90"),pa=V.preco_basico_anual||"299,00";
   document.getElementById("pAno").textContent=brl(num(pa)/12);document.getElementById("pAnoTot").textContent="R$ "+pa+" por ano no Básico · Premium a partir de R$ "+brl(num(bf?bf.p:(V.preco_anual||"549,90"))/12)+" por mês"+(bf?" na Black Friday":"");
   const bb=document.getElementById("bfbar");if(bf){const de=V.preco_anual||"549,90";bb.innerHTML="<div><b>Black Friday A Jornada</b><br><span>Premium anual de R$ "+esc(de)+" por R$ "+esc(bf.p)+", até "+bf.d+" às 23h59.</span></div><div><span>Equivale a</span> <b>R$ "+brl(num(bf.p)/12)+"</b><span>/mês</span></div>";bb.classList.add("on")}else{bb.classList.remove("on");bb.innerHTML=""}
   const ck='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m5 12 4 4 10-10"/></svg>';
