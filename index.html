@@ -10400,7 +10400,7 @@ async function buildQuiz(p,force){if(QZ_BUSY.has(p.id))return;if(!force&&QZ_FAIL
     const pgs=R.pages.filter(x=>x.p>=(p.qc||1)-1);let L=parseQuiz(pgs);
     const old=qzDoc(p.id);D["qz-"+p.id]={v:1,pv:2,pid:p.id,at:Date.now(),L,ans:old&&old.ans||{},src:"pdf"};touch("qz-"+p.id);
     toast(L.length?L.length+" questões prontas para resolver aqui ("+L.filter(q=>q.k).length+" com gabarito)":"Não consegui separar as questões deste PDF"+(SAMPLE?". Tente montar com a IA":""))}
-  catch(e){const nv=!QZ_FAIL.has(p.id);QZ_FAIL.add(p.id);if(nv||force)toast("Não consegui abrir este PDF para montar as questões")}
+  catch(e){const nv=!QZ_FAIL.size;QZ_FAIL.add(p.id);/* um aviso só, não um atrás do outro */if(nv||force)toast("Não consegui abrir um PDF para montar as questões. Abra a aula para tentar de novo")}
   finally{QZ_BUSY.delete(p.id);rerenderQz()}}
 async function buildQuizAI(p){if(!SAMPLE||QZ_BUSY.has(p.id))return;QZ_BUSY.add(p.id);rerenderQz();
   try{const txt=await pagesText(p,p.qc||1,p.pages,26000);if(!txt){toast("Não consegui ler o PDF");return}
