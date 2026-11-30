@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="A Jornada">
 <script src="/config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="/claude-shim.js?v=202611301300"></script>
+<script src="/claude-shim.js?v=202611301320"></script>
 <meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 .jw-s.jw-fade{animation:jwFade 1s ease}@keyframes jwFade{from{opacity:.35}}@media (prefers-reduced-motion:reduce){.jw-s.jw-fade{animation:none}}
 
@@ -10349,7 +10349,7 @@ function gjLinkAll(){const c=core();if(!c.gj)return;const r=curMeta();if(!r)retu
    Errou: a questão entra em Erradas e nas revisões, como no mapa de questões. */
 const qzDoc=id=>D["qz-"+id]||null;
 function qzTask(t){const ps=[...new Set([t.pdf,...aSet(t).flatMap(c=>partsOf(t.sid,c).map(p=>p.id)),...(t.ph==="Q"?["ai-"+t.id,...aSet(t).map(c=>"ai-au~"+t.sid+"~"+c),...aSet(t).map(c=>"tec-"+t.sid+"~"+c)].filter(id=>qzDoc(id)):[])].filter(Boolean))];let f=0,ok=0;ps.forEach(id=>{const S=qzStats(qzDoc(id));f+=S.f;ok+=S.ok});return{f,ok,pct:f?Math.round(ok/f*100):0}}
-const QZ_BUSY=new Set(),QZ_RE=new Set();
+const QZ_BUSY=new Set(),QZ_RE=new Set(),QZ_FAIL=new Set();
 async function pdfLinesAll(p,a,b){const buf=await pdfBytes(p);if(!buf||!(await ensurePdfjs()))throw new Error("pdf");
   const doc=await pdfjsLib.getDocument({data:buf,isEvalSupported:false}).promise;const out=[];
   for(let i=Math.max(1,a);i<=Math.min(b,doc.numPages);i++){const tc=await(await doc.getPage(i)).getTextContent();const lines=[];let cur="",y=null;
@@ -10393,13 +10393,14 @@ function parseQuiz(pages){
   return out.map((q,i)=>{let st=q.st.join(" ").replace(/\s+([,.;:])/g,"$1");const isCE=!q.op.length;
     return{id:"q"+(i+1),n:q.n,seq:q.seq,p:q.p,s:st.slice(0,2400),o:q.op.map(([k,v])=>[k,v.replace(/\s+/g," ").trim().slice(0,700)]),ce:isCE?1:0,k:q.ans||"",c:q.cm.join("\n").slice(0,1200)}}).filter(q=>q.s.length>20)}
 function qcFromPages(pages){for(const pg of pages){for(const l of pg.L.slice(0,6)){const n=norm(l).replace(/\s+/g,"");if(l.length<90&&/^(\d+[).-]?)?(questoescomentadas|listadequestoes|questoesdeconcursos|exercicioscomentados|questoes(-|–)?(cebraspe|cespe|fgv|fcc|vunesp|cesgranrio|diversas|comentadas|objetivas)?$)/.test(n))return pg.p}}return 0}
-async function buildQuiz(p,force){if(QZ_BUSY.has(p.id))return;if(qzDoc(p.id)&&!force)return;QZ_BUSY.add(p.id);rerenderQz();
+/* PDF que não abriu neste aparelho não é tentado de novo sozinho: antes a tela tentava, falhava e redesenhava sem parar (piscava e desmontava a aba Estudar) */
+async function buildQuiz(p,force){if(QZ_BUSY.has(p.id))return;if(!force&&QZ_FAIL.has(p.id))return;if(qzDoc(p.id)&&!force)return;QZ_BUSY.add(p.id);rerenderQz();
   try{const R=await pdfLinesAll(p,Math.max(1,Math.min(p.qc||1,(p.ts||1)+2)),p.pages||9999);const q0=qcFromPages(R.pages);
     if(q0&&q0!==p.qc){p.qc=q0;touch("pdf-"+p.id)}
     const pgs=R.pages.filter(x=>x.p>=(p.qc||1)-1);let L=parseQuiz(pgs);
     const old=qzDoc(p.id);D["qz-"+p.id]={v:1,pv:2,pid:p.id,at:Date.now(),L,ans:old&&old.ans||{},src:"pdf"};touch("qz-"+p.id);
     toast(L.length?L.length+" questões prontas para resolver aqui ("+L.filter(q=>q.k).length+" com gabarito)":"Não consegui separar as questões deste PDF"+(SAMPLE?". Tente montar com a IA":""))}
-  catch(e){toast("Não consegui abrir este PDF para montar as questões")}
+  catch(e){const nv=!QZ_FAIL.has(p.id);QZ_FAIL.add(p.id);if(nv||force)toast("Não consegui abrir este PDF para montar as questões")}
   finally{QZ_BUSY.delete(p.id);rerenderQz()}}
 async function buildQuizAI(p){if(!SAMPLE||QZ_BUSY.has(p.id))return;QZ_BUSY.add(p.id);rerenderQz();
   try{const txt=await pagesText(p,p.qc||1,p.pages,26000);if(!txt){toast("Não consegui ler o PDF");return}
@@ -16058,10 +16059,14 @@ img{max-width:100%}
 .rpf-y{transform-origin:center bottom;transform-box:fill-box;animation:rpf-y 800ms var(--rpf-ease) both;animation-delay:calc(var(--rpf-i,0) * 50ms)}
 .rpf-fade{animation:rpf-fade 700ms ease both}
 @media (prefers-reduced-motion:reduce){.rpf-tela,.rpf-lado,.rpf-pop,.rpf-sub,.rpf-x,.rpf-y,.rpf-fade{animation:none!important}.rpf-linha{stroke-dasharray:none!important;stroke-dashoffset:0!important;transition:none!important}}
+
+/* troca de aba sem animação de entrada: a tela fica estável (pedido do presidente, 30/11) */
+#view,#view>*,#view.tabin>*,#view:not(.noanim)>*,#view.vw-r,#view.vw-l,#view.vw-sub,#view.vw-r>*,#view.vw-l>*{animation:none!important}
 </style>
 <script>
 (function(){
-if(window.__rpf)return;window.__rpf=1;
+/* A Jornada: efeito automático desligado. Ele reanimava a tela a cada mudança e deixava blocos piscando e apagados; o app já tem as animações dele */
+if(window.__rpf||!window.RP_ANIM_ON)return;window.__rpf=1;
 var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(RM)return;
 var C=window.RP_ANIM||{};
 /* A Jornada: a tela de entrada, a abertura e o menu da conta têm animação própria */
