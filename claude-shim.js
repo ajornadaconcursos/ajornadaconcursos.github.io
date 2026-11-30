@@ -379,6 +379,12 @@
 #jx-gate.jx-v2 .jxv-form h1{font-size:26px}}
 @media (prefers-reduced-motion:reduce){#jx-gate.jx-v2 .jxv-bg i,#jx-gate.jx-v2 .jxv-form{animation:none}#jx-gate.jx-v2 .jxv-film{display:none}#jx-gate.jx-v2 .jxv-ovc,#jx-gate.jx-v2 .jxv-pill{transition:none}}
 
+/* entrada do cartão: desliza para cima e aparece aos poucos */
+#jx-gate.jx-v2 .jxv-wrap{animation:jxvRise .7s cubic-bezier(.16,1,.3,1) .12s both}
+@keyframes jxvRise{from{opacity:0;transform:translateY(26px) scale(.985)}}
+html.jx-saindo .app,html.jx-saindo #app{transition:opacity .35s ease,transform .35s ease;opacity:0;transform:translateY(10px) scale(.99)}
+@media (prefers-reduced-motion:reduce){#jx-gate.jx-v2 .jxv-wrap{animation:none}}
+
 `;
   function addCSS() { if ($("#jx-css")) return; const s = document.createElement("style"); s.id = "jx-css"; s.textContent = CSS + CSS2; document.head.appendChild(s); }
 
@@ -844,10 +850,11 @@
   let splashDone = false;
   function hideSplash() { if (splashDone) return; splashDone = true; const sp = document.getElementById("jx-splash"); if (!sp) return; sp.classList.add("out"); setTimeout(() => { if (sp.classList.contains("out")) sp.style.display = "none"; }, 320); }
   /* a abertura (logo + linha carregando) volta sempre que algo for demorar: trocar de concurso, apagar dados, sair */
-  window.jxSplash = function (show, msg) { const sp = document.getElementById("jx-splash"); if (!sp) return; const m = sp.querySelector("small"); if (m && msg) m.textContent = msg; if (show) { sp.style.transition = "none"; sp.style.display = ""; sp.classList.remove("out"); void sp.offsetWidth; sp.style.transition = ""; splashDone = false; } else hideSplash(); };
+  window.jxSplash = function (show, msg) { const sp = document.getElementById("jx-splash"); if (!sp) return; const m = sp.querySelector("small"); if (m && msg) m.textContent = msg; if (show) { /* aparece aos poucos (antes surgia de uma vez e a tela piscava) */ const was = sp.style.display === "none" || sp.classList.contains("out"); sp.style.display = ""; if (was) { sp.classList.add("out"); void sp.offsetWidth; } sp.classList.remove("out"); splashDone = false; } else hideSplash(); };
   function jxOut() { try { localStorage.removeItem("jx-modo"); } catch (e) { } window.jxSplash(true, "Saindo da sua conta…");
     const go = () => { try { Object.keys(localStorage).filter(k => /^sb-.*-auth-token$/.test(k)).forEach(k => localStorage.removeItem(k)); sessionStorage.setItem("jx-msg", "Você saiu da sua conta. Entre com o e-mail que quiser."); } catch (e) { } location.replace(location.pathname + "?entrar"); };
-    let done = false; const fin = () => { if (!done) { done = true; go(); } }; setTimeout(fin, 2500);
+    let done = false; const t0 = Date.now(), fin = () => { if (!done) { done = true; setTimeout(go, Math.max(0, 480 - (Date.now() - t0))); } }; setTimeout(fin, 2500);
+    try { document.documentElement.classList.add("jx-saindo"); } catch (e) { }
     Promise.resolve(sb.auth.signOut({ scope: "local" })).catch(() => { }).then(fin); }
   window.jxOut = function () { jxOut(); };
   /* a tela só aparece quando o painel termina de desenhar (evento jornada-shown); jornada-ready fica de reserva */
