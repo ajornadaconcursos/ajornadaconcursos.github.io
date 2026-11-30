@@ -322,10 +322,10 @@ body>*:not(.bgv):not(.nav){position:relative;z-index:1}.nav{z-index:20}
   const bb=document.getElementById("bfbar");if(bf){const de=V.preco_anual||"549,90";bb.innerHTML="<div><b>Black Friday A Jornada</b><br><span>Premium anual de R$ "+esc(de)+" por R$ "+esc(bf.p)+", até "+bf.d+" às 23h59.</span></div><div><span>Equivale a</span> <b>R$ "+brl(num(bf.p)/12)+"</b><span>/mês</span></div>";bb.classList.add("on")}else{bb.classList.remove("on");bb.innerHTML=""}
   const ck='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m5 12 4 4 10-10"/></svg>';
   document.getElementById("cmpB").innerHTML=CMP.map(([n,b,p])=>`<tr><td>${n}</td>${[b,p].map(v=>`<td>${v===1?'<span class="ok">'+ck+'</span>':v===0?'<span class="no">—</span>':"<b>"+v+"</b>"}</td>`).join("")}</tr>`).join("");
-  document.getElementById("plansB").innerHTML=PB.map(([k,n,per,m,def])=>{const p=V["preco_"+k]||def,eco=m>1&&pbm?Math.round((1-num(p)/(pbm*m))*100):0;
+  document.getElementById("plansB").innerHTML=PB.map(([k,n,per,m,def])=>{const p=V["preco_"+k]||def,eco=m>1&&pbm?Math.floor((1-num(p)/(pbm*m))*100):0;
    return`<div class="pl"><span class="nm">Básico ${n}</span><div class="v"><small>R$</small>${esc(p)}<em>/${per}</em></div><p class="eq">${m>1?"Equivale a R$ "+brl(num(p)/m)+" por mês":"Cobrança mensal, cancele quando quiser"}</p><p class="eco">${eco>0?"Economize "+eco+"%":""}</p>
     <a class="btn" href="./?cadastro&plano=${k}">Começar 7 dias grátis</a></div>`}).join("");
-  document.getElementById("plans").innerHTML=PL.map(([k,n,per,m,def])=>{const isBf=bf&&k==="anual",de=V["preco_"+k]||def,p=isBf?bf.p:de,eco=m>1&&pm?Math.round((1-num(p)/(pm*m))*100):0;
+  document.getElementById("plans").innerHTML=PL.map(([k,n,per,m,def])=>{const isBf=bf&&k==="anual",de=V["preco_"+k]||def,p=isBf?bf.p:de,eco=m>1&&pm?Math.floor((1-num(p)/(pm*m))*100):0;
    return`<div class="pl ${k==="anual"?"best":""}">${isBf?'<span class="tag bf">Black Friday</span>':k==="anual"?'<span class="tag">Melhor preço</span>':""}<span class="nm">Premium ${n}</span>
     ${isBf?`<p class="old">R$ ${esc(de)}</p>`:""}<div class="v"><small>R$</small>${esc(p)}<em>/${per}</em></div><p class="eq">${m>1?"Equivale a R$ "+brl(num(p)/m)+" por mês":"Cobrança mensal, cancele quando quiser"}</p><p class="eco">${eco>0?"Economize "+eco+"%":""}</p>
     <a class="btn ${k==="anual"?"pri":""}" href="./?cadastro&plano=${k}">Começar 7 dias grátis</a></div>`}).join("");
