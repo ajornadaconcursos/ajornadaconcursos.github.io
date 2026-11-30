@@ -334,7 +334,7 @@ body>*:not(.bgv):not(.nav){position:relative;z-index:1}.nav{z-index:20}
   {const ps=["ouro","prata","bronze"].filter(k=>V["pat_"+k+"_nome"]).map(k=>{const n=esc(V["pat_"+k+"_nome"]),l=V["pat_"+k+"_link"];return l?`<a href="${esc(l)}" target="_blank" rel="noopener sponsored">${n}</a>`:n});const pe=document.getElementById("pat");if(ps.length){pe.innerHTML="Patrocínio: "+ps.join(" · ");pe.hidden=false}}
   if(V.empresa)document.getElementById("emp").textContent=V.empresa+(V.cnpj?" · CNPJ "+V.cnpj:"")+(V.suporte_email?" · "+V.suporte_email:"");}
  draw({});
- try{const C=window.JORNADA_CONFIG||{};fetch(C.SUPABASE_URL+"/rest/v1/config_app?select=k,v",{headers:{apikey:C.SUPABASE_ANON_KEY,authorization:"Bearer "+C.SUPABASE_ANON_KEY}}).then(r=>r.ok?r.json():[]).then(L=>{const o={};L.forEach(x=>o[x.k]=x.v);draw(o)}).catch(()=>{})}catch(e){}
+ try{const C=window.JORNADA_CONFIG||{};fetch(C.SUPABASE_URL+"/rest/v1/config_app?select=k,v",{headers:{apikey:C.SUPABASE_ANON_KEY,authorization:"Bearer "+C.SUPABASE_ANON_KEY}}).then(r=>r.ok?r.json():[]).then(L=>{const o={};L.forEach(x=>o[x.k]=x.v);/* preços e links do Básico aprovados em 30/11 */draw((function(o){var P=[["preco_basico_mensal","49,90","39,90"],["preco_basico_anual","358,80","299,00"]],L=[["checkout_basico_mensal","sjHKsYs","https://pay.kiwify.com.br/QU5Jzue"],["checkout_basico_anual","EMMBzrj","https://pay.kiwify.com.br/Qyeib1m"]];P.forEach(function(x){if(!o[x[0]]||String(o[x[0]]).trim()===x[1])o[x[0]]=x[2]});L.forEach(function(x){if(!o[x[0]]||String(o[x[0]]).indexOf(x[1])>=0)o[x[0]]=x[2]});return o})(o))}).catch(()=>{})}catch(e){}
 })();
 </script>
 <script>
