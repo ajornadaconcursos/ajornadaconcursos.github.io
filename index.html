@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="A Jornada">
 <script src="/config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="/claude-shim.js?v=202611301245"></script>
+<script src="/claude-shim.js?v=202611301300"></script>
 <meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 .jw-s.jw-fade{animation:jwFade 1s ease}@keyframes jwFade{from{opacity:.35}}@media (prefers-reduced-motion:reduce){.jw-s.jw-fade{animation:none}}
 
@@ -15089,7 +15089,7 @@ const A={
   xtrDrop(){const L=XTR(),i=L.findIndex(x=>!x.done);if(i>=0){L.splice(i,1);touch("extra")}render()},
   xtrQz(el){UI.rsSid=el.dataset.s;UI.rsAula=el.dataset.c;TAB="resumos";render();scrollTo(0,0)},
   xqStay(){const m=document.querySelector(".xq-m");if(m){m.classList.add("out");setTimeout(()=>{$("layer3").innerHTML=""},180)}else $("layer3").innerHTML=""},
-  xqOut(){$("layer3").innerHTML="";if(window.jxOut)window.jxOut();else location.replace(location.pathname+"?entrar")},
+  xqOut(){/* a janela fica até a abertura cobrir a tela; antes ela sumia de uma vez e a tela piscava */if(window.jxOut)window.jxOut();else location.replace(location.pathname+"?entrar")},
   tbOpen(el){const s0=el&&el.dataset&&el.dataset.s;UI.tb={sid:(s0&&SUB(s0)?s0:(UI.tb&&UI.tb.sid))||ED[0].id,rows:[],aula:(el&&el.dataset&&el.dataset.c)||""};tecBatModal()},
   tbRead(){const B=UI.tb;const t=(($("tbTx")||{}).value||"");B.aula=($("tbA")||{}).value||"";B.as=(($("tbAs")||{}).value||"").trim();
     const ns=[...new Set((t.match(/\d{5,}/g)||[]))].slice(0,200);if(!ns.length){toast("Cole os números ou os links das questões do TEC");return}B.rows=ns.map(n=>({n,k:"err",why:""}));tecBatModal()},
@@ -16064,6 +16064,10 @@ img{max-width:100%}
 if(window.__rpf)return;window.__rpf=1;
 var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(RM)return;
 var C=window.RP_ANIM||{};
+/* A Jornada: a tela de entrada, a abertura e o menu da conta têm animação própria */
+C.ignorar=(C.ignorar?C.ignorar+',':'')+'#jx-gate,#jx-splash,#jx-menu,#jx-fab';
+/* só anima logo depois de trocar de aba; atualizações da mesma aba (listas, PDFs, relógio) não reanimam a tela, o que fazia piscar e desmontar a página */
+var navT=-1e9,VW=null;
 var TELA=(C.telas||[]).concat(['main > *','[role="tabpanel"]','[class~="view"]','[class*="screen"]','[class*="tela"]','[class*="page"]:not(html):not(body)','[class*="pane"]','[class*="panel"]','section[id]']).join(',');
 var POP=(C.janelas||[]).concat(['[role="dialog"]','dialog','[class*="modal"]','[class*="sheet"]','[class*="drawer"]','[class*="popup"]','[class*="overlay"] > *']).join(',');
 var BARX='[class*="bar"] > [style*="width"],[class*="fill"][style*="width"],[class*="track"] > [style*="width"],[class*="progress"] > [style*="width"],[class*="meter"] > [style*="width"]';
@@ -16090,7 +16094,7 @@ function cresce(el){if(el.__rpfg)return;el.__rpfg=1;
    setTimeout(function(){p.style.transition='';p.style.strokeDasharray='';p.style.strokeDashoffset='';p.classList.remove('rpf-linha')},1300)});
   s.querySelectorAll('circle[stroke-dasharray],path[stroke-dasharray]').forEach(function(c){c.classList.add('rpf-fade');setTimeout(function(){c.classList.remove('rpf-fade')},800)});
  })}
-function graficos(raiz){var lista=[];if(raiz.matches&&raiz.matches(GRAF))lista.push(raiz);raiz.querySelectorAll(GRAF).forEach(function(g){lista.push(g)});
+function graficos(raiz){if(raiz.closest&&raiz.closest(C.ignorar))return;var lista=[];if(raiz.matches&&raiz.matches(GRAF))lista.push(raiz);raiz.querySelectorAll(GRAF).forEach(function(g){lista.push(g)});
  lista.forEach(function(g){g.__rpfg=0;if(io)io.observe(g);else cresce(g)})}
 function checa(el){if(!(el instanceof Element))return;
  var antes=visto.get(el),agora=vis(el);visto.set(el,agora);
@@ -16104,10 +16108,14 @@ function agenda(el){pend.add(el);if(tm)return;tm=requestAnimationFrame(function(
   if(!el.isConnected)return;
   if(el.matches&&(el.matches(TELA)||el.matches(POP)))checa(el);
   if(el.querySelectorAll)el.querySelectorAll(TELA+','+POP).forEach(function(c){if(!visto.has(c)){var v=vis(c);visto.set(c,v);if(v&&el.__rpfNovo){if(c.matches(POP))anima(c,'rpf-pop')}}else checa(c)})})})}
-var mo=new MutationObserver(function(ms){ms.forEach(function(m){
- if(m.type==='attributes'){var t=m.target;if(t.closest&&t.closest('.rp-selo'))return;agenda(t);if(t.parentElement)agenda(t.parentElement)}
+var mo=new MutationObserver(function(ms){var now=performance.now();VW=VW&&VW.isConnected?VW:document.getElementById('view');
+ ms.forEach(function(m){if(m.type==='attributes'&&m.target===VW&&m.attributeName==='class'&&/\bvw-(l|r|sub)\b/.test(VW.className)&&!VW.classList.contains('noanim'))navT=now});
+ var nav=now-navT<900;
+ ms.forEach(function(m){
+ if(m.type==='attributes'){if(!nav)return;var t=m.target;if(t.closest&&t.closest('.rp-selo'))return;agenda(t);if(t.parentElement)agenda(t.parentElement)}
  else{m.addedNodes.forEach(function(n){if(n.nodeType!==1||n.classList.contains('rp-selo-wrap'))return;
    if(n.matches(POP)){requestAnimationFrame(function(){if(vis(n))anima(n,'rpf-pop')});return}
+   if(!nav)return;
    var alvo=n.matches(TELA)?n:(m.target.matches&&m.target.matches(TELA)?m.target:null);
    if(alvo&&alvo!==document.body){requestAnimationFrame(function(){if(vis(alvo)&&grande(alvo)&&!temFixo(alvo))anima(alvo,'rpf-tela')})}
    else{requestAnimationFrame(function(){if(n.isConnected)graficos(n)})}

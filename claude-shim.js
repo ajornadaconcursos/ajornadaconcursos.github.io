@@ -382,7 +382,6 @@
 /* entrada do cartão: desliza para cima e aparece aos poucos */
 #jx-gate.jx-v2 .jxv-wrap{animation:jxvRise .7s cubic-bezier(.16,1,.3,1) .12s both}
 @keyframes jxvRise{from{opacity:0;transform:translateY(26px) scale(.985)}}
-html.jx-saindo .app,html.jx-saindo #app{transition:opacity .35s ease,transform .35s ease;opacity:0;transform:translateY(10px) scale(.99)}
 @media (prefers-reduced-motion:reduce){#jx-gate.jx-v2 .jxv-wrap{animation:none}}
 
 `;
