@@ -433,7 +433,7 @@
         <section class="jxv-pane jxv-alu">${adm ? ghost("Área do aluno", "Sua trilha diária até a aprovação.") : form}</section>
         <section class="jxv-pane jxv-ges">${adm ? form : ghost("Gestão do grupo", "Alunos, pagamentos e finanças.")}</section>
         <div class="jxv-ov">
-          <div class="jxv-ovbg"><video class="jxv-film" src="video/filme-leve.mp4" poster="video/filme.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video></div>
+          <div class="jxv-ovbg"><video class="jxv-film" src="video/login-sem-legenda.mp4" poster="video/login-sem-legenda.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video></div>
           <div class="jxv-ovc jxv-ov-r"><span class="jxv-k">Equipe do Grupo RP</span><h2>Faz parte da equipe?</h2><p>Entre na Gestão para acompanhar alunos, pagamentos, gráficos e finanças da A Jornada.</p><button type="button" class="jxv-ghostbtn" data-m="adm">Área do gestor</button></div>
           <div class="jxv-ovc jxv-ov-l"><span class="jxv-k">Sua trilha diária até a aprovação</span><h2>É aluno da A Jornada?</h2><p>Volte para a sua trilha: meta do dia, revisões, simulados e o edital do seu concurso.</p><button type="button" class="jxv-ghostbtn" data-m="in">Entrar como aluno</button></div>
         </div>
