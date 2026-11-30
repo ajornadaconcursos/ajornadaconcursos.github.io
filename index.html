@@ -16133,7 +16133,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </script>
 <style id="pd-css">
 /* ===== Painel do dia (tela Hoje): relógio, frase, calendário, metas de hoje, foco e hábitos ===== */
-.pd{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;margin:4px 0 18px}
+.pdia{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;margin:4px 0 18px}
 .pd-c{grid-column:span 12;position:relative;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px 20px;min-width:0;box-shadow:0 1px 0 rgba(255,255,255,.04) inset}
 .pd-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
 .pd-h h3{margin:0;font:700 11.5px/1 var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
@@ -16158,7 +16158,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 .pd-mn button:hover{background:var(--raise);color:var(--fg)}
 .pd-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
 .pd-grid .wd{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--mute);padding:4px 0 8px;text-transform:uppercase}
-.pd-dd{position:relative;padding:9px 0 13px;border-radius:12px;font-size:14px;color:var(--fg);font-variant-numeric:tabular-nums}
+.pd-dd{position:relative;padding:6px 0 11px;max-width:64px;margin:0 auto;width:100%;border-radius:12px;font-size:14px;color:var(--fg);font-variant-numeric:tabular-nums}
 .pd-dd.out{color:var(--mute);opacity:.45}
 .pd-dd.td{background:var(--lime);color:#fff;font-weight:800}
 .pd-dd.pv{box-shadow:inset 0 0 0 2px var(--hot,#ff5f8f);font-weight:800}
@@ -16178,7 +16178,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 .pd-rw.ok .pd-ck:after{content:"";width:8px;height:4px;border:solid #fff;border-width:0 0 2px 2px;transform:rotate(-45deg) translate(1px,-1px)}
 .pd-rw.ok .pd-tt{color:var(--mute);text-decoration:line-through;text-decoration-color:var(--line2,var(--line))}
 .pd-tt{font-size:14px;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pd-tt small{color:var(--mute);font-size:12px;margin-right:6px;font-weight:700;letter-spacing:.04em}
+.pd-tt .pd-sb{display:inline;color:var(--mute);font-size:12px;margin-right:6px;font-weight:700;letter-spacing:.04em}
 .pd-mi{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
 .pd-pg{display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:13px;color:var(--mute)}
 .pd-pg b{color:var(--fg);font-variant-numeric:tabular-nums}
@@ -16207,7 +16207,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 .pd-ht td i.f{border-style:dashed;opacity:.5}
 .pd-ht th.td{color:var(--lime-txt,var(--lime))}
 @media (max-width:980px){.pd-clk,.pd-hi,.pd-go,.pd-fo{grid-column:span 12}}
-@media (max-width:560px){.pd{gap:10px}.pd-c{padding:16px;border-radius:18px}.pd-clk b{font-size:40px}.pd-dd{padding:7px 0 11px;font-size:13px}}
+@media (max-width:560px){.pdia{gap:10px}.pd-c{padding:16px;border-radius:18px}.pd-clk b{font-size:40px}.pd-dd{padding:7px 0 11px;font-size:13px}}
 </style>
 <script>
 /* ===== Painel do dia ===== */
@@ -16220,7 +16220,7 @@ function frase(){try{const M=MOT(),fr=M.items.filter(x=>x.k==="frase"&&x.tx);if(
 function clk(){const n=new Date();return String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0")}
 function dataLonga(){const n=new Date();const w=["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"][n.getDay()];return w+", "+n.getDate()+" de "+MES[n.getMonth()]+" de "+n.getFullYear()}
 function porDia(){const m={};try{LOGS().forEach(l=>{const x=m[l.d]||(m[l.d]={m:0,ph:{}});x.m+=l.m||0;if(l.t){const f=findTask(l.t);if(f&&f.t)x.ph[f.t.ph]=1}})}catch(e){}return m}
-function cal(M){const td=today(),U=window.UI||{},off=U.pdM||0,b=new Date();b.setDate(1);b.setMonth(b.getMonth()+off);const y=b.getFullYear(),mo=b.getMonth();
+function cal(M){const td=today(),U=(typeof UI!=="undefined"&&UI)||{},off=U.pdM||0,b=new Date();b.setDate(1);b.setMonth(b.getMonth()+off);const y=b.getFullYear(),mo=b.getMonth();
  const first=new Date(y,mo,1),st=(first.getDay()+6)%7,start=new Date(y,mo,1-st);let pv="";try{if(!provaTBD())pv=prova()}catch(e){}
  let h=WD.map(w=>`<span class="wd">${w}</span>`).join("");
  for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);if(i>=35&&d.getMonth()!==mo)break;const k=ymd(d),x=M[k],n=x?Math.min(3,Math.ceil(x.m/60)):0;
@@ -16229,7 +16229,7 @@ function cal(M){const td=today(),U=window.UI||{},off=U.pdM||0,b=new Date();b.set
 function metas(){const r=curMeta();if(!r)return null;const ts=tasksOf(r.n),lk=phaseLocks(ts),mbt=minutesByTask(),dn=ts.filter(t=>t.done).length;
  const pend=ts.filter(t=>!t.done&&!lk[t.id]),feitas=ts.filter(t=>t.done===today());
  const lista=[...feitas.slice(-2),...pend].slice(0,6);
- return{r,dn,tot:ts.length,rows:lista.map(t=>`<button class="pd-rw${t.done?" ok":""}" data-a="openT" data-id="${t.id}" aria-label="${t.done?"Cumprida: ":"Abrir: "}${esc(taskTitle(t))}"><span class="pd-ck" aria-hidden="true"></span><span class="pd-tt"><small>${esc(SUB(t.sid).c)} · ${PHN[t.ph]}</small>${esc(taskTitle(t))}</span><span class="pd-mi">${fmtM(t.min)}</span></button>`).join("")}}
+ return{r,dn,tot:ts.length,rows:lista.map(t=>`<button class="pd-rw${t.done?" ok":""}" data-a="openT" data-id="${t.id}" aria-label="${t.done?"Cumprida: ":"Abrir: "}${esc(taskTitle(t))}"><span class="pd-ck" aria-hidden="true"></span><span class="pd-tt"><span class="pd-sb">${esc(SUB(t.sid).c)} · ${PHN[t.ph]}</span>${esc(taskTitle(t))}</span><span class="pd-mi">${fmtM(t.min)}</span></button>`).join("")}}
 function foco(){let pomo=false,lim=25,run=false,left=lim*60,frac=0;try{pomo=TM.mode==="pomo";lim=core().cfg.pomo||25;run=!!TM.run;const e=elapsed();if(pomo){left=Math.max(0,lim*60000-e)/1000;frac=Math.min(1,e/(lim*60000))}else{left=e/1000;frac=(e/1000%3600)/3600}}catch(x){}
  const s=Math.floor(left),txt=pomo||s<3600?String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"):Math.floor(s/3600)+"h"+String(Math.floor(s/60)%60).padStart(2,"0");
  const C=2*Math.PI*62;return{txt,dash:(C*frac).toFixed(1)+" "+C.toFixed(1),pomo,run,lim}}
@@ -16239,9 +16239,9 @@ function habitos(M){const td=today(),wd=wdOf(td),mon=addDays(td,-wd),days=[...Ar
  return{head:`<tr><th>Hábito</th>${days.map((d,i)=>`<th class="${d===td?"td":""}">${WD[i]}</th>`).join("")}</tr>`,rows,done,n:H.length}}
 window.pdHTML=function(){try{
  const M=porDia(),td=today(),C=cal(M),g=metas(),F=foco(),Hb=habitos(M),[fx,fa]=frase();let dias="";try{dias=provaTBD()?"Prova a definir":provaDias()+" dias até a prova"}catch(e){}
- const hoje=(M[td]||{}).m||0,streak=(()=>{let n=0,d=td;if(!((M[d]||{}).m>=1))d=addDays(d,-1);for(let i=0;i<400&&(M[d]||{}).m>=1;i++){n++;d=addDays(d,-1)}return n})();
- return`<section class="pd" aria-label="Painel do dia">
- <div class="pd-c pd-clk"><b id="pdClock">${clk()}</b><p>${dataLonga()}</p></div>
+ const sem=(()=>{let t=0;const mon=addDays(td,-wdOf(td));for(let i=0;i<7;i++)t+=((M[addDays(mon,i)]||{}).m||0);return t})(),hoje=(M[td]||{}).m||0,streak=(()=>{let n=0,d=td;if(!((M[d]||{}).m>=1))d=addDays(d,-1);for(let i=0;i<400&&(M[d]||{}).m>=1;i++){n++;d=addDays(d,-1)}return n})();
+ return`<section class="pdia" aria-label="Painel do dia">
+ <div class="pd-c pd-clk"><b id="pdClock">${clk()}</b><p>${dataLonga()}</p><div class="pd-chips"><span class="pd-chip"><i></i>Esta semana: ${fmtM(sem)} de estudo</span></div></div>
  <div class="pd-c pd-hi"><div class="pd-h"><h3>Hoje</h3><button class="pd-lk" data-a="tab" data-t="rotina">Meu plano →</button></div><h2>${hoje?`Você já estudou ${fmtM(hoje)} hoje`:"Bora começar o dia de estudo?"}</h2><p>${g?`Meta ${pad(g.r.n)}: ${g.dn} de ${g.tot} atividades cumpridas.`:"Comece a Meta 01 para montar as suas atividades."}</p>
   <div class="pd-chips"><span class="pd-chip"><i></i>${esc(dias)}</span><span class="pd-chip"><i></i>${streak} dia${streak===1?"":"s"} seguido${streak===1?"":"s"} estudando</span></div></div>
  <div class="pd-c pd-q"><blockquote>${esc(fx)}</blockquote><cite>${esc(fa)}</cite></div>
