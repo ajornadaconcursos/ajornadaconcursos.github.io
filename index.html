@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="A Jornada">
 <script src="/config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="/claude-shim.js?v=202611301215"></script>
+<script src="/claude-shim.js?v=202611301235"></script>
 <meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 .jw-s.jw-fade{animation:jwFade 1s ease}@keyframes jwFade{from{opacity:.35}}@media (prefers-reduced-motion:reduce){.jw-s.jw-fade{animation:none}}
 
@@ -4462,7 +4462,8 @@ const GS_MES=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov",
 const GS_ST={assinante:["Assinante","ok"],teste:["Em teste","k1"],cortesia:["Cortesia","k2"],teste_venceu:["Teste venceu","mute"],venceu:["Assinatura venceu","bad"]};
 const GS_TP={venda:["Venda","ok"],pendente:["Aguardando pagamento","warn"],atraso:["Em atraso","bad"],reembolso:["Reembolso","bad"],cancelamento:["Cancelamento","warn"],recusado:["Recusado","mute"],outro:["Outro","mute"]};
 const GS_MT={credit_card:"Cartão",pix:"Pix",boleto:"Boleto",billet:"Boleto",outro:"Outro"};
-const gsAdm=()=>(window.JX_ACESSO||{}).st==="dono";
+/* Gestão só aparece para conta de administrador que entrou pela Área do gestor; entrando como aluno, nem o dono vê a aba */
+const gsAdm=()=>{if((window.JX_ACESSO||{}).st!=="dono")return false;try{return localStorage.getItem("jx-modo")==="gestor"}catch(e){return false}};
 const gsBRL=v=>(Number(v)<0?"− ":"")+"R$ "+Math.abs(Number(v||0)).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
 const gsBRL0=v=>(Number(v)<0?"− ":"")+"R$ "+Math.abs(Math.round(Number(v||0))).toLocaleString("pt-BR");
 const gsN=v=>Number(v||0).toLocaleString("pt-BR");
@@ -7512,7 +7513,7 @@ const TABS=[["gestao","Gestão"],["comparativo","Comparativo"],["motivacao","Can
 /* Menu simples: 5 entradas. As telas de sempre continuam, agrupadas em abas dentro de cada entrada. */
 const LX_ICO=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5z" fill="#f2b441"/><path d="M5 4h2.4v16H5z" fill="#2f74f0"/><path d="M14.2 8.4h-3.1a1.7 1.7 0 0 0 0 3.4h2a1.7 1.7 0 0 1 0 3.4h-3.3" fill="none" stroke="#16285e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 /* Gestão aparece só para contas de administrador (equipe do Grupo RP) */
-const NAVX=()=>(window.JX_ACESSO||{}).st==="dono"?[...NAV,["gestao","Gestão"]]:NAV;
+const NAVX=()=>gsAdm()?[...NAV,["gestao","Gestão"]]:NAV;
 const NAV=[["meta","Hoje"],["materiais","Estudar"],["revisoes","Revisar"],["arena","Trilha"],["rotina","Meu plano"],["desempenho","Desempenho"],["motivacao","Cantinho da Motivação"],["assinatura","Assinatura"],["tutorial","Tutorial"]];
 const GROUPS={materiais:[["materiais","Aulas e PDFs","materiais"],["resumos","Resumos","resumos"],["mapas","Mapas mentais","mapas"],["esquemas","Esquemas resumidos","list"],["leiseca","Lei seca","edital"],["discursiva","Discursiva e redação","discursiva"]],
   revisoes:[["revisoes","Fila de hoje","revisoes"],["erradas","Erradas","erradas"],["reforcos","Reforços","target"],["simulados","Simulados","simulados"],["provas","Minhas provas","prova"],["mural","Mural de lembretes","list"]],

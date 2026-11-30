@@ -341,9 +341,13 @@
 #jx-gate.jx-v2 .jxv-ghost{text-align:center;opacity:.35}
 #jx-gate.jx-v2 .jxv-ghost h2{margin:0 0 6px;font-size:22px}
 #jx-gate.jx-v2 .jxv-ghost p{margin:0;color:#cbbfe8}
-#jx-gate.jx-v2 .jxv-ov{position:absolute;top:0;bottom:0;left:50%;width:50%;z-index:3;overflow:hidden;isolation:isolate;background:linear-gradient(140deg,#6d2fff 0%,#b03fd0 52%,#ff5f8f 100%);border-radius:120px 0 0 120px;box-shadow:0 0 60px -10px rgba(176,63,208,.55)}
-#jx-gate.jx-v2.is-adm .jxv-ov{left:0;border-radius:0 120px 120px 0}
-#jx-gate.jx-v2 .jxv-film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.14;filter:grayscale(1);pointer-events:none;transform:translateZ(0)}
+/* faixa colorida: só "transform" (roda na placa de vídeo, sem travar). Ela é mais larga que meio cartão e a sobra fica escondida pela borda */
+#jx-gate.jx-v2 .jxv-ov{position:absolute;top:0;bottom:0;left:50%;width:calc(50% + 120px);z-index:3;transform:translate3d(0,0,0);transition:transform .72s cubic-bezier(.65,0,.25,1);will-change:transform}
+#jx-gate.jx-v2.is-adm .jxv-ov{transform:translate3d(-100%,0,0)}
+#jx-gate.jx-v2 .jxv-ovbg{position:absolute;inset:0;border-radius:120px;overflow:hidden;background:linear-gradient(140deg,#6d2fff 0%,#b03fd0 52%,#ff5f8f 100%);box-shadow:0 0 60px -10px rgba(176,63,208,.55);transform:translateZ(0)}
+#jx-gate.jx-v2.go-adm .jxv-ovbg,#jx-gate.jx-v2.go-alu .jxv-ovbg{animation:jxvSq .72s cubic-bezier(.65,0,.25,1)}
+@keyframes jxvSq{0%{transform:scaleX(1)}50%{transform:scaleX(1.3)}100%{transform:scaleX(1)}}
+#jx-gate.jx-v2 .jxv-film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.16;pointer-events:none}
 #jx-gate.jx-v2 .jxv-ovc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px clamp(30px,4vw,60px);transition:opacity .35s ease,transform .5s ease}
 #jx-gate.jx-v2 .jxv-ovc h2{font-size:32px;line-height:1.15;margin:10px 0 10px;font-weight:800;color:#fff}
 #jx-gate.jx-v2 .jxv-ovc p{margin:0 0 26px;color:rgba(255,255,255,.88);font-size:15.5px;line-height:1.5;max-width:330px}
@@ -351,15 +355,11 @@
 #jx-gate.jx-v2 .jxv-ghostbtn{all:unset;box-sizing:border-box;cursor:pointer;min-height:46px;padding:0 30px;display:inline-flex;align-items:center;border-radius:999px;border:2px solid rgba(255,255,255,.9);color:#fff;font-weight:800;font-size:15px;letter-spacing:.02em;transition:background .25s,color .25s,transform .25s}
 #jx-gate.jx-v2 .jxv-ghostbtn:hover{background:#fff;color:#6d2fff;transform:translateY(-2px)}
 #jx-gate.jx-v2 .jxv-ghostbtn:focus-visible{outline:3px solid #fff;outline-offset:3px}
-#jx-gate.jx-v2 .jxv-ov-l{opacity:0;transform:translateX(-30px);pointer-events:none}
+#jx-gate.jx-v2 .jxv-ov-r{padding-right:calc(120px + clamp(30px,4vw,60px))}
+#jx-gate.jx-v2 .jxv-ov-l{padding-left:calc(120px + clamp(30px,4vw,60px));opacity:0;transform:translateX(-30px);pointer-events:none}
 #jx-gate.jx-v2.is-adm .jxv-ov-l{opacity:1;transform:none;pointer-events:auto}
 #jx-gate.jx-v2.is-adm .jxv-ov-r{opacity:0;transform:translateX(30px);pointer-events:none}
-#jx-gate.jx-v2.go-adm .jxv-ov{animation:jxvToL .76s cubic-bezier(.7,0,.25,1) forwards}
-#jx-gate.jx-v2.go-alu .jxv-ov{animation:jxvToR .76s cubic-bezier(.7,0,.25,1) forwards}
-@keyframes jxvToL{0%{left:50%;width:50%;border-radius:120px 0 0 120px}45%{left:12%;width:88%;border-radius:220px 60px 60px 220px}100%{left:0;width:50%;border-radius:0 120px 120px 0}}
-@keyframes jxvToR{0%{left:0;width:50%;border-radius:0 120px 120px 0}45%{left:0;width:88%;border-radius:60px 220px 220px 60px}100%{left:50%;width:50%;border-radius:120px 0 0 120px}}
-#jx-gate.jx-v2.go-adm .jxv-ov-r,#jx-gate.jx-v2.go-alu .jxv-ov-l{opacity:0}
-#jx-gate.jx-v2.go-adm .jxv-ov-l,#jx-gate.jx-v2.go-alu .jxv-ov-r{opacity:1;transform:none;transition-delay:.3s}
+#jx-gate.jx-v2 .jxv-ovc{transition:opacity .3s ease .18s,transform .5s ease .1s}
 #jx-gate.jx-v2.go-adm .jxv-form,#jx-gate.jx-v2.go-alu .jxv-form{opacity:0;transition:opacity .25s}
 #jx-gate.jx-v2 .jxv-tabs{display:none;position:relative;grid-template-columns:1fr 1fr;width:min(420px,100%);padding:5px;border-radius:999px;background:rgba(20,14,44,.85);border:1px solid rgba(180,140,255,.18)}
 #jx-gate.jx-v2 .jxv-tabs button{all:unset;position:relative;z-index:1;text-align:center;padding:11px 8px;font-weight:700;font-size:14.5px;cursor:pointer;color:#cbbfe8;border-radius:999px}
@@ -427,8 +427,8 @@
       <div class="jxv-card">
         <section class="jxv-pane jxv-alu">${adm ? ghost("Área do aluno", "Sua trilha diária até a aprovação.") : form}</section>
         <section class="jxv-pane jxv-ges">${adm ? form : ghost("Gestão do grupo", "Alunos, pagamentos e finanças.")}</section>
-        <div class="jxv-ov" aria-hidden="false">
-          <video class="jxv-film" src="video/filme.mp4" poster="video/filme.jpg" autoplay muted loop playsinline aria-hidden="true"></video>
+        <div class="jxv-ov">
+          <div class="jxv-ovbg"><video class="jxv-film" src="video/filme-leve.mp4" poster="video/filme.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video></div>
           <div class="jxv-ovc jxv-ov-r"><span class="jxv-k">Equipe do Grupo RP</span><h2>Faz parte da equipe?</h2><p>Entre na Gestão para acompanhar alunos, pagamentos, gráficos e finanças da A Jornada.</p><button type="button" class="jxv-ghostbtn" data-m="adm">Área do gestor</button></div>
           <div class="jxv-ovc jxv-ov-l"><span class="jxv-k">Sua trilha diária até a aprovação</span><h2>É aluno da A Jornada?</h2><p>Volte para a sua trilha: meta do dia, revisões, simulados e o edital do seu concurso.</p><button type="button" class="jxv-ghostbtn" data-m="in">Entrar como aluno</button></div>
         </div>
@@ -479,7 +479,7 @@
     g.querySelectorAll("[data-m]").forEach(a => a.onclick = () => {
       const to = a.dataset.m, toAdm = to === "adm", fromAdm = mode === "adm";
       let calm = false; try { calm = matchMedia("(prefers-reduced-motion:reduce)").matches || innerWidth <= 860; } catch (e) { }
-      if (V2 && toAdm !== fromAdm && !calm) { g.classList.add(toAdm ? "go-adm" : "go-alu"); setTimeout(() => { gate.quiet = true; gate(to); }, 760); }
+      if (V2 && toAdm !== fromAdm && !calm) { clearTimeout(gate.slideT); g.classList.remove("go-adm", "go-alu"); void g.offsetWidth; g.classList.add(toAdm ? "go-adm" : "go-alu"); g.classList.toggle("is-adm", toAdm); g.classList.toggle("is-alu", !toAdm); gate.slideT = setTimeout(() => { gate.quiet = true; gate(to); }, 720); }
       else { gate.quiet = V2; gate(to); }
     });
     g.querySelectorAll("[data-eye]").forEach(b => b.onclick = () => {
@@ -499,18 +499,18 @@
       b.disabled = true;
       try {
         let r;
-        if (mode === "in") r = await sb.auth.signInWithPassword({ email, password });
+        if (mode === "in") { try { localStorage.removeItem("jx-modo"); } catch (x) { } r = await sb.auth.signInWithPassword({ email, password }); }
         else if (mode === "adm") {
           /* Área do gestor: só segue se a conta for de administrador (plano "dono" no banco). Os dados da Gestão também são travados no banco. */
           let done; window.__jxAdmChk = new Promise(res => done = res);
           r = await sb.auth.signInWithPassword({ email, password });
           if (r.error) { done(false); window.__jxAdmChk = null; throw r.error; }
           let dono = false; try { const { data } = await sb.rpc("meu_acesso"); dono = !!data && data.plano === "dono"; } catch (x) { }
-          if (dono) { try { sessionStorage.setItem("jx-dest", "gestao"); } catch (x) { } done(true); return; }
+          if (dono) { try { sessionStorage.setItem("jx-dest", "gestao"); localStorage.setItem("jx-modo", "gestor"); } catch (x) { } done(true); return; }
           done(false); window.__jxAdmChk = null; await sb.auth.signOut();
           gate("adm", "Esta conta não tem acesso de gestor. Se você é aluno, use “Sou aluno”."); return;
         }
-        else if (mode === "up") { r = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } }); if (!r.error && !r.data.session) { gate("in", "Conta criada! Abra o e-mail que enviamos, clique no link de confirmação e depois entre aqui."); return; } }
+        else if (mode === "up") { try { localStorage.removeItem("jx-modo"); } catch (x) { } r = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } }); if (!r.error && !r.data.session) { gate("in", "Conta criada! Abra o e-mail que enviamos, clique no link de confirmação e depois entre aqui."); return; } }
         else if (mode === "reset") { r = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname }); if (!r.error) { say("Link enviado. Confira o seu e-mail.", true); b.disabled = false; return; } }
         else if (mode === "newpw") { r = await sb.auth.updateUser({ password }); if (!r.error) { say("Senha alterada.", true); setTimeout(() => location.replace(location.pathname), 900); return; } }
         if (r && r.error) throw r.error;
@@ -845,7 +845,7 @@
   function hideSplash() { if (splashDone) return; splashDone = true; const sp = document.getElementById("jx-splash"); if (!sp) return; sp.classList.add("out"); setTimeout(() => { if (sp.classList.contains("out")) sp.style.display = "none"; }, 320); }
   /* a abertura (logo + linha carregando) volta sempre que algo for demorar: trocar de concurso, apagar dados, sair */
   window.jxSplash = function (show, msg) { const sp = document.getElementById("jx-splash"); if (!sp) return; const m = sp.querySelector("small"); if (m && msg) m.textContent = msg; if (show) { sp.style.transition = "none"; sp.style.display = ""; sp.classList.remove("out"); void sp.offsetWidth; sp.style.transition = ""; splashDone = false; } else hideSplash(); };
-  function jxOut() { window.jxSplash(true, "Saindo da sua conta…");
+  function jxOut() { try { localStorage.removeItem("jx-modo"); } catch (e) { } window.jxSplash(true, "Saindo da sua conta…");
     const go = () => { try { Object.keys(localStorage).filter(k => /^sb-.*-auth-token$/.test(k)).forEach(k => localStorage.removeItem(k)); sessionStorage.setItem("jx-msg", "Você saiu da sua conta. Entre com o e-mail que quiser."); } catch (e) { } location.replace(location.pathname + "?entrar"); };
     let done = false; const fin = () => { if (!done) { done = true; go(); } }; setTimeout(fin, 2500);
     Promise.resolve(sb.auth.signOut({ scope: "local" })).catch(() => { }).then(fin); }
