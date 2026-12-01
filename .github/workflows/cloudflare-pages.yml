@@ -1,9 +1,10 @@
 # Publica o site no Cloudflare Pages (ajornadaconcursos.pages.dev) a cada mudança no main.
+# Outros ramos listados abaixo viram prévia em <ramo>.ajornadaconcursos.pages.dev, sem mexer no site dos alunos.
 # Precisa do segredo CLOUDFLARE_API_TOKEN no repositório (chave com permissão Cloudflare Pages: Editar).
 name: Publicar no Cloudflare Pages
 on:
   push:
-    branches: [main]
+    branches: [main, login-novo]
   workflow_dispatch:
 jobs:
   deploy:
@@ -21,4 +22,4 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: 5d7ca56423bf9faeca6132eeb8844414
-          command: pages deploy _site --project-name=ajornadaconcursos --branch=main --commit-dirty=true
+          command: pages deploy _site --project-name=ajornadaconcursos --branch=${{ github.ref_name }} --commit-dirty=true

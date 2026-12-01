@@ -309,6 +309,81 @@
 @media (max-height:640px) and (max-width:1100px){#jx-gate .jx-hasfilm .jx-copy ul{display:none}}
 @media (max-width:900px){#jx-gate .jx-hasfilm{height:auto!important;padding:16px}#jx-gate .jx-hasfilm .jx-copy{display:none}#jx-gate .jx-film{border-radius:12px}}
 @media (prefers-reduced-motion:reduce){#jx-gate .jx-film{display:none}#jx-gate .jx-hasfilm .jx-scene{display:block;position:relative;height:auto;aspect-ratio:1}}
+/* ===== Entrada nova: dois lados (aluno | gestão) com faixa que desliza ===== */
+#jx-gate.jx-v2{display:block!important;position:fixed;inset:0;background:#0b0820!important;overflow-y:auto!important;font-family:Figtree,system-ui,sans-serif;color:#f6f2ff}
+#jx-gate.jx-v2 .jxv-bg{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+#jx-gate.jx-v2 .jxv-bg{background:radial-gradient(46vmax 46vmax at 8% 6%,rgba(109,47,255,.34),transparent 70%),radial-gradient(48vmax 48vmax at 96% 100%,rgba(255,95,143,.22),transparent 70%),radial-gradient(30vmax 30vmax at 52% 66%,rgba(176,63,208,.14),transparent 70%)}
+#jx-gate.jx-v2 .jxv-bg i{display:none}
+#jx-gate.jx-v2 .jxv-bg i:nth-child(1){background:#6d2fff;left:-12vmax;top:-14vmax}
+#jx-gate.jx-v2 .jxv-bg i:nth-child(2){background:#ff5f8f;right:-16vmax;bottom:-18vmax;animation-delay:-7s;opacity:.26}
+#jx-gate.jx-v2 .jxv-bg i:nth-child(3){background:#b03fd0;left:40%;top:55%;width:28vmax;height:28vmax;animation-delay:-13s;opacity:.2}
+@keyframes jxvBlob{to{transform:translate(6vmax,4vmax) scale(1.12)}}
+#jx-gate.jx-v2 .jxv-wrap{position:relative;min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:28px 18px}
+#jx-gate.jx-v2 .jxv-top{display:flex;align-items:center;gap:12px}
+#jx-gate.jx-v2 .jxv-top .jx-name{font-weight:800;letter-spacing:.14em;font-size:18px}
+#jx-gate.jx-v2 .jxv-card{position:relative;width:min(1000px,100%);min-height:600px;display:grid;grid-template-columns:1fr 1fr;border-radius:28px;overflow:hidden;background:rgba(20,14,44,.82);border:1px solid rgba(180,140,255,.16);box-shadow:0 40px 90px -30px rgba(0,0,0,.9);}
+#jx-gate.jx-v2 .jxv-pane{display:flex;align-items:center;justify-content:center;padding:44px clamp(28px,4vw,56px);min-width:0}
+#jx-gate.jx-v2 .jxv-form{width:100%;max-width:380px;animation:jxvIn .5s ease both}
+#jx-gate.jx-v2.jxv-still .jxv-form{animation:none}
+@keyframes jxvIn{from{opacity:0;transform:translateY(10px)}}
+#jx-gate.jx-v2 .jxv-form h1{font-size:30px;line-height:1.15;margin:12px 0 6px;font-weight:800}
+#jx-gate.jx-v2 .jxv-sub{color:#cbbfe8;margin:0 0 8px;font-size:15px;line-height:1.45}
+#jx-gate.jx-v2 .jxv-badge{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;padding:5px 10px;border-radius:999px;background:rgba(255,95,143,.14);color:#ffb3cb;border:1px solid rgba(255,95,143,.3)}
+#jx-gate.jx-v2 .jxv-badge.alu{background:rgba(143,92,255,.16);color:#d6c4ff;border-color:rgba(143,92,255,.34)}
+#jx-gate.jx-v2 .jxv-go{width:100%;margin-top:20px}
+#jx-gate.jx-v2 .jx-msg{margin-top:12px;font-size:14px;min-height:1em}
+#jx-gate.jx-v2 .jxv-alts{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:14px;font-size:14px;color:#a99cc9}
+#jx-gate.jx-v2 .jxv-link{all:unset;cursor:pointer;color:#cbbfe8;text-decoration:underline;text-underline-offset:3px}
+#jx-gate.jx-v2 .jxv-link.b{color:#e3d6ff;font-weight:700}
+#jx-gate.jx-v2 .jxv-link:focus-visible{outline:2px solid #a06bff;outline-offset:3px;border-radius:4px}
+#jx-gate.jx-v2 .jxv-lock{display:flex;gap:8px;align-items:center;margin:18px 0 0;font-size:13px;color:#a99cc9}
+#jx-gate.jx-v2 .jxv-lock svg{width:16px;height:16px;flex:none;color:#ff8fb1}
+#jx-gate.jx-v2 .jxv-ghost{text-align:center;opacity:.35}
+#jx-gate.jx-v2 .jxv-ghost h2{margin:0 0 6px;font-size:22px}
+#jx-gate.jx-v2 .jxv-ghost p{margin:0;color:#cbbfe8}
+/* faixa colorida: só "transform" (roda na placa de vídeo, sem travar). Ela é mais larga que meio cartão e a sobra fica escondida pela borda */
+#jx-gate.jx-v2 .jxv-ov{position:absolute;top:0;bottom:0;left:50%;width:calc(50% + 120px);z-index:3;transform:translate3d(0,0,0);transition:transform .72s cubic-bezier(.65,0,.25,1);will-change:transform}
+#jx-gate.jx-v2.is-adm .jxv-ov{transform:translate3d(-100%,0,0)}
+#jx-gate.jx-v2 .jxv-ovbg{position:absolute;inset:0;border-radius:120px;overflow:hidden;background:linear-gradient(140deg,#6d2fff 0%,#b03fd0 52%,#ff5f8f 100%);box-shadow:0 0 60px -10px rgba(176,63,208,.55);transform:translateZ(0)}
+#jx-gate.jx-v2.go-adm .jxv-ovbg,#jx-gate.jx-v2.go-alu .jxv-ovbg{animation:jxvSq .72s cubic-bezier(.65,0,.25,1)}
+@keyframes jxvSq{0%{transform:scaleX(1)}50%{transform:scaleX(1.3)}100%{transform:scaleX(1)}}
+#jx-gate.jx-v2 .jxv-film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.16;pointer-events:none}
+#jx-gate.jx-v2 .jxv-ovc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px clamp(30px,4vw,60px);transition:opacity .35s ease,transform .5s ease}
+#jx-gate.jx-v2 .jxv-ovc h2{font-size:32px;line-height:1.15;margin:10px 0 10px;font-weight:800;color:#fff}
+#jx-gate.jx-v2 .jxv-ovc p{margin:0 0 26px;color:rgba(255,255,255,.88);font-size:15.5px;line-height:1.5;max-width:330px}
+#jx-gate.jx-v2 .jxv-k{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.75)}
+#jx-gate.jx-v2 .jxv-ghostbtn{all:unset;box-sizing:border-box;cursor:pointer;min-height:46px;padding:0 30px;display:inline-flex;align-items:center;border-radius:999px;border:2px solid rgba(255,255,255,.9);color:#fff;font-weight:800;font-size:15px;letter-spacing:.02em;transition:background .25s,color .25s,transform .25s}
+#jx-gate.jx-v2 .jxv-ghostbtn:hover{background:#fff;color:#6d2fff;transform:translateY(-2px)}
+#jx-gate.jx-v2 .jxv-ghostbtn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#jx-gate.jx-v2 .jxv-ov-r{padding-right:calc(120px + clamp(30px,4vw,60px))}
+#jx-gate.jx-v2 .jxv-ov-l{padding-left:calc(120px + clamp(30px,4vw,60px));opacity:0;transform:translateX(-30px);pointer-events:none}
+#jx-gate.jx-v2.is-adm .jxv-ov-l{opacity:1;transform:none;pointer-events:auto}
+#jx-gate.jx-v2.is-adm .jxv-ov-r{opacity:0;transform:translateX(30px);pointer-events:none}
+#jx-gate.jx-v2 .jxv-ovc{transition:opacity .3s ease .18s,transform .5s ease .1s}
+#jx-gate.jx-v2.go-adm .jxv-form,#jx-gate.jx-v2.go-alu .jxv-form{opacity:0;transition:opacity .25s}
+#jx-gate.jx-v2 .jxv-tabs{display:none;position:relative;grid-template-columns:1fr 1fr;width:min(420px,100%);padding:5px;border-radius:999px;background:rgba(20,14,44,.85);border:1px solid rgba(180,140,255,.18)}
+#jx-gate.jx-v2 .jxv-tabs button{all:unset;position:relative;z-index:1;text-align:center;padding:11px 8px;font-weight:700;font-size:14.5px;cursor:pointer;color:#cbbfe8;border-radius:999px}
+#jx-gate.jx-v2 .jxv-tabs button[aria-selected=true]{color:#fff}
+#jx-gate.jx-v2 .jxv-tabs button:focus-visible{outline:2px solid #a06bff}
+#jx-gate.jx-v2 .jxv-pill{position:absolute;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:999px;background:linear-gradient(135deg,#6d2fff,#b03fd0 55%,#ff5f8f);transition:transform .45s cubic-bezier(.7,0,.25,1)}
+#jx-gate.jx-v2.is-adm .jxv-pill{transform:translateX(100%)}
+#jx-gate.jx-v2 .jxv-foot{margin:0}
+#jx-gate.jx-v2 .jxv-foot a{color:#c9b2ff;font-weight:600}
+@media (max-width:860px){
+#jx-gate.jx-v2 .jxv-wrap{justify-content:flex-start;padding-top:22px}
+#jx-gate.jx-v2 .jxv-tabs{display:grid}
+#jx-gate.jx-v2 .jxv-card{grid-template-columns:1fr;min-height:0;border-radius:22px}
+#jx-gate.jx-v2 .jxv-ov,#jx-gate.jx-v2 .jxv-ghost{display:none}
+#jx-gate.jx-v2 .jxv-pane{padding:28px 22px}
+#jx-gate.jx-v2.is-alu .jxv-ges,#jx-gate.jx-v2.is-adm .jxv-alu{display:none}
+#jx-gate.jx-v2 .jxv-form h1{font-size:26px}}
+@media (prefers-reduced-motion:reduce){#jx-gate.jx-v2 .jxv-bg i,#jx-gate.jx-v2 .jxv-form{animation:none}#jx-gate.jx-v2 .jxv-film{display:none}#jx-gate.jx-v2 .jxv-ovc,#jx-gate.jx-v2 .jxv-pill{transition:none}}
+
+/* entrada do cartão: desliza para cima e aparece aos poucos */
+#jx-gate.jx-v2 .jxv-wrap{animation:jxvRise .7s cubic-bezier(.16,1,.3,1) .12s both}
+@keyframes jxvRise{from{opacity:0;transform:translateY(26px) scale(.985)}}
+@media (prefers-reduced-motion:reduce){#jx-gate.jx-v2 .jxv-wrap{animation:none}}
+
 `;
   function addCSS() { if ($("#jx-css")) return; const s = document.createElement("style"); s.id = "jx-css"; s.textContent = CSS + CSS2; document.head.appendChild(s); }
 
@@ -331,6 +406,41 @@
   function pwField(id, label, ac, hint) {
     return `<label for="${id}">${label}</label><div class="jx-in"><input id="${id}" class="pw" type="password" minlength="6" autocomplete="${ac}" required><button type="button" class="jx-eye" data-eye="${id}" aria-label="Mostrar senha" aria-pressed="false" title="Mostrar senha">${EYE}</button></div>${hint ? `<div class="jx-hint">${hint}</div>` : ""}`;
   }
+  /* Entrada nova (2026-11): cartão com dois lados, aluno e gestão. A faixa colorida desliza como líquido para o outro lado. */
+  function gateV2(mode, msg, T0, pws) {
+    const adm = mode === "adm";
+    const btn = { in: "Entrar", adm: "Entrar na Gestão", up: "Criar minha conta", reset: "Enviar link" }[mode];
+    const alt = mode === "in" ? `<button type="button" class="jxv-link" data-m="reset">Esqueci a senha</button><span class="jxv-alt">Primeira vez aqui? <button type="button" class="jxv-link b" data-m="up">Criar conta grátis</button></span>`
+      : mode === "up" ? `<span class="jxv-alt">Já tem conta? <button type="button" class="jxv-link b" data-m="in">Entrar</button></span>`
+        : mode === "reset" ? `<span class="jxv-alt"><button type="button" class="jxv-link b" data-m="in">Voltar para entrar</button></span>`
+          : `<button type="button" class="jxv-link" data-m="reset">Esqueci a senha</button>`;
+    const form = `<form class="jxv-form" novalidate>
+        ${adm ? '<span class="jxv-badge">Equipe do Grupo RP</span>' : '<span class="jxv-badge alu">Área do aluno</span>'}
+        <h1>${T0[0]}</h1><p class="jxv-sub">${adm ? "Entre com a sua conta de gestor para abrir o painel de gestão." : T0[1]}</p>
+        <label for="jx-em">E-mail</label><div class="jx-in"><input id="jx-em" type="email" autocomplete="email" inputmode="email" required></div>
+        ${pws}
+        <button class="jx-btn jxv-go" type="submit">${btn}</button>
+        <div class="jx-msg" role="status" aria-live="polite">${msg || ""}</div>
+        <div class="jxv-alts">${alt}</div>
+        ${adm ? '<p class="jxv-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Acesso protegido: só contas de administrador entram aqui.</p>' : ""}
+      </form>`;
+    const ghost = (t, d) => `<div class="jxv-ghost" aria-hidden="true"><h2>${t}</h2><p>${d}</p></div>`;
+    return `<div class="jxv-bg" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="jxv-wrap">
+      <div class="jxv-top"><div class="jx-tile">${LOGO}</div><span class="jx-name">A JORNADA</span></div>
+      <div class="jxv-tabs" role="tablist"><span class="jxv-pill" aria-hidden="true"></span><button type="button" role="tab" aria-selected="${!adm}" data-m="in">Sou aluno</button><button type="button" role="tab" aria-selected="${adm}" data-m="adm">Gestão do grupo</button></div>
+      <div class="jxv-card">
+        <section class="jxv-pane jxv-alu">${adm ? ghost("Área do aluno", "Sua trilha diária até a aprovação.") : form}</section>
+        <section class="jxv-pane jxv-ges">${adm ? form : ghost("Gestão do grupo", "Alunos, pagamentos e finanças.")}</section>
+        <div class="jxv-ov">
+          <div class="jxv-ovbg"><video class="jxv-film" src="video/login-sem-legenda.mp4" poster="video/login-sem-legenda.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video></div>
+          <div class="jxv-ovc jxv-ov-r"><span class="jxv-k">Equipe do Grupo RP</span><h2>Faz parte da equipe?</h2><p>Entre na Gestão para acompanhar alunos, pagamentos, gráficos e finanças da A Jornada.</p><button type="button" class="jxv-ghostbtn" data-m="adm">Área do gestor</button></div>
+          <div class="jxv-ovc jxv-ov-l"><span class="jxv-k">Sua trilha diária até a aprovação</span><h2>É aluno da A Jornada?</h2><p>Volte para a sua trilha: meta do dia, revisões, simulados e o edital do seu concurso.</p><button type="button" class="jxv-ghostbtn" data-m="in">Entrar como aluno</button></div>
+        </div>
+      </div>
+      <p class="jxv-foot"><a href="planos.html">Ver planos e preços →</a></p>
+    </div>`;
+  }
   function gate(mode, msg) {
     addCSS(); let g = $("#jx-gate"); if (!g) { g = el('<div id="jx-gate" role="dialog" aria-modal="true" aria-label="A Jornada: entrar ou criar conta"></div>'); document.body.appendChild(g); }
     const T0 = {
@@ -347,7 +457,18 @@
     const mini = mode === "in" ? [["up", "Criar conta", "Primeira vez aqui? Cadastre-se e escolha o seu concurso."], ["reset", "Esqueci a senha", "Receba um link no e-mail para criar outra."]]
       : mode === "up" ? [["in", "Já tenho conta", "Entre com o seu e-mail e a sua senha."], ["reset", "Esqueci a senha", "Receba um link no e-mail para criar outra."]]
         : mode === "cfg" ? [] : mode === "adm" ? [["in", "Sou aluno", "Entrar na área de estudos com o seu e-mail e a sua senha."], ["reset", "Esqueci a senha", "Receba um link no e-mail para criar outra."]] : [["in", "Voltar para entrar", "Entre com o seu e-mail e a sua senha."], ["up", "Criar conta", "Primeira vez aqui? Cadastre-se."]];
-    g.innerHTML = `${ART}<div class="jx-wrap">
+    const V2 = ["in", "up", "reset", "adm"].includes(mode);
+    g.classList.toggle("jx-v2", V2); g.classList.remove("go-adm", "go-alu"); g.classList.toggle("is-adm", V2 && mode === "adm"); g.classList.toggle("is-alu", V2 && mode !== "adm");
+    gate.quiet = false; const prevMode = g.dataset.mode || ""; g.dataset.mode = mode;
+    /* mesma tela de novo (ex.: aviso de erro): sem animação de entrada, para não piscar */
+    g.classList.toggle("jxv-still", V2 && prevMode === mode);
+    const keep = V2 && g.querySelector(".jxv-card");
+    if (keep) {
+      /* troca só o conteúdo dos lados; a faixa colorida e o filme continuam no lugar (recriá-los fazia a tela piscar) */
+      const t = document.createElement("div"); t.innerHTML = gateV2(mode, msg, T0, pws);
+      [".jxv-alu", ".jxv-ges", ".jxv-tabs"].forEach(sel => { const a = g.querySelector(sel), b = t.querySelector(sel); if (a && b) a.replaceWith(b); });
+    }
+    else if (V2) g.innerHTML = gateV2(mode, msg, T0, pws); else g.innerHTML = `${ART}<div class="jx-wrap">
       <div class="jx-top"><div class="jx-tile">${LOGO}</div><span class="jx-name">A JORNADA</span>
 </div>
       <form class="jx-card jx-hero" novalidate>
@@ -360,7 +481,12 @@
       ${mini.length ? `<div class="jx-duo">${mini.map(([m, t, d]) => `<button type="button" class="jx-card jx-mini" data-m="${m}"><b>${t}</b><span>${d}</span></button>`).join("")}</div>` : ""}
       ${mode === "in" || mode === "up" ? `<p style="text-align:center;margin:14px 0 0"><a href="planos.html" style="color:#c9b2ff;font-weight:600">Ver planos e preços →</a></p><p style="text-align:center;margin:10px 0 0"><button type="button" data-m="adm" style="all:unset;cursor:pointer;color:#cbbfe8;font-size:13px;text-decoration:underline;text-underline-offset:3px">Área do gestor (equipe do Grupo RP)</button></p>` : ""}
     </div>`;
-    g.querySelectorAll("[data-m]").forEach(a => a.onclick = () => gate(a.dataset.m));
+    g.querySelectorAll("[data-m]").forEach(a => a.onclick = () => {
+      const to = a.dataset.m, toAdm = to === "adm", fromAdm = mode === "adm";
+      let calm = false; try { calm = matchMedia("(prefers-reduced-motion:reduce)").matches || innerWidth <= 860; } catch (e) { }
+      if (V2 && toAdm !== fromAdm && !calm) { clearTimeout(gate.slideT); g.classList.remove("go-adm", "go-alu"); void g.offsetWidth; g.classList.add(toAdm ? "go-adm" : "go-alu"); g.classList.toggle("is-adm", toAdm); g.classList.toggle("is-alu", !toAdm); gate.slideT = setTimeout(() => { gate.quiet = true; gate(to); }, 720); }
+      else { gate.quiet = V2; gate(to); }
+    });
     g.querySelectorAll("[data-eye]").forEach(b => b.onclick = () => {
       const i = g.querySelector("#" + b.dataset.eye), show = i.type === "password";
       i.type = show ? "text" : "password"; b.innerHTML = show ? EYE_OFF : EYE;
@@ -378,18 +504,18 @@
       b.disabled = true;
       try {
         let r;
-        if (mode === "in") r = await sb.auth.signInWithPassword({ email, password });
+        if (mode === "in") { try { localStorage.removeItem("jx-modo"); } catch (x) { } r = await sb.auth.signInWithPassword({ email, password }); }
         else if (mode === "adm") {
           /* Área do gestor: só segue se a conta for de administrador (plano "dono" no banco). Os dados da Gestão também são travados no banco. */
           let done; window.__jxAdmChk = new Promise(res => done = res);
           r = await sb.auth.signInWithPassword({ email, password });
           if (r.error) { done(false); window.__jxAdmChk = null; throw r.error; }
           let dono = false; try { const { data } = await sb.rpc("meu_acesso"); dono = !!data && data.plano === "dono"; } catch (x) { }
-          if (dono) { try { sessionStorage.setItem("jx-dest", "gestao"); } catch (x) { } done(true); return; }
+          if (dono) { try { sessionStorage.setItem("jx-dest", "gestao"); localStorage.setItem("jx-modo", "gestor"); } catch (x) { } done(true); return; }
           done(false); window.__jxAdmChk = null; await sb.auth.signOut();
           gate("adm", "Esta conta não tem acesso de gestor. Se você é aluno, use “Sou aluno”."); return;
         }
-        else if (mode === "up") { r = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } }); if (!r.error && !r.data.session) { gate("in", "Conta criada! Abra o e-mail que enviamos, clique no link de confirmação e depois entre aqui."); return; } }
+        else if (mode === "up") { try { localStorage.removeItem("jx-modo"); } catch (x) { } r = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } }); if (!r.error && !r.data.session) { gate("in", "Conta criada! Abra o e-mail que enviamos, clique no link de confirmação e depois entre aqui."); return; } }
         else if (mode === "reset") { r = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname }); if (!r.error) { say("Link enviado. Confira o seu e-mail.", true); b.disabled = false; return; } }
         else if (mode === "newpw") { r = await sb.auth.updateUser({ password }); if (!r.error) { say("Senha alterada.", true); setTimeout(() => location.replace(location.pathname), 900); return; } }
         if (r && r.error) throw r.error;
@@ -723,10 +849,11 @@
   let splashDone = false;
   function hideSplash() { if (splashDone) return; splashDone = true; const sp = document.getElementById("jx-splash"); if (!sp) return; sp.classList.add("out"); setTimeout(() => { if (sp.classList.contains("out")) sp.style.display = "none"; }, 320); }
   /* a abertura (logo + linha carregando) volta sempre que algo for demorar: trocar de concurso, apagar dados, sair */
-  window.jxSplash = function (show, msg) { const sp = document.getElementById("jx-splash"); if (!sp) return; const m = sp.querySelector("small"); if (m && msg) m.textContent = msg; if (show) { sp.style.transition = "none"; sp.style.display = ""; sp.classList.remove("out"); void sp.offsetWidth; sp.style.transition = ""; splashDone = false; } else hideSplash(); };
-  function jxOut() { window.jxSplash(true, "Saindo da sua conta…");
+  window.jxSplash = function (show, msg) { const sp = document.getElementById("jx-splash"); if (!sp) return; const m = sp.querySelector("small"); if (m && msg) m.textContent = msg; if (show) { /* aparece aos poucos (antes surgia de uma vez e a tela piscava) */ const was = sp.style.display === "none" || sp.classList.contains("out"); sp.style.display = ""; if (was) { sp.classList.add("out"); void sp.offsetWidth; } sp.classList.remove("out"); splashDone = false; } else hideSplash(); };
+  function jxOut() { try { localStorage.removeItem("jx-modo"); } catch (e) { } window.jxSplash(true, "Saindo da sua conta…");
     const go = () => { try { Object.keys(localStorage).filter(k => /^sb-.*-auth-token$/.test(k)).forEach(k => localStorage.removeItem(k)); sessionStorage.setItem("jx-msg", "Você saiu da sua conta. Entre com o e-mail que quiser."); } catch (e) { } location.replace(location.pathname + "?entrar"); };
-    let done = false; const fin = () => { if (!done) { done = true; go(); } }; setTimeout(fin, 2500);
+    let done = false; const t0 = Date.now(), fin = () => { if (!done) { done = true; setTimeout(go, Math.max(0, 480 - (Date.now() - t0))); } }; setTimeout(fin, 2500);
+    try { document.documentElement.classList.add("jx-saindo"); } catch (e) { }
     Promise.resolve(sb.auth.signOut({ scope: "local" })).catch(() => { }).then(fin); }
   window.jxOut = function () { jxOut(); };
   /* a tela só aparece quando o painel termina de desenhar (evento jornada-shown); jornada-ready fica de reserva */
