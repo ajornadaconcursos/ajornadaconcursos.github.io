@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="A Jornada">
 <script src="/config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="/claude-shim.js?v=202612011130"></script>
+<script src="/claude-shim.js?v=202612091620"></script>
 <meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 .jw-s.jw-fade{animation:jwFade 1s ease}@keyframes jwFade{from{opacity:.35}}@media (prefers-reduced-motion:reduce){.jw-s.jw-fade{animation:none}}
 
@@ -16170,6 +16170,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 .pd-leg i{width:8px;height:8px;border-radius:50%;background:var(--lime)}
 .pd-leg i.p{background:transparent;box-shadow:inset 0 0 0 2px var(--hot,#ff5f8f)}
 .pd-go{grid-column:span 7}.pd-fo{grid-column:span 5;display:flex;flex-direction:column}
+.pd-fo .pd-ring{margin:auto auto 16px}.pd-fo .pd-fb{margin:0 0 auto}
 .pd-rw{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;padding:9px 6px;border-radius:10px}
 .pd-rw:hover{background:var(--raise)}
 .pd-rw+.pd-rw{border-top:1px solid var(--line)}
@@ -16192,12 +16193,13 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 .pd-ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
 .pd-ring b{font:700 32px/1 var(--f-display);color:var(--fg);font-variant-numeric:tabular-nums}
 .pd-ring small{display:block;margin-top:5px;font-size:12px;color:var(--mute)}
-.pd-fb{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:auto}
+.pd-fb{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
 .pd-fb button{all:unset;cursor:pointer;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:700;background:var(--raise);color:var(--fg);border:1px solid var(--line)}
 .pd-fb button.on{background:var(--ok,#3ecf8e);border-color:transparent;color:#0b2418}
 .pd-fb button:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
 .pd-hb{grid-column:span 12;overflow-x:auto}
-.pd-ht{width:100%;border-collapse:collapse;min-width:420px}
+.pd-ht{width:100%;border-collapse:collapse;min-width:420px;table-layout:fixed}
+.pd-ht th:first-child{width:34%}
 .pd-ht th{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--mute);text-transform:uppercase;padding:0 0 10px;text-align:center}
 .pd-ht th:first-child,.pd-ht td:first-child{text-align:left;font-size:14px;color:var(--fg);font-weight:500;letter-spacing:0;text-transform:none}
 .pd-ht td{text-align:center;padding:7px 0}
@@ -16241,10 +16243,6 @@ window.pdHTML=function(){try{
  const M=porDia(),td=today(),C=cal(M),g=metas(),F=foco(),Hb=habitos(M),[fx,fa]=frase();let dias="";try{dias=provaTBD()?"Prova a definir":provaDias()+" dias até a prova"}catch(e){}
  const sem=(()=>{let t=0;const mon=addDays(td,-wdOf(td));for(let i=0;i<7;i++)t+=((M[addDays(mon,i)]||{}).m||0);return t})(),hoje=(M[td]||{}).m||0,streak=(()=>{let n=0,d=td;if(!((M[d]||{}).m>=1))d=addDays(d,-1);for(let i=0;i<400&&(M[d]||{}).m>=1;i++){n++;d=addDays(d,-1)}return n})();
  return`<section class="pdia" aria-label="Painel do dia">
- <div class="pd-c pd-clk"><b id="pdClock">${clk()}</b><p>${dataLonga()}</p><div class="pd-chips"><span class="pd-chip"><i></i>Esta semana: ${fmtM(sem)} de estudo</span></div></div>
- <div class="pd-c pd-hi"><div class="pd-h"><h3>Hoje</h3><button class="pd-lk" data-a="tab" data-t="rotina">Meu plano →</button></div><h2>${hoje?`Você já estudou ${fmtM(hoje)} hoje`:"Bora começar o dia de estudo?"}</h2><p>${g?`Meta ${pad(g.r.n)}: ${g.dn} de ${g.tot} atividades cumpridas.`:"Comece a Meta 01 para montar as suas atividades."}</p>
-  <div class="pd-chips"><span class="pd-chip"><i></i>${esc(dias)}</span><span class="pd-chip"><i></i>${streak} dia${streak===1?"":"s"} seguido${streak===1?"":"s"} estudando</span></div></div>
- <div class="pd-c pd-q"><blockquote>${esc(fx)}</blockquote><cite>${esc(fa)}</cite></div>
  <div class="pd-c pd-go"><div class="pd-h"><h3>Metas de hoje</h3><button class="pd-lk" data-a="pdTar">Ver todas →</button></div>${g?g.rows||'<p class="muted" style="margin:0">Tudo cumprido nesta meta. Muito bem!</p>':'<p class="muted" style="margin:0">Nenhuma meta aberta ainda.</p>'}
   ${g?`<div class="pd-pg"><span>Progresso da meta</span><b>${Math.round(g.dn/Math.max(1,g.tot)*100)}%</b></div><div class="pd-bar"><i style="width:${g.dn/Math.max(1,g.tot)*100}%"></i></div>`:""}</div>
  <div class="pd-c pd-fo"><div class="pd-h"><h3>Sessão de foco</h3><button class="pd-lk" data-a="pfOpen">Tela cheia →</button></div>
