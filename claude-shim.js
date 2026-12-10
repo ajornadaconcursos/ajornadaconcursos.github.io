@@ -385,7 +385,47 @@
 @media (prefers-reduced-motion:reduce){#jx-gate.jx-v2 .jxv-wrap{animation:none}}
 
 `;
-  function addCSS() { if ($("#jx-css")) return; const s = document.createElement("style"); s.id = "jx-css"; s.textContent = CSS + CSS2; document.head.appendChild(s); }
+
+  /* Entrada com a identidade do painel (dez/2026): mesmas fontes (Barlow, Oswald), cores, cartões, campos e botões da plataforma */
+  const CSS3 = `
+#jx-gate.jx-v2{font-family:Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#f1f0ff;animation:jxvGateIn .35s ease both}
+@keyframes jxvGateIn{from{opacity:0}}
+#jx-gate.jx-v2 .jxv-bg{background:radial-gradient(60vmax 46vmax at 0% 0%,rgba(123,60,255,.16),transparent 70%),radial-gradient(52vmax 40vmax at 100% 100%,rgba(214,56,143,.10),transparent 70%)}
+#jx-gate.jx-v2 .jxv-wrap{animation:jxvRise2 .5s cubic-bezier(.16,1,.3,1) both}
+@keyframes jxvRise2{from{transform:translateY(14px)}}
+#jx-gate.jx-v2 .jxv-top .jx-name{font:700 22px Unbounded,Figtree,sans-serif;letter-spacing:.06em;color:#f1ecff}
+#jx-gate.jx-v2 .jxv-card{background:rgba(22,15,54,.94);border:1px solid rgba(160,107,255,.24);border-radius:18px;box-shadow:0 30px 70px -30px rgba(0,0,0,.85)}
+#jx-gate.jx-v2 .jxv-form h1{font-family:Oswald,"Barlow Semi Condensed",Barlow,sans-serif!important;font-weight:600!important;font-size:32px;line-height:1.15;letter-spacing:0;background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;-webkit-text-fill-color:#f1f0ff!important;color:#f1f0ff!important}
+#jx-gate.jx-v2 .jxv-sub{color:#b3aad6;font-size:15px}
+#jx-gate.jx-v2 label{font-family:Barlow,sans-serif;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#a99fd0}
+#jx-gate.jx-v2 .jx-in input{font-family:Barlow,sans-serif;font-size:16px;background:#110b2c!important;border:1px solid #2b2160!important;border-radius:10px!important;color:#f1f0ff!important}
+#jx-gate.jx-v2 .jx-in input:focus{border-color:rgba(160,107,255,.75)!important;box-shadow:0 0 0 3px rgba(123,60,255,.22)!important;outline:none}
+#jx-gate.jx-v2 .jx-eye{color:#a99fd0}
+#jx-gate.jx-v2 .jxv-go{font-family:"Barlow Semi Condensed",Barlow,sans-serif!important;font-size:18px!important;font-weight:700!important;letter-spacing:.01em;background:linear-gradient(90deg,#7b3cff,#e0398f)!important;border-radius:14px!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 10px 26px -12px rgba(224,57,143,.65)!important}
+#jx-gate.jx-v2 .jxv-badge{font-family:Barlow,sans-serif;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:5px 10px;background:rgba(61,220,132,.14);color:#3fd47a;border:1px solid rgba(63,212,122,.6)}
+#jx-gate.jx-v2 .jxv-badge.alu{background:rgba(123,60,255,.16);color:#cdb8ff;border-color:rgba(160,107,255,.34)}
+#jx-gate.jx-v2 .jxv-alts{color:#a99fd0}
+#jx-gate.jx-v2 .jxv-link{color:#b3aad6}
+#jx-gate.jx-v2 .jxv-link.b{color:#b48cff}
+#jx-gate.jx-v2 .jxv-lock svg{color:#3fd47a}
+#jx-gate.jx-v2 .jxv-ghost h2{font-family:Oswald,"Barlow Semi Condensed",sans-serif;font-weight:600}
+#jx-gate.jx-v2 .jxv-ovbg{background:linear-gradient(160deg,#1d1450 0%,#140d38 58%,#24103f 100%);box-shadow:inset 0 0 0 1px rgba(160,107,255,.28),0 0 50px -16px rgba(123,60,255,.55)}
+#jx-gate.jx-v2 .jxv-ovbg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(17,11,44,.15),rgba(17,11,44,.7));pointer-events:none}
+#jx-gate.jx-v2 .jxv-film{opacity:.42}
+#jx-gate.jx-v2 .jxv-ovc{z-index:1}
+#jx-gate.jx-v2 .jxv-ovc h2{font-family:Oswald,"Barlow Semi Condensed",Barlow,sans-serif;font-weight:600;font-size:32px;color:#f1f0ff}
+#jx-gate.jx-v2 .jxv-ovc p{color:#cfc8ea}
+#jx-gate.jx-v2 .jxv-k{font-family:Barlow,sans-serif;font-weight:700;letter-spacing:.14em;color:#b48cff}
+#jx-gate.jx-v2 .jxv-ghostbtn{font-family:Barlow,sans-serif;font-size:14px;font-weight:700;letter-spacing:0;min-height:44px;padding:0 26px;border:1px solid #2b2160;background:#1d1450;color:#f1f0ff}
+#jx-gate.jx-v2 .jxv-ghostbtn:hover{background:#271b6b;border-color:#7b3cff;color:#fff}
+#jx-gate.jx-v2 .jxv-ghostbtn:focus-visible{outline:2px solid #b48cff}
+#jx-gate.jx-v2 .jxv-tabs{background:#110b2c;border-color:#2b2160}
+#jx-gate.jx-v2 .jxv-tabs button{font-family:Barlow,sans-serif;color:#b3aad6}
+#jx-gate.jx-v2 .jxv-pill{background:linear-gradient(90deg,#7b3cff,#e0398f)}
+#jx-gate.jx-v2 .jxv-foot a{color:#b48cff}
+@media (prefers-reduced-motion:reduce){#jx-gate.jx-v2,#jx-gate.jx-v2 .jxv-wrap{animation:none}}
+`;
+  function addCSS() { if ($("#jx-css")) return; const s = document.createElement("style"); s.id = "jx-css"; s.textContent = CSS + CSS2 + CSS3; document.head.appendChild(s); }
 
   const LOGO = "<svg class=\"jx-logo\" viewBox=\"0 0 48 48\" aria-hidden=\"true\"><defs><linearGradient id=\"g2L1jx\" gradientUnits=\"userSpaceOnUse\" x1=\"10\" y1=\"8\" x2=\"34\" y2=\"40\"><stop offset=\"0\" stop-color=\"#a06bff\"/><stop offset=\".5\" stop-color=\"#c44fd2\"/><stop offset=\"1\" stop-color=\"#ff5f8f\"/></linearGradient><linearGradient id=\"t2L1jx\" gradientUnits=\"userSpaceOnUse\" x1=\"4\" y1=\"2\" x2=\"44\" y2=\"46\"><stop offset=\"0\" stop-color=\"#7b3cff\"/><stop offset=\".55\" stop-color=\"#b53cc6\"/><stop offset=\"1\" stop-color=\"#ff5a8a\"/></linearGradient><linearGradient id=\"d2L1jx\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#2a2672\"/><stop offset=\"1\" stop-color=\"#0f0c29\"/></linearGradient><linearGradient id=\"au2L1jx\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffd98a\"/><stop offset=\"1\" stop-color=\"#f0a531\"/></linearGradient><linearGradient id=\"aus2L1jx\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#e59a2a\"/><stop offset=\"1\" stop-color=\"#b86e12\"/></linearGradient><radialGradient id=\"glow2L1jx\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\"0\" stop-color=\"#c44fd2\" stop-opacity=\".55\"/><stop offset=\"1\" stop-color=\"#c44fd2\" stop-opacity=\"0\"/></radialGradient><clipPath id=\"c2L1jx\"><rect width=\"48\" height=\"48\" rx=\"13\"/></clipPath></defs><g clip-path=\"url(#c2L1jx)\"><rect width=\"48\" height=\"48\" fill=\"url(#d2L1jx)\"/><g fill=\"#fff\"><circle cx=\"7.5\" cy=\"8\" r=\".6\" opacity=\".8\"/><circle cx=\"20\" cy=\"5.5\" r=\".45\" opacity=\".6\"/><circle cx=\"42\" cy=\"22\" r=\".5\" opacity=\".6\"/><circle cx=\"6\" cy=\"22\" r=\".4\" opacity=\".5\"/><circle cx=\"40\" cy=\"31\" r=\".4\" opacity=\".5\"/></g><ellipse cx=\"24\" cy=\"26\" rx=\"18\" ry=\"17\" fill=\"url(#glow2L1jx)\"/><g class=\"ct\" transform=\"translate(2.2 -1.62)\"><g transform=\"translate(2.6 6) scale(.9)\"><path d=\"M20.5 12H28V34a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2v-3.5\" transform=\"translate(2.75 3.50)\" fill=\"none\" stroke=\"#2b0f63\" stroke-width=\"7.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M20.5 12H28V34a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2v-3.5\" transform=\"translate(2.20 2.80)\" fill=\"none\" stroke=\"#2b0f63\" stroke-width=\"7.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M20.5 12H28V34a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2v-3.5\" transform=\"translate(1.65 2.10)\" fill=\"none\" stroke=\"#2b0f63\" stroke-width=\"7.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M20.5 12H28V34a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2v-3.5\" transform=\"translate(1.10 1.40)\" fill=\"none\" stroke=\"#2b0f63\" stroke-width=\"7.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M20.5 12H28V34a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2v-3.5\" transform=\"translate(0.55 0.70)\" fill=\"none\" stroke=\"#2b0f63\" stroke-width=\"7.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M20.5 12H28V34a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2v-3.5\" fill=\"none\" stroke=\"url(#g2L1jx)\" stroke-width=\"7.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M20.5 12H28V34a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2v-3.5\" transform=\"translate(-2.07 -2.07)\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".45\" stroke-width=\".8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M28 15V34a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2v-3.5\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".95\" stroke-width=\"1.15\" stroke-linecap=\"round\" stroke-dasharray=\"2.2 2.3\"/><circle cx=\"12\" cy=\"32.5\" r=\"2.3\" fill=\"#ff5f8f\" stroke=\"#fff\" stroke-width=\"1\"/><circle cx=\"12\" cy=\"32.5\" r=\".8\" fill=\"#fff\"/></g><g transform=\"translate(25.3 13.9) scale(.62) translate(-25.3 -13.9)\"><line x1=\"25.3\" y1=\"13.9\" x2=\"25.3\" y2=\"2.8\" stroke=\"#f5b545\" stroke-width=\".75\" stroke-linecap=\"round\"/><circle cx=\"25.3\" cy=\"2.7\" r=\".75\" fill=\"url(#au2L1jx)\"/><g transform=\"translate(25.55 3.4) scale(.78) translate(-25.55 -3.4)\"><path d=\"M25.55 3.6c1.9-.9 3.6.6 5.5-.3s2.6-.8 2.6-.8v5.6s-.8 0-2.6.8-3.6-.7-5.5.3z\" fill=\"url(#aus2L1jx)\" transform=\"translate(.35 .55)\"/><path d=\"M25.55 3.6c1.9-.9 3.6.6 5.5-.3s2.6-.8 2.6-.8v5.6s-.8 0-2.6.8-3.6-.7-5.5.3z\" fill=\"url(#au2L1jx)\"/><path d=\"M25.55 3.6c1.9-.9 3.6.6 5.5-.3v2.8c-1.9.8-3.6-.7-5.5.3z\" fill=\"#fff\" opacity=\".22\"/></g></g><g transform=\"translate(21.35 8.799999999999999) scale(.26)\" opacity=\"0.6\"><rect x=\"3.2\" y=\"5.6\" width=\"4.6\" height=\"7.6\" rx=\"1.8\" fill=\"#2b0f63\"/><path d=\"M4.4 7.2h2.2\" stroke=\"#2b0f63\" stroke-width=\".8\" stroke-linecap=\"round\"/><g stroke=\"#2b0f63\" stroke-linecap=\"round\" fill=\"none\"><path d=\"M8.3 12.4 6.6 18.6\" stroke-width=\"2.6\"/><path d=\"M10.6 12.4 12.6 18.6\" stroke-width=\"2.6\"/><path d=\"M10.3 7.2 15.4 5.9\" stroke-width=\"2.1\"/><path d=\"M10.3 9.4 15.4 8.9\" stroke-width=\"2.1\"/></g><rect x=\"6.3\" y=\"5.2\" width=\"5.4\" height=\"8\" rx=\"2.5\" fill=\"#2b0f63\"/><path d=\"M6.6 9.6h4.8\" stroke=\"#2b0f63\" stroke-width=\"1.1\"/><rect x=\"4.9\" y=\"17.9\" width=\"3.3\" height=\"2.1\" rx=\".9\" fill=\"#2b0f63\"/><rect x=\"11.4\" y=\"17.9\" width=\"3.3\" height=\"2.1\" rx=\".9\" fill=\"#2b0f63\"/><circle cx=\"15.7\" cy=\"5.8\" r=\"1.05\" fill=\"#2b0f63\"/><circle cx=\"15.7\" cy=\"8.85\" r=\"1.05\" fill=\"#2b0f63\"/><circle cx=\"9.3\" cy=\"2.9\" r=\"2.5\" fill=\"#2b0f63\"/><path d=\"M6.7 2.6a2.6 2.6 0 0 1 5.2 0z\" fill=\"#2b0f63\"/><path d=\"M10.9 2.4h2.6a.6.6 0 0 1 0 1.1h-2.6z\" fill=\"#2b0f63\"/><circle cx=\"10.6\" cy=\"3.3\" r=\".35\" fill=\"#2b0f63\"/></g><g transform=\"translate(21 8.35) scale(.26)\" opacity=\"1\"><rect x=\"3.2\" y=\"5.6\" width=\"4.6\" height=\"7.6\" rx=\"1.8\" fill=\"#ff5f8f\"/><path d=\"M4.4 7.2h2.2\" stroke=\"#ffd0dd\" stroke-width=\".8\" stroke-linecap=\"round\"/><g stroke=\"#fff\" stroke-linecap=\"round\" fill=\"none\"><path d=\"M8.3 12.4 6.6 18.6\" stroke-width=\"2.6\"/><path d=\"M10.6 12.4 12.6 18.6\" stroke-width=\"2.6\"/><path d=\"M10.3 7.2 15.4 5.9\" stroke-width=\"2.1\"/><path d=\"M10.3 9.4 15.4 8.9\" stroke-width=\"2.1\"/></g><rect x=\"6.3\" y=\"5.2\" width=\"5.4\" height=\"8\" rx=\"2.5\" fill=\"#fff\"/><path d=\"M6.6 9.6h4.8\" stroke=\"#c44fd2\" stroke-width=\"1.1\"/><rect x=\"4.9\" y=\"17.9\" width=\"3.3\" height=\"2.1\" rx=\".9\" fill=\"#f5b545\"/><rect x=\"11.4\" y=\"17.9\" width=\"3.3\" height=\"2.1\" rx=\".9\" fill=\"#f5b545\"/><circle cx=\"15.7\" cy=\"5.8\" r=\"1.05\" fill=\"#ffe1c9\"/><circle cx=\"15.7\" cy=\"8.85\" r=\"1.05\" fill=\"#ffe1c9\"/><circle cx=\"9.3\" cy=\"2.9\" r=\"2.5\" fill=\"#ffe1c9\"/><path d=\"M6.7 2.6a2.6 2.6 0 0 1 5.2 0z\" fill=\"#7b3cff\"/><path d=\"M10.9 2.4h2.6a.6.6 0 0 1 0 1.1h-2.6z\" fill=\"#7b3cff\"/><circle cx=\"10.6\" cy=\"3.3\" r=\".35\" fill=\"#2b0f63\"/></g></g></g></svg>";
   const EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
@@ -814,9 +854,9 @@
       if (!s) { if (started) location.reload(); else if (!$("#jx-gate")) { let m = ""; try { m = sessionStorage.getItem("jx-msg") || ""; sessionStorage.removeItem("jx-msg"); } catch (e) { }
         /* quem não está conectado vê primeiro a página inicial (planos e preços); "Entrar" e "Criar conta" voltam com ?entrar / ?cadastro */
         const q = location.search; let seen = ""; try { seen = localStorage.getItem("jx-owner") || ""; } catch (e) { }
-        if (/[?&]gestor\b/.test(q)) { gate("adm", m); requestAnimationFrame(() => requestAnimationFrame(hideSplash)); return; }
+        if (/[?&]gestor\b/.test(q)) { gate("adm", m); setTimeout(hideSplash, 420); return; }
         if (!m && !/[?&](entrar|cadastro)\b/.test(q) && ev !== "PASSWORD_RECOVERY" && !/type=recovery|access_token|error_description/.test(location.hash)) { location.replace("planos.html"); return; }
-        gate(/[?&]cadastro\b/.test(q) && !m ? "up" : "in", m); requestAnimationFrame(() => requestAnimationFrame(hideSplash)); const mm = $("#jx-gate .jx-msg"); if (m && mm) mm.className = "jx-msg ok"; } return; }
+        gate(/[?&]cadastro\b/.test(q) && !m ? "up" : "in", m); setTimeout(hideSplash, 420); const mm = $("#jx-gate .jx-msg"); if (m && mm) mm.className = "jx-msg ok"; } return; }
       if (window.__jxAdmChk) { const okAdm = await window.__jxAdmChk; window.__jxAdmChk = null; if (!okAdm) return; }
       TOKEN = s.access_token; swPost();
       if (started) return; started = true;
@@ -833,7 +873,10 @@
       if (await resetCheck(s.user, true)) return;
       setInterval(() => { resetCheck(null, false); }, 45000);
       document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") resetCheck(null, false); });
-      const g = $("#jx-gate"); if (g) { try { window.jxSplash(true, "Entrando na sua Jornada…"); } catch (e) { } g.style.pointerEvents = "none"; requestAnimationFrame(() => g.remove()); }
+      const g = $("#jx-gate"); if (g) {
+        /* a abertura aparece já inteira por baixo da tela de entrada e só então a entrada sai (antes ela surgia aos poucos e a tela ficava vazia por um instante) */
+        try { const sp = document.getElementById("jx-splash"); if (sp) { const sm = sp.querySelector("small"); if (sm) sm.textContent = "Entrando na sua Jornada…"; sp.style.transition = "none"; sp.style.display = ""; sp.classList.remove("out"); void sp.offsetWidth; sp.style.transition = ""; splashDone = false; } else window.jxSplash(true, "Entrando na sua Jornada…"); } catch (e) { }
+        g.style.pointerEvents = "none"; requestAnimationFrame(() => requestAnimationFrame(() => g.remove())); }
       const ok = await trialCheck(s.user);
       if (!ok) return;
       await swStart(); fab(); readyRes();

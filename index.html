@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="A Jornada">
 <script src="/config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="/claude-shim.js?v=202612091620"></script>
+<script src="/claude-shim.js?v=202612101930"></script>
 <meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 .jw-s.jw-fade{animation:jwFade 1s ease}@keyframes jwFade{from{opacity:.35}}@media (prefers-reduced-motion:reduce){.jw-s.jw-fade{animation:none}}
 
@@ -3956,11 +3956,10 @@ function jxAn(el,fr,o){try{return el.animate(fr,Object.assign({easing:EZ,fill:"b
 /* troca de tela: a nova desliza na direção do toque; começa só depois de a tela estar desenhada (sem travar) */
 function vwSlide(dir){const vw=$("view");if(RMO())return;const kids=[...vw.children].filter(k=>!k.classList.contains("gnav"));if(!kids.length)return;vw.classList.add("vw-pre");const tok=vwSlide.t=(vwSlide.t||0)+1;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{if(tok!==vwSlide.t)return;const dx=dir==="l"?-72:72;kids.forEach((k,i)=>{if(k.isConnected)jxAn(k,[{opacity:0,transform:`translateX(${dx}px)`},{opacity:1,transform:"translateX(0)"}],{duration:460,delay:Math.min(i,5)*45})});vw.classList.remove("vw-pre")}))}
-/* entrada na plataforma: a abertura some e a tela surge (menu da esquerda, barra do topo e os blocos, um a um) */
+/* entrada na plataforma: o painel fica pronto por baixo da abertura e a abertura some por cima dele (antes os blocos sumiam e voltavam um a um, e a tela piscava) */
 function bootDone(){const h=document.documentElement;if(!h.hasAttribute("data-boot")||bootDone.on)return;bootDone.on=1;
-  requestAnimationFrame(()=>{h.setAttribute("data-in","1");h.removeAttribute("data-boot");try{localStorage.removeItem("jornada-boot-hide")}catch(e){}try{window.dispatchEvent(new Event("jornada-shown"))}catch(e){}
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!RMO()){const sd=document.querySelector(".side"),tp=document.querySelector(".top");if(sd)jxAn(sd,[{opacity:0,transform:"translateX(-44px)"},{opacity:1,transform:"none"}],{duration:620,delay:60});if(tp)jxAn(tp,[{opacity:0,transform:"translateY(-20px)"},{opacity:1,transform:"none"}],{duration:560,delay:120});
-      [...$("view").children].forEach((k,i)=>jxAn(k,[{opacity:0,transform:"translateY(22px)"},{opacity:1,transform:"none"}],{duration:620,delay:180+Math.min(i,7)*70,easing:"cubic-bezier(.16,1,.3,1)"}))}h.removeAttribute("data-in")}))})}
+  requestAnimationFrame(()=>{h.removeAttribute("data-in");h.removeAttribute("data-boot");try{localStorage.removeItem("jornada-boot-hide")}catch(e){}
+    requestAnimationFrame(()=>{try{window.dispatchEvent(new Event("jornada-shown"))}catch(e){}})})}
 /* algo vai demorar (trocar ou apagar concurso): a tela sai suave e a abertura com o logo e a linha de carregamento volta */
 function jxBusy(msg,go){const h=document.documentElement;try{if(window.jxSplash)window.jxSplash(true,msg);else h.setAttribute("data-boot","1")}catch(e){}if(go)setTimeout(go,60)}
 function obCheck(){if(obPending()&&!UI.np&&!$("layer3").innerHTML.trim())obModal()}
