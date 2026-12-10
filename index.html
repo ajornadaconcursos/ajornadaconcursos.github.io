@@ -3895,6 +3895,8 @@ async function pull(first){
     }
     IDXC=Object.assign({},I);const fst=!PULLED;PULLED=true;if(got&&UND&&!UND.cur)snapAll();
     if(got){saveLocal();simCache.key="";try{gjLinkKey="";alignKey=""}catch(e){}render();if(UI.openT)try{renderDrawer()}catch(e){}if(!first&&!fst)toast("Dados atualizados com o outro aparelho")}
+    /* os dados da conta já chegaram: o painel pode abrir; o envio do que ficou pendente continua por trás (antes a abertura esperava cada envio, um a um) */
+    if(pull.onMerged){const f=pull.onMerged;pull.onMerged=null;try{f()}catch(e){}}
     /* partes que antes ficaram fora da nuvem por tamanho: envia de novo, agora em pedaços */
     Object.keys(D).forEach(k=>{if(!SKIPK.has(k)&&D[k]&&typeof D[k]==="object"&&!(IDXC[k]>=(D[k]._u||0))&&JSON.stringify(D[k]).length>240000)dirty.add(k)});
     if(dirty.size)await flush();
@@ -3924,9 +3926,9 @@ async function pullImport(){if(!DB)return;try{const sn=await DB.doc(BASE+"imp").
     if(!db||!user)return;
     const id=await user.id();if(!id)return;
     DB=db;UID=id;BASE=IS_TJ?"data/users/"+id+"/":"data/users/"+id+"/plans/"+ACTIVE+"/";
-    for(let i=0;i<3;i++){if(await syncPlans())break;await new Promise(r=>setTimeout(r,1200*(i+1)))}
-    await syncRot();
-    await pull(true);
+    /* lista de concursos e rotina chegam juntas, em paralelo */
+    await Promise.all([(async()=>{for(let i=0;i<3;i++){if(await syncPlans())break;await new Promise(r=>setTimeout(r,1200*(i+1)))}})(),syncRot()]);
+    await new Promise(res=>{pull.onMerged=res;pull(true).then(res,res)});pull.onMerged=null;
     for(let i=0;i<3&&!PULLED;i++){await new Promise(r=>setTimeout(r,1500*(i+1)));await pull(true)}
     window.claude.use("assets").then(a=>{ASSETS=a;uploadPending().then(()=>setTimeout(ppMigrate,4000))}).catch(()=>{});
     window.claude.use("sample").then(x=>{if(AI_OFF)return;SAMPLE=IS_TJ||!x?x:(()=>{/* o namespace do sample é congelado: um Proxy que troca "json" quebra (TypeError). Usa um embrulho simples. */
