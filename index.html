@@ -292,7 +292,8 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .rt-pv{position:absolute;left:3px;right:3px;border-radius:8px;border:2px dashed var(--c);background:color-mix(in srgb,var(--c) 28%,transparent);z-index:3;pointer-events:none;padding:2px 6px;font:700 11px var(--f-display);color:var(--fg);overflow:hidden;white-space:nowrap}
 body.rt-drag,body.rt-drag *{cursor:grabbing!important}
 .rt-more>.card-b>.card{box-shadow:none}
-.ds-sub{display:flex;gap:6px;flex-wrap:wrap}.ds-sub button{border:1px solid var(--line);background:var(--raise);color:var(--fg2);padding:7px 14px;border-radius:99px;font-weight:600;font-size:13.5px;display:inline-flex;gap:6px;align-items:center}.ds-sub button[aria-pressed="true"]{background:var(--lime);border-color:var(--lime);color:var(--lime-ink)}.ds-sub svg.i{width:15px;height:15px}
+.ds-sub{display:flex;gap:6px;flex-wrap:wrap}
+.ds-bk{display:grid;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-m);background:var(--raise)}.ds-sub button{border:1px solid var(--line);background:var(--raise);color:var(--fg2);padding:7px 14px;border-radius:99px;font-weight:600;font-size:13.5px;display:inline-flex;gap:6px;align-items:center}.ds-sub button[aria-pressed="true"]{background:var(--lime);border-color:var(--lime);color:var(--lime-ink)}.ds-sub svg.i{width:15px;height:15px}
 .ds-l{display:grid;gap:10px}.ds-l>details>summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:center}.ds-l>details>summary::-webkit-details-marker{display:none}.ds-l>details>summary h2{flex:1 1 auto;min-width:0}.ds-l>details>summary .n{font:700 13px var(--f-display);color:var(--lime-txt);flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center}
 .ds-tx{display:grid;gap:10px;font-size:14.5px;line-height:1.6;max-width:78ch}.ds-tx p,.ds-tx ul,.ds-tx ol{margin:0}.ds-tx ul,.ds-tx ol{padding-left:20px;display:grid;gap:4px}.ds-tx b{color:var(--fg)}
 .ds-sk{border:1px dashed var(--line2);border-radius:var(--r-m);padding:12px 14px;display:grid;gap:6px;background:var(--sunk);font-size:13.5px}.ds-sk span{display:block}.ds-sk i{color:var(--lime-txt);font-style:normal;font-weight:700}
@@ -6870,10 +6871,93 @@ const dsLim=k=>DISC().lim[k]||30;
 const DS_W={disc:{c:.6,e:.2,f:.2},red:{c:.4,e:.3,f:.3}};
 const dsNota=(r,k)=>{const w=DS_W[k]||DS_W.disc;return Math.round(((+r.nota_conteudo||0)*w.c+(+r.nota_estrutura||0)*w.e+(+r.nota_formal||0)*w.f)*10)/10};
 const dsN1=v=>(Math.round((+v||0)*10)/10).toLocaleString("pt-BR");
+/* Padrão de correção de cada banca. Resumo dos editais e espelhos recentes: os números exatos mudam de edital para edital, por isso a nota é uma estimativa. */
+const DS_BK={
+ cebraspe:{n:"Cebraspe",d:"Nota de conteúdo (NC, de 0 a 10) menos os erros de português proporcionais ao tamanho do texto: NPD = NC − 2 × NE ÷ TL. Cada linha abaixo do mínimo tira 0,1 da NC.",
+  p:"Corrija como o Cebraspe. A nota de conteúdo (NC) vem do espelho: cada aspecto recebe um conceito conforme foi abordado com correção técnica e aplicação ao caso; a apresentação e a estrutura contam dentro da NC. Conta como erro (NE) cada desvio de grafia, acentuação, morfossintaxe (concordância, regência, crase, pontuação que altera o sentido) e propriedade vocabular. Liste TODOS os erros, um por item, porque o número de erros desconta direto na nota. A banca valoriza resposta direta, sem introdução longa, e não dá ponto por enrolação."},
+ fgv:{n:"FGV",d:"Duas partes: conteúdo e estrutura (abordagem do tema e progressão textual) valem 6 de 10; a língua (seleção vocabular e norma culta) vale 4 e perde 0,15 por erro.",
+  p:"Corrija como a FGV. A banca separa a estrutura textual global (abordagem do tema, com os aspectos técnicos do espelho, e progressão textual: coesão, coerência e evolução entre os parágrafos) da correção gramatical (seleção vocabular: palavra imprópria, parônimo, marca de oralidade, termo genérico no lugar do técnico; e norma culta: construção da frase, concordância, regência, pontuação). Liste TODOS os erros de língua, porque cada um gera desconto."},
+ fcc:{n:"FCC",d:"Quase só conteúdo: o espelho funciona como lista de itens que a resposta precisa trazer. Introdução e conclusão não pontuam; o português só pesa se atrapalhar a compreensão. Cada linha abaixo do mínimo tira 0,1.",
+  p:"Corrija como a FCC. A nota é quase toda de conteúdo: o espelho é uma lista de verificação, e cada item vale pontos só se aparecer de forma explícita e correta, com o fundamento legal. Introdução e conclusão não somam pontos; resposta curta perde nota. Os desvios de português só descontam se prejudicarem a clareza: liste-os mesmo assim, para o aluno aprender, e diga no resumo se algum prejudicou a compreensão."},
+ vunesp:{n:"Vunesp",d:"Conteúdo, estrutura e norma-padrão, com mais peso no conteúdo (60%, 20% e 20%).",
+  p:"Corrija como a Vunesp: conteúdo técnico ligado ao enunciado, texto organizado em parágrafos e norma-padrão."},
+ outra:{n:"Padrão geral",d:"Conteúdo, estrutura e norma-padrão, com mais peso no conteúdo (60%, 20% e 20%).",p:""}
+};
+const dsBkAuto=()=>{const b=(IS_TJ?"vunesp":String(PLAN.banca||"")).toLowerCase();return/cebraspe|cespe/.test(b)?"cebraspe":/fgv|vargas/.test(b)?"fgv":/fcc|chagas/.test(b)?"fcc":/vunesp/.test(b)?"vunesp":"outra"};
+const dsBk=()=>DS_BK[DISC().bk]?DISC().bk:dsBkAuto();
+const dsMin=k=>+((DISC().min||{})[k])||0;
+/* nota final no padrão da banca escolhida, com a conta mostrada ao aluno */
+function dsBkNota(res,k,bk,txt,min){const r=res||{},c=+r.nota_conteudo||0,e=+r.nota_estrutura||0,ne=(r.erros||[]).length,tl=Math.max(1,dsLines(txt)),falt=min>tl?min-tl:0,N=dsN1;
+  if(k==="red"||!DS_BK[bk]||bk==="vunesp"||bk==="outra")return{nota:dsNota(r,k),conta:""};
+  if(bk==="cebraspe"){const nc=Math.max(0,Math.round((c*.8+e*.2-falt*.1)*100)/100),nota=Math.max(0,Math.round((nc-2*ne/tl)*10)/10);
+    return{nota,conta:`NC ${N(nc)} − 2 × ${ne} ${ne===1?"erro":"erros"} ÷ ${tl} linhas = ${N(nota)}${falt?` (a NC já perdeu ${N(falt*.1)} por ${falt} ${falt===1?"linha":"linhas"} abaixo do mínimo)`:""}`}}
+  if(bk==="fgv"){const etg=Math.round((c*.45+e*.15)*10)/10,cg=Math.max(0,Math.round((4-.15*ne)*10)/10),nota=Math.round((etg+cg)*10)/10;
+    return{nota,conta:`Conteúdo e estrutura ${N(etg)} de 6 + língua ${N(cg)} de 4 (${ne} ${ne===1?"erro":"erros"} × 0,15) = ${N(nota)}`}}
+  const nota=Math.max(0,Math.round((c*.9+e*.1-falt*.1)*10)/10);
+  return{nota,conta:`Conteúdo ${N(c)} e organização ${N(e)} = ${N(nota)}${falt?`, já descontado ${N(falt*.1)} por ${falt} ${falt===1?"linha":"linhas"} abaixo do mínimo`:""}. Português não descontado, salvo se prejudicou a clareza.`}}
 
+/* Questões prontas por área (fiscal, tribunais, policial), com espelho escrito a partir da lei e das súmulas citadas */
+const DS_AR={fiscal:"Fiscal",trib:"Tribunais",pol:"Policial",oj:"Oficial de Justiça"};
+const DS_QX=[
+ {a:"fiscal",tema:"Lançamento por homologação e decadência",lin:30,enun:`A empresa Alfa, contribuinte do ICMS, declarou e pagou apenas parte do imposto devido em janeiro de 2020. Em março de 2026, a fiscalização encontrou a diferença e quer lançá-la de ofício. A empresa Beta, no mesmo ramo, não declarou nem pagou nada do imposto de fevereiro de 2020.
+
+Com base no Código Tributário Nacional e na jurisprudência do STJ, responda:
+a) Qual é a modalidade de lançamento do ICMS e o que a caracteriza?
+b) Como se conta o prazo decadencial em cada caso? Ainda é possível lançar em março de 2026?
+c) O que muda se a fiscalização comprovar dolo, fraude ou simulação da empresa Alfa?`,
+  ques:[{q:"a) Lançamento por homologação",pts:3,esp:"Art. 150 do CTN: o sujeito passivo apura e antecipa o pagamento sem prévio exame da autoridade, que depois homologa a atividade, de forma expressa ou tácita."},
+   {q:"b) Contagem da decadência nos dois casos",pts:4,esp:"Alfa pagou parte: aplica-se o art. 150, § 4º, com 5 anos contados do fato gerador (janeiro de 2020), prazo encerrado em janeiro de 2025. Beta não declarou nem pagou: aplica-se o art. 173, I (Súmula 555 do STJ), com 5 anos a partir do primeiro dia do exercício seguinte (1º/1/2021), prazo encerrado no fim de 2025. Em março de 2026 houve decadência nos dois casos e o lançamento não é mais possível."},
+   {q:"c) Dolo, fraude ou simulação",pts:3,esp:"A ressalva final do art. 150, § 4º, afasta a contagem pelo fato gerador quando há dolo, fraude ou simulação; vale o art. 173, I (5 anos a partir de 1º/1/2021). Mesmo assim, no caso de Alfa, o prazo terminou no fim de 2025."}]},
+ {a:"fiscal",tema:"Responsabilidade do sócio-administrador",lin:30,enun:`A sociedade Gama Ltda. deixou de recolher tributos por vários meses e, depois, fechou as portas sem comunicar a mudança aos órgãos competentes. Na execução fiscal, o oficial de justiça certificou que a empresa não funciona mais no endereço cadastrado. A Fazenda pediu o redirecionamento da execução ao sócio-administrador.
+
+Com base no Código Tributário Nacional e na jurisprudência do STJ, responda:
+a) O simples não pagamento do tributo torna o sócio responsável?
+b) Em que hipótese o redirecionamento é cabível neste caso e contra quem ele deve ser dirigido?
+c) Qual a natureza da responsabilidade prevista no art. 135 do CTN e como ela se distingue da do art. 134?`,
+  ques:[{q:"a) Mero inadimplemento",pts:3,esp:"Não. Súmula 430 do STJ: o inadimplemento da obrigação tributária pela sociedade não gera, por si só, a responsabilidade solidária do sócio-gerente. O art. 135, III, exige atos praticados com excesso de poderes ou infração de lei, contrato social ou estatutos."},
+   {q:"b) Dissolução irregular e quem responde",pts:4,esp:"Súmula 435 do STJ: presume-se dissolvida irregularmente a empresa que deixa de funcionar no domicílio fiscal sem comunicar aos órgãos competentes, o que legitima o redirecionamento ao sócio-gerente. Tema 981 do STJ: o redirecionamento é dirigido ao sócio com poderes de administração na data da dissolução irregular, ainda que não exercesse a gerência quando ocorreu o fato gerador. Tema 962: não alcança o sócio que se retirou regularmente e não deu causa à dissolução."},
+   {q:"c) Natureza da responsabilidade",pts:3,esp:"O art. 135 fala em responsabilidade pessoal, ligada a ato ilícito do administrador. Já o art. 134 trata de responsabilidade de terceiros que só se aplica quando é impossível exigir o tributo do contribuinte, em atos em que intervieram ou por omissões de que forem responsáveis."}]},
+ {a:"trib",tema:"Improbidade administrativa depois da Lei 14.230/2021",lin:30,enun:`Um servidor de um tribunal, por erro na interpretação de uma norma, dispensou licitação que era obrigatória. Não houve intenção de causar dano nem vantagem para ele, mas o tribunal teve prejuízo. O fato ocorreu em 2023.
+
+Com base na Lei 8.429/1992, com as mudanças da Lei 14.230/2021, e na jurisprudência do STF, responda:
+a) A conduta configura ato de improbidade administrativa?
+b) Qual o prazo de prescrição da ação de improbidade e como ele é contado?
+c) O que o STF decidiu sobre a aplicação da nova lei a fatos anteriores a ela?`,
+  ques:[{q:"a) Exigência de dolo",pts:4,esp:"Não. Desde a Lei 14.230/2021, todas as modalidades exigem dolo, isto é, vontade livre e consciente de alcançar o resultado ilícito (art. 1º, §§ 1º a 3º; art. 10 fala em ação ou omissão dolosa). Divergência na interpretação da lei, sem dolo, não é improbidade (art. 1º, § 8º). O prejuízo pode ser cobrado em outras esferas, como a civil e a disciplinar."},
+   {q:"b) Prescrição",pts:3,esp:"Art. 23: a ação prescreve em 8 anos, contados da ocorrência do fato ou, nas infrações permanentes, do dia em que cessou a permanência. Depois de interrompido o prazo, corre a prescrição intercorrente pela metade, 4 anos (art. 23, §§ 4º e 5º)."},
+   {q:"c) Tema 1.199 do STF",pts:3,esp:"No ARE 843.989 (Tema 1.199), o STF decidiu que a revogação da modalidade culposa vale para atos culposos ainda sem condenação transitada em julgado, mas não atinge a coisa julgada. O novo regime de prescrição não retroage: os novos marcos contam a partir da publicação da lei."}]},
+ {a:"trib",tema:"Responsabilidade civil do Estado",lin:30,enun:`Um veículo oficial de um tribunal, dirigido por servidor em serviço, avançou o sinal vermelho e bateu no carro de um particular, que teve prejuízo material.
+
+Com base na Constituição Federal e na jurisprudência do STF, responda:
+a) Qual a responsabilidade do Estado neste caso e qual teoria a fundamenta?
+b) O Estado pode cobrar do servidor o que pagar ao particular? Em que condição?
+c) O particular pode processar diretamente o servidor?`,
+  ques:[{q:"a) Responsabilidade objetiva",pts:4,esp:"Art. 37, § 6º, da CF: responsabilidade objetiva, pela teoria do risco administrativo. Basta provar a conduta do agente nessa qualidade, o dano e o nexo causal, sem discutir culpa. Excludentes: culpa exclusiva da vítima, caso fortuito ou força maior; a culpa concorrente reduz a indenização."},
+   {q:"b) Ação de regresso",pts:3,esp:"Sim, por ação regressiva, mas só se o servidor agiu com dolo ou culpa (responsabilidade subjetiva do agente, parte final do art. 37, § 6º). Avançar o sinal indica culpa."},
+   {q:"c) Dupla garantia (Tema 940)",pts:3,esp:"Não. No Tema 940 (RE 1.027.633), o STF fixou que a ação deve ser proposta contra o Estado ou a pessoa jurídica de direito privado prestadora de serviço público; o agente é parte ilegítima, assegurado o regresso nos casos de dolo ou culpa."}]},
+ {a:"pol",tema:"Prisão em flagrante e audiência de custódia",lin:30,enun:`João furtou um celular em uma praça e fugiu. A vítima chamou a polícia, que o perseguiu sem interrupção e o prendeu dez minutos depois, com o aparelho. Ele foi levado à delegacia. O furto simples tem pena de reclusão de 1 a 4 anos.
+
+Com base no Código de Processo Penal, responda:
+a) Que espécie de flagrante ocorreu? Fundamente.
+b) Quais providências cabem à autoridade policial depois da apresentação do preso, inclusive quanto à fiança?
+c) Em que prazo deve ocorrer a audiência de custódia e quais decisões o juiz pode tomar nela?`,
+  ques:[{q:"a) Flagrante impróprio",pts:3,esp:"Art. 302, III, do CPP: flagrante impróprio ou quase-flagrante, pois João foi perseguido logo após o crime, em situação que faz presumir ser ele o autor."},
+   {q:"b) Providências da autoridade policial",pts:4,esp:"Art. 304: ouvir o condutor, as testemunhas e interrogar o preso, lavrando o auto de prisão em flagrante. Art. 306: comunicar a prisão imediatamente ao juiz, ao Ministério Público e à família ou pessoa indicada; em até 24 horas, enviar o auto ao juiz e, se o preso não indicar advogado, cópia à Defensoria Pública, e entregar a nota de culpa. Art. 322: a autoridade policial pode conceder fiança, pois a pena máxima do crime não passa de 4 anos."},
+   {q:"c) Audiência de custódia",pts:3,esp:"Art. 310: em até 24 horas após a prisão, o juiz faz a audiência com o preso, o defensor e o Ministério Público e, de forma fundamentada, relaxa a prisão ilegal, converte em preventiva quando presentes os requisitos do art. 312 e forem insuficientes as cautelares diversas, ou concede liberdade provisória, com ou sem fiança."}]},
+ {a:"pol",tema:"Inquérito policial e acesso do advogado",lin:30,enun:`Durante um inquérito policial sobre fraude, o delegado concluiu que não havia provas suficientes e pensou em arquivar os autos. Antes disso, o advogado do investigado pediu para ver tudo o que já havia sido produzido, inclusive uma interceptação telefônica ainda em andamento.
+
+Com base no Código de Processo Penal, na Constituição e na jurisprudência do STF, responda:
+a) Quais são as principais características do inquérito policial?
+b) O delegado pode arquivar o inquérito? A quem cabe o arquivamento?
+c) O advogado tem direito de acesso aos autos? Há limite?`,
+  ques:[{q:"a) Características",pts:3,esp:"Procedimento administrativo, escrito (art. 9º do CPP), sigiloso (art. 20), inquisitivo, dispensável para a denúncia, oficial e oficioso nos crimes de ação pública e indisponível para a autoridade policial (art. 17)."},
+   {q:"b) Arquivamento",pts:3,esp:"Não: a autoridade policial não pode mandar arquivar os autos (art. 17). O arquivamento cabe ao Ministério Público, com controle judicial e comunicação à vítima, conforme o art. 28 do CPP (Lei 13.964/2019) na interpretação dada pelo STF nas ADIs 6.298, 6.299, 6.300 e 6.305."},
+   {q:"c) Acesso do advogado",pts:4,esp:"Súmula Vinculante 14: é direito do defensor, no interesse do representado, ter acesso amplo aos elementos de prova já documentados no procedimento investigatório que digam respeito ao exercício do direito de defesa. O Estatuto da Advocacia (art. 7º, XIV, e § 11) garante o acesso, mas permite restringir diligências em andamento cuja eficácia possa ser comprometida, como a interceptação ainda em curso."}]}
+];
+const dsArAuto=()=>{if(IS_TJ)return"oj";const t=[PLAN.cargo,PLAN.name,PLAN.orgao].join(" ").toLowerCase();return/pol[ií]cia|delegad|escriv|agente de pol|perito|investigador|\bpf\b|\bprf\b|\bpc\b/.test(t)?"pol":/tribunal|judici|\btj|\btr[tfe]|minist[eé]rio p/.test(t)?"trib":"fiscal"};
 /* Questões prontas (com espelho) para praticar sem depender da IA */
 const DS_QS=IS_TJ?[
- {tema:"Citação com hora certa",lin:30,enun:`O oficial de justiça Carlos foi três vezes, em dias e horários diferentes, à residência do réu para citá-lo numa ação de cobrança, sem encontrá-lo. Na terceira visita, a vizinha contou que o réu “sempre sai pelos fundos quando vê o oficial chegar”.
+ {a:"oj",tema:"Citação com hora certa",lin:30,enun:`O oficial de justiça Carlos foi três vezes, em dias e horários diferentes, à residência do réu para citá-lo numa ação de cobrança, sem encontrá-lo. Na terceira visita, a vizinha contou que o réu “sempre sai pelos fundos quando vê o oficial chegar”.
 
 Com base no Código de Processo Civil, responda:
 a) Qual providência o oficial deve adotar e quais são os requisitos dela?
@@ -6882,7 +6966,7 @@ c) Que providências posteriores garantem a validade do ato?`,
   ques:[{q:"a) Citação com hora certa e seus requisitos",pts:4,esp:"Art. 252 do CPC: após duas tentativas no domicílio ou residência sem encontrar o citando, havendo suspeita de ocultação, o oficial intima qualquer pessoa da família ou, na falta, qualquer vizinho de que voltará no dia útil imediato, na hora que designar, para efetuar a citação."},
    {q:"b) Realização do ato no dia designado",pts:4,esp:"Art. 253: no dia e hora, o oficial comparece independentemente de novo despacho; se o citando não estiver presente, procura informar-se das razões da ausência e dá por feita a citação, ainda que ele tenha se ocultado em outra comarca. Deixa a contrafé com pessoa da família ou vizinho, declarando-lhe o nome, lavra certidão da ocorrência e faz constar do mandado a advertência de que será nomeado curador especial em caso de revelia (§ 4º)."},
    {q:"c) Providência posterior",pts:2,esp:"Art. 254: feita a citação com hora certa, o escrivão ou chefe de secretaria envia ao réu, em até 10 dias da data da juntada do mandado, carta, telegrama ou correspondência eletrônica dando-lhe ciência de tudo."}]},
- {tema:"Penhora, avaliação e bens impenhoráveis",lin:30,enun:`Em execução por quantia certa, o oficial de justiça recebeu mandado de penhora e avaliação. Na casa do executado, que é marceneiro, encontrou: uma geladeira comum, um televisor de alto valor, as ferramentas de marcenaria do executado e um automóvel de luxo usado só para passeio.
+ {a:"oj",tema:"Penhora, avaliação e bens impenhoráveis",lin:30,enun:`Em execução por quantia certa, o oficial de justiça recebeu mandado de penhora e avaliação. Na casa do executado, que é marceneiro, encontrou: uma geladeira comum, um televisor de alto valor, as ferramentas de marcenaria do executado e um automóvel de luxo usado só para passeio.
 
 Com base no Código de Processo Civil, responda:
 a) Quais desses bens podem ser penhorados e quais são impenhoráveis? Fundamente.
@@ -6891,7 +6975,7 @@ c) O que fazer se o executado fechar as portas da casa para impedir a penhora?`,
   ques:[{q:"a) Bens penhoráveis e impenhoráveis",pts:4,esp:"Art. 833, II: são impenhoráveis os móveis e utilidades domésticas que guarnecem a residência, salvo os de elevado valor ou que ultrapassem as necessidades comuns, logo a geladeira é impenhorável e o televisor de alto valor é penhorável. Art. 833, V: as ferramentas necessárias ao exercício da profissão são impenhoráveis. O automóvel de luxo, não usado no trabalho, é penhorável."},
    {q:"b) Auto de penhora e avaliação",pts:3,esp:"Art. 838: a penhora se faz por auto ou termo com dia, mês, ano e lugar, nomes do exequente e do executado, descrição dos bens com suas características e nomeação do depositário. Arts. 870 e 872: a avaliação é feita pelo oficial e consta de vistoria e laudo anexados ao auto, com a descrição dos bens e o valor."},
    {q:"c) Executado que fecha as portas",pts:3,esp:"Art. 846: o oficial certifica o ocorrido e o juiz autoriza o arrombamento; dois oficiais cumprem a ordem, arrombando portas e móveis, lavram auto circunstanciado assinado por duas testemunhas e podem requisitar força policial."}]},
- {tema:"Crimes contra a administração pública",lin:30,enun:`Ao cumprir um mandado, o oficial de justiça aceitou R$ 500,00 oferecidos pelo executado para “esquecer” de penhorar um veículo. No dia seguinte, ao tentar apreender outro bem, foi empurrado e ameaçado por um terceiro que queria impedir a diligência.
+ {a:"oj",tema:"Crimes contra a administração pública",lin:30,enun:`Ao cumprir um mandado, o oficial de justiça aceitou R$ 500,00 oferecidos pelo executado para “esquecer” de penhorar um veículo. No dia seguinte, ao tentar apreender outro bem, foi empurrado e ameaçado por um terceiro que queria impedir a diligência.
 
 Com base no Código Penal, responda:
 a) Que crime praticou o oficial e que crime praticou o executado?
@@ -6899,8 +6983,8 @@ b) Que crime praticou o terceiro, e como ele se distingue da desobediência?
 c) O crime do oficial depende de ele efetivamente deixar de penhorar o veículo?`,
   ques:[{q:"a) Crimes do oficial e do executado",pts:4,esp:"O oficial praticou corrupção passiva (art. 317 do CP): aceitar ou receber vantagem indevida em razão da função. O executado praticou corrupção ativa (art. 333): oferecer vantagem indevida a funcionário público para que omita ato de ofício."},
    {q:"b) Resistência x desobediência",pts:3,esp:"O terceiro praticou resistência (art. 329): opor-se à execução de ato legal mediante violência ou ameaça a funcionário competente. Na desobediência (art. 330) não há violência nem ameaça, só o descumprimento de ordem legal. Se o ato não se executa por causa da resistência, a pena é maior (art. 329, § 1º)."},
-   {q:"c) Consumação",pts:3,esp:"A corrupção passiva é crime formal: consuma-se com o aceite ou o recebimento da vantagem, independentemente de o ato ser omitido. Se o oficial de fato deixa de praticar o ato, a pena é aumentada de um terço (art. 317, § 1º); o mesmo aumento vale para o corruptor (art. 333, parágrafo único)."}]}
-]:[];
+   {q:"c) Consumação",pts:3,esp:"A corrupção passiva é crime formal: consuma-se com o aceite ou o recebimento da vantagem, independentemente de o ato ser omitido. Se o oficial de fato deixa de praticar o ato, a pena é aumentada de um terço (art. 317, § 1º); o mesmo aumento vale para o corruptor (art. 333, parágrafo único)."}]},
+ ...DS_QX]:DS_QX;
 const DS_RT=[
  {tema:"Conciliação e o excesso de processos no Judiciário",lin:30,enun:`Leia os textos e escreva uma dissertação, empregando a norma-padrão da língua portuguesa, sobre o tema:
 
@@ -6995,7 +7079,8 @@ function dsAprRed(){
 function dsPratica(k){const Q=dsQues(k),busy=UI.dsBusy;
   if(!Q){const L=k==="red"?DS_RT:DS_QS;
     return`<section class="card"><div class="card-h"><h2>Escolha ${k==="red"?"um tema":"uma questão"}</h2></div><div class="card-b" style="display:grid;gap:12px">
-     ${L.length?`<div class="ds-pick">${L.map((q,i)=>`<button data-a="dsPick" data-i="${i}"><b>${esc(q.tema)}</b><small>${k==="red"?"Dissertação":"Com espelho de correção · "+q.ques.length+" quesitos"}</small></button>`).join("")}</div>`:""}
+     ${k!=="red"?(()=>{const ar=[...new Set(L.map(q=>q.a).filter(Boolean))],cur=ar.includes(UI.dsAr)?UI.dsAr:ar.includes(dsArAuto())?dsArAuto():ar[0];return ar.length>1?`<div class="ds-sub" role="group" aria-label="Área">${ar.map(a=>`<button data-a="dsAr" data-v="${a}" aria-pressed="${a===cur}">${DS_AR[a]||a}</button>`).join("")}</div>`:""})():""}
+     ${L.length?`<div class="ds-pick">${L.map((q,i)=>[q,i]).filter(([q])=>{if(k==="red"||!q.a)return true;const ar=[...new Set(L.map(x=>x.a).filter(Boolean))],cur=ar.includes(UI.dsAr)?UI.dsAr:ar.includes(dsArAuto())?dsArAuto():ar[0];return q.a===cur}).map(([q,i])=>`<button data-a="dsPick" data-i="${i}"><b>${esc(q.tema)}</b><small>${k==="red"?"Dissertação":"Com espelho de correção · "+q.ques.length+" quesitos"}</small></button>`).join("")}</div>`:""}
      <div class="row" style="gap:8px;align-items:end"><div class="field" style="flex:1 1 260px"><label for="dsGenT">${k==="red"?"Tema para a IA (opcional)":"Assunto para a IA (opcional)"}</label><input class="inp" id="dsGenT" placeholder="${k==="red"?"Ex.: segurança pública":IS_TJ?"Ex.: busca e apreensão":"Ex.: um assunto do edital"}"></div>
       <button class="btn pri" data-a="dsGen" ${busy?"disabled":""}>${ic("bulb")} ${busy?"Criando…":k==="red"?"Gerar tema inédito":"Gerar questão inédita"}</button></div>
      <details><summary class="small" style="cursor:pointer;color:var(--lime-txt);font-weight:600">Colar ${k==="red"?"um tema":"uma questão"} de prova anterior</summary><div style="display:grid;gap:8px;margin-top:8px">
@@ -7010,6 +7095,7 @@ function dsPratica(k){const Q=dsQues(k),busy=UI.dsBusy;
    <div class="card-b" style="display:grid;gap:8px">
     <textarea class="inp ds-ta" id="dsTx" spellcheck="false" placeholder="${k==="red"?"Escreva a redação seguindo o esqueleto: introdução, dois parágrafos de desenvolvimento e conclusão.":"Escreva um parágrafo por quesito, na ordem do enunciado."}">${esc(txt)}</textarea>
     <div class="ds-cnt" id="dsCnt">${dsCnt(txt,lim)}</div>
+    ${k==="disc"?(()=>{const b=dsBk(),au=dsBkAuto();return`<div class="ds-bk"><div class="row" style="gap:8px;align-items:end;flex-wrap:wrap"><div class="field" style="flex:1 1 220px"><label for="dsBkS">Corrigir no padrão da banca</label><select class="inp" id="dsBkS" data-c="dsBk">${Object.keys(DS_BK).map(x=>`<option value="${x}" ${x===b?"selected":""}>${DS_BK[x].n}${x===au&&x!=="outra"?" (seu concurso)":""}</option>`).join("")}</select></div><div class="field" style="flex:0 1 150px"><label for="dsMinI">Mínimo de linhas</label><input class="inp" type="number" min="0" max="90" id="dsMinI" data-c="dsMin" value="${dsMin(k)||""}" placeholder="sem mínimo"></div></div><small class="muted">${esc(DS_BK[b].d)}</small></div>`})():""}
     <div class="row" style="gap:8px;justify-content:flex-end">${txt?`<button class="btn ghost" data-a="dsClr">Apagar texto</button>`:""}<button class="btn pri" data-a="dsFix" ${busy?"disabled":""}>${ic("check")} ${busy?esc(busy):"Corrigir com IA"}</button></div></div></section>
   ${res?dsResult(res):""}`}
 function dsCnt(t,lim){const ln=dsLines(t);return`<span><b class="${ln>lim?"over":""}">≈ ${ln}</b> de <input class="inp" type="number" min="5" max="90" value="${lim}" data-c="dsLim" aria-label="Limite de linhas"> linhas</span><span>${dsWords(t)} palavras</span><span>Linha estimada com ${DS_CPL} caracteres, como na folha manuscrita.</span>`}
@@ -7020,7 +7106,8 @@ function dsResult(it){const r=it.res||{},k=it.k,w=DS_W[k]||DS_W.disc,Q=r.quesito
   const E=r.estrutura||{},er=r.erros||[];
   return`<section class="card" id="dsRes"><div class="card-h"><h2>Correção</h2><span class="r muted small">${dm(it.at)}</span></div>
    <div class="card-b" style="display:grid;gap:14px"><div class="ds-sc"><div class="ds-big" style="color:${it.nota>=7?"var(--ok)":it.nota>=5?"var(--warn)":"var(--bad)"}">${dsN1(it.nota)}<small>de 10</small></div>
-    <div class="ds-ax">${ax.map(([l,v,p])=>`<div><span>${l} <small class="muted">· peso ${Math.round(p*100)}%</small></span><span class="pv-b"><i style="width:${clamp(+v||0,0,10)*10}%;background:${(+v||0)>=7?"var(--ok)":(+v||0)>=5?"var(--warn)":"var(--bad)"}"></i></span><b>${dsN1(v)}</b></div>`).join("")}</div></div>
+    <div class="ds-ax">${ax.map(([l,v,p])=>`<div><span>${l}${!it.bk||it.bk==="vunesp"||it.bk==="outra"?` <small class="muted">· peso ${Math.round(p*100)}%</small>`:""}</span><span class="pv-b"><i style="width:${clamp(+v||0,0,10)*10}%;background:${(+v||0)>=7?"var(--ok)":(+v||0)>=5?"var(--warn)":"var(--bad)"}"></i></span><b>${dsN1(v)}</b></div>`).join("")}</div></div>
+    ${it.bk&&DS_BK[it.bk]?`<div class="ds-sk"><b>Nota no padrão ${esc(DS_BK[it.bk].n)}</b><span>${esc(it.conta||DS_BK[it.bk].d)}</span><small class="muted">Estimativa feita pela IA a partir do critério da banca. Os pesos exatos mudam de edital para edital: confira no edital do seu concurso.</small></div>`:""}
     ${r.resumo?`<p style="margin:0">${esc(r.resumo)}</p>`:""}
     ${(r.prioridades||[]).length?`<div class="ds-sk"><b>Para a próxima</b>${r.prioridades.map(p=>`<span>• ${esc(p)}</span>`).join("")}</div>`:""}</div></section>
   <section class="card"><div class="card-h"><h2>${k==="red"?"Tema e argumentação":"Conteúdo: quesito por quesito"}</h2>${mx?`<span class="r muted small">${dsN1(pt)} de ${dsN1(mx)} pontos</span>`:""}</div>
@@ -7053,7 +7140,7 @@ Corrija em três eixos, dando a cada um nota de 0 a 10:
 1. Formal: ortografia, acentuação, crase, concordância, regência, pontuação, colocação pronominal, paragrafação, repetição e registro. Liste cada desvio com o trecho exato copiado do texto. Não invente erros.
 2. Estrutural: introdução (responde e anuncia), desenvolvimento (${red?"um argumento por parágrafo, com fundamentação":"um parágrafo por quesito, na ordem do enunciado"}), fechamento (retoma a resposta).
 3. Conteúdo, o mais importante: ${red?"use como quesitos os critérios de tema e argumentação: adequação ao tema e à proposta (3 pts), tese clara (2 pts), argumentos desenvolvidos com repertório (3 pts) e conclusão coerente (2 pts)":"para cada quesito do espelho"}, diga se foi atendido, parcial ou não atendido, quantos pontos o texto levou, o que o texto escreveu sobre ele e o que faltou escrever para a nota máxima.
-Seja exigente como a banca, mas justo. Texto vazio, muito curto ou fora do tema recebe nota baixa e você diz por quê.
+${!red&&DS_BK[dsBk()].p?"CRITÉRIO DA BANCA ("+DS_BK[dsBk()].n+"): "+DS_BK[dsBk()].p+(dsMin(k)?" Mínimo exigido: "+dsMin(k)+" linhas.":"")+"\n":""}Seja exigente como a banca, mas justo. Texto vazio, muito curto ou fora do tema recebe nota baixa e você diz por quê.
 Responda só com JSON:
 {"nota_conteudo":0,"nota_estrutura":0,"nota_formal":0,"quesitos":[{"q":"quesito","max":0,"pts":0,"status":"atendido|parcial|nao","onde":"o que o texto escreveu (ou não) sobre isso","faltou":"o que escrever para ganhar o ponto"}],"estrutura":{"intro":"comentário","desenv":"comentário","fecho":"comentário"},"erros":[{"trecho":"trecho exato","tipo":"crase, concordância…","correcao":"forma correta","porque":"regra em poucas palavras"}],"resumo":"duas frases sobre o desempenho","prioridades":["até 3 ações para a próxima"],"modelo":"${red?"redação modelo nota máxima":"resposta modelo nota máxima"}, dentro do limite de linhas"}`;
   const o=await SAMPLE.json(prompt,{modelTier:"default"});
@@ -15839,6 +15926,7 @@ Object.assign(A,{
   dsTab(el){UI.dtab=el.dataset.v;UI.dsRes=null;UI.dsView=null;render();window.scrollTo(0,0)},
   dsMode(el){UI.dmode=el.dataset.v;UI.dsView=null;render();window.scrollTo(0,0)},
   dsPick(el){const k=dsK(),L=k==="red"?DS_RT:DS_QS,q=L[+el.dataset.i];if(!q)return;DISC().cur[k]=JSON.parse(JSON.stringify(q));if(q.lin&&!DISC().lim[k])DISC().lim[k]=q.lin;UI.dsRes=null;touch("disc");render()},
+  dsAr(el){UI.dsAr=el.dataset.v;render()},
   dsNew(){const k=dsK();delete DISC().cur[k];UI.dsRes=null;touch("disc");render()},
   dsUse(){const k=dsK(),t=($("dsOwn")||{}).value||"",e=($("dsOwnE")||{}).value||"";if(t.trim().length<20){toast("Cole o enunciado completo primeiro");return}
     DISC().cur[k]={tema:t.trim().split(/\n/)[0].slice(0,80),enun:t.trim().slice(0,5000),esp:e.trim().slice(0,3000),ques:[],src:"colada"};UI.dsRes=null;touch("disc");render()},
@@ -15853,7 +15941,7 @@ Object.assign(A,{
     if(txt.length<40){toast("Escreva a resposta antes de pedir a correção");return}
     if(!SAMPLE){toast("A correção com IA não está disponível nesta visualização. Abra o painel no Claude.");return}if(UI.dsBusy)return;
     DISC().dr[k]=txt;UI.dsBusy="Corrigindo…";render();
-    try{const res=await dsCorrect(k,Q,txt),it={id:"ds"+Date.now().toString(36),k,at:today(),ts:Date.now(),tema:Q.tema,enun:Q.enun,ques:Q.ques||[],txt,res,nota:dsNota(res,k)};
+    try{const res=await dsCorrect(k,Q,txt),bk=k==="disc"?dsBk():"",bn=dsBkNota(res,k,bk,txt,dsMin(k)),it={id:"ds"+Date.now().toString(36),k,at:today(),ts:Date.now(),tema:Q.tema,enun:Q.enun,ques:Q.ques||[],txt,res,bk,conta:bn.conta,nota:bn.nota};
       DISC().items.push(it);UI.dsRes=it.id;touch("disc");UI.dsBusy=null;render();setTimeout(()=>{const r=$("dsRes");if(r)r.scrollIntoView({behavior:"smooth",block:"start"})},60)}
     catch(e){UI.dsBusy=null;render();toast("Não consegui corrigir agora. Seu texto está salvo; tente de novo.")}},
   dsOpen(el){UI.dsView=el.dataset.id;render();window.scrollTo(0,0)},
@@ -15863,6 +15951,9 @@ Object.assign(A,{
 });
 document.addEventListener("input",e=>{const t=e.target;if(!t||t.id!=="dsTx")return;const k=dsK(),c=$("dsCnt");DISC().dr[k]=t.value;if(c){const f=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.c==="dsLim";if(!f)c.innerHTML=dsCnt(t.value,dsLim(k))}clearTimeout(dsSave.t);dsSave.t=setTimeout(dsSave,1500)});
 function dsSave(){touch("disc")}
+document.addEventListener("change",e=>{const el=e.target;if(!el||!el.dataset)return;const k=dsK();
+  if(el.dataset.c==="dsBk"){DISC().bk=DS_BK[el.value]?el.value:"";touch("disc");render()}
+  else if(el.dataset.c==="dsMin"){const d=DISC();d.min=d.min||{};d.min[k]=clamp(parseInt(el.value,10)||0,0,90);touch("disc")}});
 document.addEventListener("change",e=>{const el=e.target;if(!el||!el.dataset||el.dataset.c!=="dsLim")return;const k=dsK();DISC().lim[k]=clamp(parseInt(el.value,10)||30,5,90);touch("disc");const t=$("dsTx"),c=$("dsCnt");if(c)c.innerHTML=dsCnt(t?t.value:"",dsLim(k))});
 document.addEventListener("change",async e=>{const i=e.target;if(!i.classList||!i.classList.contains("dsf"))return;const f=[...(i.files||[])].slice(0,4);i.value="";if(!f.length)return;
   if(!SAMPLE){toast("A leitura de fotos não está disponível nesta visualização.");return}let lim=null;try{lim=await SAMPLE.limits()}catch(x){}
