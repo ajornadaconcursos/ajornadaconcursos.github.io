@@ -388,8 +388,7 @@
 
   /* Entrada com a identidade do painel (dez/2026): mesmas fontes (Barlow, Oswald), cores, cartões, campos e botões da plataforma */
   const CSS3 = `
-#jx-gate.jx-v2{font-family:Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#f1f0ff;animation:jxvGateIn .35s ease both}
-@keyframes jxvGateIn{from{opacity:0}}
+#jx-gate.jx-v2{font-family:Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#f1f0ff}
 #jx-gate.jx-v2 .jxv-bg{background:radial-gradient(60vmax 46vmax at 0% 0%,rgba(123,60,255,.16),transparent 70%),radial-gradient(52vmax 40vmax at 100% 100%,rgba(214,56,143,.10),transparent 70%)}
 #jx-gate.jx-v2 .jxv-wrap{animation:jxvRise2 .5s cubic-bezier(.16,1,.3,1) both}
 @keyframes jxvRise2{from{transform:translateY(14px)}}
@@ -423,7 +422,7 @@
 #jx-gate.jx-v2 .jxv-tabs button{font-family:Barlow,sans-serif;color:#b3aad6}
 #jx-gate.jx-v2 .jxv-pill{background:linear-gradient(90deg,#7b3cff,#e0398f)}
 #jx-gate.jx-v2 .jxv-foot a{color:#b48cff}
-@media (prefers-reduced-motion:reduce){#jx-gate.jx-v2,#jx-gate.jx-v2 .jxv-wrap{animation:none}}
+@media (prefers-reduced-motion:reduce){#jx-gate.jx-v2 .jxv-wrap{animation:none}}
 `;
   function addCSS() { if ($("#jx-css")) return; const s = document.createElement("style"); s.id = "jx-css"; s.textContent = CSS + CSS2 + CSS3; document.head.appendChild(s); }
 
@@ -482,7 +481,10 @@
     </div>`;
   }
   function gate(mode, msg) {
-    addCSS(); let g = $("#jx-gate"); if (!g) { g = el('<div id="jx-gate" role="dialog" aria-modal="true" aria-label="A Jornada: entrar ou criar conta"></div>'); document.body.appendChild(g); }
+    addCSS(); let g = $("#jx-gate"); if (!g) { g = el('<div id="jx-gate" role="dialog" aria-modal="true" aria-label="A Jornada: entrar ou criar conta"></div>');
+      /* surge suave por cima da abertura: começa invisível e só depois de desenhada vai a 100% */
+      g.style.opacity = "0"; document.body.appendChild(g); const g0 = g;
+      requestAnimationFrame(() => requestAnimationFrame(() => { g0.style.transition = "opacity .35s ease"; g0.style.opacity = ""; setTimeout(() => { g0.style.transition = ""; }, 400); })); }
     const T0 = {
       in: ["Bem-vindo(a) de volta", "Entre para continuar a sua Jornada."],
       up: ["Comece a sua jornada", "Crie a sua conta e monte o plano de estudos do seu concurso."],
