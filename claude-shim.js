@@ -382,7 +382,7 @@
 /* entrada do cartão: desliza para cima e aparece aos poucos */
 #jx-gate.jx-v2 .jxv-wrap{animation:jxvRise .7s cubic-bezier(.16,1,.3,1) .12s both}
 @keyframes jxvRise{from{opacity:0;transform:translateY(26px) scale(.985)}}
-@media (prefers-reduced-motion:reduce){#jx-gate.jx-v2 .jxv-wrap{animation:none}}
+@media (prefers-reduced-motion:reduce){#jx-gate.jx-v2 .jxv-wrap,#jx-gate.jx-v2 .jxv-form{animation:none}}
 
 `;
 
@@ -391,6 +391,8 @@
 #jx-gate.jx-v2{font-family:Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#f1f0ff}
 #jx-gate.jx-v2 .jxv-bg{background:radial-gradient(60vmax 46vmax at 0% 0%,rgba(123,60,255,.16),transparent 70%),radial-gradient(52vmax 40vmax at 100% 100%,rgba(214,56,143,.10),transparent 70%)}
 #jx-gate.jx-v2 .jxv-wrap{animation:jxvRise2 .5s cubic-bezier(.16,1,.3,1) both}
+#jx-gate.jx-v2 .jxv-form{animation:jxvForm .45s cubic-bezier(.16,1,.3,1) both}
+@keyframes jxvForm{from{transform:translateY(8px)}}
 @keyframes jxvRise2{from{transform:translateY(14px)}}
 #jx-gate.jx-v2 .jxv-top .jx-name{font:700 22px Unbounded,Figtree,sans-serif;letter-spacing:.06em;color:#f1ecff}
 #jx-gate.jx-v2 .jxv-card{background:rgba(22,15,54,.94);border:1px solid rgba(160,107,255,.24);border-radius:18px;box-shadow:0 30px 70px -30px rgba(0,0,0,.85)}
@@ -422,7 +424,7 @@
 #jx-gate.jx-v2 .jxv-tabs button{font-family:Barlow,sans-serif;color:#b3aad6}
 #jx-gate.jx-v2 .jxv-pill{background:linear-gradient(90deg,#7b3cff,#e0398f)}
 #jx-gate.jx-v2 .jxv-foot a{color:#b48cff}
-@media (prefers-reduced-motion:reduce){#jx-gate.jx-v2 .jxv-wrap{animation:none}}
+@media (prefers-reduced-motion:reduce){#jx-gate.jx-v2 .jxv-wrap,#jx-gate.jx-v2 .jxv-form{animation:none}}
 `;
   function addCSS() { if ($("#jx-css")) return; const s = document.createElement("style"); s.id = "jx-css"; s.textContent = CSS + CSS2 + CSS3; document.head.appendChild(s); }
 
@@ -483,8 +485,8 @@
   function gate(mode, msg) {
     addCSS(); let g = $("#jx-gate"); if (!g) { g = el('<div id="jx-gate" role="dialog" aria-modal="true" aria-label="A Jornada: entrar ou criar conta"></div>');
       /* surge suave por cima da abertura: começa invisível e só depois de desenhada vai a 100% */
-      g.style.opacity = "0"; document.body.appendChild(g); const g0 = g;
-      requestAnimationFrame(() => requestAnimationFrame(() => { g0.style.transition = "opacity .35s ease"; g0.style.opacity = ""; setTimeout(() => { g0.style.transition = ""; }, 400); })); }
+      g.style.opacity = "0"; document.body.appendChild(g); const g0 = g; void g0.offsetWidth;
+      requestAnimationFrame(() => { void g0.offsetWidth; g0.style.transition = "opacity .35s ease"; g0.style.opacity = "1"; setTimeout(() => { g0.style.transition = ""; g0.style.opacity = ""; }, 420); }); }
     const T0 = {
       in: ["Bem-vindo(a) de volta", "Entre para continuar a sua Jornada."],
       up: ["Comece a sua jornada", "Crie a sua conta e monte o plano de estudos do seu concurso."],
