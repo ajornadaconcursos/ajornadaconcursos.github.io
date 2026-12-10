@@ -743,6 +743,22 @@
     salvar: async o => { const r = o.id ? await sb.from("gestao_lanc").update(o).eq("id", o.id) : await sb.from("gestao_lanc").insert(o); if (r.error) throw r.error; },
     apagar: async id => { const { error } = await sb.from("gestao_lanc").delete().eq("id", id); if (error) throw error; }
   };
+  /* Mentoria do Premium (supabase-mentoria.sql): as funções do banco conferem quem é Premium e quem é da equipe */
+  window.jxMentoria = (() => {
+    const rpc = async (fn, args) => { const { data, error } = await sb.rpc(fn, args || {}); if (error) throw error; return data; };
+    return {
+      painel: () => rpc("mentoria_painel"),
+      inscrever: (id, pergunta) => rpc("mentoria_inscrever", { p_encontro: id, p_pergunta: pergunta || null }),
+      cancelar: id => rpc("mentoria_cancelar", { p_encontro: id }),
+      pedirRevisao: dados => rpc("revisao_pedir", { dados }),
+      lida: id => rpc("revisao_lida", { p_id: id }),
+      adm: () => rpc("mentoria_adm"),
+      salvarEncontro: o => rpc("mentoria_salvar_encontro", { o }),
+      apagarEncontro: id => rpc("mentoria_apagar_encontro", { p_id: id }),
+      responder: (id, status, parecer, revisor) => rpc("revisao_responder", { p_id: id, p_status: status, p_parecer: parecer || "", p_revisor: revisor || "" }),
+      equipe: (email, nome, papel, tirar) => rpc("mentoria_equipe_salvar", { p_email: email, p_nome: nome || "", p_papel: papel || "mentor", p_tirar: !!tirar })
+    };
+  })();
   window.jxRelatorio = async () => { const { data, error } = await sb.rpc("relatorio_semanal"); if (error) throw error; return data || {}; };
   window.jxAceitar = async v => { const { error } = await sb.rpc("aceitar_termos", { versao: v }); if (error) throw error; if (window.JX_ACESSO) window.JX_ACESSO.aceite = v; };
   async function trialCheck(u) {
