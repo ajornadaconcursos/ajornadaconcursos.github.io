@@ -1,0 +1,22 @@
+# Aviso automático de site fora do ar (kit legal, 14/12/2026).
+# Se algum endereço não responder, o GitHub marca a execução como falha e manda e-mail ao dono da conta.
+name: Site no ar
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+permissions: {}
+jobs:
+  checar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Conferir os endereços
+        run: |
+          falhou=0
+          for u in https://ajornadaconcursos.pages.dev/ https://ajornadaconcursos.pages.dev/planos.html; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -L --max-time 30 --retry 2 --retry-delay 20 "$u" || echo 000)
+            echo "$u -> $code"
+            if [ "$code" != "200" ]; then echo "::error::$u respondeu $code"; falhou=1; fi
+          done
+          exit $falhou

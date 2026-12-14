@@ -25,6 +25,10 @@
     if(btn&&btn.parentNode)btn.parentNode.insertBefore(l,btn);else f.appendChild(l);
     f.addEventListener("submit",function(ev){var c=l.querySelector("input");if(!c.checked){ev.preventDefault();ev.stopImmediatePropagation();
       var e=f.querySelector(".rpl-err");if(!e){e=document.createElement("p");e.className="rpl-err";l.after(e)}e.textContent="Para enviar, marque que leu e aceita a Política de privacidade.";c.focus()}},true)})}
-  function go(){css();forms();bar()}
+  /* 3) teclado: links sem endereço que funcionam por clique (data-enter, data-to, data-a) passam a aceitar Tab e Enter */
+  function teclado(){Array.prototype.forEach.call(document.querySelectorAll("a:not([href])[data-enter],a:not([href])[data-to],a:not([href])[data-a]"),function(e){
+    if(!e.hasAttribute("tabindex"))e.setAttribute("tabindex","0");if(!e.getAttribute("role"))e.setAttribute("role","link");
+    if(e.__rpk)return;e.__rpk=1;e.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();e.click()}})})}
+  function go(){css();forms();bar();teclado();try{new MutationObserver(function(){if(go.t)return;go.t=setTimeout(function(){go.t=0;teclado();forms()},300)}).observe(document.body,{childList:true,subtree:true})}catch(e){}}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();
 })();
