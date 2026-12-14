@@ -51,7 +51,7 @@ begin
         nullif(c.bruto->'Commissions'->>'charge_amount','')::numeric / 100,
         nullif(c.bruto->'data'->'purchase'->'price'->>'value','')::numeric,
         case c.plano when 'mensal' then 79.90 when 'semestral' then 299.40 when 'anual' then 549.90
-          when 'trimestral' then 179.90 when 'basico_mensal' then 49.90 when 'basico_anual' then 358.80 else 0 end
+          when 'trimestral' then 179.90 when 'basico_mensal' then 39.90 when 'basico_anual' then 299.00 else 0 end
       ) as valor,
       coalesce(
         nullif(c.bruto->'Commissions'->>'my_commission','')::numeric / 100,
