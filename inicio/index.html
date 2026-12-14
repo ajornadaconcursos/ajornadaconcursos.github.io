@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A Jornada · Sua trilha diária até a aprovação</title>
+  <meta name="claude:search" content="Tela inicial da A Jornada, plataforma de estudos para concursos públicos. Um alpinista em 3D fica no meio da tela enquanto cartões da trilha giram em volta, as matérias descem em onda sobre fundo vermelho e a rotina e os planos sobem numa folha escura. Página de apresentação com fundo quase preto, branco e vermelho.">
+  <meta name="description" content="Plataforma de estudos para concursos públicos: o edital vira metas do dia, com revisões, questões e simulados num lugar só. Fiscal, tribunais, polícias e outras áreas. 7 dias grátis, sem cartão.">
+  <meta name="theme-color" content="#09091a">
+  <link rel="icon" href="logo-jornada.svg" type="image/svg+xml">
+  <!-- primeira pintura: a abertura já no fundo escuro da página, com a marca e a linha de carregamento no lugar. A folha do
+       site vem em <link> (segura a pintura até chegar), nunca pelo JS. -->
+  <script>
+    (function () {
+      var d = document.documentElement;
+      d.classList.add('js', 'abrindo');
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('reduzido');
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    })();
+  </script>
+  <style>html{color:#f4f2ff;--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark;background:#09091a}html.abrindo{overflow:hidden}body{margin:0}.abertura{z-index:50;background:#09091a;place-items:center;display:grid;position:fixed;inset:0}.abertura__marca{border-radius:24px;width:88px;height:88px;box-shadow:0 18px 50px -12px #7b3cffb3}.abertura__linha{background:#f2f2ee1a;width:120px;height:2px;margin-left:-60px;position:absolute;top:calc(50% + 52px);left:50%;overflow:hidden}.abertura__linha i{transform-origin:0;background:linear-gradient(90deg,#7b3cff,#c44fd2 55%,#ff5f8f);position:absolute;inset:0;transform:scaleX(0)}</style>
+  <script type="module" crossorigin src="./assets/index-CvKxRaK4.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CQ8MU-rh.css">
+</head>
+<body>
+  <div class="abertura" aria-hidden="true">
+  <img class="abertura__marca" src="logo-jornada.svg" alt="" width="88" height="88">
+  <div class="abertura__linha"><i></i></div>
+</div>
+
+
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo">
+  <a class="topo__marca" href="#turmas" aria-label="A Jornada, início">
+    <img class="marca" src="logo-jornada.svg" alt="" width="40" height="40">
+    <span class="topo__nome" aria-hidden="true">A JORNADA</span>
+  </a>
+  <p class="topo__proxima"><span class="rotulo">Rotina de exemplo</span><span class="topo__turma" data-proxima></span></p>
+  <nav class="topo__nav" aria-label="Principal">
+    <a href="#turmas">Trilha</a>
+    <a href="#sobre">Sobre</a>
+    <a href="#modalidades">Áreas</a>
+    <a href="#grade">Rotina</a>
+    <a href="#planos">Planos</a>
+    <a href="#matricula">Começar</a>
+  </nav>
+  <a class="topo__cta" href="https://ajornadaconcursos.github.io/?cadastro">7 dias grátis</a>
+  <button class="topo__menu" type="button" aria-expanded="false" aria-controls="menu"><span class="topo__menu-texto">Menu</span></button>
+</header>
+<div class="menu" id="menu" hidden>
+  <nav class="menu__nav" aria-label="Menu">
+    <a href="#turmas">Trilha</a>
+    <a href="#sobre">Sobre</a>
+    <a href="#modalidades">Áreas</a>
+    <a href="#grade">Rotina</a>
+    <a href="#planos">Planos</a>
+    <a href="#matricula">Começar</a>
+  </nav>
+  <div class="menu__pe">
+    <p class="rotulo">7 dias grátis, sem cartão</p>
+    <a class="menu__elo" href="https://ajornadaconcursos.github.io/?cadastro">Criar minha conta</a>
+  </div>
+</div>
+
+
+  <canvas class="fundo" aria-hidden="true"></canvas>
+  <div class="brilho" aria-hidden="true"></div>
+  <canvas class="palco" aria-hidden="true"></canvas>
+  <!-- sem WebGL no aparelho: o alpinista aparece parado, em imagem, no mesmo lugar -->
+  <img class="alpinista-2d" src="img/alpinista.webp" alt="" aria-hidden="true" width="412" height="1142">
+
+  <main id="conteudo" tabindex="-1">
+    <section class="turmas" id="turmas" aria-labelledby="t-turmas" data-cena>
+  <div class="turmas__quadro quadro">
+    <div class="festivais" data-entra>
+      <p class="rotulo"><span class="ponto" aria-hidden="true"></span>Feita para</p>
+      <ul class="festivais__lista"></ul>
+    </div>
+    <div class="filtros" data-entra data-vao-cel="baixo">
+      <p class="rotulo"><span class="ponto" aria-hidden="true"></span>Trilha e recursos</p>
+      <ul class="filtros__lista"></ul>
+    </div>
+    <div class="turmas__chamada" data-vao-pe="baixo">
+      <h1 id="t-turmas" class="turmas__titulo" data-entra>Sua trilha diária até a aprovação.</h1>
+      <p class="turmas__apoio" data-entra>Plataforma de estudos para concursos públicos: o edital vira metas do dia, com revisões, questões e simulados num lugar só. 7 dias grátis, sem cartão.</p>
+    </div>
+    <ul class="so-leitor cartoes-lista" aria-label="Trilha e recursos"></ul>
+  </div>
+</section>
+
+
+    <section class="sobre" id="sobre" aria-labelledby="t-sobre" data-cena>
+  <div class="sobre__quadro quadro" aria-hidden="true"></div>
+  <div class="sobre__corpo">
+    <h2 id="t-sobre" class="sobre__rotulo rotulo"><span class="ponto"></span>A nossa essência</h2>
+    <p class="sobre__manifesto">Para quem estuda com autonomia, mas <em>nunca sozinho.</em> Você escolhe o concurso, a rotina e o que estudar. A Jornada transforma o edital em metas do dia, junta revisões, questões e simulados num lugar só e, quando a semana muda, ajuda a ajustar a rota. Ser independente não é estudar isolado. A autonomia é sua. A caminhada não precisa ser solitária.</p>
+  </div>
+</section>
+
+
+    <section class="modalidades" id="modalidades" aria-labelledby="t-mod" data-cena>
+  <div class="modalidades__atras quadro">
+    <div class="onda" role="list" aria-label="Áreas de concurso: escolha a sua para começar"></div>
+  </div>
+  <div class="modalidades__frente quadro">
+    <div class="modalidades__chamada" data-entra data-vao-pe="baixo">
+      <h2 id="t-mod" class="rotulo"><span class="ponto" aria-hidden="true"></span>Áreas</h2>
+      <p class="modalidades__texto">Fiscal, tribunais, polícias e mais 12 áreas. Escolha a sua: você informa o órgão ou envia o edital, e a Jornada monta o plano.</p>
+    </div>
+    <a class="botao botao--tinta modalidades__ver" href="#grade" data-entra data-vao-pe="baixo">Ver a rotina completa<svg class="seta" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v11M3 8.5 8 13.5l5-5" stroke="currentColor" stroke-width="1.7" fill="none"/></svg></a>
+  </div>
+</section>
+
+
+    <section class="grade folha" id="grade" aria-labelledby="t-grade">
+  <div class="folha__miolo">
+    <div class="grade__topo">
+      <div class="grade__titulos">
+        <p class="rotulo"><span class="ponto" aria-hidden="true"></span>Rotina</p>
+        <h2 id="t-grade" class="titulo">Uma semana na trilha</h2>
+      </div>
+      <p class="apoio">Exemplo: uma semana na trilha Auditor Fiscal, com cerca de 3 horas por dia. Em qualquer área, a Jornada monta a sua pelo edital, pelo peso das matérias e pelas horas que você tem.</p>
+    </div>
+    <div class="grade__dias" role="tablist" aria-label="Dia da semana"></div>
+    <div class="grade__barra">
+      <p class="grade__qual" aria-hidden="true"></p>
+      <select class="grade__mod" aria-label="Matéria"></select>
+    </div>
+    <ol class="grade__lista" role="tabpanel" aria-labelledby="t-grade"></ol>
+    <p class="so-leitor grade__aviso" aria-live="polite"></p>
+  </div>
+</section>
+
+
+    <section class="planos folha" id="planos" aria-labelledby="t-planos">
+  <div class="folha__miolo">
+    <div class="planos__topo">
+      <div class="planos__titulos">
+        <p class="rotulo"><span class="ponto" aria-hidden="true"></span>Planos</p>
+        <h2 id="t-planos" class="titulo">7 dias grátis, sem cartão.</h2>
+      </div>
+      <p class="apoio">Toda conta nova começa com tudo liberado por 7 dias. Depois, escolha o Básico ou o Premium.</p>
+    </div>
+    <ul class="planos__lista"></ul>
+    <p class="planos__nota">Pagamento seguro pela Hotmart ou Kiwify: Pix, cartão (com parcelamento) ou boleto. 7 dias para desistir e receber o valor de volta (art. 49 do CDC). Básico anual (R$ 299,00) e Premium semestral (R$ 299,40) na <a href="https://ajornadaconcursos.github.io/planos.html">página de planos</a>.</p>
+  </div>
+</section>
+
+
+    <section class="matricula" id="matricula" aria-labelledby="t-mat" data-cena>
+  <div class="matricula__quadro quadro">
+    <div class="matricula__chamada" data-vao="cima">
+      <p class="rotulo"><span class="ponto" aria-hidden="true"></span>Começar</p>
+      <h2 id="t-mat" class="titulo">A primeira semana é por nossa conta.</h2>
+    </div>
+    <div class="contato contato--esq" data-vao-pe="baixo">
+      <p class="rotulo">Plataforma</p>
+      <a class="contato__elo" href="https://ajornadaconcursos.github.io/?cadastro">Criar conta grátis</a>
+      <p class="contato__nota">7 dias com tudo liberado, sem cartão</p>
+    </div>
+    <div class="contato contato--dir">
+      <p class="rotulo">Já tem conta</p>
+      <a class="contato__elo" href="https://ajornadaconcursos.github.io/">Acessar plataforma</a>
+      <p class="contato__nota"><a href="https://ajornadaconcursos.github.io/planos.html">Ver planos e preços</a></p>
+    </div>
+    <footer class="rodape" data-vao="baixo">
+      <p class="rodape__item">© 2026 A Jornada</p>
+      <p class="rodape__item rodape__horario">Sua trilha diária até a aprovação</p>
+      <a class="rodape__item rodape__topo" href="#turmas">Voltar ao topo</a>
+      <button class="gravidade" type="button" role="switch" aria-checked="false">
+        <span class="gravidade__texto">Gravidade</span>
+        <span class="gravidade__trilho" aria-hidden="true"><span class="gravidade__bola"></span></span>
+      </button>
+    </footer>
+  </div>
+</section>
+
+  </main>
+
+  <dialog class="painel" aria-labelledby="painel-titulo">
+  <div class="painel__caixa">
+    <figure class="painel__foto"><img class="painel__img" alt="" width="1024" height="1536"></figure>
+    <div class="painel__texto">
+      <button class="painel__fechar" type="button" aria-label="Fechar"><span>Fechar</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></button>
+      <p class="rotulo painel__categoria"><span class="ponto" aria-hidden="true"></span><span class="painel__cat"></span></p>
+      <h2 id="painel-titulo" class="painel__titulo" tabindex="-1" autofocus></h2>
+      <p class="painel__sub"></p>
+      <p class="painel__corpo"></p>
+      <div class="painel__horarios">
+        <p class="rotulo">Na rotina de exemplo</p>
+        <ul class="painel__lista"></ul>
+      </div>
+      <div class="painel__acoes">
+        <a class="botao" href="https://ajornadaconcursos.github.io/?cadastro">Começar 7 dias grátis</a>
+        <button class="botao botao--linha painel__grade" type="button">Ver na rotina</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+
+  <div class="pilula" aria-hidden="true"><span class="pilula__texto"></span></div>
+
+</body>
+</html>
