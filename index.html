@@ -338,6 +338,26 @@ button.pj-k{font:inherit;text-align:left;cursor:pointer;width:100%}.pj-go{width:
 :root[data-vis="jornada"] :is(.fmgo,.seg-pill,.tecx-btn.pri,.tecx-btn:hover,.pj-b,.pj-b:hover){box-shadow:none!important}
 .pc-bar__b i,.pj-seg i.on{box-shadow:none}.pc-d.ok .pc-r,.pj-plan .pj-rg svg{filter:none}.pc-flw{filter:none}.pc-flw::after{display:none}.pc-m.g .pc-hx{filter:none}.pc-hm .pj-grid i.l4,.pj i.l4{box-shadow:none}
 </style>
+<style id="pc2-css">
+.pc-mb{grid-template-columns:minmax(0,440px) 1fr!important;gap:28px!important;align-items:stretch!important}
+.pc-hm{grid-template-rows:auto auto auto 1fr!important}
+.pc-wbs{grid-column:2;display:grid;grid-template-columns:repeat(12,1fr);gap:4px;height:64px;align-items:end;border-bottom:1px solid var(--line);position:relative}
+.pc-wb{height:100%;display:flex;align-items:flex-end}.pc-wb i{display:block;width:100%;border-radius:4px 4px 0 0;background:color-mix(in srgb,#7b3cff 70%,transparent)}
+.pc-wb.top i{background:#c44fd2}.pc-wb.now i{background:#ff5f8f}
+.pc-wbl{grid-column:1;grid-row:1;align-self:start;font-size:9.5px;color:var(--mute,#aaa);writing-mode:vertical-rl;transform:rotate(180deg)}
+.pc-hm .pc-mo{grid-row:2}.pc-hm .pc-wd{grid-row:3/5;grid-column:1;padding-top:0}.pc-hm .pj-grid{grid-row:3/5;grid-column:2}
+.pc-hm .pc-wd{grid-template-rows:repeat(7,1fr);gap:4px}
+.pc-ins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:center}
+.pc-in{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:16px;border:1px solid var(--line);background:color-mix(in srgb,var(--fg) 3%,transparent)}
+.pc-ic{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:linear-gradient(145deg,#7b3cff,#c44fd2);color:#fff}
+.pc-ic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pc-in small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mute,#aaa)}
+.pc-in b{display:block;margin-top:4px;font:800 22px/1.05 "Barlow Semi Condensed",sans-serif;color:var(--fg);text-transform:capitalize}
+.pc-in em{display:block;margin-top:3px;font-style:normal;font-size:12px;color:var(--fg2,#ccc)}
+:root[data-pos="1"] .pc-ic{background:linear-gradient(145deg,#d4140a,#ff4d1a)}:root[data-pos="1"] .pc-wb i{background:rgba(255,77,26,.6)}:root[data-pos="1"] .pc-wb.top i{background:#ff4d1a}:root[data-pos="1"] .pc-wb.now i{background:#ffa51f}
+@media (max-width:1100px){.pc-mb{grid-template-columns:1fr!important}}
+@media (max-width:760px){.pc-ins{grid-template-columns:1fr 1fr;gap:8px}.pc-in{padding:12px}.pc-ic{display:none}.pc-in b{font-size:19px}.pc-wbs{height:48px}}
+</style>
 </head><body>
 <style>#jx-splash{position:fixed;inset:0;z-index:2147483550;display:grid;place-items:center;color:#f1ecff;font:600 15px Figtree,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(900px 620px at 50% 40%,rgba(160,107,255,.30),transparent 62%),linear-gradient(160deg,#120d2b 0%,#0c0a1d 55%,#0a0817 100%);transition:opacity .28s ease}
 #jx-splash.out{opacity:0;pointer-events:none}
@@ -8573,11 +8593,15 @@ function pjConst(md,td){
  const MS=[3,7,15,30,60,100],nxt=MS.find(n=>n>seq)||null;
  const med=MS.map(n=>{const g=rec>=n,isN=n===nxt;return`<div class="pc-m${g?" g":""}${isN?" nx":""}" title="${g?"Conquistada":"Marca de "+n+" dias seguidos"}"><svg viewBox="0 0 40 44"><path d="M20 2l16 9v20l-16 11L4 31V11z" class="pc-hx"/></svg><b>${n}</b><span>${n===100?"lenda":n===60?"elite":n===30?"1 mês":n===15?"foco":n===7?"semana":"início"}</span></div>`}).join("");
  const np=nxt?Math.round(seq/nxt*100):100;
- /* mapa: 12 semanas, segunda a domingo, nível pelo quanto da meta do dia foi feito */
- const st=addDays(seg,-77),MSN=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];let cells="",mon="",h12=0,d12=0,b12=0,best=0,lm=-1;
- for(let w=0;w<12;w++){const d0=addDays(st,w*7),mo=pd(d0).getMonth();mon+=`<span>${mo!==lm?MSN[mo]:""}</span>`;lm=mo;
-  for(let i=0;i<7;i++){const d=addDays(d0,i),m=md[d]||0,fut=d>td;if(m){h12+=m;d12++;best=Math.max(best,m);if(m>=alvo)b12++}const f=m/alvo,l=fut?"f":m<=0?0:f<.25?1:f<.5?2:f<1?3:4;
-   cells+=`<i class="l${l}${d===td?" t":""}" title="${pd(d).toLocaleDateString("pt-BR",{weekday:"short",day:"numeric",month:"short"})}: ${fut?"":m?fmtM(m)+(m>=alvo?" · meta batida":""):"sem estudo"}"></i>`}}
+ /* mapa: 12 semanas, segunda a domingo, nível pelo quanto da meta do dia foi feito; barras de horas por semana em cima */
+ const st=addDays(seg,-77),MSN=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"],WDL=["segunda","terça","quarta","quinta","sexta","sábado","domingo"];let cells="",mon="",h12=0,d12=0,b12=0,best=0,bestD="",lm=-1,past=0;const wkT=[],wdT=[0,0,0,0,0,0,0];
+ for(let w=0;w<12;w++){const d0=addDays(st,w*7),mo=pd(d0).getMonth();mon+=`<span>${mo!==lm?MSN[mo]:""}</span>`;lm=mo;let t=0;
+  for(let i=0;i<7;i++){const d=addDays(d0,i),m=md[d]||0,fut=d>td;if(!fut)past++;if(m){h12+=m;d12++;t+=m;wdT[i]+=m;if(m>best){best=m;bestD=d}if(m>=alvo)b12++}const f=m/alvo,l=fut?"f":m<=0?0:f<.25?1:f<.5?2:f<1?3:4;
+   cells+=`<i class="l${l}${d===td?" t":""}" title="${pd(d).toLocaleDateString("pt-BR",{weekday:"short",day:"numeric",month:"short"})}: ${fut?"":m?fmtM(m)+(m>=alvo?" · meta batida":""):"sem estudo"}"></i>`}wkT.push(t)}
+ const wMx=Math.max(1,...wkT),bw=wkT.indexOf(Math.max(...wkT)),wdM=Math.max(...wdT),wdI=wdT.indexOf(wdM),cur=wkT[11],prevW=wkT[10];
+ const wbars=wkT.map((t,i)=>`<div class="pc-wb${i===11?" now":""}${i===bw&&t?" top":""}" title="Semana de ${pd(addDays(st,i*7)).toLocaleDateString("pt-BR",{day:"numeric",month:"short"})}: ${t?fmtM(t):"sem estudo"}"><i style="height:${t?Math.max(6,Math.round(t/wMx*100)):0}%"></i></div>`).join("");
+ const tile=(lab,val,sub,ic)=>`<div class="pc-in"><span class="pc-ic">${ic}</span><div><small>${lab}</small><b>${val}</b><em>${sub}</em></div></div>`;
+ const I={clk:`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>`,cal:`<svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M4 10h16M9 3.5v4M15 3.5v4"/></svg>`,star:`<svg viewBox="0 0 24 24"><path d="M12 4l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 16.4 7.2 18.9l.9-5.4-3.9-3.8 5.4-.8z"/></svg>`,up:`<svg viewBox="0 0 24 24"><path d="M4 17l5-5 4 3 7-8"/><path d="M15 7h5v5"/></svg>`};
  const fl=`<svg viewBox="0 0 64 80" class="pc-fl" aria-hidden="true"><defs><linearGradient id="pcF" x1="0" y1="1" x2="0" y2="0"><stop class="pc-f1" offset="0"/><stop class="pc-f2" offset=".55"/><stop class="pc-f3" offset="1"/></linearGradient><radialGradient id="pcI" cx=".5" cy=".75" r=".6"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#ffd1e3" stop-opacity=".2"/></radialGradient></defs><g class="pc-fo"><path d="M32 2c2 16 18 24 18 44a18 18 0 0 1-36 0c0-9 5-15 9-19 1 6 4 10 8 11-3-12 1-25 1-36z" fill="url(#pcF)"/></g><g class="pc-fi"><path d="M32 40c2 7 9 10 9 18a9 9 0 0 1-18 0c0-5 3-8 5-10 0 3 2 5 4 5-1-5 0-9 0-13z" fill="url(#pcI)"/></g></svg>`;
  return`<div class="pc pc--${est}">
   <div class="pc-top">
@@ -8587,8 +8611,8 @@ function pjConst(md,td){
    <div class="pc-ms"><div class="pc-h"><small>Marcos de constância</small><span>${nxt?`faltam <b>${nxt-seq}</b> ${nxt-seq===1?"dia":"dias"} para ${nxt}`:"todas conquistadas"}</span></div><div class="pc-mg">${med}</div><div class="pc-bar__b sm"><i style="width:${np}%"></i></div></div>
   </div>
   <div class="pc-map"><div class="pc-h"><small>Constância · últimas 12 semanas</small><span class="pj-leg">sem estudo<i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i>meta batida</span></div>
-   <div class="pc-mb"><div class="pc-hm"><div class="pc-mo">${mon}</div><div class="pc-wd"><span>S</span><span></span><span>Q</span><span></span><span>S</span><span></span><span>D</span></div><div class="pj-grid">${cells}</div></div>
-    <div class="pj-sum pc-sum"><div><b>${fmtH(h12)}</b><span>nas 12 semanas</span></div><div><b>${d12}</b><span>dias com estudo</span></div><div><b>${b12}</b><span>dias com meta batida</span></div><div><b>${best?fmtM(best):"—"}</b><span>seu melhor dia</span></div></div></div></div>
+   <div class="pc-mb"><div class="pc-hm"><div class="pc-wbs">${wbars}</div><div class="pc-wbl">${fmtM(wMx)}</div><div class="pc-mo">${mon}</div><div class="pc-wd"><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span><span>D</span></div><div class="pj-grid">${cells}</div></div>
+    <div class="pc-ins">${tile("Total nas 12 semanas",fmtH(h12),`${d12} de ${past} dias com estudo`,I.clk)}${tile("Seu dia mais forte",wdM?WDL[wdI]:"—",wdM?`${fmtM(wdM)} somados nas 12 semanas`:"estude para descobrir",I.cal)}${tile("Melhor dia",best?fmtM(best):"—",best?pd(bestD).toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"}):"ainda sem registro",I.star)}${tile("Esta semana",fmtM(cur)||"0 min",prevW?`${cur>=prevW?"acima":"abaixo"} da semana passada (${fmtM(prevW)})`:`${b12} ${b12===1?"dia":"dias"} com meta batida no período`,I.up)}</div></div></div>
  </div>`}
 
 function pnHTML(){try{
