@@ -359,6 +359,19 @@ button.pj-k{font:inherit;text-align:left;cursor:pointer;width:100%}.pj-go{width:
 @media (max-width:760px){.pc-ins{grid-template-columns:1fr 1fr;gap:8px}.pc-in{padding:12px}.pc-ic{display:none}.pc-in b{font-size:19px}.pc-wbs{height:48px}}
 </style>
 <style id="onda1-css">.how .how-tu{display:table;margin-top:10px}.how>span{display:block}</style>
+<style id="dv-css">
+.dv{padding:18px 20px!important}.dv-h{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
+.dv-h small{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mute,#aaa)}.dv-h h2{margin:4px 0 0;font:700 20px/1.15 var(--f-cond,"Barlow Semi Condensed");color:var(--fg)}
+.dv-lg{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute,#aaa)}.dv-lg i{width:12px;height:12px;border-radius:3px;background:#ff5f8f}.dv-lg em{width:18px;border-top:2px dashed #ffb35c;margin-left:8px}
+.dv-c{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px;align-items:center}
+.dv-s{width:100%;height:auto;display:block;overflow:visible}
+.dv-b{fill:#6d3ce6}.dv-b.ok{fill:#ff5f8f}.dv-b.now{fill:#c44fd2}.dv-pl{stroke:#ffb35c;stroke-width:1.5;stroke-dasharray:6 5;vector-effect:non-scaling-stroke}
+.dv-v{font:700 12px "Barlow Semi Condensed",sans-serif;fill:var(--fg);text-anchor:middle}.dv-x{font:500 10.5px var(--f-body,"Barlow"),sans-serif;fill:var(--mute,#aaa);text-anchor:middle}
+.dv-ks{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dv-k{padding:14px;border-radius:14px;border:1px solid var(--line);background:color-mix(in srgb,var(--fg) 3%,transparent);display:grid;gap:3px}
+.dv-k small{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mute,#aaa)}.dv-k b{font:800 26px/1 "Barlow Semi Condensed",sans-serif;color:var(--fg)}.dv-k span{font-size:11.5px;color:var(--fg2,#ccc)}
+:root[data-pos="1"] .dv-b{fill:#a8200c}:root[data-pos="1"] .dv-b.ok{fill:#ffa51f}:root[data-pos="1"] .dv-b.now{fill:#ff4d1a}
+@media (max-width:900px){.dv-c{grid-template-columns:1fr}}
+</style>
 </head><body>
 <style>#jx-splash{position:fixed;inset:0;z-index:2147483550;display:grid;place-items:center;color:#f1ecff;font:600 15px Figtree,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(900px 620px at 50% 40%,rgba(160,107,255,.30),transparent 62%),linear-gradient(160deg,#120d2b 0%,#0c0a1d 55%,#0a0817 100%);transition:opacity .28s ease}
 #jx-splash.out{opacity:0;pointer-events:none}
@@ -11431,7 +11444,14 @@ function jxCamCards(){try{const W=["S","T","Q","Q","S","S","D"],m=[0,1,2,3,4,5,6
 
 /* ---------- Desempenho: números do topo, pontos fracos e comparativo ---------- */
 function jxDesTop(){try{const P=perf();try{const B=dData(dFilter()).bys;let f=0,a=0;Object.values(B).forEach(x=>{f+=x.f||0;a+=x.a||0});if(f>P.f){P.f=f;P.a=a}}catch(e){}let pj="–",pjs="cumprindo o plano";try{const Q=projData();if(Q&&!Q.ok){pj="–";pjs="aparece após "+PJ_MIN+" questões"}else if(Q&&Q.Q){pj=Math.round(Q.exp/Q.Q*100)+"%";pjs="faixa "+Math.round(Q.lo/Q.Q*100)+"% a "+Math.round(Q.hi/Q.Q*100)+"%"}}catch(e){}
-  return`<div class="jx-rk">${[["Acerto geral",P.f?Math.round(P.a/P.f*100)+"%":"–",P.f+" questões","#c9b8ff","#1a1240"],["Horas estudadas",fmtH(P.tot),"no total","#9fd0ff","#10283a"],["Ritmo",fmtH(P.avg)+" / dia","plano: "+core().cfg.hrs+" h","#ffcf9a","#33230f"],["Acerto projetado",pj,pjs,"#8fe6b0","#12301f"]].map(([l,v,d,c,bg])=>`<div class="card jx-rkc" style="background:${bg}"><small style="color:${c}">${l}</small><b>${v}</b><span>${esc(d)}</span></div>`).join("")}</div>`}catch(e){return""}}
+  const md=minutesByDay(),td=today(),seg=addDays(td,-((pd(td).getDay()+6)%7)),W=[];for(let w=11;w>=0;w--){let t=0;for(let i=0;i<7;i++){const d=addDays(seg,-w*7+i);if(d<=td)t+=md[d]||0}W.push({d:addDays(seg,-w*7),t})}
+  const pl=(+core().cfg.hrs||2)*60*7,mx=Math.max(pl,...W.map(x=>x.t),1)*1.12,CW=720,CH=200,bw=CW/12,y=v=>CH-24-(v/mx)*(CH-44);
+  const bars=W.map((x,i)=>{const h=CH-24-y(x.t),cur=i===11;return`<g><rect x="${(i*bw+bw*.22).toFixed(1)}" y="${y(x.t).toFixed(1)}" width="${(bw*.56).toFixed(1)}" height="${Math.max(0,h).toFixed(1)}" rx="5" class="dv-b${cur?" now":""}${x.t>=pl?" ok":""}"/>${x.t?`<text x="${(i*bw+bw/2).toFixed(1)}" y="${(y(x.t)-6).toFixed(1)}" class="dv-v">${Math.round(x.t/60)}h</text>`:""}<text x="${(i*bw+bw/2).toFixed(1)}" y="${CH-6}" class="dv-x">${pd(x.d).toLocaleDateString("pt-BR",{day:"numeric",month:"short"}).replace(".","")}</text></g>`}).join("");
+  const sum=W.reduce((a,x)=>a+x.t,0),hit=W.filter(x=>x.t>=pl).length,l4=W.slice(-4).reduce((a,x)=>a+x.t,0)/4,p4=W.slice(-8,-4).reduce((a,x)=>a+x.t,0)/4,tr=p4?Math.round((l4-p4)/p4*100):null;
+  const tile=(l,v,d,c)=>`<div class="dv-k"><small>${l}</small><b${c?` style="color:${c}"`:""}>${v}</b><span>${esc(d)}</span></div>`;
+  return`<section class="card dv"><div class="dv-h"><div><small>Sua evolução</small><h2>Horas por semana nas últimas 12 semanas</h2></div><span class="dv-lg"><i></i>semana com meta batida <em></em>meta de ${Math.round(pl/60)} h</span></div>
+   <div class="dv-c"><svg viewBox="0 0 ${CW} ${CH}" preserveAspectRatio="xMidYMid meet" class="dv-s"><line x1="0" x2="${CW}" y1="${y(pl).toFixed(1)}" y2="${y(pl).toFixed(1)}" class="dv-pl"/>${bars}</svg>
+    <div class="dv-ks">${tile("Acerto geral",P.f?Math.round(P.a/P.f*100)+"%":"–",P.f?P.f+" questões resolvidas":"resolva questões para medir")}${tile("Acerto projetado na prova",pj,pjs,"#ff8fb6")}${tile("Tendência do último mês",tr===null?"–":(tr>=0?"+":"")+tr+"%",tr===null?"precisa de 8 semanas de registro":"média das últimas 4 semanas contra as 4 anteriores",tr===null?"":tr>=0?"#4be3a1":"#ffb35c")}${tile("Semanas com meta batida",hit+" de 12",fmtH(sum)+" no período")}</div></div></section>`}catch(e){return""}}
 function jxDesBot(){try{const L=pfData().slice(0,4);return`<div class="jx-c2"><section class="card"><div class="card-b jc3"><small style="color:#ffb3cc">Pontos fracos · trechos íngremes</small>${L.length?L.map(x=>{const s=SUB(x.sid);return`<div class="jx-pf"><span><b style="color:${s.col}">${esc(s.c||"")}</b> · ${esc(x.lab)}</span><b>${x.pc}% de erro</b></div>`}).join(""):`<span class="muted small">Ainda sem pontos fracos: eles aparecem quando você erra pelo menos 25% num assunto.</span>`}<button class="lnk" data-a="gtab" data-t="pontos">ver todos</button></div></section>
    <section class="card"><div class="card-b jc3"><small>Comparativo</small><span>Você comparado com o que o plano pede e com a sua própria evolução.</span><button class="lnk" data-a="gtab" data-t="comparativo">abrir o comparativo</button></div></section></div>`}catch(e){return""}}
 
