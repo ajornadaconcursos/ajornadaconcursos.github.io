@@ -381,6 +381,13 @@ button.pj-k{font:inherit;text-align:left;cursor:pointer;width:100%}.pj-go{width:
 :root[data-pos="1"] .dv-b{fill:#a8200c}:root[data-pos="1"] .dv-b.ok{fill:#ffa51f}:root[data-pos="1"] .dv-b.now{fill:#ff4d1a}
 @media (max-width:900px){.dv-c{grid-template-columns:1fr}}
 </style>
+<style id="gseg-css">
+.gseg{display:inline-flex;gap:4px;padding:4px;margin:10px 0 4px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--fg) 4%,transparent)}
+.gseg button{all:unset;cursor:pointer;padding:8px 16px;border-radius:999px;font:700 13px var(--f-body,"Barlow"),sans-serif;color:var(--fg2,#ccc)}
+.gseg button[aria-selected="true"]{background:linear-gradient(90deg,#7b3cff,#c44fd2);color:#fff}
+.gseg button:focus-visible{outline:2px solid #c44fd2;outline-offset:2px}
+:root[data-pos="1"] .gseg button[aria-selected="true"]{background:linear-gradient(90deg,#d4140a,#ff4d1a)}
+</style>
 </head><body>
 <style>#jx-splash{position:fixed;inset:0;z-index:2147483550;display:grid;place-items:center;color:#f1ecff;font:600 15px Figtree,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(900px 620px at 50% 40%,rgba(160,107,255,.30),transparent 62%),linear-gradient(160deg,#120d2b 0%,#0c0a1d 55%,#0a0817 100%);transition:opacity .28s ease}
 #jx-splash.out{opacity:0;pointer-events:none}
@@ -7779,11 +7786,13 @@ const NAV=[["meta","Hoje"],["materiais","Estudar"],["revisoes","Revisar"],["aren
 const GROUPS={materiais:[["materiais","Aulas e PDFs","materiais"],["resumos","Resumos","resumos"],["mapas","Mapas mentais","mapas"],["esquemas","Esquemas resumidos","list"],["leiseca","Lei seca","edital"],["discursiva","Discursiva e redação","discursiva"]],
   revisoes:[["revisoes","Fila de hoje","revisoes"],["erradas","Erradas","erradas"],["reforcos","Reforços","target"],["simulados","Simulados","simulados"],["provas","Minhas provas","prova"],["mural","Mural de lembretes","list"]],
   desempenho:[["desempenho","Desempenho","desempenho"],["pontos","Pontos fracos","target"],["comparativo","Comparativo","compat"]],
-  rotina:[["rotina","Rotina","rotina"],["jornada","Caminho até a prova","jornada"],["edital","Edital","edital"],["incidencia","Incidência","incidencia"],["concurso","Concurso","concurso"],["arquivo","Arquivo","list"]]};
-const GP={};Object.entries(GROUPS).forEach(([g,L])=>L.forEach(([k])=>{GP[k.split(":")[0]]=g}));
+  rotina:[["rotina","Rotina","rotina"],["jornada","Caminho até a prova","jornada"],["edital","Edital e incidência","edital"],["concurso","Concurso e arquivo","concurso"]]};
+const GP={};Object.entries(GROUPS).forEach(([g,L])=>L.forEach(([k])=>{GP[k.split(":")[0]]=g}));GP.incidencia="rotina";GP.arquivo="rotina";
+/* Meu plano em 4 telas: Edital junta a incidência e Concurso junta o arquivo, cada um com duas abas internas */
+const GSEG={edital:[["edital","Tópicos do edital"],["incidencia","Incidência"]],incidencia:[["edital","Tópicos do edital"],["incidencia","Incidência"]],concurso:[["concurso","Concurso"],["arquivo","Arquivo de metas"]],arquivo:[["concurso","Concurso"],["arquivo","Arquivo de metas"]]};
 function gnavHTML(){const g=GP[TAB];if(!g)return["meta","desempenho","tutorial","motivacao"].includes(TAB)?`<div class="ds-sub gnav gnav-solo" role="group" aria-label="Assinatura">${asnPill()}</div>`:"";const cur=TAB,due=dueRevs().length,ep=errPend(),rf=allRefs().filter(x=>!x.done).length;
   const badge=k=>k==="arena"?(()=>{try{const n=arCounts().now;return n?`<small>${n}</small>`:""}catch(e){return""}})():k==="revisoes"&&due?`<small>${due}</small>`:k==="erradas"&&ep?`<small>${ep}</small>`:k==="reforcos"&&rf?`<small>${rf}</small>`:"";
-  return`<div class="ds-sub gnav" role="group" aria-label="Seções">${GROUPS[g].map(([k,l,i])=>`<button data-a="gtab" data-t="${k}" aria-pressed="${cur===k}">${ic(i)} ${l}${badge(k)}</button>`).join("")}${asnPill()}</div>`}
+  return`<div class="ds-sub gnav" role="group" aria-label="Seções">${GROUPS[g].map(([k,l,i])=>`<button data-a="gtab" data-t="${k}" aria-pressed="${cur===k||(k==="edital"&&cur==="incidencia")||(k==="concurso"&&cur==="arquivo")}">${ic(i)} ${l}${badge(k)}</button>`).join("")}${asnPill()}</div>${GSEG[cur]?`<div class="gseg" role="tablist">${GSEG[cur].map(([k,l])=>`<button data-a="gtab" data-t="${k}" role="tab" aria-selected="${cur===k}">${l}</button>`).join("")}</div>`:""}`}
 function asnPill(){const A=window.JX_ACESSO||{};if(!(A.st==="teste"&&A.left<=3))return"";const lb=A.st==="teste"?(A.left<=1?"Teste termina hoje · Assinar":"Teste: "+A.left+" dias · Assinar"):A.st==="dono"?"Assinatura (admin)":"Assinatura";return`<button class="gnav-asn" data-a="tab" data-t="assinatura" title="Ver ou assinar o seu plano">${ic("lock")} ${lb}</button>`}
 /* "Como usar" de cada aba: para que serve e o que o aluno coloca ali para o painel gerar o resto */
 const HOW={
