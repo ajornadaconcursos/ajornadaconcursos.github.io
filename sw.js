@@ -32,9 +32,33 @@ async function blob(req, id) {
   }
 }
 
+/* Abertura rápida: o app (a página e os arquivos dela) fica guardado no aparelho e abre na hora;
+   em segundo plano a versão nova é baixada, e a própria página avisa "Há uma versão nova" para atualizar. */
+const SHELL = "jx-shell-v1";
+const SHELL_OK = p => p === "/" || p === "/index.html" || /^\/(claude-shim|config|est-jornada|fzstd|jszip\.min|tec-cadernos)\.js$/.test(p) || /\.(png|svg|webp|woff2?)$/.test(p);
+async function swr(e) {
+  const c = await caches.open(SHELL), req = e.request, key = new URL(req.url).pathname === "/" ? "/index.html" : req;
+  const hit = await c.match(key, { ignoreSearch: true });
+  const net = fetch(req).then(r => { if (r && r.ok && r.type === "basic") c.put(key, r.clone()); return r; }).catch(() => null);
+  if (hit) { e.waitUntil(net); return hit; }
+  return (await net) || new Response("Sem conexão.", { status: 503 });
+}
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
   if (u.origin !== self.location.origin) return;
   const m = u.pathname.match(/^\/_blob\/([0-9a-f]{32})/i);
-  if (m) e.respondWith(blob(e.request, m[1].toLowerCase()));
+  if (m) { e.respondWith(blob(e.request, m[1].toLowerCase())); return; }
+  if (e.request.method !== "GET" || u.search.includes("v=") && u.pathname === "/index.html") return;
+  const nav = e.request.mode === "navigate" && (u.pathname === "/" || u.pathname === "/index.html");
+  if (nav || SHELL_OK(u.pathname)) e.respondWith(swr(e));
+});
+/* Lembretes: um toque na notificação abre (ou traz para frente) o app na tela certa */
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || "/#meta";
+  e.waitUntil((async () => {
+    const cs = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const c of cs) { if ("focus" in c) { try { await c.navigate(url); } catch (x) {} return c.focus(); } }
+    return self.clients.openWindow(url);
+  })());
 });
