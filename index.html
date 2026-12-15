@@ -367,6 +367,7 @@ button.pj-k{font:inherit;text-align:left;cursor:pointer;width:100%}.pj-go{width:
 .pc-sem small{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mute,#aaa)}.pc-sem b{display:block;margin-top:4px;font:800 20px/1.1 "Barlow Semi Condensed",sans-serif;color:var(--fg)}.pc-sem span{display:block;margin-top:3px;font-size:12.5px;color:var(--fg2,#ccc)}.pc-sem p{margin:0;max-width:360px;font-size:13px;color:var(--fg)}
 @media (prefers-reduced-motion:reduce){.pc-cel{display:none}}
 </style>
+<style id="onda1-css">.how .how-tu{display:table;margin-top:10px}.how>span{display:block}</style>
 </head><body>
 <style>#jx-splash{position:fixed;inset:0;z-index:2147483550;display:grid;place-items:center;color:#f1ecff;font:600 15px Figtree,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(900px 620px at 50% 40%,rgba(160,107,255,.30),transparent 62%),linear-gradient(160deg,#120d2b 0%,#0c0a1d 55%,#0a0817 100%);transition:opacity .28s ease}
 #jx-splash.out{opacity:0;pointer-events:none}
@@ -7802,7 +7803,7 @@ const HOW={
   compat:"Aqui você compara dois concursos: o painel mostra as matérias e os assuntos em comum para o estudo de um servir ao outro."};
 /* tutorial animado de cada aba */
 const TUT_TAB={meta:"hoje",rotina:"rotina",jornada:"jornada",edital:"edital",incidencia:"incidencia",concurso:"concurso",arquivo:"arquivo",assinatura:"assinatura",materiais:"pdfs",resumos:"resumos",mapas:"mapas",esquemas:"esquemas",leiseca:"leiseca",discursiva:"discursiva",revisoes:"revisoes",erradas:"erradas",reforcos:"reforcos",simulados:"simulados",provas:"provas",mural:"mural",arena:"arena",desempenho:"desempenho",motivacao:"motivacao",comparativo:"desempenho"};
-function howAttach(){const v=$("view"),t=HOW[TAB];if(!v||!t||v.querySelector(".how"))return;const tc=TUT_TAB[TAB],p=document.createElement("div");p.className="how-w";p.innerHTML=`<details class="how"><summary>ⓘ Como usar esta tela</summary><span>${esc(t)}</span></details>${tc?`<button class="how-tu" data-a="tutTab" data-id="${tc}">▶ Tutorial desta tela</button>`:""}`;
+function howAttach(){const v=$("view"),t=HOW[TAB];if(!v||!t||v.querySelector(".how"))return;const tc=TUT_TAB[TAB],p=document.createElement("div");p.className="how-w";p.innerHTML=`<details class="how"><summary>ⓘ Como usar esta tela</summary><span>${esc(t)}</span>${tc?`<button class="how-tu" data-a="tutTab" data-id="${tc}">▶ Ver o tutorial animado</button>`:""}</details>`;
   const h=v.querySelector(".hello");if(h){h.appendChild(p);return}const g=v.querySelector(".gnav");const w=document.createElement("div");w.className="hello how-only";w.appendChild(p);if(g)g.after(w);else v.prepend(w)}
 function vReforcos(){return`<div class="hello"><h1>Reforços</h1><p>Questões extras do TEC nos assuntos em que o acerto ficou abaixo de 75%. Cada reforço tem prazo de 30 dias e não trava a meta.</p></div>${refsHTML()}`}
 let UI0ctab=null;let TAB=(location.hash||"").replace("#","");if(TAB==="prova"){TAB="incidencia"}if(!TABS.some(t=>t[0]===TAB)||TAB!=="assinatura")TAB="meta";
@@ -9746,9 +9747,9 @@ function iaModal(){$("layer3").innerHTML=`<div class="modal" role="dialog" aria-
 
 function vMeta(){try{ensureCodes()}catch(e){console.error(e)}
   const c=core(),r=curMeta(),name=esc(c.cfg.name||"");
-  let h=greetHTML(name)+(window.pdHTML?window.pdHTML():"")+obPerfilCard()+edThinHTML();
+  let h=greetHTML(name)+obPerfilCard()+edThinHTML();
   /* topo do Hoje: cabeçalho do concurso, desempenho e o trilheiro da semana; depois a meta e as tarefas */
-  const topo=()=>posBanner()+hjOrgHTML()+pnHTML();
+  const topo=()=>posBanner()+pnHTML();
   if(!r){
     h+=topo();
     const pv=previewMeta(),tot=remainingMetas();
@@ -11421,7 +11422,7 @@ setInterval(()=>{try{const p=document.querySelector(".sx-kar");if(!p||document.h
 function jxRevCards(){let ep=0,rf=0,sm=0,mu=0;try{ep=errPend();rf=allRefs().filter(x=>!x.done).length;sm=SMX().filter(x=>x.st!=="done").length;mu=MUR().length}catch(e){}
   const C=[["erradas","Erradas",ep,"questões para refazer","#ffb3cc","#34142a"],["reforcos","Reforços",rf,"assuntos com acerto abaixo de 75%","#ffcf9a","#33230f"],["simulados","Simulados",sm,"simulados para fazer","#9fd0ff","#10283a"],["mural","Mural de lembretes",mu,"lembretes fixados","#d7b3ff","#1a1240"]];
   let fl="";try{const td=today(),c=arPool().find(x=>x.st!=="new"&&(x.due||td)<=td)||arPool()[0];if(c&&c.f&&c.b){const s=c.sid?SUB(c.sid):null;fl=`<section class="card jx-fl"><div class="jx-fc"><div class="jx-fi"><div class="jx-ff"><small style="color:${s?s.col:"#2fd3bd"}">${esc(s?s.c||s.n:"Card")} · frente</small><b>${esc(String(c.f).slice(0,140))}</b></div><div class="jx-fb"><small>verso</small><b>${esc(String(c.b).slice(0,160))}</b></div></div></div><div class="jx-ft"><small>Modo revisão</small><b>O card vira sozinho; você marca o quanto lembrou</b><div class="jx-fg"><span>Esqueci</span><span>Difícil</span><span>Bom</span><span>Fácil</span></div><button class="btn pri sm" data-a="arGo" ${arNowN()?"":"disabled"}>Revisar agora</button></div></section>`}}catch(e){}
-  return`<div class="jx-rk">${C.map(([t,l,v,d,c,bg])=>`<button class="card jx-rkc" data-a="gtab" data-t="${t}" style="background:${bg}"><small style="color:${c}">${l}</small><b>${v}</b><span>${d}</span></button>`).join("")}</div>${fl}`}
+  return fl}
 
 /* ---------- Trilha: montanha da memória ---------- */
 function jxTrilha(side){try{const P=arPool(),td=today(),st=c=>c.st==="new"?0:c.st==="learn"?1:(c.s||0)<7?2:(c.s||0)<30?3:4,cnt=[0,0,0,0,0];P.forEach(c=>cnt[st(c)]++);
@@ -11687,7 +11688,7 @@ document.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;c
 const isPreEd=()=>{try{if(IS_TJ||!PLAN)return false;return /pr[ée][\s-]*edital|mat[ée]rias?[\s-]*base/i.test([PLAN.name,PLAN.cargo,PLAN.orgao].filter(Boolean).join(" "))||provaTBD()}catch(e){return false}};
 function incAviso(){if(!isPreEd())return"";const c=core(),nI=ED.filter(s=>((c.inc||{})[s.id]||{}).src==="tec").length;
   return`<div class="card inc-pre"><b>${ic("bulb")} Estimativa de pré-edital</b><p>Sem edital publicado, as porcentagens são uma <b>estimativa</b>: vêm das provas anteriores do cargo e das matérias-base que você precisa construir agora, e por isso <b>ainda não são exatas</b>. Quando o edital sair, envie o PDF: a plataforma troca pelas matérias, assuntos e pesos oficiais e atualiza a incidência.</p><p class="muted small">${nI?`${nI} de ${ED.length} matérias já usam a contagem real de questões do TEC Concursos.`:`Para chegar o mais perto do que cai, toque em <b>Ler a incidência no TEC</b>: a plataforma conta as questões reais de cada assunto.`}</p></div>`}
-function vIncidencia(){let h0=vIncidencia0();const tc=tecIncCard();if(tc&&h0.includes(tc))h0=h0.replace(tc,"");const sk=edSky(incAviso()+(tc||""));if(!sk&&tc)h0+=tc;
+function vIncidencia(){let h0=vIncidencia0();const tc=tecIncCard();if(tc&&h0.includes(tc))h0=h0.replace(tc,"");const sk="";/* onda 1: a constelação fica só em Estudar; aqui ficam a tabela e a matriz de prioridade */if(!sk&&tc)h0+=tc;
   if(sk){h0=h0.replace(/<div class="cmp-k">[\s\S]*?matérias com incidência dos assuntos<\/span><\/div><\/div>/,'<div class="cmp-k-x"></div>');
     const ai=h0.indexOf('<section class="card"><div class="card-b row" style="align-items:center;gap:12px"><span style="flex:1 1 300px"><b>Assuntos que mais caem</b>');
     if(ai>=0)h0=h0.slice(0,ai)+`<details class="card inc-adv"><summary class="card-h" style="cursor:pointer;list-style:none"><h2>Ajustar os assuntos de cada matéria</h2><span class="muted small">colar dados de um site, estimar com IA ou mudar as porcentagens</span></summary><div class="card-b" style="display:grid;gap:12px">`+h0.slice(ai)+`</div></details>`}if(sk&&!UI.pvQ){const a=h0.indexOf('<section class="card"><div class="card-h"><h2>Peso de cada matéria</h2>');if(a>=0){const b=h0.indexOf("</section>",a);if(b>a)h0=h0.slice(0,a)+h0.slice(b+10)}}return(sk&&h0.includes('<div class="cmp-k-x"></div>')?h0.replace('<div class="cmp-k-x"></div>',sk):sk&&h0.includes('<div class="cmp-k">')?h0.replace('<div class="cmp-k">',sk+'<div class="cmp-k">'):sk+h0)+(TIER()==="basico"&&!UI.premSee?.prio?premLock("prio","Cruza a incidência de cada assunto com o seu acerto e mostra o que estudar primeiro em cada matéria."):prioHTML())}
