@@ -16840,4 +16840,116 @@ window.lzHomeHTML=lzHomeHTML=function(h){const html=home0(h),Ls=LEIS();if(!Ls.le
 .lz-bq:hover,.lz-bq:focus-visible{border-color:#c44fd2}
 .lz-cad{max-height:60vh;overflow:auto}.lz-cad h2{font-size:16px;margin:18px 0 6px;color:#c44fd2}.lz-cad h3{font-size:14px;margin:12px 0 4px;display:flex;gap:8px;align-items:center}.lz-cad .g{background:rgba(255,214,0,.35);border-radius:3px;padding:0 2px}
 </style>
+<script id="lz-plus2">
+/* Lei seca: mapa mental por bloco (com aula em áudio e treino) e jurisprudência por artigo */
+(function(){
+if(typeof lzBlkHead!=="function"||typeof A==="undefined")return;
+const curL=()=>UI.lei&&D["lei-"+UI.lei];
+const blkOf=(L,k)=>{const B=lzBlocks(L);return B[+k]||null};
+/* ---------- mapa mental do bloco ---------- */
+const head0=lzBlkHead;
+window.lzBlkHead=lzBlkHead=function(L,b){const h=head0(L,b),has=L.mp&&L.mp[b.k];
+  return h.replace(/<\/div>$/,`<button class="btn sm lz-mpb" data-a="lzMp" data-k="${b.k}">${ic("brain")} ${has?"Mapa mental do bloco":"Gerar mapa mental do bloco"}</button></div>`)};
+async function lzMapa(k){const L=curL();if(!L)return;const b=blkOf(L,k);if(!b)return;L.mp=L.mp||{};let X=L.mp[k];
+  if(!X){if(!SAMPLE){toast("A IA não está disponível agora");return}if(!premOk("lzAn"))return;mpModal(L,b,null);
+    const B=L.biz||{},txt=b.arts.map(i=>{const a=L.arts[i],z=B[i]||{};return`${lzLab(a)}${z.v>=3?" [CAI MUITO]":""}. ${leiAnn(a.t)}`}).join("\n\n").slice(0,24000);
+    const prompt=`Você faz mapas mentais de lei seca para concursos (${dsCargo()}, banca ${dsBanca()}). Monte o mapa do bloco "${b.lab}" de "${L.nome}" usando SOMENTE o texto abaixo: não acrescente artigo, prazo, número ou regra que não esteja nele.
+<texto>
+${txt}
+</texto>
+Regras:
+- A raiz é o nome do bloco. De 3 a 7 ramos, um por ideia central, na ordem dos artigos.
+- Cada folha é uma frase curta com a regra em si (quem, o quê, prazo, exceção), terminando com o artigo entre parênteses, ex.: "Lançamento é ato privativo da autoridade administrativa (art. 142)".
+- Comece com "ATENÇÃO:" as folhas dos dispositivos marcados [CAI MUITO] e das exceções.
+- Em listas (requisitos, hipóteses), um nó com o nome da lista e um filho por item, e uma folha "🧠 Mnemônico: SIGLA – itens" só com os itens reais.
+- Até 3 níveis, até 6 filhos por nó, folhas de até 24 palavras.
+Responda só com JSON: {"t":"raiz","c":[{"t":"ramo","c":[{"t":"folha"}]}]}`;
+    let o=null;try{o=await SAMPLE.json(prompt,{modelTier:IA_LEVE})}catch(e){o=null}
+    const clean=(n,d)=>n&&(n.t||n.text)?{t:String(n.t||n.text).slice(0,200),c:d<3&&Array.isArray(n.c||n.children)?(n.c||n.children).slice(0,8).map(x=>clean(x,d+1)).filter(Boolean):[]}:null;
+    const t=clean(o,0);if(!t||!(t.c||[]).length){$("layer3").innerHTML="";toast("Não consegui montar o mapa agora. Tente de novo.");return}
+    X=L.mp[k]={tree:t,at:today()};touch("lei-"+L.id)}
+  mpModal(L,b,X)}
+window.lzMapa=lzMapa;
+let MP_FL=[];
+function mpNode(n,d,path){if(!n||!n.t)return"";const id=MP_FL.length;MP_FL.push([n.t,path]);const kids=(n.c||[]).filter(k=>k&&k.t);
+  return`<li><button class="mp-n d${Math.min(d,3)}${kids.length?"":" leaf"}" data-a="mpSay" data-n="${id}" id="mpn${id}">${esc(n.t)}</button>${kids.length?`<ul>${kids.map((k,j)=>mpNode(k,d+1,path.concat(j))).join("")}</ul>`:""}</li>`}
+function mpModal(L,b,X){MP_FL=[];const tr=UI.mpTr?" mp-tr":"";
+  $("layer3").innerHTML=`<div class="modal mm-modal" role="dialog" aria-modal="true" aria-label="Mapa mental do bloco"><div class="box">
+   <div class="vh"><h3>${esc(b.lab)}<small class="muted">${esc(L.nome)} · mapa mental feito só com o texto da lei</small></h3>
+   ${X?`<span class="seg" role="group" aria-label="Modo"><button data-a="mpMode" data-v="0" aria-pressed="${!UI.mpTr}">Estudar</button><button data-a="mpMode" data-v="1" aria-pressed="${!!UI.mpTr}">Treinar</button></span>
+   <button class="btn sm ${UI.mpSp?"pri":""}" data-a="mpAula">${ic(UI.mpSp?"stop":"play")} ${UI.mpSp?"Parar a aula":"Aula em áudio"}</button>
+   ${L.sid&&typeof mmPut==="function"?`<button class="btn sm" data-a="mpSave" data-k="${b.k}">Guardar em Mapas mentais</button>`:""}<button class="btn sm ghost" data-a="mpRedo" data-k="${b.k}">Refazer</button>`:""}<button class="ibtn" data-a="mpClose" aria-label="Fechar">${ic("close")}</button></div>
+   ${X?`<p class="muted small" style="margin:0 0 10px">${UI.mpTr?"Treinar: as folhas ficam escondidas. Tente lembrar a regra e toque para conferir.":"Toque em qualquer parte do mapa para ouvir só ela, ou use a Aula em áudio para ouvir o mapa todo."}</p><div class="mm-tree mp-tree${tr}"><ul>${mpNode(X.tree,0,[])}</ul></div>`
+   :`<div class="mp-wait"><span class="spin"></span> Montando o mapa com o texto do bloco. Leva alguns segundos.</div>`}</div></div>`;UI.mpCur=[L.id,b.k]}
+function say(t,done){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/^ATENÇÃO:\s*/,"Atenção. ").replace(/🧠\s*/,""));u.lang="pt-BR";u.rate=+((PLANS.ui||{}).lzRate||1);
+  const vs=speechSynthesis.getVoices().filter(v=>/^pt/i.test(v.lang)),vo=vs.find(v=>/BR/i.test(v.lang))||vs[0];if(vo)u.voice=vo;if(done)u.onend=done;speechSynthesis.speak(u)}catch(e){toast("Este navegador não tem leitura em voz")}}
+function hl(n){document.querySelectorAll(".mp-n.now").forEach(e=>e.classList.remove("now"));const e=$("mpn"+n);if(e){e.classList.add("now");e.scrollIntoView({block:"nearest",behavior:"smooth"})}}
+Object.assign(A,{
+  lzMp(el){lzMapa(+el.dataset.k)},
+  mpClose(){UI.mpSp=0;try{speechSynthesis.cancel()}catch(e){}$("layer3").innerHTML=""},
+  mpMode(el){UI.mpTr=el.dataset.v==="1";const c=UI.mpCur,L=c&&D["lei-"+c[0]];if(L)mpModal(L,blkOf(L,c[1]),L.mp[c[1]])},
+  mpSay(el){const n=+el.dataset.n;if(UI.mpTr&&el.classList.contains("leaf")&&!el.classList.contains("rv")){el.classList.add("rv")}UI.mpSp=0;hl(n);say(MP_FL[n][0],()=>el.classList.remove("now"))},
+  mpAula(){if(UI.mpSp){A.mpClose();const c=UI.mpCur,L=c&&D["lei-"+c[0]];if(L)mpModal(L,blkOf(L,c[1]),L.mp[c[1]]);return}
+    UI.mpSp=1;const c=UI.mpCur,L=D["lei-"+c[0]];mpModal(L,blkOf(L,c[1]),L.mp[c[1]]);let k=0;
+    const next=()=>{if(!UI.mpSp||k>=MP_FL.length){UI.mpSp=0;hl(-1);const b=document.querySelector('[data-a="mpAula"]');if(b)b.innerHTML=`${ic("play")} Aula em áudio`;return}
+      const n=k++;hl(n);const e=$("mpn"+n);if(e&&UI.mpTr)e.classList.add("rv");say(MP_FL[n][0],next)};next()},
+  mpRedo(el){const L=curL();if(!L||!L.mp)return;delete L.mp[+el.dataset.k];touch("lei-"+L.id);lzMapa(+el.dataset.k)},
+  mpSave(el){const L=curL();if(!L||!L.mp)return;const b=blkOf(L,el.dataset.k),X=L.mp[+el.dataset.k];if(!b||!X)return;
+    mmPut({sid:L.sid,kind:"ai",course:"ia",title:b.lab+" · "+L.nome,tree:X.tree,src:"lei"});toast("Guardado em Mapas mentais")}
+});
+/* ---------- jurisprudência por artigo: fontes oficiais e as suas súmulas e julgados ---------- */
+const artNum=a=>String(a.n).split("-")[0].replace(/[^\dA-Za-z]/g,"");
+const isCF=L=>/constitui[cç][aã]o federal|cf\/?88/i.test(L.nome);
+function jrLinks(L,a){const n=artNum(a),q=encodeURIComponent(`"art. ${n}" "${L.nome.replace(/\s*\(.*\)$/,"")}"`);const out=[];
+  if(isCF(L))out.push(["A Constituição e o Supremo (STF)",`Decisões do STF organizadas por artigo: abra o art. ${n} no sumário`,"https://www.stf.jus.br/constituicao-supremo/sumario.asp"]);
+  out.push(["Jurisprudência do STF","Acórdãos e súmulas que citam este artigo",`https://jurisprudencia.stf.jus.br/pages/search?base=acordaos&pesquisa_inteiro_teor=false&sinonimo=true&plural=true&queryString=${q}`]);
+  out.push(["Jurisprudência do STJ","Acórdãos e súmulas do STJ que citam este artigo",`https://scon.stj.jus.br/SCON/pesquisar.jsp?b=ACOR&livre=${q}`]);
+  return out}
+function jrModal(i){const L=curL();if(!L)return;const a=L.arts[i],J=(L.jr||{})[i]||[];UI.jrI=i;
+  $("layer3").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Jurisprudência"><div class="box cs" style="max-width:680px"><div class="vh"><h3>Jurisprudência · ${esc(lzLab(a))}</h3><button class="ibtn" data-a="volClose" aria-label="Fechar">${ic("close")}</button></div>
+   <p class="muted small" style="margin-top:0">Pesquise direto nas fontes oficiais. Achou uma súmula ou um julgado importante? Guarde aqui: ele aparece embaixo do artigo e entra no seu caderno.</p>
+   <div class="jr-ls">${jrLinks(L,a).map(([t,d,u])=>`<a class="jr-l" href="${esc(u)}" target="_blank" rel="noopener"><b>${esc(t)}</b><span>${esc(d)}</span>${ic("ext")}</a>`).join("")}</div>
+   ${J.length?`<h4 class="jr-h">Guardados neste artigo</h4>${J.map((j,k)=>`<div class="jr-it"><b>${esc(j.o||"Jurisprudência")}</b><p>${esc(j.t)}</p><button class="btn sm ghost" data-a="jrDel" data-k="${k}">Tirar</button></div>`).join("")}`:""}
+   <h4 class="jr-h">Guardar uma súmula ou julgado</h4>
+   <div class="row" style="gap:8px;flex-wrap:wrap"><input class="inp" id="jrO" style="flex:0 1 220px" placeholder="Fonte (ex. Súmula 436 STJ)"><textarea class="inp" id="jrT" rows="3" style="flex:1 1 100%" placeholder="Cole o enunciado ou a tese"></textarea></div>
+   <div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px"><button class="btn" data-a="volClose">Fechar</button><button class="btn pri" data-a="jrAdd">Guardar</button></div></div></div>`}
+Object.assign(A,{
+  jrOpen(el){jrModal(+el.dataset.i)},
+  jrAdd(){const L=curL(),i=UI.jrI;if(!L||i==null)return;const t=(($("jrT")||{}).value||"").trim(),o=(($("jrO")||{}).value||"").trim();if(t.length<10){toast("Cole o enunciado ou a tese");return}
+    L.jr=L.jr||{};(L.jr[i]=L.jr[i]||[]).push({t:t.slice(0,3000),o:o.slice(0,80),at:today()});touch("lei-"+L.id);render();jrModal(i);toast("Guardado no artigo")},
+  jrDel(el){const L=curL(),i=UI.jrI;if(!L||!L.jr||!L.jr[i])return;L.jr[i].splice(+el.dataset.k,1);if(!L.jr[i].length)delete L.jr[i];touch("lei-"+L.id);render();jrModal(i)}
+});
+const post0=lzPost;
+window.lzPost=lzPost=function(){post0();const L=curL();if(!L||TAB!=="leiseca")return;const J=L.jr||{};
+  document.querySelectorAll(".lz-a[data-i]").forEach(el=>{const i=el.dataset.i,act=el.querySelector(".lz-act");
+    if(act&&!act.querySelector(".lz-jrb"))act.insertAdjacentHTML("afterbegin",`<button class="btn sm ghost lz-jrb" data-a="jrOpen" data-i="${i}" title="Súmulas e julgados sobre este artigo">⚖ Jurisprudência${J[i]&&J[i].length?` (${J[i].length})`:""}</button>`);
+    if(J[i]&&J[i].length&&!el.querySelector(".lz-jr")){const t=el.querySelector(".lz-t");if(t)t.insertAdjacentHTML("afterend",`<div class="lz-jr">${J[i].map(j=>`<p><b>⚖ ${esc(j.o||"Jurisprudência")}:</b> ${esc(j.t)}</p>`).join("")}</div>`)}})};
+/* caderno também mostra a jurisprudência guardada */
+if(typeof lzCaderno==="function"){const cad0=lzCaderno;window.lzCaderno=function(){cad0();const box=$("lzCadB");if(!box)return;const add=LEIS().map(L=>{const J=L.jr||{},ks=Object.keys(J).filter(k=>J[k]&&J[k].length);if(!ks.length)return"";
+  return`<h2>${esc(L.nome)} · jurisprudência</h2>`+ks.map(k=>`<h3>${esc(lzLab(L.arts[k]))}</h3>`+J[k].map(j=>`<p><b>${esc(j.o||"")}</b> ${esc(j.t)}</p>`).join("")).join("")}).join("");
+  if(add){if(/Ainda vazio/.test(box.textContent))box.innerHTML="";box.insertAdjacentHTML("beforeend",add)}}}
+})();
+</script>
+<style id="lz-plus2-css">
+.lz-mpb{margin-left:auto}
+.mp-tree ul{list-style:none;margin:0;padding-left:22px;border-left:2px solid color-mix(in srgb,#c44fd2 40%,transparent)}
+.mp-tree>ul{border:0;padding:0}
+.mp-tree li{margin:8px 0}
+.mp-n{all:unset;cursor:pointer;display:inline-block;padding:7px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--panel);color:var(--fg);font-size:14px;line-height:1.45;max-width:100%}
+.mp-n.d0{background:linear-gradient(90deg,#7b3cff,#c44fd2);border-color:transparent;color:#fff;font-weight:700;font-size:16px}
+.mp-n.d1{border-color:#c44fd2;font-weight:700}
+.mp-n:focus-visible{outline:2px solid #c44fd2;outline-offset:2px}
+.mp-n.now{box-shadow:0 0 0 2px #ff5f8f;background:color-mix(in srgb,#ff5f8f 16%,var(--panel))}
+.mp-tr .mp-n.leaf:not(.rv){color:transparent;background:color-mix(in srgb,var(--fg2) 30%,transparent);user-select:none}
+.mp-tr .mp-n.leaf.rv{background:rgba(198,240,77,.18)}
+.mp-wait{display:flex;gap:10px;align-items:center;padding:24px 4px;color:var(--fg2)}
+.jr-ls{display:grid;gap:8px}
+.jr-l{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 12px;border:1px solid var(--line2);border-radius:12px;text-decoration:none;color:var(--fg);background:var(--panel)}
+.jr-l b{font-size:14px}.jr-l span{grid-column:1;font-size:12.5px;color:var(--fg2)}.jr-l svg{grid-row:1/3;grid-column:2;align-self:center;width:16px;height:16px}
+.jr-l:hover,.jr-l:focus-visible{border-color:#c44fd2}
+.jr-h{margin:16px 0 8px;font-size:14px}
+.jr-it{padding:10px 12px;border-radius:12px;border:1px solid var(--line2);margin-bottom:8px}.jr-it p{margin:4px 0 6px;font-size:14px;line-height:1.5}
+.lz-jr{margin:10px 0 2px;padding:10px 12px;border-radius:12px;border-left:3px solid #3aa0ff;background:color-mix(in srgb,#3aa0ff 10%,transparent)}
+.lz-jr p{margin:4px 0;font-size:14px;line-height:1.55}
+</style>
 </body></html>
