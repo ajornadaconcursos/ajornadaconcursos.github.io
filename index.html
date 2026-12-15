@@ -388,6 +388,26 @@ button.pj-k{font:inherit;text-align:left;cursor:pointer;width:100%}.pj-go{width:
 .gseg button:focus-visible{outline:2px solid #c44fd2;outline-offset:2px}
 :root[data-pos="1"] .gseg button[aria-selected="true"]{background:linear-gradient(90deg,#d4140a,#ff4d1a)}
 </style>
+<style id="perf-css">.pc-map,.pjm,.dv{content-visibility:auto;contain-intrinsic-size:auto 420px}</style>
+<style id="lem-css">.pc-lem{all:unset;cursor:pointer;grid-column:1/-1;justify-self:start;margin-top:8px;font:700 12.5px var(--f-body,"Barlow"),sans-serif;color:#ff8fb6;border-bottom:1px solid currentColor}.pc-lem:focus-visible{outline:2px solid #ff8fb6;outline-offset:3px}</style>
+<style id="pp-css">
+.pp{margin:0 0 14px;padding:16px 18px;border-radius:20px;border:1px solid color-mix(in srgb,#c44fd2 45%,var(--line));background:linear-gradient(100deg,color-mix(in srgb,#7b3cff 20%,var(--panel)),var(--panel) 70%);color:var(--fg)}
+.pp-h{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.pp-h small{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mute,#aaa)}.pp-h b{display:block;margin-top:4px;font:700 19px/1.2 var(--f-cond,"Barlow Semi Condensed")}
+.pp-x{all:unset;cursor:pointer;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;color:var(--mute,#aaa)}.pp-x:hover{background:color-mix(in srgb,var(--fg) 8%,transparent)}
+.pp-l{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pp-l li{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px;border-radius:14px;border:1px solid var(--line);background:color-mix(in srgb,var(--fg) 3%,transparent)}
+.pp-n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:800 13px var(--f-cond,"Barlow Semi Condensed");border:1.5px solid color-mix(in srgb,var(--fg) 25%,transparent)}
+.pp-l li.ok .pp-n{background:#4be3a1;border-color:#4be3a1;color:#0b2a1c}.pp-l li.ok .pp-t{color:var(--mute,#aaa);text-decoration:line-through}
+.pp-l li.nx{border-color:#c44fd2}.pp-l li.nx .pp-n{border-color:#ff5f8f;color:#ff8fb6}.pp-t{flex:1 1 140px;font-size:13.5px;font-weight:600}
+@media (max-width:900px){.pp-l{grid-template-columns:1fr}}
+</style>
+<style id="fino-css">
+@keyframes jxVt{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#view.vt>*{animation:jxVt .32s cubic-bezier(.22,.8,.24,1) both}#view.vt>*:nth-child(2){animation-delay:.03s}#view.vt>*:nth-child(3){animation-delay:.06s}#view.vt>*:nth-child(n+4){animation-delay:.09s}
+:root[data-vis="jornada"] :is(.btn,.pj-b,.pm-c,.pjq-i[role=button],.gseg button,.pj-k,.pc-lem){transition:transform .14s ease,filter .14s ease}
+:root[data-vis="jornada"] :is(.btn,.pj-b,.pm-c,.pjq-i[role=button],.gseg button,button.pj-k):active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){#view.vt>*{animation:none}}
+</style>
 </head><body>
 <style>#jx-splash{position:fixed;inset:0;z-index:2147483550;display:grid;place-items:center;color:#f1ecff;font:600 15px Figtree,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(900px 620px at 50% 40%,rgba(160,107,255,.30),transparent 62%),linear-gradient(160deg,#120d2b 0%,#0c0a1d 55%,#0a0817 100%);transition:opacity .28s ease}
 #jx-splash.out{opacity:0;pointer-events:none}
@@ -3807,7 +3827,8 @@ const pad=n=>String(n).padStart(2,"0");
 const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const today=()=>ymd(new Date());
 const pd=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
-const addDays=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
+/* datas: cálculo guardado (as telas pedem as mesmas datas milhares de vezes) */
+const AD_C=new Map();const addDays=(s,n)=>{const k=s+"|"+n;let v=AD_C.get(k);if(v!==undefined)return v;const d=pd(s);d.setDate(d.getDate()+n);v=ymd(d);if(AD_C.size>40000)AD_C.clear();AD_C.set(k,v);return v};
 const dbet=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
 const MESES=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
 const MESESL=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
@@ -6077,7 +6098,8 @@ function tecSpecPieces(d){d=String(d||"").replace(/^\s*aula\s*\d+\s*[-–:.]\s*/
   return sp.replace(/\([^)]*\)/g," ").split(/[.;]|\s[-–]\s/).map(x=>x.replace(/\s+/g," ").trim()).filter(x=>x.length>=3).slice(0,4)}
 const TEC_GEN6=new Set([...TEC_GENW].map(w=>w.slice(0,6)));
 function tecSigTok(x){return new Set([...nTok(x)].filter(w=>!TEC_GENW.has(w)&&!TEC_GEN6.has(w.slice(0,6))&&w.length>2))}
-function tecAulaCtx(sid,c){const S=SUB(sid)||{},a=auOf(sid,c);if(!a)return{ga:[],spec:[],tp:[],kw:""};const ga=tecGa(sid,c);
+const TAC_C=new Map();let TAC_T=0;function tecAulaCtx(sid,c){const now=Date.now();if(now-TAC_T>1500){TAC_C.clear();TAC_T=now}const k=sid+"|"+c;if(TAC_C.has(k))return TAC_C.get(k);const v=tecAulaCtx0(sid,c);TAC_C.set(k,v);return v}
+function tecAulaCtx0(sid,c){const S=SUB(sid)||{},a=auOf(sid,c);if(!a)return{ga:[],spec:[],tp:[],kw:""};const ga=tecGa(sid,c);
   const d0=String(a.d||"").replace(/^\s*aula\s*\d+\s*[-–:.]\s*/i,""),par=d0.includes(":")?d0.split(":")[0].replace(/\([^)]*\)/g," ").trim():"",
     parOk=par&&par.length<=60&&(()=>{const P=tecSigTok(par),M=nTok(S.n||"");return P.size&&![...P].every(w=>M.has(w))})();
   const spec=[...(parOk?[par]:[]),...tecSpecPieces(a.d)].slice(0,4),TT=new Set(spec.flatMap(x=>[...tecSigTok(x)])),gen=!TT.size;
@@ -8559,11 +8581,19 @@ function jwAnim(){try{const D=jwData();if(!D.okToday)return;const k="jw-anim-"+L
     if(w<1)requestAnimationFrame(step);else{const n=document.querySelector(".jw-n b");if(n)n.animate([{transform:"scale(1)"},{transform:"scale(1.28)"},{transform:"scale(1)"}],{duration:480,easing:"ease-out"});if(tg){tg.style.transformBox="fill-box";tg.style.transformOrigin="center";tg.animate([{transform:"scale(1)"},{transform:"scale(1.35)"},{transform:"scale(1)"}],{duration:480,easing:"ease-out"})}}};
   requestAnimationFrame(step)}catch(e){}}
 /* Lembrete diário: arquivo de calendário (.ics) que repete todo dia; não usa servidor nem custo */
+
+/* Lembrete no aparelho: na hora escolhida, se a meta do dia não foi cumprida, um aviso no tom da trilha */
+const LEM_F=[m=>`Faltam ${m} para chegar ao acampamento de hoje.`,(m,s)=>s?`Sua chama está acesa há ${s} ${s===1?"dia":"dias"}. Hoje é dia de subir mais um trecho.`:`A trilha de hoje te espera: ${m} e a meta está cumprida.`,m=>`Mochila pronta? ${m} de estudo e o dia fica no topo.`];
+setInterval(()=>{try{const U=PLANS.ui||{};if(!U.lemN||!("Notification" in window)||Notification.permission!=="granted")return;const n=new Date(),hm=String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0"),td=today();
+  if(hm<(U.lemH||"19:00")||localStorage.getItem("jx-lem-d")===td)return;const md=minutesByDay(),alvo=Math.max(30,Math.round((+core().cfg.hrs||2)*60)),h=md[td]||0;localStorage.setItem("jx-lem-d",td);if(h>=alvo)return;
+  let s=0;for(let i=1;i<400&&md[addDays(td,-i)];i++)s++;const f=LEM_F[n.getDate()%LEM_F.length],body=f(fmtM(alvo-h),s);
+  const o={body,icon:"/icon-192.png",badge:"/icon-192.png",tag:"jx-lem",data:{url:"/#meta"}};
+  if(navigator.serviceWorker&&navigator.serviceWorker.ready)navigator.serviceWorker.ready.then(r=>r.showNotification("A Jornada",o)).catch(()=>new Notification("A Jornada",o));else new Notification("A Jornada",o)}catch(e){}},60000);
 function jwLemModal(){const h=(PLANS.ui&&PLANS.ui.lemH)||"19:00";
-  $("layer3").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Lembrete diário"><div class="box cs" style="max-width:480px"><p class="cs-k">Sua jornada da semana</p><h3>Lembrete diário da meta</h3><p class="muted">Escolha a hora. A A Jornada gera um evento que se repete todo dia no calendário do seu celular e avisa nessa hora para você não quebrar a sequência.</p>
+  $("layer3").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Lembrete diário"><div class="box cs" style="max-width:480px"><p class="cs-k">Sua trilha de hoje</p><h3>Lembrete diário da meta</h3><p class="muted">Escolha a hora. Se a meta do dia ainda não estiver cumprida, a A Jornada te chama de volta para a trilha.</p>
    <label class="field"><span class="small" style="font-weight:600">Hora do lembrete</span><input class="inp" type="time" id="jwLemH" value="${esc(h)}"></label>
-   <p class="muted small">No celular, abra o arquivo baixado e toque em Adicionar. Para parar, apague o evento "A Jornada" no calendário.</p>
-   <div class="row" style="justify-content:flex-end;gap:8px"><button class="btn ghost" data-a="cfNo">Fechar</button><button class="btn" data-a="jwLemGo">Baixar lembrete</button></div></div></div>`}
+   <p class="muted small"><b>Avisar neste aparelho</b> funciona com a A Jornada aberta ou instalada no celular. <b>Pôr no calendário</b> avisa sempre, mesmo com o app fechado: abra o arquivo baixado e toque em Adicionar.</p>
+   <div class="row" style="justify-content:flex-end;gap:8px;flex-wrap:wrap"><button class="btn ghost" data-a="cfNo">Fechar</button><button class="btn" data-a="jwLemGo">Pôr no calendário</button><button class="btn pri" data-a="lemNot">Avisar neste aparelho</button></div></div></div>`}
 function jwIcs(h){const [H,M]=(h||"19:00").split(":").map(n=>String(+n||0).padStart(2,"0")),d=new Date(),ymd=d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0"),
   st=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,""),u=location.origin+location.pathname;
   return["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//A Jornada//Lembrete//PT","CALSCALE:GREGORIAN","BEGIN:VEVENT","UID:lembrete-"+ymd+"-"+H+M+"@ajornada","DTSTAMP:"+st,"DTSTART:"+ymd+"T"+H+M+"00","DURATION:PT"+JW_MIN+"M","RRULE:FREQ=DAILY",
@@ -8586,6 +8616,12 @@ function kpiBlock(){
   </section>`;
 }
 /* painel novo da Meta (aprovado pelo presidente em 15/12/2026): próximo bloco, planejamento, indicadores e mapa de constância, com os dados reais do aluno */
+/* Primeiros passos: 3 passos no começo; some quando os 3 estão feitos ou o aluno fecha */
+function ppHTML(){try{const U=PLANS.ui||{};if(U.ppOff)return"";const c=core(),M=c.metas||[];
+ const S=[["Escolher o concurso e a data da prova",!!(ED.length&&(provaTBD()||provaDias()>0)),"gtab","concurso","Ver concurso"],["Fazer a primeira atividade da meta",M.some(m=>tasksOf(m.n).some(t=>t.done)),"fmGo","","Começar agora"],["Criar o lembrete diário",!!(U.lemN||U.lemH),"jwLem","","Criar lembrete"]];
+ const ok=S.filter(x=>x[1]).length;if(ok===3)return"";const nx=S.find(x=>!x[1]);
+ return`<section class="pp"><div class="pp-h"><div><small>Primeiros passos · ${ok} de 3</small><b>Três passos e a sua trilha está montada</b></div><button class="pp-x" data-a="ppOff" aria-label="Fechar primeiros passos">✕</button></div>
+  <ol class="pp-l">${S.map(([t,d,a,v,l],i)=>`<li class="${d?"ok":""}${S[i]===nx?" nx":""}"><span class="pp-n">${d?"✓":i+1}</span><span class="pp-t">${t}</span>${!d&&S[i]===nx?`<button class="btn sm pri" data-a="${a}"${v?` data-t="${v}"`:""}>${l}</button>`:""}</li>`).join("")}</ol></section>`}catch(e){return""}}
 /* Hoje: o que fazer agora (fila) e quanto do edital você já domina (cartões por matéria) */
 function pjFila(){const c=core(),cur=c.cur,MT=c.metas||[],rows=[];let atr=0,hj=0;
  MT.filter(m=>m.n<cur).forEach(m=>tasksOf(m.n).forEach(t=>{if(!t.done){atr++;if(rows.length<6)rows.push({t,k:"atr"})}}));
@@ -8641,7 +8677,7 @@ function pjConst(md,td){
   ${(()=>{const dw=(pd(td).getDay()+6)%7;if(dw!==6&&dw!==0)return"";const ini=dw===6?segAtual:addDays(segAtual,-7);let t=0,n=0,b=0,bd="",ok=0;for(let i=0;i<7;i++){const d=addDays(ini,i),m=md[d]||0;if(d>td)continue;t+=m;if(m)n++;if(m>=alvo)ok++;if(m>b){b=m;bd=d}}let tp=0;for(let i=0;i<7;i++)tp+=md[addDays(ini,i-7)]||0;const df=tp?Math.round((t-tp)/tp*100):null;
    return`<div class="pc-sem"><div><small>${dw===6?"Resumo da sua semana":"Como foi a semana passada"}</small><b>${fmtH(t)} de estudo em ${n} ${n===1?"dia":"dias"}</b><span>${ok} ${ok===1?"dia":"dias"} com meta batida${b?` · melhor dia: ${pd(bd).toLocaleDateString("pt-BR",{weekday:"long"})} (${fmtM(b)})`:""}${df!==null?` · ${df>=0?"+":""}${df}% contra a semana anterior`:""}</span></div><p>${t>=alvo*7?"Semana completa. Mantenha o ritmo na próxima.":n>=5?"Constância forte. Na próxima, tente bater a meta em mais um dia.":"Na próxima semana, comece pela segunda: o primeiro dia puxa os outros."}</p></div>`})()}
   <div class="pc-top">
-   <div class="pc-ch${hoje>=alvo?" fechou":""}">${hoje>=alvo?`<div class="pc-cel" aria-hidden="true">${[...Array(14)].map((_,i)=>`<i style="--a:${i*360/14}deg;--d:${(i%4)*.08}s"></i>`).join("")}</div><span class="pc-badge">Meta do dia cumprida</span>`:""}<div class="pc-flw${seq?"":" off"}">${fl}</div><div class="pc-ct"><small>Sequência</small><b>${seq}</b><em>${seq===1?"dia seguido":"dias seguidos"}</em><span class="pc-rec">Recorde: ${rec} ${rec===1?"dia":"dias"}</span><span class="pc-fg${folgaUsada?" used":""}" title="Um dia sem estudo por semana não apaga a chama">${folgaUsada?"Folga da semana usada":"1 folga disponível nesta semana"}</span></div><p class="pc-msg">${msg}</p></div>
+   <div class="pc-ch${hoje>=alvo?" fechou":""}">${hoje>=alvo?`<div class="pc-cel" aria-hidden="true">${[...Array(14)].map((_,i)=>`<i style="--a:${i*360/14}deg;--d:${(i%4)*.08}s"></i>`).join("")}</div><span class="pc-badge">Meta do dia cumprida</span>`:""}<div class="pc-flw${seq?"":" off"}">${fl}</div><div class="pc-ct"><small>Sequência</small><b>${seq}</b><em>${seq===1?"dia seguido":"dias seguidos"}</em><span class="pc-rec">Recorde: ${rec} ${rec===1?"dia":"dias"}</span><span class="pc-fg${folgaUsada?" used":""}" title="Um dia sem estudo por semana não apaga a chama">${folgaUsada?"Folga da semana usada":"1 folga disponível nesta semana"}</span></div><p class="pc-msg">${msg}</p><button class="pc-lem" data-a="jwLem">${(PLANS.ui||{}).lemN?"Lembrete às "+esc((PLANS.ui||{}).lemH||"19:00"):"Criar lembrete diário"}</button></div>
    <div class="pc-wk"><div class="pc-h"><small>Esta semana</small><span>meta de ${fmtM(alvo)} por dia</span></div><div class="pc-ds">${days}</div>
     <div class="pc-bar"><div class="pc-bar__t"><b>${fmtH(wk)}</b><span>de ${Math.round(wAlvo/60)} h na semana · ${okd} ${okd===1?"dia":"dias"} com meta batida</span>${dif===null?"":`<em class="${dif>=0?"up":"dn"}">${dif>=0?"▲":"▼"} ${Math.abs(dif)}% vs. semana passada</em>`}</div><div class="pc-bar__b"><i style="width:${wp}%"></i></div></div></div>
    <div class="pc-ms"><div class="pc-h"><small>Marcos de constância</small><span>${nxt?`faltam <b>${nxt-seq}</b> ${nxt-seq===1?"dia":"dias"} para ${nxt}`:"todas conquistadas"}</span></div><div class="pc-mg">${med}</div><div class="pc-bar__b sm"><i style="width:${np}%"></i></div></div>
@@ -8747,10 +8783,10 @@ function checkinHTML(){const c=core(),td=today(),last=c.ck||"",due=!last||dbet(l
    <ul class="ck-l">${tips.map(t=>`<li>${t}</li>`).join("")}</ul>
    <div class="row" style="gap:8px"><button class="btn sm pri" data-a="ckMentor">${ic("bulb")} Ajustar a próxima semana</button></div></section>`}
 /* ---------- aviso de versão nova da plataforma ---------- */
-const JX_BUILD="20261117125655";
+const JX_BUILD="20261215213000";
 async function jxUpdCheck(){try{if(document.getElementById("jxUpd")||!/^https?:/.test(location.protocol))return;const t=await (await fetch("/index.html?v="+Date.now(),{cache:"no-store"})).text();const m=t.match(/const JX_BUILD="(\d{8,})"/);
   if(m&&/^\d+$/.test(JX_BUILD)&&m[1]>JX_BUILD){const b=document.createElement("div");b.id="jxUpd";b.innerHTML=`<span>Há uma versão nova da plataforma.</span><button class="btn sm pri">Atualizar</button>`;b.querySelector("button").onclick=()=>{try{flush()}catch(e){}setTimeout(()=>location.reload(),500)};document.body.appendChild(b)}}catch(e){}}
-setTimeout(jxUpdCheck,60000);setInterval(jxUpdCheck,15*60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)jxUpdCheck()});
+setTimeout(jxUpdCheck,6000);setInterval(jxUpdCheck,15*60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)jxUpdCheck()});
 /* ================= Lei seca =================
    O texto vem do site oficial do Planalto (só planalto.gov.br, sem os trechos revogados). A IA marca o que mais cai
    e escreve um bizu curto por artigo, preso ao texto do próprio artigo; as suas questões mostram quais artigos já caíram. */
@@ -9771,7 +9807,7 @@ function vMeta(){try{ensureCodes()}catch(e){console.error(e)}
   const c=core(),r=curMeta(),name=esc(c.cfg.name||"");
   let h=greetHTML(name)+obPerfilCard()+edThinHTML();
   /* topo do Hoje: cabeçalho do concurso, desempenho e o trilheiro da semana; depois a meta e as tarefas */
-  const topo=()=>posBanner()+pnHTML();
+  const topo=()=>posBanner()+ppHTML()+pnHTML();
   if(!r){
     h+=topo();
     const pv=previewMeta(),tot=remainingMetas();
@@ -14312,10 +14348,10 @@ document.addEventListener("keydown",e=>{const el=e.target;if(!el||el.id!=="pxQ"|
 
 /* ===== Montar a rotina como num calendário: blocos de arrastar, mover e esticar ===== */
 const RTDEF={t:6,a:6,g:6,y:6,l:6,i:6,d:6,o:6,z:6},RTORD=["t","y","g","a","l","z","o","d","i"];
-const rtSp=()=>(UI.rtPx||40)/SPH;
+const rtSp=()=>(UI.rtPx||32)/SPH;
 const inkK=(k,col)=>"#fff";
 function inkOn(h){const n=parseInt(String(h).slice(1),16);if(isNaN(n))return"#fff";return(.299*(n>>16&255)+.587*(n>>8&255)+.114*(n&255))>165?"#1d1d1f":"#fff"}
-function rtView(){rotCats();const R=ROT(),PX=UI.rtPx||40,sp=PX/SPH,multi=allPlans().length>1,wt=wdOf(today());
+function rtView(){rotCats();const R=ROT(),PX=UI.rtPx||32,sp=PX/SPH,multi=allPlans().length>1,wt=wdOf(today());
   const pal=[...[...SCODES,...EXC].map(k=>[k,RCI[k][1],RCI[k][2],6]),...RTORD.map(k=>[k,RCI[k][1],RCI[k][2],RTDEF[k]]),...(R.cx||[]).filter(x=>RCI[x[0]]).map(x=>[x[0],RCI[x[0]][1],RCI[x[0]][2],6])]
     .map(([k,l,col,len])=>`<div class="rt-pal" data-k="${k}" data-len="${len}" style="--c:${col};--ink:${inkK(k,col)}" role="button" tabindex="0" aria-label="Arrastar ${esc(l)} para o quadro"><b>${esc(l)}</b><small>${durL(len*SLM)}</small><span class="rt-ed" data-a="rcEd" data-k="${k}" role="button" tabindex="0" aria-label="Renomear ${esc(l)}" title="Renomear ou trocar a cor">${ic("edit")}</span></div>`).join("")+`<button class="rt-add" data-a="rcEd" data-k="" title="Criar uma caixinha nova para a sua rotina"><b>+</b><span>Nova caixinha</span></button>`;
   const hours=[...Array(RS/SPH+1)].map((_,h)=>`<div class="wk-hl" style="top:${h*PX}px"><span>${pad((RH0+h)%24)}:00</span></div>`).join("");
@@ -15719,6 +15755,10 @@ const A={
   pvDel(el){const id=el.dataset.id;askConfirm("Apagar esta prova?","A prova, as fotos e o resumo saem da plataforma, e as questões dela saem de Erradas. Os cards que já estão na Trilha da Jornada continuam.","Apagar",async()=>{const d=pvDoc(id);if(ASSETS&&d)for(const f of d.files||[]){try{await ASSETS.delete(f.id)}catch(e){}}delete D["prova-"+id];dirty.add("prova-"+id);D.provas.list=PVS().filter(p=>p.id!==id);touch("provas");UI.pvOpen=null;render();toast("Prova apagada")})},
   jwPick(){jwPickModal()},
   jwLem(){jwLemModal()},
+  ppOff(){PLANS.ui=Object.assign({},PLANS.ui||{},{ppOff:true});savePlans();render()},
+  async lemNot(){const i=$("jwLemH"),h=(i&&i.value)||"19:00";if(!("Notification" in window)){toast("Este navegador não mostra avisos. Use Pôr no calendário");return}
+    let p=Notification.permission;if(p==="default")p=await Notification.requestPermission();if(p!=="granted"){toast("Avisos bloqueados no navegador. Use Pôr no calendário");return}
+    PLANS.ui=Object.assign({},PLANS.ui||{},{lemH:h,lemN:true});savePlans();$("layer3").innerHTML="";toast("Pronto: às "+h+" a A Jornada te chama se a meta do dia não estiver cumprida")},
   jwLemGo(){const i=$("jwLemH"),h=(i&&i.value)||"19:00";PLANS.ui=Object.assign({},PLANS.ui||{},{lemH:h});savePlans();
     const b=new Blob([jwIcs(h)],{type:"text/calendar;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="lembrete-a-jornada.ics";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
     $("layer3").innerHTML="";toast("Lembrete das "+h+" baixado. Abra o arquivo para pôr no calendário")},
@@ -16160,7 +16200,7 @@ Object.assign(A,{
   rtDel(el){const w=+el.dataset.w,a=+el.dataset.s,z=+el.dataset.e,R=ROT(),prev=R.d.slice(),k=R.d[w][a],nm=SCODES.has(k)?"Tempo de estudo":(RCI[k]||[,"Bloco"])[1];R.d[w]=R.d[w].slice(0,a)+".".repeat(z-a)+R.d[w].slice(z);rotSave(prev);render();toast(nm+" de "+RWN[w]+" retirado. Use Desfazer se quiser de volta")},
   wkOut(el){const f=findTask(el.dataset.id);if(!f)return;delete f.t.tm;f.t.np=1;touch(f.n?"m-"+f.n:"ref");render();toast(SUB(f.t.sid).c+" saiu do quadro e voltou para “Para encaixar”. A tarefa continua na meta")},
   skTm(el){const f=findTask(el.dataset.id);if(!f)return;delete f.t.tm;touch(f.n?"m-"+f.n:"ref");$("layer3").innerHTML="";render();toast("Horário fixo retirado: a atividade volta a se encaixar sozinha")},
-  rtZoom(el){UI.rtPx=clamp((UI.rtPx||40)+(+el.dataset.v)*8,24,88);render()}
+  rtZoom(el){UI.rtPx=clamp((UI.rtPx||32)+(+el.dataset.v)*8,24,88);render()}
 });
 
 Object.assign(A,{
@@ -16431,6 +16471,11 @@ Object.assign(A,{
   async obMine(){obName();PLANS.onb=1;UI.obNew=1;await savePlans();$("layer3").innerHTML="";A.npOpen()},
   async obTj(){obName();PLANS.onb=1;PLANS.tjOk=1;PLANS.tjOff=0;UI.obNew=0;await savePlans();$("layer3").innerHTML="";render();toast("Tudo pronto. Bons estudos!")}
 });
+
+/* Acabamento: som discreto ao concluir uma atividade e transição suave ao trocar de aba */
+let JX_AC=null;function jxChime(){try{if((PLANS.ui||{}).som===false)return;JX_AC=JX_AC||new (window.AudioContext||window.webkitAudioContext)();const a=JX_AC,t=a.currentTime;[[659.25,0],[987.77,.11]].forEach(([f,d])=>{const o=a.createOscillator(),g=a.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.06,t+d+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d+.45);o.connect(g).connect(a.destination);o.start(t+d);o.stop(t+d+.5)})}catch(e){}}
+try{const _ft=finishTask;finishTask=function(){const r=_ft.apply(this,arguments);jxChime();return r}}catch(e){}
+try{const _rd=render;render=function(){const ch=TAB!==window.__jxLT;window.__jxLT=TAB;const r=_rd.apply(this,arguments);if(ch){const v=document.getElementById("view");if(v){v.classList.remove("vt");void v.offsetWidth;v.classList.add("vt")}}return r}}catch(e){}
 </script>
 
 <script>setTimeout(()=>{try{if(localStorage.getItem("jx-depart")){localStorage.removeItem("jx-depart");obDepart()}}catch(e){}},1600)</script>
