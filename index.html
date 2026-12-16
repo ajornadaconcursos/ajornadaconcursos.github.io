@@ -4323,51 +4323,39 @@ const OA_IMG=["data:image/webp;base64,UklGRhIuAABXRUJQVlA4IAYuAABwEgKdASoABUYCPp
 
 /* fim da entrevista: o alpinista sai de casa e parte pela trilha rumo à montanha */
 function obDepart(){if(document.getElementById("obDep"))return;const nick=(()=>{try{return ME().nick||""}catch(e){return""}})(),d=document.createElement("div");d.id="obDep";d.className="ob-dep";d.setAttribute("role","dialog");d.setAttribute("aria-label","A sua jornada começa");
-  let g=`<defs>${jwHeroDefs()}<linearGradient id="odSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#241a3a"/><stop offset=".5" stop-color="#5a3a6e"/><stop offset=".78" stop-color="#c9705a"/><stop offset="1" stop-color="#e8a070"/></linearGradient>
-   <linearGradient id="odMt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9a7fa8"/><stop offset=".55" stop-color="#6e5682"/><stop offset="1" stop-color="#4a3a62"/></linearGradient>
-   <linearGradient id="odFar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a898c0"/><stop offset="1" stop-color="#8d7ca8"/></linearGradient>
-   <linearGradient id="odGr1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3a6e"/><stop offset="1" stop-color="#352a55"/></linearGradient>
-   <linearGradient id="odGr2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f3163"/><stop offset="1" stop-color="#2b2147"/></linearGradient>
-   <radialGradient id="odSunG"><stop offset="0" stop-color="#f6d9b8"/><stop offset=".5" stop-color="#e8a070" stop-opacity=".7"/><stop offset="1" stop-color="#c9705a" stop-opacity="0"/></radialGradient></defs>
-   <rect y="-200" width="1200" height="900" fill="url(#odSky)"/><circle cx="980" cy="330" r="160" fill="url(#odSunG)" class="od-sun"/><circle cx="980" cy="330" r="48" fill="#f6d9b8" class="od-sun"/>`;
-  /* nuvens e pássaros */
-  [[620,90,.8],[880,60,.7],[1100,150,.9]].forEach(([x,y,k],i)=>{g+=`<g class="od-cl" style="animation-delay:-${i*6}s" opacity=".85"><ellipse cx="${x}" cy="${y}" rx="${60*k}" ry="${16*k}" fill="#fff"/><ellipse cx="${x+30*k}" cy="${y-10*k}" rx="${34*k}" ry="${14*k}" fill="#fff"/><ellipse cx="${x-28*k}" cy="${y-6*k}" rx="${26*k}" ry="${11*k}" fill="#fff"/></g>`});
-  [[640,170],[668,182],[700,166]].forEach(([x,y],i)=>{g+=`<path class="od-bd" style="animation-delay:-${i*.4}s" d="M${x} ${y} q6 -6 12 0 q6 -6 12 0" stroke="#3a2f6e" stroke-width="2" fill="none" stroke-linecap="round"/>`});
-  /* serras ao fundo com neve */
-  g+=`<path d="M0 430 L140 330 L230 380 L360 280 L470 350 L560 300 L640 360 L760 300 L860 370 L980 290 L1100 360 L1200 320 V520 H0Z" fill="url(#odFar)" opacity=".85"/>`;
-  [[360,280],[560,300],[980,290]].forEach(([x,y])=>{g+=`<path d="M${x-26} ${y+20} L${x} ${y} L${x+26} ${y+20} L${x+14} ${y+16} L${x} ${y+24} L${x-12} ${y+15}Z" fill="#f4f0ff" opacity=".9"/>`});
-  /* a montanha da escalada: faces de luz e sombra, estratos de rocha, neve e a bandeira no cume */
-  g+=`<path d="M240 560 L420 400 L520 430 L640 300 L760 150 L860 260 L930 240 L1080 420 L1200 470 V600 H240Z" fill="url(#odMt)"/>`;
-  g+=`<path d="M760 150 L700 260 L660 330 L600 420 L560 520 L760 520 L800 330Z" fill="#000" opacity=".12"/>`;
-  g+=`<path d="M688 240 l40 8 M650 300 l60 6 M610 360 l80 4 M840 230 l30 12 M880 300 l60 10 M560 440 l70 0" stroke="#2f2470" stroke-width="3" stroke-linecap="round" opacity=".35"/>`;
-  g+=`<path d="M705 220 L760 150 L816 222 L795 212 L778 232 L760 206 L744 230 L726 212Z" fill="#fff"/><path d="M760 150 L744 230 L760 206Z" fill="#dcd6f5"/>`;
-  g+=`<path d="M760 150 V104" stroke="#fff" stroke-width="2.5"/><path class="od-fg" d="M760 104 l24 8 -24 9z" fill="#e8743b"/>`;
-  /* pinheiros no pé da montanha */
-  for(let i=0;i<26;i++){const x=300+i*32+(i%3)*6,y=548-(i%4)*6-(i>14?(i-14)*4:0),h=26+(i%5)*6;g+=`<path d="M${x} ${y-h} L${x+h*.32} ${y} H${x-h*.32}Z" fill="${i%2?"#3a2d5c":"#2e2350"}"/><path d="M${x} ${y-h*.7} L${x+h*.26} ${y-h*.15} H${x-h*.26}Z" fill="#4a3a6e" opacity=".6"/><rect x="${x-1.5}" y="${y}" width="3" height="6" fill="#4a2e1a"/>`}
-  /* o campo de grama antes da montanha, com flores, cerca e a placa da trilha */
-  g+=`<path d="M0 520 Q240 480 520 520 T1200 540 V700 H0Z" fill="url(#odGr1)"/><path d="M0 600 Q300 560 640 600 T1200 590 V700 H0Z" fill="url(#odGr2)"/>`;
-  for(let i=0;i<140;i++){const x=(i*37.7)%1200,y=528+((i*53)%160),h=6+(i%4)*3;if(y<520+(x>520?10:0))continue;g+=`<path d="M${x} ${y} q-2 -${h} -${3+(i%2)} -${h+2} M${x} ${y} q1 -${h} ${3} -${h+3} M${x} ${y} q3 -${h*.7} ${6} -${h*.8}" stroke="${i%3?"#2b2147":"#3a2d5c"}" stroke-width="1.6" fill="none" stroke-linecap="round" class="od-gs" style="animation-delay:-${(i%7)*.4}s"/>`}
-  for(let i=0;i<34;i++){const x=(i*61.3+20)%1200,y=560+((i*41)%120),c=["#e8743b","#f0a07a","#fff","#b9a6d9"][i%4];g+=`<g transform="translate(${x} ${y})"><path d="M0 0 v-8" stroke="#2b2147" stroke-width="1.4"/><circle cx="0" cy="-9" r="3" fill="${c}"/><circle cx="0" cy="-9" r="1.2" fill="#e8743b"/></g>`}
-  g+=`<g stroke="#8a5a34" stroke-width="4" stroke-linecap="round"><path d="M880 560 v34 M930 556 v34 M980 552 v34 M1030 549 v34"/><path d="M872 570 L1040 560 M872 586 L1040 576" stroke-width="3"/></g>`;
+  /* estilo adulto (flat): formas geométricas, faces de luz e sombra, roxo e laranja da montanha */
+  const tri=(x,y,h,c1,c2)=>`<path d="M${x} ${y-h} L${x-h*.21} ${y} H${x+h*.21}Z" fill="${c1}"/><path d="M${x} ${y-h} L${x} ${y} H${x+h*.21}Z" fill="${c2}"/>`;
+  let g=`<defs>${jwHeroDefs()}<linearGradient id="odSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1532"/><stop offset=".55" stop-color="#3a2a5c"/><stop offset=".85" stop-color="#8a4f6a"/><stop offset="1" stop-color="#c9705a"/></linearGradient>
+   <radialGradient id="odSunG"><stop offset="0" stop-color="#e8743b" stop-opacity=".55"/><stop offset="1" stop-color="#e8743b" stop-opacity="0"/></radialGradient></defs>
+   <rect y="-200" width="1200" height="900" fill="url(#odSky)"/>`;
+  for(let i=0;i<70;i++){const x=(i*173.3)%1200,y=-160+((i*97)%380),r=[.8,1.1,1.5][i%3];g+=`<circle cx="${x.toFixed(0)}" cy="${y}" r="${r}" fill="#efe6f5" opacity="${(.35+(i%5)*.12).toFixed(2)}"/>`}
+  g+=`<circle cx="1000" cy="360" r="190" fill="url(#odSunG)" class="od-sun"/><circle cx="1000" cy="360" r="46" fill="#f2b48a" class="od-sun"/>`;
+  [[560,110,220],[930,70,180]].forEach(([x,y,w],i)=>{g+=`<g class="od-cl" style="animation-delay:-${i*9}s" fill="#efe8f8" opacity=".3"><rect x="${x}" y="${y}" width="${w}" height="12" rx="6"/><rect x="${x+w*.2}" y="${y-11}" width="${w*.45}" height="12" rx="6"/></g>`});
+  /* serras ao fundo: cada pico com face clara e face de sombra e neve geométrica */
+  const mt=(cx,py,by,hw,cl,cd,sn,sd)=>{const sf=.26,yy=py+(by-py)*sf,lx=cx-hw*sf,rx=cx+hw*sf;return`<path d="M${cx-hw} ${by} L${cx} ${py} L${cx+hw*.08} ${by}Z" fill="${cl}"/><path d="M${cx} ${py} L${cx+hw} ${by} L${cx+hw*.08} ${by}Z" fill="${cd}"/>`+(sn?`<path d="M${cx} ${py} L${lx} ${yy} L${lx+(cx-lx)*.4} ${yy-8} L${cx+2} ${yy+6}Z" fill="${sn}"/><path d="M${cx} ${py} L${cx+2} ${yy+6} L${cx+(rx-cx)*.55} ${yy-6} L${rx} ${yy}Z" fill="${sd}"/>`:"")};
+  g+=mt(170,330,560,260,"#5a4888","#47376f","#b4a3dd","#8574b5")+mt(470,280,560,250,"#5f4d8e","#4a3a75","#c4b5e6","#9583c2")+mt(1080,300,560,240,"#5a4888","#45366c","#b4a3dd","#8574b5");
+  /* a montanha da escalada */
+  g+=`<path d="M300 600 L760 150 L800 600Z" fill="#7a68ad"/><path d="M760 150 L1200 560 V600 H800Z" fill="#54437f"/>`;
+  g+=`<path d="M760 150 L688 222 L716 214 L736 236 L762 212 L770 232Z" fill="#f2edf9"/><path d="M760 150 L770 232 L792 214 L818 230 L836 222Z" fill="#c9bde6"/>`;
+  g+=`<path d="M560 420 L640 404 M600 360 L670 350 M860 300 L920 320 M900 420 L990 436" stroke="#3a2d5c" stroke-width="2" stroke-linecap="round" opacity=".35"/>`;
+  g+=`<path d="M760 150 V104" stroke="#f2edf9" stroke-width="2.5"/><path class="od-fg" d="M760 104 l24 8 -24 9z" fill="#e8743b"/>`;
+  /* colinas em planos de cor e pinheiros triangulares */
+  g+=`<path d="M0 560 L180 532 L380 552 L600 520 L820 548 L1000 526 L1200 544 V700 H0Z" fill="#3a2d5c"/>`;
+  for(let i=0;i<22;i++){const x=320+i*40+(i%3)*8,y=556-(i%3)*6,h=40+(i%4)*14;g+=tri(x,y,h,"#2e2350","#251c42")}
+  g+=`<path d="M0 640 L240 606 L520 628 L780 600 L1000 622 L1200 604 V700 H0Z" fill="#2a2046"/>`;
+  [[30,700,190],[80,700,140],[1120,700,200],[1170,700,150],[1060,700,120]].forEach(([x,y,h])=>{g+=tri(x,y,h,"#1c1532","#161029")});
   /* a trilha: sai da casa, cruza o campo e sobe a montanha */
-  g+=`<path id="odTr" d="M290 672 C360 652 360 630 430 600 S560 560 610 520 S660 430 690 350 S735 220 758 158" fill="none" stroke="#e8743b" stroke-width="3.5" stroke-dasharray="2 12" stroke-linecap="round" opacity=".95"/>`;
-  /* a casa de onde ele sai: cabana rústica de lenhador — toras empilhadas, telhado de tábuas, chaminé de pedra com fumaça, lenha cortada, machado no toco */
+  g+=`<path id="odTr" d="M290 672 C360 652 360 630 430 600 S560 560 610 520 S660 430 690 350 S735 220 758 158" fill="none" stroke="#e8743b" stroke-width="3" stroke-dasharray="8 9" stroke-linecap="round" opacity=".9"/>`;
+  /* a casa de onde ele sai: cabana de linhas retas, janela acesa e uma luz quente na porta */
   g+=`<g transform="translate(205 664)">
-   <ellipse cx="0" cy="2" rx="100" ry="10" fill="#1f1838" opacity=".45"/>
-   <path d="M-66 0 V-70 H66 V0Z" fill="#7a4a24"/>
-   ${Array.from({length:8},(_,i)=>`<rect x="-70" y="${-70+i*8.6}" width="140" height="8.6" rx="4.3" fill="${i%2?"#8a5530":"#7a4524"}"/><circle cx="-70" cy="${-65.7+i*8.6}" r="4.3" fill="#c9965e"/><circle cx="-70" cy="${-65.7+i*8.6}" r="2" fill="none" stroke="#8a5530" stroke-width=".8"/><circle cx="70" cy="${-65.7+i*8.6}" r="4.3" fill="#c9965e"/><circle cx="70" cy="${-65.7+i*8.6}" r="2" fill="none" stroke="#8a5530" stroke-width=".8"/>`).join("")}
-   <path d="M34 -70 V-148 h22 V-70Z" fill="#6f6a7e"/>${Array.from({length:9},(_,i)=>`<rect x="${34+(i%2)*4}" y="${-146+i*8.5}" width="${i%2?14:18}" height="7.5" rx="2" fill="${i%3?"#857f95":"#9a94a8"}"/>`).join("")}
-   <g class="od-smk"><circle cx="45" cy="-160" r="8" fill="#d8d4e0" opacity=".7"/><circle cx="52" cy="-176" r="10" fill="#d8d4e0" opacity=".5"/><circle cx="60" cy="-194" r="12" fill="#d8d4e0" opacity=".3"/></g>
-   <path d="M-82 -66 L0 -122 L82 -66Z" fill="#4a2c18"/>
-   ${Array.from({length:9},(_,i)=>`<path d="M${-74+i*18.5} ${-66} L${-37+i*9.2} ${-94-(i<4?(4-i)*0:0)}" stroke="#2e1a0e" stroke-width="1.4" opacity=".6"/>`).join("")}
-   <path d="M-86 -64 L0 -124 L86 -64" fill="none" stroke="#2e1a0e" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-   <path d="M-12 -116 L0 -124 L12 -116" stroke="#5a3a22" stroke-width="5" fill="none"/>
-   <rect x="-14" y="-50" width="28" height="50" fill="#3e2412"/><path d="M-14 -38 H14 M-14 -24 H14 M-14 -10 H14" stroke="#2a180c" stroke-width="1.6"/><path d="M-14 -50 L14 0 M14 -50 L-14 0" stroke="#2a180c" stroke-width="1.4" opacity=".5"/><circle cx="8" cy="-24" r="2" fill="#c9965e"/>
-   <g transform="translate(-42 -46)"><rect x="-12" y="-10" width="24" height="20" fill="#ffcf6b" class="od-lamp"/><path d="M0 -10 V10 M-12 0 H12" stroke="#3e2412" stroke-width="2.4"/><rect x="-12" y="-10" width="24" height="20" fill="none" stroke="#3e2412" stroke-width="3"/><rect x="-15" y="10" width="30" height="4" fill="#3e2412"/></g>
-   <path d="M-24 -54 q-4 6 0 10" stroke="#3e2412" stroke-width="1.6" fill="none"/><rect x="-27" y="-46" width="6" height="8" rx="1" fill="#ffcf6b" stroke="#3e2412" class="od-lamp"/>
-   <g transform="translate(-112 -2)">${Array.from({length:10},(_,i)=>{const r=Math.floor(i/4),c=i%4;return`<circle cx="${c*11+r*5.5}" cy="${-5-r*10}" r="5.4" fill="#8a5530"/><circle cx="${c*11+r*5.5}" cy="${-5-r*10}" r="3.6" fill="#c9965e"/><circle cx="${c*11+r*5.5}" cy="${-5-r*10}" r="1.3" fill="#8a5530"/>`}).join("")}</g>
-   <g transform="translate(92 0)"><path d="M-12 0 V-14 q12 -4 24 0 V0Z" fill="#7a4a24"/><ellipse cx="0" cy="-14" rx="12" ry="4" fill="#c9965e"/><ellipse cx="0" cy="-14" rx="7" ry="2.2" fill="none" stroke="#8a5530" stroke-width="1"/><path d="M-2 -15 L10 -40" stroke="#5a3a22" stroke-width="3" stroke-linecap="round"/><path d="M6 -42 q8 -2 10 6 l-8 4z" fill="#9aa3c7"/></g>
-   ${[[-6,6],[4,13],[-4,21],[6,29]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="7" ry="3" fill="#8f8aa0"/>`).join("")}
+   <circle cx="-30" cy="-40" r="110" fill="url(#odSunG)" opacity=".7"/>
+   <path d="M-70 0 V-62 H70 V0Z" fill="#4a3a6e"/><path d="M0 -62 H70 V0 H0Z" fill="#3e3060"/>
+   <path d="M-84 -58 L-10 -118 L84 -58Z" fill="#2a2046"/><path d="M-10 -118 L84 -58 L18 -58Z" fill="#221a3a"/>
+   <rect x="34" y="-128" width="16" height="48" fill="#3e3060"/>
+   <g class="od-smk"><circle cx="42" cy="-140" r="7" fill="#c9bde6" opacity=".45"/><circle cx="50" cy="-156" r="9" fill="#c9bde6" opacity=".3"/></g>
+   <rect x="-52" y="-44" width="30" height="24" fill="#f2b48a" class="od-lamp"/><path d="M-37 -44 V-20" stroke="#4a3a6e" stroke-width="2.5"/>
+   <rect x="10" y="-44" width="24" height="44" fill="#221a3a"/><rect x="12" y="-42" width="20" height="40" fill="#e8743b" opacity=".85" class="od-lamp"/>
+   <path d="M-90 0 H96" stroke="#1c1532" stroke-width="3"/>
   </g>`;
   g+=`<g id="odHero"></g>`;
   d.innerHTML=`<svg viewBox="${innerWidth<700?"360 -170 760 870":"0 0 1200 700"}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${g}</svg><div class="od-t"><small>A JORNADA</small><b>${nick?esc(nick)+", a sua jornada <br>começa agora":"A sua jornada <br>começa agora"}</b><span>Roupa escolhida, equipamento na mochila <br>e o mapa na mão. Rumo ao cume.</span><button class="btn pri" id="odGo">Começar a subir</button></div>`;
