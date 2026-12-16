@@ -12775,7 +12775,7 @@ async function csRun(src){const X=UI.cs;if(!X)return;X.local=0;
   X.err="";X.busy="A IA está lendo o seu curso…";X.pc=10;csModal();let out=[];
   try{if(src.reuse){}else if(src.images){X.pc=30;csModal();const r=await SAMPLE.json(csAiPrompt("",true),{images:src.images});out=Array.isArray(r)?r:[]}
     else{const P=edChunks(src.txt,45000);for(let i=0;i<P.length;i++){X.busy=P.length>1?`A IA está lendo o seu curso: parte ${i+1} de ${P.length}…`:"A IA está lendo o seu curso…";X.pc=10+i/P.length*85;csModal();const r=await SAMPLE.json(csAiPrompt(P[i],false));if(Array.isArray(r))out=out.concat(r)}}}
-  catch(e){X.busy="";if(src.txt&&!src.reuse){const lo=csLocal(src.txt);if(lo.length)return csRunOut(src,lo,1)}X.err=e&&e.code==="rate_limited"?"A IA está ocupada agora. Espere um minuto e tente de novo.":"Não consegui organizar o curso agora. Tente de novo ou use outra forma.";csModal();return}
+  catch(e){X.busy="";if(src.txt&&!src.reuse){const lo=csLocal(src.txt);if(lo.length)return csRunOut(src,lo,1)}if(src.fromLink){X.lkFail="semaulas";X.tb="link";csModal();return}X.err=e&&e.code==="rate_limited"?"A IA está ocupada agora. Espere um minuto e tente de novo.":"Não consegui organizar o curso agora. Tente de novo ou use outra forma.";csModal();return}
   if(!out.length&&src.txt&&!src.reuse){const lo=csLocal(src.txt);if(lo.length)return csRunOut(src,lo,1)}
   return csRunOut(src,out,0)}
 async function csRunOut(src,out,local){const X=UI.cs;if(!X)return;X.local=local?1:0;
@@ -15836,7 +15836,8 @@ const A={
   csTb(el){const X=UI.cs;if(X.busy)return;csKeep();X.tb=el.dataset.v;X.err="";csModal()},
   csSkip(){const X=UI.cs;if(X.busy)return;csKeep();X.step="mats";csModal()},
   async csLkGo(){const X=UI.cs;csKeep();const u=(X.link||"").trim();if(!/^https?:\/\/[^\s]+\.[^\s]+/.test(u)){toast("Cole o link completo do curso (começa com https://)");return}
-    if(/estrategiaconcursos\.com\.br/i.test(u)){X.lkFail="estr";X.tb="link";csModal();return}
+    /* Estratégia (site antigo e o novo concursos.estrategia.com): a lista de cursos só abre com o login do aluno */
+    if(/estrategiaconcursos\.com\.br|(^|\/\/|\.)estrategia\.com(\/|$|\?)/i.test(u)){X.lkFail="estr";X.tb="link";csModal();return}
     if(/\/(area-do-aluno|aluno|minha-area|meus-cursos|dashboard)\b/i.test(u)){X.lkFail="login";X.tb="link";csModal();return}
     if(typeof window.jxFn!=="function"){X.lkFail="naoabriu";X.tb="link";csModal();return}
     X.err="";X.busy="Abrindo a página do curso…";X.pc=6;csModal();let r=null;try{r=await window.jxFn({mode:"curso_texto",url:u})}catch(e){r=null}
