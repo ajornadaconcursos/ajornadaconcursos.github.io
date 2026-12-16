@@ -12727,7 +12727,7 @@ function csConfHTML(X){const R=X.res||[],used=new Set(Object.values(X.map||{}).f
   const foraI=R.map((r,i)=>i).filter(i=>!used.has(String(i))&&!exS.has(i)),fora=foraI.map(i=>R[i]),n=ED.filter(s=>(X.map||{})[s.id]!=null&&(X.map||{})[s.id]!=="").length;
   const cq=X.conc?(()=>{const mine=[PLAN.name,PLAN.orgao,PLAN.cargo].filter(Boolean).join(" "),v=cdice(nTok(X.conc),nTok(mine));return`<div class="${v>=.25?"estok":"pwarn"} small"><b>Curso identificado: ${esc(X.conc)}</b>${v>=.25?` · bate com o seu concurso (${esc(PLAN.name||"")}).`:` · o seu concurso aqui é <b>${esc(PLAN.name||"outro")}</b>. As aulas serão ligadas a ele, pela comparação com o edital abaixo. Se o curso for de outro concurso, crie esse concurso em Meu plano › Trocar de concurso e traga o curso lá.`}</div>`})():"";
   const selI=[...new Set([...used].map(Number).concat(...ED.map(S=>estExtra(X,S.id))))].filter(i=>R[i]),totA=R.reduce((a,r)=>a+r.aulas.length,0),selA=selI.reduce((a,i)=>a+R[i].aulas.length,0);
-  return`<p class="cs-k">Passo 3 de 3 · Confira</p><h3>Encontrei ${R.length} matéria${R.length>1?"s":""} no seu curso</h3>${cq}
+  return`<p class="cs-k">Passo 3 de 3 · Confira</p><h3>Encontrei ${R.length} matéria${R.length>1?"s":""} no seu curso</h3>${cq}${X.local?`<p class="edprev small" style="margin:0"><b>Lido sem IA.</b> ${SAMPLE?"A IA não respondeu agora, então":"A IA não está disponível, então"} organizei as disciplinas e as aulas direto do texto da página. Confira os nomes e as matérias antes de salvar.</p>`:""}
    <div class="cs-tot"><span><b>${R.length}</b> curso${R.length>1?"s":""} no pacote · <b>${totA}</b> aulas no total</span><span>Vão para a plataforma: <b>${selI.length}</b> curso${selI.length>1?"s":""} · <b>${selA}</b> aulas</span></div>
    ${csReadHTML(X)}
    <p class="muted">Liguei cada matéria do curso à matéria do edital. Se alguma ficou errada, troque na lista. As aulas entram na ordem do curso.</p>
@@ -12751,11 +12751,34 @@ function csPac(all){const M=new Map();all.forEach(r=>{if(!r||!r.curso)return;con
 function csLinkAulas(R,links){const L=links.map(([t,h])=>({t,h,n:norm(t),k:nTok(t)})).filter(x=>/^https?:/.test(x.h));
   R.forEach(r=>r.aulas.forEach(a=>{if(typeof a[2]==="string"&&a[2])return;const c=String(a[0]).replace(/-\d+$/,""),num=+c,rk=nTok(a[1]);let best=null,bv=0;
     L.forEach(x=>{let v=cdice(rk,x.k);const m=x.n.match(/aula\s*0*(\d+)/);if(m&&!isNaN(num)&&+m[1]===num)v+=.6;if(v>bv){bv=v;best=x}});if(best&&bv>=.55)a[2]=best.h}))}
-async function csRun(src){const X=UI.cs;if(!X)return;if(!SAMPLE){X.err="A IA não está disponível agora. Tente de novo em instantes ou vincule matéria por matéria.";csModal();return}
+/* ---------- Plano B do curso sem IA: lê o texto da página e acha as disciplinas e as aulas ("Aula 00 – ...", "01 - ...") ----------
+   Cada disciplina é ligada à matéria do edital pelo nome. Funciona quando a página lista as aulas em texto; o aluno confere antes de salvar. */
+function csLocal(txt){const L=String(txt||"").replace(/\r/g,"").split("\n").map(l=>l.replace(/\s+/g," ").trim()).filter(Boolean),out=[];
+  const AU=/^(?:aula|videoaula|m[óo]dulo|cap[íi]tulo|encontro)\s*(\d{1,3}(?:\.\d{1,2})?)\b\s*[-–—:.)|]?\s*(.*)$/i,AN=/^(\d{1,3}(?:\.\d{1,2})?)\s*[-–—.)|]\s+(.{4,})$/,
+    PR=/\b[Pp]rof(?:\.|essora?|s\.)?\s*:?\s*([A-ZÁ-Ú][a-zá-úç]+(?:\s+(?:d[eoa]s?\s+)?[A-ZÁ-Ú][a-zá-úç]+){0,3}(?:\s*(?:\/|,|e)\s*[A-ZÁ-Ú][a-zá-úç]+(?:\s+[A-ZÁ-Ú][a-zá-úç]+){0,3})*)/,
+    JUNK=/^(entrar|login|cadastr|comprar|carrinho|matricule|assine|ver mais|saiba mais|menu|in[íi]cio|home|contato|pol[íi]tica|termos|r\$|\d+x|frete|cupom|whatsapp|instagram|facebook|youtube|copyright|©)/i;
+  const sidOf=n=>{let b=null,bv=0;const cn=ecan(n);ED.forEach(s=>{const v=ecan(s.n)===cn&&cn.length>=5?1:cdice(nTok(s.n),nTok(n));if(v>bv){bv=v;b=s}});return bv>=.45?b.id:null};
+  const head=l=>l.length>=4&&l.length<=110&&!JUNK.test(l)&&!AU.test(l)&&!AN.test(l)&&/[A-Za-zÀ-ú]{3}/.test(l)&&!/[.!?]$/.test(l)&&l.split(" ").length<=14;
+  let cur=null,last="";
+  L.forEach(l=>{const m=l.match(AU)||l.match(AN);
+    if(m){if(!cur){cur={curso:(last||"Curso").replace(PR,"").replace(/\(\s*\)/g,"").replace(/[-–—|:\s]+$/,"").trim().slice(0,90),aulas:[],prof:((last.match(PR)||[])[1]||"")};out.push(cur)}
+      const d=(m[2]||"").replace(PR,"").replace(/^[-–—:|\s]+|[-–—:|\s]+$/g,"").trim()||("Aula "+m[1]);if(!cur.prof){const pm=l.match(PR);if(pm)cur.prof=pm[1]}
+      cur.aulas.push(m[1].padStart(2,"0")+"|"+d.slice(0,90));return}
+    if(head(l)){if(cur&&cur.aulas.length){cur=null}else if(cur&&!cur.aulas.length){out.pop();cur=null}last=l}});
+  /* página de pacote (só os nomes dos cursos): fica cada linha que bate com uma matéria do edital */
+  if(!out.some(r=>r.aulas.length>=2)){out.length=0;const seen=new Set();L.forEach(l=>{if(!head(l))return;const sid=sidOf(l.replace(PR,""));if(sid&&!seen.has(l)){seen.add(l);out.push({curso:l.replace(PR,"").replace(/[-–—|:\s]+$/,"").trim().slice(0,90),sid,prof:(l.match(PR)||[])[1]||"",aulas:[]})}})}
+  out.forEach(r=>{if(r.sid===undefined)r.sid=sidOf(r.curso);r.aulas=[...new Set(r.aulas)]});
+  return out.filter(r=>r.curso&&(r.aulas.length>=2||r.sid))}
+async function csRun(src){const X=UI.cs;if(!X)return;X.local=0;
+  /* sem IA: o texto da página é lido pelo plano B */
+  if(!SAMPLE||src.local){if(!src.txt||src.reuse){X.err="A IA não está disponível agora. Cole o texto da página do curso (ou use o link) para eu ler sem IA, ou vincule matéria por matéria.";csModal();return}return csRunOut(src,csLocal(src.txt),1)}
   X.err="";X.busy="A IA está lendo o seu curso…";X.pc=10;csModal();let out=[];
   try{if(src.reuse){}else if(src.images){X.pc=30;csModal();const r=await SAMPLE.json(csAiPrompt("",true),{images:src.images});out=Array.isArray(r)?r:[]}
     else{const P=edChunks(src.txt,45000);for(let i=0;i<P.length;i++){X.busy=P.length>1?`A IA está lendo o seu curso: parte ${i+1} de ${P.length}…`:"A IA está lendo o seu curso…";X.pc=10+i/P.length*85;csModal();const r=await SAMPLE.json(csAiPrompt(P[i],false));if(Array.isArray(r))out=out.concat(r)}}}
-  catch(e){X.busy="";X.err=e&&e.code==="rate_limited"?"A IA está ocupada agora. Espere um minuto e tente de novo.":"Não consegui organizar o curso agora. Tente de novo ou use outra forma.";csModal();return}
+  catch(e){X.busy="";if(src.txt&&!src.reuse){const lo=csLocal(src.txt);if(lo.length)return csRunOut(src,lo,1)}X.err=e&&e.code==="rate_limited"?"A IA está ocupada agora. Espere um minuto e tente de novo.":"Não consegui organizar o curso agora. Tente de novo ou use outra forma.";csModal();return}
+  if(!out.length&&src.txt&&!src.reuse){const lo=csLocal(src.txt);if(lo.length)return csRunOut(src,lo,1)}
+  return csRunOut(src,out,0)}
+async function csRunOut(src,out,local){const X=UI.cs;if(!X)return;X.local=local?1:0;
   X.busy="";if(!src.fromLink&&!src.images){X.acc=(X.acc||[]).concat(out)}const all=src.fromLink||src.images?out:X.acc,R=csMerge(all),PK=csPac(all);
   if(!src.fromLink){X.pac=PK;if(out.length)X.txt=""}
   if(src.fromLink)X.pac=PK;
@@ -12763,7 +12786,7 @@ async function csRun(src){const X=UI.cs;if(!X)return;if(!SAMPLE){X.err="A IA nã
   if(!RA.length){if(src.fromLink){X.lkFail="semaulas";X.tb="link"}else X.err=PK.length?"Encontrei os cursos, mas nenhum bate com as matérias do seu edital. Confira se colou a página do pacote certo.":"Não achei os seus cursos nesse texto. Abra a página do seu pacote (a lista dos seus cursos), copie tudo e cole de novo.";csModal();return}
   {const keep=RA.filter(r=>!estOther(r.curso));R.length=0;keep.forEach(r=>R.push(r))}estEnrich(R,(X.sel||[]).includes("Estratégia Concursos")||/estrategia/i.test(X.link||"")||/estrat[eé]gia/i.test(String(src.txt||"").slice(0,6000)));
   if(X.pageLinks&&X.pageLinks.length)csLinkAulas(R,X.pageLinks);
-  if(R.some(r=>r.sid&&r.aulas.length)){X.busy="Ligando cada aula aos assuntos do edital…";X.pc=90;csModal();await Promise.race([csAiTopics(R),new Promise(r=>setTimeout(r,40000))]);X.busy=""}
+  if(SAMPLE&&!local&&R.some(r=>r.sid&&r.aulas.length)){X.busy="Ligando cada aula aos assuntos do edital…";X.pc=90;csModal();await Promise.race([csAiTopics(R),new Promise(r=>setTimeout(r,40000))]);X.busy=""}
   X.res=R;X.map={};const taken=new Set();
   ED.forEach(s=>{let bi=-1,bn=-1;R.forEach((r,i)=>{if(r.sid===s.id&&r.aulas.length>bn&&!taken.has(i)){bi=i;bn=r.aulas.length}});if(bi<0)R.forEach((r,i)=>{if(bi<0&&!r.sid&&!taken.has(i)&&cdice(nTok(r.curso),nTok(s.n))>=.5)bi=i});if(bi>=0){X.map[s.id]=String(bi);taken.add(bi)}});
   X.step="conf";csModal()}
