@@ -9214,7 +9214,10 @@ function mentorChatModal(){const L=UI.mchat||(UI.mchat=[]),busy=UI.mchatBusy;
    <div class="mch-l" id="mchL">${L.length?L.map(m=>`<div class="mch-m ${m.r}">${m.r==="a"?mdLite(m.t):esc(m.t)}</div>`).join(""):`<div class="mch-s">${sug.map(s=>`<button class="btn sm ghost" data-a="mchAsk" data-q="${esc(s)}">${esc(s)}</button>`).join("")}</div>`}${busy?'<div class="mch-m a"><span class="spin"></span> Pensando nos seus dados…</div>':""}</div>
    <form class="mch-f" data-f="mch"><input class="inp" id="mchIn" placeholder="Escreva a sua pergunta" autocomplete="off" ${busy?"disabled":""}><button class="btn pri" data-a="mchSend" ${busy?"disabled":""}>Enviar</button></form></div></div>`;
   const l=$("mchL");if(l)l.scrollTop=l.scrollHeight;const i=$("mchIn");if(i&&!busy)setTimeout(()=>i.focus(),30)}
-async function mentorAsk(q){q=String(q||"").trim();if(!q||UI.mchatBusy)return;if(!SAMPLE){toast("A IA não está disponível agora");return}const L=UI.mchat||(UI.mchat=[]);L.push({r:"u",t:q});UI.mchatBusy=1;mentorChatModal();
+async function mentorAsk(q){q=String(q||"").trim();if(UI.mchatBusy)return;if(!q){toast("Escreva a sua pergunta na caixa e toque em Enviar");const i=$("mchIn");if(i)i.focus();return}
+  /* a IA pode ter sido desligada nesta página por um erro antigo (ex.: chave trocada depois): tenta ligar de novo antes de desistir */
+  if(!SAMPLE){try{AI_OFF=0;const x=await window.claude.use("sample");if(x)SAMPLE=x}catch(e){}}
+  if(!SAMPLE){toast("A IA não está disponível agora. Recarregue a página (F5) e tente de novo.");return}const L=UI.mchat||(UI.mchat=[]);L.push({r:"u",t:q});UI.mchatBusy=1;mentorChatModal();
   try{const ctx=mentorCtx();const msgs=[{role:"user",content:`Você é o mentor de estudos da plataforma A Jornada. Responda em português do Brasil, curto e direto (até 180 palavras), em tom de mentor: um diagnóstico com números e o que fazer na prática (passos), usando as telas da plataforma (Hoje, Revisar, Erradas, Reforços, Resumos, Lei seca, Simulados, Rotina, "Recalcular plano").
 Use SOMENTE os dados abaixo; se a pergunta pedir algo que não está nos dados (por exemplo, comparação com outros alunos), diga que a plataforma não tem esse dado.
 DADOS DO ALUNO:
