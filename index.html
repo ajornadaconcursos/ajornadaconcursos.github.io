@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="A Jornada">
 <script src="/config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="/claude-shim.js?v=202612101945"></script>
+<script src="/claude-shim.js?v=202612162100"></script>
 <meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 .jw-s.jw-fade{animation:jwFade 1s ease}@keyframes jwFade{from{opacity:.35}}@media (prefers-reduced-motion:reduce){.jw-s.jw-fade{animation:none}}
 
@@ -14488,6 +14488,8 @@ function parseEdital(txt){
     const bk=l.match(/^(?:bloco|m[óo]dulo|parte|grupo)\s+[IVXL\d]+\s*[:–.-]\s*(.{3,80})$/i);if(bk){cur=mk(bk[1].replace(/[:.\s]+$/,""));subs.push(cur);BL=cur;continue}
     const qq=l.match(/^(\d{1,3})\s*quest(?:[õo]es|ão|ao)\b/i);if(qq&&l.length<170){if(cur&&!cur.q)cur.q=+qq[1];continue}
     const nh=HASB&&l.match(/^\d{1,2}\s*[.)]\s*([A-ZÁ-ÚÇÃÕÂÊÔ][A-ZÁ-ÚÇÃÕÂÊÔ ,]{3,70}?)\s*:?$/);if(nh){cur=mk(nh[1]);if(BL)cur.blk=BL;subs.push(cur);continue}
+    /* "1. DIREITO PENAL: Código Penal – artigos..." na mesma linha: matéria própria, dentro do bloco */
+    const nh2=l.match(/^\d{1,2}\s*[.)]\s*([A-ZÁ-ÚÇÃÕÂÊÔ][A-ZÁ-ÚÇÃÕÂÊÔ ,]{3,70}?)\s*:\s*(.{3,})$/);if(nh2&&upName(nh2[1])){cur=mk(nh2[1]);if(BL)cur.blk=BL;subs.push(cur);cur.t.push(...splitTopics(nh2[2]));continue}
     const m=l.match(/^([^:;]{3,80}?)\s*(\(([^)]*)\))?\s*:\s*(.+)$/);
     if(m&&/^[A-ZÁ-ÚÇ]/.test(m[1].trim())&&!/\.\s|\.$/.test(m[1].trim())&&!/^\d+(\.\d+)*\s*[.)–-]?\s/.test(m[1])&&m[1].trim().split(/\s+/).length<=9&&m[4].length>3&&(!HASB||upName(m[1])||!cur)){cur=mk(m[1],m[3]);if(BL&&BL!==cur)cur.blk=BL;subs.push(cur);cur.t.push(...splitTopics(m[4]));continue}
     if(isHead(l)){cur=mk(l.replace(/:$/,""));subs.push(cur);BL=null;continue}
@@ -14499,6 +14501,9 @@ function parseEdital(txt){
   const BADT=t=>/R\$\s*\d|\d{2}\/\d{2}\/\d{2,4}|https?:|www\.|@/i.test(t);
   subs.forEach(x=>{if(x.t.length&&x.t.filter(BADT).length>x.t.length*.3)x.t=[]});
   const out=[];subs.forEach(x=>{if(!x.t.length)return;if(/^[a-zà-ú]/.test(x.n)||/\.\s/.test(x.n)||x.n.split(/\s+/).length>9)return;if(JUNK.test(x.n)&&!/l[íi]ngua|portugu|direito|legisla[çc][ãa]o\s+(tribut|espec|munic|estad|apl)/i.test(x.n))return;const o=out.find(y=>norm(y.n)===norm(x.n));if(o){o.t.push(...x.t);o.q=o.q||x.q}else out.push(x)});
+  /* pedaços que a quebra de linha ou o ";" separaram: "100 a 106" (artigos) e linhas que continuam em minúscula voltam para o assunto anterior */
+  const NUM="\\d{1,3}(?:\\.\\d{3})?[ºª°]?(?:-[A-Z])?",FRAG=new RegExp("^(?:arts?\\.?\\s*)?"+NUM+"(?:\\s*(?:,|e|a|ao|à)\\s*(?:"+NUM+")?)*\\)?\\.?$","i"),open=t=>(t.match(/\(/g)||[]).length>(t.match(/\)/g)||[]).length;
+  out.forEach(x=>{const r=[];x.t.forEach(t=>{const p=r[r.length-1];if(p&&p.length<600&&(FRAG.test(t)||open(p)))r[r.length-1]+="; "+t;else if(p&&/^[a-zà-ú(]/.test(t)&&p.length<260&&(/(?:,|-|(?:^|\s)(?:e|ou|de|da|do|das|dos|a|o|as|os|ao|aos|à|às|com|em|na|no|nas|nos|para|por|pela|pelo|sem|que|sobre|entre))$/i.test(p)||/^(?:e|ou)\s/.test(t)))r[r.length-1]+=" "+t;else r.push(t)});x.t=r.map(t=>t.slice(0,300))});
   out.forEach(x=>{x.t=[...new Set(x.t)]});edQSplit(out);return out}
 const PCOLS=["#e0457b","#f07b3c","#3f9cea","#a98cf8","#2fb8a5","#e9b325","#58b724","#8f9bb0","#f2695c","#29a3d6","#c48a4a","#7c6fd6","#d4569e","#3aa86b"];
 function makeSubs(raw,start,used){used=used||new Set();return raw.map((x,i)=>({id:"s"+(start+i+1),c:subCode(x.n,used),n:x.n,...(x.bloco?{bl:String(x.bloco).slice(0,90)}:{}),w:x.q&&x.q>0?Math.min(40,x.q):Math.max(3,Math.min(12,Math.round(x.t.length*.7))),b:1,col:PCOLS[(start+i)%PCOLS.length],t:x.t.map(t=>[t,kwOf(t)])}))}
@@ -14804,7 +14809,7 @@ function npEdBox(){const N=UI.np;if(!N||N.edit)return"";const E=N.ed||{};
       <button class="btn sm ghost" data-a="npeAgain" style="justify-self:start">Usar outro edital</button></div>`}
   if(E.st==="done"){const I=E.info||{},cg=I.cargos||[];
     const idt=N.name?`<div class="npe-id"><small>${E.match?"Concurso identificado na base":"Concurso identificado no edital"}</small><strong>${esc(N.name)}</strong><span class="small">${[N.banca,N.prova&&"prova "+dmy(N.prova),I.edital&&"Edital "+I.edital].filter(Boolean).map(esc).join(" · ")}</span></div>`:"";
-    return`<div class="npe ok"><b>${ic("check")} Edital lido${E.file?": "+esc(E.file):""}</b>${idt}${E.prev?`<span class="edprev small"><b>Edital anterior:</b> a prova dele já passou, então ele vira a referência do estudo (matérias, assuntos e questões). A prova fica “a definir” até o edital novo sair; quando sair, inclua-o e o plano se ajusta sem perder nada.</span>`:""}<span class="small">Preenchi abaixo ${[N.name&&"o nome",N.banca&&"a banca",N.prova&&"a data da prova",(N.subs||[]).length&&(N.subs.length+" matérias com "+N.subs.reduce((a,x)=>a+x.t.length,0)+" assuntos"),(N.subs||[]).some(x=>x.q)&&(N.subs.reduce((a,x)=>a+(x.q||0),0)+" questões")].filter(Boolean).join(", ")||"o que encontrei"}.${E.tjFull?" As matérias e os assuntos são os do edital 01/2026, já conferidos no app.":""}${(N.subs||[]).some(x=>x.qe)?" Onde o edital só dá o total do bloco, reparti as questões entre as matérias dele: ajuste se quiser.":""}${AI_DOWN?`<span class="edprev small" style="display:block;margin:6px 0"><b>A IA da plataforma está indisponível agora</b>, então este edital foi lido só pelo texto e pode ter matérias erradas, sem o nome do concurso e sem o número de questões. Tente de novo mais tarde para a leitura completa.</span>`:E.fail?" "+E.fail+" parte"+(E.fail>1?"s":"")+" do conteúdo programático não passou pela IA e foi lida do texto: confira os assuntos.":""} ${(I.cron||[]).length?"O cronograma, as questões por matéria, vagas e salário entram no plano assim que você criar o concurso.":""} Confira e ajuste o que precisar.</span>
+    return`<div class="npe ok"><b>${ic("check")} Edital lido${E.file?": "+esc(E.file):""}</b>${idt}${E.prev?`<span class="edprev small"><b>Edital anterior:</b> a prova dele já passou, então ele vira a referência do estudo (matérias, assuntos e questões). A prova fica “a definir” até o edital novo sair; quando sair, inclua-o e o plano se ajusta sem perder nada.</span>`:""}<span class="small">Preenchi abaixo ${[N.name&&"o nome",N.banca&&"a banca",N.prova&&"a data da prova",(N.subs||[]).length&&(N.subs.length+" matérias com "+N.subs.reduce((a,x)=>a+x.t.length,0)+" assuntos"),(N.subs||[]).some(x=>x.q)&&(N.subs.reduce((a,x)=>a+(x.q||0),0)+" questões")].filter(Boolean).join(", ")||"o que encontrei"}.${E.tjFull?" As matérias e os assuntos são os do edital 01/2026, já conferidos no app.":""}${(N.subs||[]).some(x=>x.qe)?" Onde o edital só dá o total do bloco, reparti as questões entre as matérias dele: ajuste se quiser.":""}${AI_DOWN?`<span class="edprev small" style="display:block;margin:6px 0"><b>A IA da plataforma está indisponível agora</b>, então este edital foi lido só pelo texto. Nome, órgão, banca, cargo e datas saíram do próprio edital; confira as matérias e o número de questões. Tente de novo mais tarde para a leitura completa.</span>`:E.infoTxt&&SAMPLE?`<span class="edprev small" style="display:block;margin:6px 0"><b>A IA não respondeu${E.infoErr?" ("+esc(E.infoErr)+")":""}</b>, então nome, órgão, banca, cargo e datas foram lidos direto do texto do edital. Confira os campos abaixo${E.fail?" e os assuntos":""}.</span>`:E.fail?" "+E.fail+" parte"+(E.fail>1?"s":"")+" do conteúdo programático não passou pela IA"+(ED_ERR?" ("+esc(ED_ERR)+")":"")+" e foi lida do texto: confira os assuntos.":""} ${(I.cron||[]).length?"O cronograma, as questões por matéria, vagas e salário entram no plano assim que você criar o concurso.":""} Confira e ajuste o que precisar.</span>
      ${(()=>{const z=cg.find(x=>x&&norm(x.n)===norm(E.cargo||""))||(cg.length===1?cg[0]:null)||{};const it=[E.cargo&&["Cargo",E.cargo],fmtVagas(z.vagas)&&["Vagas",fmtVagas(z.vagas)],z.salario&&["Remuneração",z.salario],z.req&&["Requisitos",z.req],I.taxa&&["Taxa de inscrição",I.taxa]].filter(Boolean);return it.length?`<div class="npe-kv">${it.map(([k,v])=>`<div><small>${k}</small><b>${esc(String(v).slice(0,160))}</b></div>`).join("")}</div>`:""})()}
      <button class="btn sm ghost" data-a="npeAgain" style="justify-self:start">Usar outro edital</button></div>`}
   return`<div class="npe">${E.st==="err"?`<p class="pwarn small" style="margin:0">${esc(E.msg||"Não consegui ler este edital.")}</p>`:""}
@@ -14840,7 +14845,9 @@ async function npeStart(buf,name){const N=UI.np;if(!N)return;npRead();const E=N.
     if(r.txt.replace(/\s/g,"").length<800){E.st="err";E.msg="Este PDF não tem texto que dê para ler (parece uma imagem escaneada). Copie o texto do edital no site da banca e use “Colar o texto do edital”.";npeShow();return}
     E.txt=edClean(r);const D=edDocs(E.txt);if(D){E.full=E.txt;E.docs=D.map(d=>({s:d.s,e:d.e,label:d.label}));E.st="doc";npeShow();return}await npeRun()}catch(e){E.st="err";E.msg="Não consegui abrir este PDF. Tente de novo ou cole o texto do edital.";npeShow()}}
 async function npeRun(cargo,pre){const N=UI.np;if(!N||!N.ed||!N.ed.txt)return;const E=N.ed,S=edSplit(E.txt);let subs=[],I=null;
-  if(SAMPLE){E.st="ai1";npeShow();try{I=pre||await edInfoAI(edInfoTxt(E.txt,S),cargo||"")}catch(e){I=null;E.aiErr=e&&e.code;if(/credit balance|billing/i.test(String(e&&e.message||"")))AI_DOWN=1}
+  if(SAMPLE){E.st="ai1";npeShow();ED_ERR="";try{I=pre||await edInfoAI(edInfoTxt(E.txt,S),cargo||"")}catch(e){I=null;E.aiErr=e&&e.code;if(/credit balance|billing/i.test(String(e&&e.message||"")))AI_DOWN=1}
+    /* o que a IA não trouxe (ou se ela não respondeu) vem do próprio texto do edital */
+    if(!pre)E.infoTxt=!I;I=edInfoMerge(I,edInfoText(E.txt,cargo||""));E.infoErr=E.infoTxt?ED_ERR:"";
     if(I&&!cargo&&(I.cargos||[]).filter(c=>c&&c.n).length>1){E.info=I;E.st="cargo";npeShow();return}
     E.cargo=cargo||(I&&(I.alvo||((I.cargos||[])[0]||{}).n))||"";
     const names=(((I||{}).prova||{}).materias||[]).map(m=>m&&m.n).filter(n=>n&&!ED_BLK.test(n)).slice(0,40);
@@ -14848,7 +14855,8 @@ async function npeRun(cargo,pre){const N=UI.np;if(!N||!N.ed||!N.ed.txt)return;co
     if(!subs.length)subs=parseEdital(edCargoCut(S.prog||E.txt,E.cargo,(I||{}).cargos));E.fail=subs.fail||0;
     subs=edFixBlocks(subs,edCargoCut(S.prog||E.txt,E.cargo,(I||{}).cargos),((I||{}).prova||{}).materias||[]);
     edQFill(subs,S.prog);edQFill(subs,S.body);edQTab(subs,S.body);edQReconcile(subs,(I||{}).prova);if(subs.some(x=>!(x.q>0))){try{await edQAI(E.txt,E.cargo,subs)}catch(e){}}}
-  else{subs=parseEdital(S.prog||E.txt);edQFill(subs,S.prog);edQFill(subs,S.body);edQTab(subs,S.body)}
+  else{I=edInfoText(E.txt,cargo||"");E.infoTxt=1;if(!cargo&&I.cargos.length>1){E.info=I;E.st="cargo";npeShow();return}E.cargo=cargo||I.alvo||"";
+    subs=parseEdital(edCargoCut(S.prog||E.txt,E.cargo,I.cargos));edQFill(subs,S.prog);edQFill(subs,S.body);edQTab(subs,S.body)}
   if(!I&&!subs.length){E.st="err";E.msg=E.aiErr==="rate_limited"?"A IA está ocupada agora. Espere um minuto e tente de novo.":"Não consegui tirar os dados deste edital. Tente de novo, cole o texto ou escolha o concurso na base.";npeShow();return}
   E.info=I;const P=(I&&I.prova)||{},C=((I&&I.cron)||[]).filter(c=>c&&edOk(c.d)),cpv=C.find(c=>c.k==="prova"),ci1=C.find(c=>c.k==="ins1");
   if(I){const nm=[I.orgao,E.cargo].filter(Boolean).join(" – ");if(nm)N.name=nm.slice(0,80);if(E.cargo)N.cargo=E.cargo.slice(0,80);if(I.orgao)N.orgao=String(I.orgao).slice(0,30);if(I.banca)N.banca=String(I.banca).slice(0,40);
@@ -14863,7 +14871,10 @@ async function npeRun(cargo,pre){const N=UI.np;if(!N||!N.ed||!N.ed.txt)return;co
     if(c.tj&&/oficial/i.test(E.cargo||g.n)){subs=ED_TJ.map(x=>({n:x.n,q:x.w||null,t:(x.t||[]).map(y=>Array.isArray(y)?y[0]:y)}));E.tjFull=1}}
   subs=subs.filter(x=>x&&x.n&&!/^(edital|concurso|inscri|anexo|cronograma|das? (provas?|inscri)|cargo|conteudos? programatico|disposicoes (gerais|finais)|quadro de vagas)/.test(norm(x.n).trim()));
   if(!N.name&&E.docLabel){const c=E.docLabel.replace(/^Edital\s+\S+\s+–\s+/,"");N.name=c.slice(0,80);N.cargo=N.cargo||c.slice(0,80)}
-  if(subs.length)N.subs=subs.map(x=>({n:x.n,q:x.q||null,t:x.t,...(x.qe?{qe:1}:{})}));if(!E.match)N.cat="";E.st="done";npeShow()}
+  if(subs.length)N.subs=subs.map(x=>({n:x.n,q:x.q||null,t:x.t,...(x.qe?{qe:1}:{})}));if(!E.match)N.cat="";
+  /* a caixa "Conteúdo programático do edital" mostra o trecho lido, para conferir ou reorganizar */
+  if(!String(N.txt||"").trim()&&S.prog&&!E.tjFull)N.txt=edCargoCut(S.prog,E.cargo,(I||{}).cargos).slice(0,60000);
+  E.st="done";npeShow()}
 /* depois de criar o concurso: aplica o cronograma, a estrutura da prova e os dados do edital no plano novo */
 function npePend(){try{const raw=localStorage.getItem(NPE_K(ACTIVE));if(!raw||!READY||IS_TJ)return;localStorage.removeItem(NPE_K(ACTIVE));const o=JSON.parse(raw);if(!o||!o.info)return;
   UI.edx={st:"review",prev:false,file:o.file?{name:o.file,pages:o.pages||0}:null,cargo:o.cargo||"",info:o.info,subs:[],sel:{dados:true,cron:true,prova:true,subs:false}};edtApplyM()}catch(e){}}
@@ -14997,15 +15008,90 @@ function edPlanName(I,cargo){if(!I)return"";const on=String(I.orgaoNome||"").tri
 function edInfoTxt(T,S){if(T.length<=140000)return T;const ql=S&&S.prog?edQLines(S.prog):"",qx=ql?"\n[...]\n[Questões por matéria escritas no conteúdo programático]\n"+ql:"";let out=S.body.slice(0,120000-qx.length)+qx;
   if(S.at>=0){const re=/cronograma|data\s+prov[áa]vel|calend[áa]rio|quadro\s+de\s+vagas|distribui[çc][ãa]o\s+das\s+vagas|remunera[çc][ãa]o|vencimento\s+b[áa]sico/gi;let m,k=0;const tail=T.slice(S.at);while((m=re.exec(tail))&&k<8){out+="\n[...]\n"+tail.slice(Math.max(0,m.index-300),m.index+4000);k++;re.lastIndex=m.index+4000}}
   return out.slice(0,150000)}
-function edChunks(t,max){const out=[];let i=0;while(i<t.length&&out.length<14){let j=Math.min(t.length,i+max);if(j<t.length){const k=t.lastIndexOf("\n",j);if(k>i+max*.6)j=k}out.push(t.slice(i,j));i=j}return out}
+function edChunks(t,max){const out=[];let i=0;while(i<t.length&&out.length<20){let j=Math.min(t.length,i+max);if(j<t.length){const k=t.lastIndexOf("\n",j);if(k>i+max*.6)j=k}out.push(t.slice(i,j));i=j}return out}
 const edCargoNow=()=>IS_TJ?"Oficial de Justiça":(PLAN.cargo||PLAN.name||"");
 /* nomes equivalentes que o edital escreve de jeitos diferentes (estrutura da prova x conteúdo programático) */
 const ECAN=[[/^(lingua )?portugues(a)?\b|lingua portuguesa|portugues e redacao|^redacao e portugues/,"lingua portuguesa"],[/^(nocoes de )?informatica|tecnologia da informacao basica/,"informatica"],[/raciocinio logico|logica|matematica e raciocinio/,"raciocinio logico"],[/^(nocoes de )?direito constitucional/,"direito constitucional"],[/^(nocoes de )?direito administrativo/,"direito administrativo"],[/^atualidades|conhecimentos gerais e atualidades|realidade/,"atualidades"],[/^(lingua )?ingles(a)?|lingua inglesa/,"lingua inglesa"]];
 const ecan=n=>{const x=norm(n).replace(/\(.*?\)/g," ").replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim();for(const[r,c]of ECAN)if(r.test(x))return c;return x};
 function edMatch(n,L){let best=null,bv=0;const nn=norm(n).trim(),cn=ecan(n);L.forEach(s=>{const sn=norm(s.n).trim();if(ecan(s.n)===cn&&cn.length>=5){if(bv<1){bv=1;best=s}return}const v=sn===nn?1:Math.max(cdice(nTok(s.n),nTok(n)),nn.length>=6&&sn.length>=6&&(sn.startsWith(nn+" ")||nn.startsWith(sn+" "))?.8:0);if(v>bv){bv=v;best=s}});return bv>=.5?best:null}
 
+/* ===== Plano B da leitura do edital: tira do próprio texto (sem IA) órgão, banca, cargo, data da prova e inscrições.
+   Usado quando a IA não responde e para completar o que a IA deixou em branco. ===== */
+const ED_UF=[["mato grosso do sul","MS"],["mato grosso","MT"],["rio grande do norte","RN"],["rio grande do sul","RS"],["rio de janeiro","RJ"],["distrito federal","DF"],["espirito santo","ES"],["minas gerais","MG"],["santa catarina","SC"],["sao paulo","SP"],["acre","AC"],["alagoas","AL"],["amapa","AP"],["amazonas","AM"],["bahia","BA"],["ceara","CE"],["goias","GO"],["maranhao","MA"],["paraiba","PB"],["parana","PR"],["para","PA"],["pernambuco","PE"],["piaui","PI"],["rondonia","RO"],["roraima","RR"],["sergipe","SE"],["tocantins","TO"]];
+const edUF=s=>{const n=" "+norm(s).replace(/[^a-z ]/g," ").replace(/\s+/g," ")+" ";for(const[k,v]of ED_UF)if(n.includes(" "+k+" "))return v;return""};
+const ED_BANCAS=[[/funda[çc][ãa]o\s+para\s+o\s+vestibular\s+da\s+unesp|\bvunesp\b/gi,"VUNESP"],[/funda[çc][ãa]o\s+get[úu]lio\s+vargas|\bFGV\b/g,"FGV"],[/centro\s+brasileiro\s+de\s+pesquisa\s+em\s+avalia[çc][ãa]o|\bcebraspe\b|\bcespe\b/gi,"Cebraspe"],[/funda[çc][ãa]o\s+carlos\s+chagas|\bFCC\b/g,"FCC"],[/\bcesgranrio\b/gi,"Cesgranrio"],[/\bIBFC\b/g,"IBFC"],[/\bidecan\b/gi,"Idecan"],[/\biades\b/gi,"Iades"],[/\bquadrix\b/gi,"Quadrix"],[/\bAOCP\b/g,"AOCP"],[/\bconsulplan\b/gi,"Consulplan"],[/\bfundatec\b/gi,"Fundatec"],[/\bfgr\b/g,"FGR"],[/\bibade\b/gi,"Ibade"],[/\bselecon\b/gi,"Selecon"],[/\bfepese\b/gi,"Fepese"],[/instituto\s+acesso/gi,"Instituto Acesso"],[/\bfumarc\b/gi,"Fumarc"],[/\bcomperve\b/gi,"Comperve"],[/\bNC[\s-]?UFPR\b/g,"NC-UFPR"],[/\bfaurgs\b/gi,"Faurgs"],[/\bIDIB\b/g,"IDIB"],[/avan[çc]a\s+sp/gi,"Avança SP"],[/\bfafipa\b/gi,"Fafipa"],[/instituto\s+legatus/gi,"Legatus"],[/\bobjetiva\s+concursos/gi,"Objetiva"],[/\bcopeve\b/gi,"Copeve"],[/\bcoperve\b/gi,"Coperve"],[/\bFUNCAB\b/g,"Funcab"],[/\bIBAM\b/g,"IBAM"],[/\bIGECS\b/g,"IGECS"],[/\bIDCAP\b/g,"IDCAP"],[/\bfunrio\b/gi,"Funrio"],[/\bIGEDUC\b/g,"Igeduc"],[/\bfadesp\b/gi,"Fadesp"],[/\bcetrede\b/gi,"Cetrede"],[/instituto\s+mais/gi,"Instituto Mais"],[/\bIBGP\b/g,"IBGP"],[/\bcpcon\b/gi,"CPCON"],[/\bfcm\b/g,"FCM"]];
+const ED_MES={janeiro:1,fevereiro:2,marco:3,abril:4,maio:5,junho:6,julho:7,agosto:8,setembro:9,outubro:10,novembro:11,dezembro:12};
+/* datas de um trecho: 14/03/2027, 14.03.2027, 14-03-2027 ou 14 de março de 2027 */
+function edDatesIn(s){const out=[],re=/\b(\d ?\d?)\s*([\/.\-])\s*(\d ?\d?)\s*\2\s*(2 ?0 ?\d ?\d)(?!\d)|\b(\d{1,2})º?\s+de\s+([a-zç]+)\s+de\s+(\d{4})\b/gi,ns=x=>+String(x).replace(/ /g,"");let m;
+  while((m=re.exec(s))){let d,mo,y;if(m[1]){d=ns(m[1]);mo=ns(m[3]);y=ns(m[4])}else{d=+m[5];mo=ED_MES[norm(m[6])];y=+m[7]}if(!mo||mo>12||d<1||d>31||y<2000||y>2100)continue;out.push({i:m.index,d:y+"-"+String(mo).padStart(2,"0")+"-"+String(d).padStart(2,"0")})}return out}
+const edTop=A=>{const C=new Map();A.forEach((x,k)=>{const c=C.get(x)||{n:0,k};c.n++;C.set(x,c)});return[...C].sort((a,b)=>b[1].n-a[1].n||a[1].k-b[1].k).map(x=>x[0])};
+function edInfoText(T,cargo){T=String(T||"");const S=edSplit(T),B=S.body||T,head=B.slice(0,60000),I={concurso:null,ano:null,orgao:null,orgaoNome:null,banca:null,edital:null,cargos:[],alvo:null,cron:[],prova:{},_txt:1};
+  /* banca: a que mais aparece no texto */
+  let bb=null,bn=0;ED_BANCAS.forEach(([re,n])=>{const k=(B.match(re)||[]).length;if(k>bn){bn=k;bb=n}});I.banca=bb;
+  /* número do edital */
+  const en=head.match(/EDITAL\s+(?:DE\s+ABERTURA\s+)?(?:N[.ºo°O\s]*)?(\d{1,3}\s*\/\s*\d{4})/i);if(en){I.edital=en[1].replace(/\s/g,"");I.ano=+en[1].slice(-4)}
+  /* órgão: o nome que abre o edital (vale mais) ou o que mais aparece no começo, sem confundir com a banca */
+  const h0=Math.max(0,(T.search(/EDITAL\s+(?:[A-Z]{2,12}\s+)?(?:DE\s+ABERTURA\s+)?N[.ºo°O]/)>=0?T.search(/EDITAL\s+(?:[A-Z]{2,12}\s+)?(?:DE\s+ABERTURA\s+)?N[.ºo°O]/):0)-1500),hd=T.slice(h0,h0+30000);
+  const OR=/(?:Tribunal|Prefeitura|Munic[íi]pio|Secretaria|Receita|Pol[íi]cia|Minist[ée]rio|Defensoria|Procuradoria|Assembleia|C[âa]mara|Controladoria|Conselho|Ag[êe]ncia|Banco|Companhia|Superintend[êe]ncia|Departamento|Corpo\s+de\s+Bombeiros|Governo\s+do\s+Estado|Estado\s+d[eoa])\b[^\n,;:(]{3,120}/gi;
+  const CON=/^(d[eoa]s?|e|em|para|a|o|à|ao|n[ao]s?)$/i,GEN=/^(Estado|Governo|Prefeitura|Munic[íi]pio|Minist[ée]rio\s+da\s+Sa[úu]de)\b/i;
+  const clean=s=>{const W=s.replace(/\s+/g," ").trim().split(" "),o=[];for(const w of W){if(/^[A-ZÁ-ÚÇ0-9]/.test(w)||(CON.test(w)&&o.length))o.push(w);else break}while(o.length&&CON.test(o[o.length-1]))o.pop();return o.join(" ")};
+  const cand=[];let m;while((m=OR.exec(hd))){let raw=m[0],s=clean(raw.replace(/\s+[–—-]\s+.*$/,""));if(s===s.toUpperCase())s=titleCase(s);
+    if(s.split(" ").length<2||s.length<8||ED_BANCAS.some(([re])=>{re.lastIndex=0;const r=re.test(s);re.lastIndex=0;return r})||/^(Estado\s+d[eoa]$|Banco\s+de\s+(dados|quest)|Conselho\s+Nacional\s+de\s+Justi|Secretaria\s+Executiva$|Minist[ée]rio\s+P[úu]blico$|Pol[íi]cia\s+Judici)/i.test(s))continue;
+    const sg=(raw.match(/^[^–—]*?\s[–—-]\s*([A-Z][A-Z0-9/]{1,12})\b/)||hd.slice(m.index+raw.length,m.index+raw.length+12).match(/^\s*\(([A-Z][A-Z0-9/\- ]{1,12})\)/)||[])[1];
+    cand.push({s:s.split(" ").slice(0,12).join(" "),k:s.split(" ").slice(0,7).join(" "),i:m.index,sg:sg&&!/^(CR|PCD|PPP|PNE|AC|ME|EPP)$/.test(sg)?sg.replace("/","-"):""})}
+  const sc={};cand.forEach(c=>{const v=(sc[c.k]=sc[c.k]||{k:c.k,n:0,i:c.i,sg:"",full:[]});v.n+=c.i<3000?4:1;v.full.push(c.s);if(c.sg&&!v.sg)v.sg=c.sg});
+  const rank=Object.values(sc).sort((a,b)=>(GEN.test(a.k)?1:0)-(GEN.test(b.k)?1:0)||b.n-a.n||a.i-b.i),top=rank[0];
+  if(top){const nome=edTop(top.full)[0]||top.k;I.orgaoNome=nome.slice(0,90);
+    const n=norm(nome),uf=edUF(nome);let sig=top.sg||"";
+    if(!sig){const r=n.match(/regional\s+(?:federal|do\s+trabalho|eleitoral)\s+da\s+(\d+)/);
+      sig=/tribunal de justica/.test(n)&&uf?"TJ-"+uf:/regional federal/.test(n)&&r?"TRF"+r[1]:/regional do trabalho/.test(n)&&r?"TRT"+r[1]:/regional eleitoral/.test(n)&&uf?"TRE-"+uf:/tribunal de contas do estado/.test(n)&&uf?"TCE-"+uf:/tribunal de contas da uniao/.test(n)?"TCU":/controladoria.geral da uniao/.test(n)?"CGU":/receita federal/.test(n)?"Receita Federal":/policia federal/.test(n)?"PF":/policia rodoviaria federal/.test(n)?"PRF":/policia civil/.test(n)&&uf?"PC-"+uf:/policia militar/.test(n)&&uf?"PM-"+uf:/ministerio publico/.test(n)&&uf?"MP-"+uf:/defensoria/.test(n)&&uf?"DPE-"+uf:/secretaria.*fazenda/.test(n)&&uf?"SEFAZ-"+uf:/^(prefeitura|municipio)/.test(n)?nome.replace(/^Prefeitura\s+(?:Municipal\s+)?(?:de|do|da)\s+|^Munic[íi]pio\s+(?:de|do|da)\s+/i,"Prefeitura de "):""}
+    /* secretaria municipal: o concurso é conhecido pela prefeitura (ex.: Prefeitura de Manaus) */
+    if(/^secretaria\s+municipal/i.test(nome)){const pf=rank.find(r=>/^(Prefeitura|Munic[íi]pio)\s/i.test(r.k));if(pf){const pn=edTop(pf.full)[0].replace(/^Prefeitura\s+(?:Municipal\s+)?(?:de|do|da)\s+|^Munic[íi]pio\s+(?:de|do|da)\s+/i,"Prefeitura de ");I.orgaoNome=pn;if(!top.sg)sig=pn}}
+    I.orgao=(sig||(nome.length>40?nome.split(" ").filter(w=>/^[A-ZÁ-Ú]/.test(w)).map(w=>w[0]).join(""):nome)).slice(0,40)}
+  /* cargos: "cargo de OFICIAL DE JUSTIÇA", "cargo: Auditor Fiscal", "para o cargo de ..."; só na parte do edital antes do conteúdo programático */
+  const CG=/\bcargos?\s*(?:p[úu]blicos?\s+)?(?:efetivos?\s+)?(?:de\s+n[íi]vel\s+\w+\s+)?(?:de|:)\s+([A-ZÁ-ÚÇÃÕÂÊÔ][A-Za-zÁ-Úá-úÇçÃãÕõÂâÊêÔô\s\/]{3,80}?)(?=\s*[,;.()–—\-:"“”]|\s+(?:refer[êe]ncia|para|do|da|dos|das|no|na|com|n[íi]vel|classe|padr[ãa]o|que|ser[áa]|ter[áa]|em|e\s+de|e\s+para|sob)\b|\s*\n|$)/g;
+  const cg=[];const B2=B.slice(0,120000);while((m=CG.exec(B2))){const c=m[1].replace(/\s+/g," ").trim();if(c.split(" ").length>9||c.length<5)continue;if(/^(provimento|nível|n[íi]vel|que|cada|reserva|inscri|vagas?|concurso|os|as|um|uma|ingresso|carreira)\b/i.test(c))continue;
+    if(c!==c.toUpperCase()&&!/^[A-ZÁ-Ú][a-zá-ú]+(\s+(d[eoa]s?|e|[A-ZÁ-Ú][a-zá-ú]+))+$/.test(c))continue;cg.push(titleCase(c))}
+  const cgs=edTop(cg.map(c=>c.replace(/\s+(I|II|III|IV)$/,""))).slice(0,8);I.cargos=cgs.map(n=>({n}));
+  if(cargo){const best=cgs.map(n=>({n,v:cdice(nTok(n),nTok(cargo))})).sort((a,b)=>b.v-a.v)[0];I.alvo=best&&best.v>=.4?best.n:cargo}else I.alvo=cgs[0]||null;
+  /* datas: prova objetiva e inscrições */
+  const win=(re,len)=>{const A=[];let x;re.lastIndex=0;while((x=re.exec(T))){A.push(T.slice(x.index,x.index+len))}return A};
+  const pv=[];win(/prova[s]?\s+objetiva[s]?\s+(?:ser[áa]|est[áa]|tem|deve)|aplica[çc][ãa]o\s+d[ao]s?\s+prova[s]?\s+(?:objetiva|ser[áa]|est[áa]|prevista|ocorrer)|data\s+prov[áa]vel\s+(?:de|da|para)\s+(?:aplica|realiza)|realiza[çc][ãa]o\s+d[ao]s?\s+provas?\s+(?:objetivas?\s+)?(?:ser[áa]|est[áa]|prevista|em)|prova[s]?\s+(?:objetiva[s]?\s+)?(?:ser[ãa]o|ser[áa])\s+(?:aplicada|realizada)s?\s+(?:em|no\s+dia|na\s+data)|aplica[çc][ãa]o\s+d[ao]s?\s+provas?\s+objetivas?/gi,200).forEach(w=>{const d=edDatesIn(w)[0];if(d)pv.push(d.d)});
+  /* cronograma em tabela: linha com "prova objetiva" e uma data */
+  T.split("\n").forEach(l=>{if(l.length<200&&/aplica[çc][ãa]o\s+da[s]?\s+prova|prova[s]?\s+objetiva/i.test(l)&&!/gabarito|resultado|recurso|convoca|divulga|edital\s+de|local|vista/i.test(l)){const d=edDatesIn(l);if(d.length===1)pv.push(d[0].d)}});
+  const pvd=edTop(pv)[0];if(pvd){I.prova.data=pvd;I.cron.push({k:"prova",l:"Prova objetiva",a:null,d:pvd})}
+  const ins=[];win(/inscri[çc][õo]es|per[íi]odo\s+de\s+inscri/gi,260).forEach(w=>{const D=edDatesIn(w);if(D.length>=2&&D[1].i-D[0].i<60&&D[1].d>D[0].d)ins.push(D[0].d+"|"+D[1].d)});
+  const id=edTop(ins)[0];if(id){const[a,b]=id.split("|");I.cron.push({k:"ins0",l:"Início das inscrições",a:null,d:a},{k:"ins1",l:"Último dia de inscrição",a:a,d:b})}
+  if(!I.ano&&pvd)I.ano=+pvd.slice(0,4);
+  if(I.orgao&&I.alvo)I.concurso=I.orgao+(I.ano?" "+I.ano:"")+" – "+I.alvo;
+  return I}
+/* junta a leitura da IA com a do texto: o que a IA deixou em branco vem do texto */
+function edInfoMerge(I,F){if(!F)return I;if(!I)return F;const P=I.prova=I.prova||{};
+  ["orgao","orgaoNome","banca","edital","ano"].forEach(k=>{if(!I[k]&&F[k])I[k]=F[k]});
+  if(!(I.cargos||[]).filter(c=>c&&c.n).length&&F.cargos.length){I.cargos=F.cargos;if(!I.alvo)I.alvo=F.alvo}
+  if(!edOk(P.data)&&edOk((F.prova||{}).data))P.data=F.prova.data;
+  const C=I.cron=(I.cron||[]).filter(c=>c&&edOk(c.d));(F.cron||[]).forEach(c=>{if(!C.some(x=>x.k===c.k))C.push(c)});return I}
+/* pedido de IA da leitura do edital: chega aos poucos (stream), tem tempo-limite e, se falhar, tenta de novo com o modelo mais rápido.
+   Guarda o motivo da última falha em ED_ERR para o aviso na tela. */
+let ED_ERR="";
+const edErrTxt=e=>{const c=e&&e.code,m=String(e&&e.message||"");return/credit balance|billing/i.test(m)?"a IA está sem créditos":c==="timeout"||/timeout|timed out|546|504|wall.?clock|idle/i.test(m)?"a IA demorou demais para responder":c==="rate_limited"?"a IA está ocupada (muitos pedidos ao mesmo tempo)":c==="forbidden"?"o acesso à IA foi recusado ("+(/limite/i.test(m)?"limite de pedidos do dia":"login ou plano")+")":c==="network"?"sem conexão com a IA":c==="bad_json"?"a IA devolveu uma resposta incompleta":/model|not_found/i.test(m)?"o modelo de IA configurado não existe mais":c==="upstream_error"?"a IA deu erro no servidor":"a IA não respondeu"};
+async function edAsk(pr,tiers,mx){let last=null;
+  for(let k=0;k<tiers.length;k++){try{return await SAMPLE.json(pr,{modelTier:tiers[k],stream:true,timeoutMs:150000,maxTokens:mx||8000})}
+    catch(e){last=e;ED_ERR=edErrTxt(e);if(/credit balance|billing/i.test(String(e&&e.message||""))){AI_DOWN=1;break}if(e&&(e.code==="not_granted"||(e.code==="forbidden"&&!/limite/i.test(String(e.message||"")))))break;
+      await new Promise(r=>setTimeout(r,e&&e.code==="rate_limited"?8000:1500))}}
+  throw last||new Error("ia")}
 async function edInfoAI(txt,cargo){
-  const o=await SAMPLE.json(`Você vai ler o edital de um concurso público brasileiro e tirar os dados para um aplicativo de estudos. Hoje é ${today()}.
+  const T0=String(txt||"");let o=null;
+  /* 1ª tentativa: o texto do edital (até 60 mil letras) no modelo completo; 2ª: só o começo e os trechos de datas e da prova, no modelo rápido */
+  for(const[cap,tiers]of[[60000,[IA_EDITAL]],[22000,["default","default"]]]){const t=T0.length>cap?edInfoCut(T0,cap):T0;
+    try{o=await edAsk(edInfoPrompt(t,cargo),tiers,6000);if(o&&typeof o==="object"&&!Array.isArray(o))return o}catch(e){if(AI_DOWN)break}}
+  return null}
+/* encurta o edital para a IA: começo + trechos com cronograma, estrutura da prova, vagas e remuneração */
+function edInfoCut(T,cap){const re=/cronograma|data\s+prov[áa]vel|calend[áa]rio|prova[s]?\s+objetiva|quadro\s+de\s+vagas|distribui[çc][ãa]o\s+das\s+vagas|remunera[çc][ãa]o|vencimento|subs[íi]dio|n[úu]mero\s+de\s+(?:quest|itens)|quest[õo]es|inscri[çc][õo]es\s+(?:ser[ãa]o|estar[ãa]o|poder[ãa]o)/gi;
+  let out=T.slice(0,Math.round(cap*.45));const seen=new Set();let m;re.lastIndex=out.length;
+  while((m=re.exec(T))&&out.length<cap-1500){const a=Math.max(0,m.index-200),b=Math.min(T.length,m.index+1300),key=Math.floor(a/1500);if(seen.has(key)){continue}seen.add(key);out+="\n[...]\n"+T.slice(a,b);re.lastIndex=b}
+  return out.slice(0,cap)}
+function edInfoPrompt(txt,cargo){return`Você vai ler o edital de um concurso público brasileiro e tirar os dados para um aplicativo de estudos. Hoje é ${today()}.
 Cargo de interesse: "${cargo||"o primeiro cargo do edital"}". Se o edital tiver vários cargos, descreva a prova deste cargo (ou do mais parecido) e diga qual usou em "alvo".
 Responda só com um objeto JSON neste formato (use null quando o edital não disser; datas em AAAA-MM-DD; não invente nada):
 {"concurso":"nome curto pelo qual o concurso é conhecido, com o ano (ex.: TJ-SP 2026 – Escrevente Técnico Judiciário)","ano":número do ano do edital,"orgao":"sigla do órgão","orgaoNome":"nome completo","banca":"nome curto da banca","edital":"número do edital",
@@ -15021,11 +15107,10 @@ Responda só com um objeto JSON neste formato (use null quando o edital não dis
 Para "k": ins0 início das inscrições, ins1 último dia de inscrição, pag último dia de pagar a taxa, isen isenção ou redução da taxa, def deferimento ou homologação das inscrições, prova data da prova objetiva, gab gabarito preliminar, res resultado; os demais eventos usam "outro".
 
 Texto do edital:
-"""${txt}"""`,{modelTier:IA_EDITAL});
-  return o&&typeof o==="object"&&!Array.isArray(o)?o:null}
+"""${txt}"""`}
 let AI_DOWN=0;
 async function edSubsAI(prog,cargo,names,onp){
-  const parts=edChunks(prog,14000),R=new Array(parts.length);let done=0,next=0,FAIL=0;
+  const parts=edChunks(prog,10000),R=new Array(parts.length);let done=0,next=0,FAIL=0;
   const one=async i=>{let arr=[];const pr=`Você recebe o trecho ${i+1} de ${parts.length} do conteúdo programático de um edital de concurso público. Cargo de interesse: "${cargo||"todos"}".
 Liste as matérias deste trecho que caem na prova desse cargo, com os seus assuntos. Inclua as matérias comuns a todos os cargos; deixe de fora as que são só de outros cargos.
 Responda só com um array JSON: [{"n":"Nome da matéria","q":número de questões desta matéria ou null,"bloco":"nome do bloco ou null","qb":número de questões do bloco inteiro ou null,"t":["assunto 1","assunto 2"]}].
@@ -15033,11 +15118,13 @@ Regras: quando um bloco (ex.: "Conhecimentos Específicos – 40 questões") tra
 
 Trecho:
 """${parts[i]}"""`;
-    let ok=false;for(let k=0;k<3;k++){try{arr=await SAMPLE.json(pr,{modelTier:IA_EDITAL});ok=true;break}catch(e){if(/credit balance|billing/i.test(String(e&&e.message||""))){AI_DOWN=1;break}if(e&&e.code==="not_granted")break;await new Promise(r=>setTimeout(r,(e&&e.code==="rate_limited"?8000:3000)*(k+1)))}}
+    let ok=false;if(!AI_DOWN){try{arr=await edAsk(pr,[IA_EDITAL,"default","default"],8000);ok=true}catch(e){}}
     if(!ok||!Array.isArray(arr)){FAIL++;arr=parseEdital(parts[i]).map(x=>({n:x.n,q:x.q,t:x.t}))}
     R[i]=Array.isArray(arr)?arr:[];done++;if(onp)onp(done,parts.length)};
   const run=async()=>{while(next<parts.length){const i=next++;await one(i)}};
   await Promise.all([run(),run()]);
+  /* a IA não leu nenhum pedaço: lê o conteúdo programático inteiro pelo texto (melhor do que pedaço por pedaço) */
+  if(FAIL&&FAIL===parts.length){const w=parseEdital(prog);w.fail=FAIL;w.parts=parts.length;return w}
   const out=[];R.flat().forEach(x=>{if(!x||!x.n||!Array.isArray(x.t))return;const n=cleanSubName(String(x.n).slice(0,90)),t=x.t.map(s=>String(s).trim().slice(0,300)).filter(s=>s.length>=3);if(!t.length)return;
     const q=+x.q>0&&+x.q<200?Math.round(+x.q):null,qb=+x.qb>0&&+x.qb<300?Math.round(+x.qb):null,bl=x.bloco?String(x.bloco).slice(0,80):"";
     const o=out.find(y=>norm(y.n)===norm(n)||cdice(nTok(y.n),nTok(n))>=.75);if(o){t.forEach(s=>{if(!o.t.some(z=>norm(z)===norm(s)))o.t.push(s)});o.q=o.q||q;if(!o.bloco&&bl){o.bloco=bl;o.qb=qb}}else out.push({n,q,bloco:bl,qb,t:[...new Set(t)]})});
@@ -15050,9 +15137,11 @@ async function edStart(buf,name,size){const X=UI.edx={st:"read",p:0,n:0,file:{na
     if(r.txt.replace(/\s/g,"").length<800){X.st="err";X.msg="Este PDF não tem texto que dê para ler (parece ser uma imagem escaneada). Copie o texto do edital no site da banca e use “Colar o texto”.";edModal();return}
     X.txt=edClean(r);const D=edDocs(X.txt);if(D){X.full=X.txt;X.docs=D.map(d=>({s:d.s,e:d.e,label:d.label}));X.st="doc";edModal();return}await edRun()}catch(e){X.st="err";X.msg="Não consegui abrir este PDF. Tente de novo ou cole o texto do edital.";edModal()}}
 async function edRun(cargo){const X=UI.edx;if(!X||!X.txt)return;const S=edSplit(X.txt);X.prog=S.prog;
-  if(!SAMPLE){X.subs=parseEdital(S.prog||X.txt);edQFill(X.subs,S.prog);edQFill(X.subs,S.body);edQTab(X.subs,S.body);X.info=null;X.noAI=1;X.st="review";edDefaults();edModal();return}
-  X.st="ai1";edModal();
+  if(!SAMPLE){X.info=edInfoText(X.txt,cargo||X.cargo||edCargoNow());X.infoTxt=1;X.subs=parseEdital(edCargoCut(S.prog||X.txt,X.info.alvo,X.info.cargos));edQFill(X.subs,S.prog);edQFill(X.subs,S.body);edQTab(X.subs,S.body);X.noAI=1;X.st="review";edDefaults();edModal();return}
+  X.st="ai1";edModal();ED_ERR="";
   try{X.info=await edInfoAI(edInfoTxt(X.txt,S),cargo||X.cargo||edCargoNow())}catch(e){X.info=null;X.aiErr=e&&e.code}
+  /* o que a IA não trouxe (ou se ela não respondeu) vem do próprio texto do edital */
+  X.infoTxt=!X.info;X.infoErr=X.infoTxt?ED_ERR:"";X.info=edInfoMerge(X.info,edInfoText(X.txt,cargo||X.cargo||edCargoNow()));
   if(!cargo&&!X.cgAsked&&(((X.info||{}).cargos)||[]).filter(c=>c&&c.n).length>1){X.cgAsked=1;X.st="cargo";edModal();return}
   const I=X.info||{};X.cargo=cargo||I.alvo||((I.cargos||[])[0]||{}).n||edCargoNow();
   /* edital de um concurso que já passou: vira o "último edital" de referência (matérias, assuntos e questões valem; as datas não) */
@@ -15088,7 +15177,8 @@ function edModal(){const X=UI.edx;if(!X)return;
   const kv=(k,v)=>v?`<div class="row" style="gap:8px;justify-content:space-between"><span class="muted small">${k}</span><span class="small" style="text-align:right;max-width:65%">${esc(String(v))}</span></div>`:"";
   const cur=cg.find(c=>norm(c.n)===norm(X.cargo))||cg[0]||{};
   const hit=IS_TJ?S.filter(x=>edMatch(x.n,ED)).length:0,nT=S.reduce((a,x)=>a+x.t.length,0);
-  $("layer3").innerHTML=box(`<h3 style="margin:0">O que o app leu no edital</h3><span class="muted small">${esc(X.file?X.file.name+(X.file.pages?" · "+X.file.pages+" páginas":""):"Texto colado")}${X.noAI?" · sem IA: só matérias e assuntos":""}</span>
+  $("layer3").innerHTML=box(`<h3 style="margin:0">O que o app leu no edital</h3><span class="muted small">${esc(X.file?X.file.name+(X.file.pages?" · "+X.file.pages+" páginas":""):"Texto colado")}${X.noAI?" · sem IA: dados lidos direto do texto":""}</span>
+   ${X.infoTxt&&!X.noAI?`<p class="edprev small" style="margin:0"><b>A IA não respondeu${X.infoErr?" ("+esc(X.infoErr)+")":""}</b>, então órgão, banca, cargo e datas foram lidos direto do texto do edital. Confira antes de aplicar.</p>`:""}
    ${(X.subs||[]).length&&ED.length?`<details class="pe-difw" open><summary><b>O que entra e o que sai do seu concurso</b></summary>${edDiffHTML(edDiff(X.subs))}</details>`:""}
    ${X.autoPrev?`<p class="edprev small" style="margin:0"><b>Este é um edital anterior</b> (a prova dele já passou). Ele vira a referência do seu estudo: matérias, assuntos e número de questões valem; as datas não entram e a prova fica “a definir” até o edital novo sair.</p>`:""}
    ${cg.length>1?`<div class="row" style="gap:8px;align-items:flex-end"><div class="field" style="flex:1 1 260px"><label for="edCg">Cargo (o edital tem ${cg.length})</label><select class="inp" id="edCg">${cg.map(c=>`<option ${norm(c.n)===norm(X.cargo)?"selected":""}>${esc(c.n)}</option>`).join("")}</select></div><button class="btn sm" data-a="edtCargo">Ler de novo para este cargo</button></div>`:""}
@@ -15493,7 +15583,7 @@ const A={
   npePasteGo(){const N=UI.np,t=$("npeTxt");if(!N||!t)return;const v=t.value.trim();if(v.replace(/\s/g,"").length<300){toast("Cole o texto do edital (ao menos o conteúdo programático)");return}npRead();N.ed={st:"ai1",t0:Date.now(),file:"Texto colado",txt:v};npeRun()},
   npeCargo(){const N=UI.np,e=$("npeCg");if(!N||!N.ed||!e||!N.ed.txt)return;npRead();Object.assign(N.ed,{st:"ai1",t0:Date.now(),shown:0,p:0,n:0});npeRun(e.value)},
   npeCgPick(el){const N=UI.np,E=N&&N.ed;if(!E||E.st!=="cargo")return;const I=E.info||{},c=(I.cargos||[]).filter(x=>x&&x.n)[+el.dataset.i];if(!c)return;npRead();
-    const same=norm(c.n)===norm(I.alvo||"");Object.assign(E,{st:"ai1",shown:Math.max(E.shown||0,30)});npeShow();npeRun(c.n,same?I:null)},
+    const same=norm(c.n)===norm(I.alvo||"");Object.assign(E,{st:"ai1",shown:Math.max(E.shown||0,30)});npeShow();npeRun(c.n,same||E.infoTxt?I:null)},
   npeDocPick(el){const N=UI.np,E=N&&N.ed;if(!E||E.st!=="doc")return;const d=E.docs[+el.dataset.i];if(!d)return;npRead();E.txt=E.full.slice(d.s,d.e);E.docLabel=d.label;Object.assign(E,{st:"ai1",shown:Math.max(E.shown||0,30),p:0,n:0});npeShow();npeRun()},
   edtDocPick(el){const X=UI.edx;if(!X||X.st!=="doc")return;const d=X.docs[+el.dataset.i];if(!d)return;X.txt=X.full.slice(d.s,d.e);X.docLabel=d.label;edRun()},
   npeAgain(){if(!UI.np)return;npRead();const N=UI.np;if(N.ed&&N.ed.match){N.cat="";N.edUrl=""}N.ed={};npeShow()},
