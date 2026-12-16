@@ -16506,6 +16506,14 @@ try{const _ft=finishTask;finishTask=function(){const r=_ft.apply(this,arguments)
 try{const _rd=render;render=function(){const ch=TAB!==window.__jxLT;window.__jxLT=TAB;const r=_rd.apply(this,arguments);if(ch){const v=document.getElementById("view");if(v){v.classList.remove("vt");void v.offsetWidth;v.classList.add("vt")}}return r}}catch(e){}
 </script>
 
+<script>/* Teste da IA: abra o app com ?testeia no endereço. Faz um pedido curtinho em cada modelo e mostra a resposta ou o erro exato do servidor. */
+(function(){if(!/[?&]testeia\b/.test(location.search))return;const box=document.createElement("div");box.style.cssText="position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:99999;max-width:min(640px,94vw);background:#16112e;color:#f1ecff;border:1px solid #7b3cff;border-radius:14px;padding:16px 18px;font:14px/1.5 system-ui,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.5)";
+  const out=[];const draw=()=>{box.innerHTML="<b>Teste da IA da A Jornada</b><br>"+out.map(x=>x).join("<br>")+'<br><button style="margin-top:10px;padding:6px 14px;border-radius:999px;border:0;background:#7b3cff;color:#fff;cursor:pointer">Fechar</button>';box.querySelector("button").onclick=()=>box.remove()};
+  const esc=t=>String(t).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+  window.addEventListener("load",()=>{document.body.appendChild(box);out.push("Testando… (entre na sua conta se ainda não entrou)");draw();
+    window.claude.use("sample").then(async sm=>{out.length=0;if(!sm){out.push("Sem acesso à IA (não entrou na conta?)");draw();return}
+      for(const[t,n]of[["quick","Rápido"],["default","Padrão"],["complex","Completo (edital)"]]){const t0=Date.now();try{const r=await sm("Responda apenas: ok",{modelTier:t,maxTokens:20});out.push("✅ "+n+": funcionou em "+((Date.now()-t0)/1000).toFixed(1)+" s ("+esc(String(r&&r.text||r).slice(0,30))+")")}
+        catch(e){out.push("❌ "+n+": "+esc(String(e&&e.message||e).slice(0,400)))}draw()}}).catch(e=>{out.push("Erro: "+esc(e&&e.message||e));draw()})})})();</script>
 <script>setTimeout(()=>{try{if(localStorage.getItem("jx-depart")){localStorage.removeItem("jx-depart");obDepart()}}catch(e){}},1600)</script>
 <script>document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target&&(e.target.id==="av"||e.target.id==="whoName")){e.preventDefault();try{A.perfOpen()}catch(x){}}})</script>
 <!-- Selo Grupo RP + animações (igual à versão oficial, 25/11/2026) -->
