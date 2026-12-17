@@ -414,7 +414,7 @@
 #jx-gate.jx-v2 .jxv-m-up{display:none}#jx-gate.jx-v2[data-mode=up] .jxv-m-up{display:block}#jx-gate.jx-v2[data-mode=up] .jxv-m-in{display:none}
 @media (max-width:860px){
 #jx-gate.jx-v2 .jxv-ov{display:block!important;position:relative;left:0;top:auto;bottom:auto;width:100%;height:clamp(200px,70vw,330px);order:-1;transform:none!important;transition:none}
-#jx-gate.jx-v2 .jxv-sc-in .jxv-kb{object-position:50% 72%}#jx-gate.jx-v2 .jxv-sc-up .jxv-kb{object-position:50% 100%}#jx-gate.jx-v2 .jxv-sc-adm .jxv-kb{object-position:50% 58%}
+#jx-gate.jx-v2 .jxv-sc-in .jxv-kb{object-position:38% 72%}#jx-gate.jx-v2 .jxv-sc-up .jxv-kb{object-position:62% 100%}#jx-gate.jx-v2 .jxv-sc-adm .jxv-kb{object-position:50% 58%}
 #jx-gate.jx-v2 .jxv-ovbg{border-radius:0;box-shadow:none}#jx-gate.jx-v2 .jxv-ovbg::after{background:linear-gradient(180deg,rgba(11,8,32,0) 60%,rgba(20,14,44,.9) 100%)}
 #jx-gate.jx-v2 .jxv-ovc{display:none!important}}
 @media (prefers-reduced-motion:reduce){#jx-gate.jx-v2 .jxv-sc *{animation:none!important}#jx-gate.jx-v2 .jxv-sc{transition:none;transform:none}}
@@ -515,14 +515,14 @@
   /* Cenas da entrada (2026-12): criar conta = alpinista no pé da montanha, ao amanhecer; entrar = meio do caminho, nevasca, barraca com lamparina.
      Foto de fundo com câmera lenta, névoa passando e, por cima, um quadro de desenho (canvas) com neve ao vento, luz da lamparina, raios de sol e poeira de luz. */
   function jxvCenas() {
-    return `<div class="jxv-sc jxv-sc-in"><img class="jxv-kb" src="img/login-nevasca.webp" alt="" decoding="async"><i class="jxv-fog"></i><i class="jxv-fog b"></i></div>
-      <div class="jxv-sc jxv-sc-up"><img class="jxv-kb" src="img/login-inicio.webp" alt="" decoding="async"><i class="jxv-fog w"></i></div>
+    return `<div class="jxv-sc jxv-sc-in"><img class="jxv-kb" src="img/login-nevasca.webp?v=2" alt="" decoding="async"><i class="jxv-fog"></i><i class="jxv-fog b"></i></div>
+      <div class="jxv-sc jxv-sc-up"><img class="jxv-kb" src="img/login-inicio.webp?v=2" alt="" decoding="async"><i class="jxv-fog w"></i></div>
       <div class="jxv-sc jxv-sc-adm"><img class="jxv-kb" src="img/login-gestor.webp" alt="" decoding="async" loading="lazy"><i class="jxv-fog b"></i></div>
       <canvas class="jxv-fx" aria-hidden="true"></canvas>`;
   }
   /* gestor: acampamento-base à noite; JXV_ROTA = luzes dos alunos subindo a encosta, JXV_BASE = barraca de comando (pontos da foto 1200x1200) */
   const JXV_ROTA = [[680, 210], [640, 250], [600, 290], [580, 330], [550, 360], [520, 400], [540, 430], [600, 450], [640, 470], [670, 490], [710, 516]], JXV_BASE = [630, 800];
-  const JXV_TENT = [205, 785], JXV_SUN = [16, 406], JXV_RAY = 0.15;
+  const JXV_TENT = [437, 800], JXV_SUN = [1134, 369], JXV_RAY = 2.99;
   function jxvFx(g) {
     const cv = g.querySelector(".jxv-fx"); if (!cv || cv._on) return; cv._on = 1;
     if (!g._jxvPm) { g._jxvPm = 1; g.addEventListener("pointermove", e => { if (e.pointerType === "touch") return; const o = g.querySelector(".jxv-ovbg"); if (!o) return; o.style.setProperty("--px", (e.clientX / innerWidth - .5).toFixed(3)); o.style.setProperty("--py", (e.clientY / innerHeight - .5).toFixed(3)); }, { passive: true }); }
