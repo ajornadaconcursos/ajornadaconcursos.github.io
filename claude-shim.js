@@ -122,16 +122,25 @@
     if (opts.images && opts.images.length) { const ims = []; for (const f of [...opts.images].slice(0, LIM.images.maxCount)) ims.push(await fileBlock(f)); blocks = [...ims, ...blocks]; }
     if (json) blocks.push({ type: "text", text: "Responda somente com JSON válido, sem nenhum texto antes ou depois." });
     last.content = blocks;
-    const stream = typeof opts.onText === "function" && !json;
-    const r = await nativeFetch(SB_URL + "/functions/v1/ai", {
-      method: "POST",
-      headers: { Authorization: "Bearer " + TOKEN, apikey: SB_KEY, "content-type": "application/json" },
-      body: JSON.stringify({ messages, system: opts.system, tier: opts.modelTier || "default", stream, max_tokens: opts.maxTokens })
-    });
+    /* opts.stream: a resposta em JSON também chega aos poucos (leituras longas, como a do edital, não ficam paradas esperando) */
+    const stream = (typeof opts.onText === "function" && !json) || (json && !!opts.stream);
+    /* opts.timeoutMs: desiste depois desse tempo, em vez de ficar esperando para sempre */
+    const ac = opts.timeoutMs && typeof AbortController === "function" ? new AbortController() : null;
+    const tm = ac ? setTimeout(() => ac.abort(), opts.timeoutMs) : 0;
+    try {
+    let r;
+    try {
+      r = await nativeFetch(SB_URL + "/functions/v1/ai", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + TOKEN, apikey: SB_KEY, "content-type": "application/json" },
+        body: JSON.stringify({ messages, system: opts.system, tier: opts.modelTier || "default", stream, max_tokens: opts.maxTokens }),
+        signal: ac ? ac.signal : undefined
+      });
+    } catch (e) { throw mkErr(ac && ac.signal.aborted ? "timeout" : "network", ac && ac.signal.aborted ? "A IA demorou demais para responder" : "Sem conexão com a IA"); }
     if (!r.ok) { let m = ""; try { m = await r.text(); } catch (e) { }
       /* IA ainda não configurada (sem a chave) ou teste encerrado: avisa o painel para seguir no modo sem IA */
       if ((r.status === 500 && /ANTHROPIC_API_KEY/.test(m)) || r.status === 403) { try { window.dispatchEvent(new CustomEvent("jx-ai-off", { detail: { status: r.status } })) } catch (e) { } }
-      throw mkErr(httpCode(r.status), m || ("IA indisponível (" + r.status + ")")); }
+      const er = mkErr(httpCode(r.status), m || ("IA indisponível (" + r.status + ")")); er.status = r.status; throw er; }
     let text = "", stop = "";
     if (stream) {
       const rd = r.body.getReader(), dec = new TextDecoder(); let buf = "";
@@ -142,7 +151,7 @@
           const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
           if (!line.startsWith("data:")) continue;
           let ev; try { ev = JSON.parse(line.slice(5)); } catch (e) { continue; }
-          if (ev.type === "content_block_delta" && ev.delta && ev.delta.type === "text_delta") { text += ev.delta.text; try { opts.onText({ text, delta: ev.delta.text }); } catch (e) { } }
+          if (ev.type === "content_block_delta" && ev.delta && ev.delta.type === "text_delta") { text += ev.delta.text; if (typeof opts.onText === "function") { try { opts.onText({ text, delta: ev.delta.text }); } catch (e) { } } }
           else if (ev.type === "message_delta" && ev.delta) stop = ev.delta.stop_reason || stop;
           else if (ev.type === "error") throw mkErr("upstream_error", ev.error && ev.error.message);
         }
@@ -152,6 +161,8 @@
       text = (j.content || []).filter(b => b.type === "text").map(b => b.text).join(""); stop = j.stop_reason || "";
     }
     return { text, stopReason: stop };
+    } catch (e) { if (ac && ac.signal.aborted && e && e.code !== "timeout") throw mkErr("timeout", "A IA demorou demais para responder"); throw e; }
+    finally { if (tm) clearTimeout(tm); }
   }
   const sample = (input, opts) => callAI(input, opts, false);
   sample.json = async (input, opts) => parseJSON((await callAI(input, opts, true)).text);
