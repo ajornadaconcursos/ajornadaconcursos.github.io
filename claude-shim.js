@@ -390,6 +390,36 @@
 #jx-gate.jx-v2 .jxv-form h1{font-size:26px}}
 @media (prefers-reduced-motion:reduce){#jx-gate.jx-v2 .jxv-bg i,#jx-gate.jx-v2 .jxv-form{animation:none}#jx-gate.jx-v2 .jxv-film{display:none}#jx-gate.jx-v2 .jxv-ovc,#jx-gate.jx-v2 .jxv-pill{transition:none}}
 
+/* cenas da entrada: nevasca (entrar) e amanhecer no pé da montanha (criar conta) */
+#jx-gate.jx-v2 .jxv-ovbg{background:#120a2e}
+#jx-gate.jx-v2 .jxv-ovbg::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(11,8,32,.72) 0%,rgba(11,8,32,0) 30%,rgba(11,8,32,0) 80%,rgba(11,8,32,.7) 100%)}
+#jx-gate.jx-v2 .jxv-sc{position:absolute;inset:0;width:100%;height:100%;display:block;transition:opacity .9s ease}
+#jx-gate.jx-v2 .jxv-sc-up{opacity:0}#jx-gate.jx-v2[data-mode=up] .jxv-sc-up{opacity:1}#jx-gate.jx-v2[data-mode=up] .jxv-sc-in{opacity:0}
+#jx-gate.jx-v2[data-mode=up] .jxv-sc-in *,#jx-gate.jx-v2:not([data-mode=up]) .jxv-sc-up *{animation-play-state:paused!important}
+#jx-gate.jx-v2 .jxv-snow.s1{animation:jxvSnow 5.5s linear infinite}#jx-gate.jx-v2 .jxv-snow.s2{animation:jxvSnow 8s linear infinite}#jx-gate.jx-v2 .jxv-snow.s3{animation:jxvSnow 12s linear infinite}
+@keyframes jxvSnow{to{transform:translate(-150px,600px)}}
+#jx-gate.jx-v2 .jxv-wind{animation:jxvWind 3.2s ease-in infinite}@keyframes jxvWind{0%{transform:translateX(260px);opacity:0}30%{opacity:1}100%{transform:translateX(-420px);opacity:0}}
+#jx-gate.jx-v2 .jxv-flick{animation:jxvFlick 2.6s ease-in-out infinite alternate}@keyframes jxvFlick{0%{opacity:.75}40%{opacity:1}70%{opacity:.82}100%{opacity:.95}}
+#jx-gate.jx-v2 .jxv-flick2{animation:jxvFlick2 1.7s ease-in-out infinite alternate}@keyframes jxvFlick2{from{opacity:.55}to{opacity:1}}
+#jx-gate.jx-v2 .jxv-flag{transform-box:fill-box;transform-origin:left center;animation:jxvFlag 1.4s ease-in-out infinite}@keyframes jxvFlag{50%{transform:skewY(-9deg) scaleX(.9)}}
+#jx-gate.jx-v2 .jxv-pulse{animation:jxvFlick2 4s ease-in-out infinite alternate}
+#jx-gate.jx-v2 .jxv-drift{animation:jxvDrift 46s linear infinite alternate}#jx-gate.jx-v2 .jxv-drift.b{animation-duration:64s;animation-direction:alternate-reverse}@keyframes jxvDrift{from{transform:translateX(-40px)}to{transform:translateX(70px)}}
+#jx-gate.jx-v2 .jxv-birds{animation:jxvBirds 30s linear infinite}@keyframes jxvBirds{from{transform:translate(-200px,20px)}to{transform:translate(620px,-70px)}}
+#jx-gate.jx-v2 .jxv-way{animation:jxvWay 1.6s linear infinite}@keyframes jxvWay{to{stroke-dashoffset:-13}}
+#jx-gate.jx-v2 .jxv-ovc{justify-content:space-between!important;padding-top:34px;padding-bottom:18px}
+#jx-gate.jx-v2 .jxv-cap h2{font:600 27px/1.12 Oswald,Figtree,sans-serif;margin:8px 0 0;letter-spacing:.01em;text-shadow:0 3px 18px rgba(0,0,0,.6)}
+#jx-gate.jx-v2 .jxv-cap .jxv-k{color:#ffd98a;letter-spacing:.2em}
+#jx-gate.jx-v2 .jxv-eq{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 12px}
+#jx-gate.jx-v2 .jxv-eq p{margin:0;max-width:none;font-size:13.5px;color:rgba(255,255,255,.9);text-shadow:0 2px 10px rgba(0,0,0,.7)}
+#jx-gate.jx-v2 .jxv-eq .jxv-ghostbtn{min-height:34px;padding:0 16px;font-size:13px;border-width:1.5px;background:rgba(11,8,32,.35)}
+#jx-gate.jx-v2 .jxv-m-up{display:none}#jx-gate.jx-v2[data-mode=up] .jxv-m-up{display:block}#jx-gate.jx-v2[data-mode=up] .jxv-m-in{display:none}
+@media (max-width:860px){
+#jx-gate.jx-v2 .jxv-ov{display:block!important;position:relative;left:0;top:auto;bottom:auto;width:100%;height:clamp(190px,62vw,300px);order:-1;transform:none!important;transition:none}
+#jx-gate.jx-v2 .jxv-sc{top:-36px;bottom:auto;height:calc(100% + 36px)}
+#jx-gate.jx-v2 .jxv-ovbg{border-radius:0;box-shadow:none}#jx-gate.jx-v2 .jxv-ovbg::after{background:linear-gradient(180deg,rgba(11,8,32,0) 60%,rgba(20,14,44,.9) 100%)}
+#jx-gate.jx-v2 .jxv-ovc{display:none!important}}
+@media (prefers-reduced-motion:reduce){#jx-gate.jx-v2 .jxv-sc *{animation:none!important}#jx-gate.jx-v2 .jxv-sc{transition:none}}
+
 /* entrada do cartão: desliza para cima e aparece aos poucos */
 #jx-gate.jx-v2 .jxv-wrap{animation:jxvRise .7s cubic-bezier(.16,1,.3,1) .12s both}
 @keyframes jxvRise{from{opacity:0;transform:translateY(26px) scale(.985)}}
@@ -458,6 +488,81 @@
   function pwField(id, label, ac, hint) {
     return `<label for="${id}">${label}</label><div class="jx-in"><input id="${id}" class="pw" type="password" minlength="6" autocomplete="${ac}" required><button type="button" class="jx-eye" data-eye="${id}" aria-label="Mostrar senha" aria-pressed="false" title="Mostrar senha">${EYE}</button></div>${hint ? `<div class="jx-hint">${hint}</div>` : ""}`;
   }
+  /* Cenas da entrada (2026-12): criar conta = alpinista no pé da montanha, ao amanhecer; entrar = meio do caminho, nevasca, barraca com lamparina.
+     Desenho vetorial em camadas, animado só com CSS; as duas ficam empilhadas e trocam com esmaecimento. */
+  function jxvCenas() {
+    const FIG = `<rect x="3.2" y="5.6" width="4.6" height="7.6" rx="1.8" fill="#ff5f8f"/><g stroke="#fff" stroke-linecap="round" fill="none"><path d="M8.3 12.4 6.6 18.6" stroke-width="2.6"/><path d="M10.6 12.4 12.6 18.6" stroke-width="2.6"/><path d="M10.3 7.2 15.4 5.9" stroke-width="2.1"/><path d="M10.3 9.4 15.4 8.9" stroke-width="2.1"/></g><rect x="6.3" y="5.2" width="5.4" height="8" rx="2.5" fill="#fff"/><path d="M6.6 9.6h4.8" stroke="#c44fd2" stroke-width="1.1"/><rect x="4.9" y="17.9" width="3.3" height="2.1" rx=".9" fill="#f5b545"/><rect x="11.4" y="17.9" width="3.3" height="2.1" rx=".9" fill="#f5b545"/><circle cx="15.7" cy="5.8" r="1.05" fill="#ffe1c9"/><circle cx="15.7" cy="8.85" r="1.05" fill="#ffe1c9"/><circle cx="9.3" cy="2.9" r="2.5" fill="#ffe1c9"/><path d="M6.7 2.6a2.6 2.6 0 0 1 5.2 0z" fill="#7b3cff"/><path d="M10.9 2.4h2.6a.6.6 0 0 1 0 1.1h-2.6z" fill="#7b3cff"/>`;
+    const rnd = n => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
+    const pine = (x, y, k, c) => `<g transform="translate(${x} ${y}) scale(${k})"><rect x="-2" y="-6" width="4" height="8" fill="#2a1848"/><path d="M0 -46 L13 -22 H6 L16 -6 H-16 L-6 -22 H-13Z" fill="${c}"/></g>`;
+    const cloud = (x, y, k, o) => `<g transform="translate(${x} ${y}) scale(${k})" opacity="${o}"><ellipse rx="46" ry="13" fill="#fff"/><ellipse cx="20" cy="-8" rx="26" ry="13" fill="#fff"/><ellipse cx="-20" cy="-5" rx="20" ry="10" fill="#fff"/></g>`;
+    /* ---- criar conta: amanhecer no pé da montanha ---- */
+    const up = `<svg class="jxv-sc jxv-sc-up" viewBox="0 0 620 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>
+      <linearGradient id="jcSk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a22a0"/><stop offset=".26" stop-color="#8a4dff"/><stop offset=".46" stop-color="#ff7fa8"/><stop offset=".62" stop-color="#ffc48a"/><stop offset="1" stop-color="#ffe0a8"/></linearGradient>
+      <radialGradient id="jcSg"><stop offset="0" stop-color="#fff6cf" stop-opacity=".95"/><stop offset=".4" stop-color="#ffd27a" stop-opacity=".5"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
+      <linearGradient id="jcM1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b58cff"/><stop offset="1" stop-color="#7a52d6"/></linearGradient>
+      <linearGradient id="jcM2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6a3fd0"/><stop offset="1" stop-color="#3a1f8a"/></linearGradient>
+      <linearGradient id="jcM3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b1f78"/><stop offset="1" stop-color="#22124f"/></linearGradient>
+      <linearGradient id="jcG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#241250"/><stop offset="1" stop-color="#120a2e"/></linearGradient></defs>
+      <rect width="620" height="600" fill="url(#jcSk)"/>
+      <circle class="jxv-pulse" cx="200" cy="300" r="170" fill="url(#jcSg)"/><circle cx="200" cy="300" r="46" fill="#fff3c4"/>
+      <g class="jxv-drift">${cloud(90, 150, 1, .55)}${cloud(470, 110, .8, .45)}</g><g class="jxv-drift b">${cloud(300, 215, .7, .4)}</g>
+      <g class="jxv-birds" fill="none" stroke="#3a1f6e" stroke-width="2.2" stroke-linecap="round"><path d="M120 235 q6 -6 12 0 q6 -6 12 0"/><path d="M150 252 q5 -5 10 0 q5 -5 10 0"/><path d="M96 258 q4 -4 8 0 q4 -4 8 0"/></g>
+      <path d="M-20 420 L70 300 L130 350 L200 270 L270 360 L330 330 L400 400 L640 420 L640 600 L-20 600Z" fill="url(#jcM1)"/>
+      <path d="M150 470 L300 262 L372 168 L420 228 L452 206 L640 430 L640 600 L150 600Z" fill="url(#jcM2)"/>
+      <path d="M372 168 L420 228 L404 224 L392 246 L374 222 L352 240 L338 214Z" fill="#fff" opacity=".92"/>
+      <path d="M372 168 L372 600 L640 600 L640 430 L452 206 L420 228Z" fill="#1c0f52" opacity=".28"/>
+      <g transform="translate(372 168)"><line y1="0" y2="-26" stroke="#f5b545" stroke-width="2.2" stroke-linecap="round"/><path class="jxv-flag" d="M1 -26 q8 -4 16 0 t14 -1 v11 q-7 3 -14 1 t-16 1z" fill="#f5b545"/></g>
+      <path class="jxv-way" d="M268 600 C240 560 330 545 318 512 C306 482 236 486 252 452 C266 424 336 430 342 396 C348 362 392 350 380 300 C372 262 392 220 374 186" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="3" stroke-linecap="round" stroke-dasharray="3 10"/>
+      <path d="M-20 470 Q90 420 200 452 T420 446 T640 462 L640 600 L-20 600Z" fill="url(#jcM3)"/>
+      ${pine(70, 468, 1.1, "#2d1763")}${pine(112, 476, .8, "#341c70")}${pine(500, 470, 1.2, "#2d1763")}${pine(548, 478, .85, "#341c70")}${pine(446, 466, .7, "#341c70")}
+      <path d="M-20 520 Q140 482 300 506 T640 500 L640 600 L-20 600Z" fill="url(#jcG)"/>
+      <path d="M262 600 C250 570 300 552 314 522" fill="none" stroke="#fff" stroke-opacity=".95" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="3 10"/>
+      <g transform="translate(176 468)"><rect x="-2" y="-40" width="4" height="46" rx="1.5" fill="#5a3a1e"/><path d="M-4 -40 h44 l10 9 l-10 9 h-44z" fill="#f5b545"/><text x="18" y="-26.500" text-anchor="middle" font-family="Oswald,Figtree,sans-serif" font-weight="700" font-size="11" letter-spacing="1.5" fill="#3a1f0a">INÍCIO</text></g>
+      <ellipse cx="270" cy="500" rx="26" ry="5" fill="#0a0520" opacity=".45"/>
+      <g class="jxv-step" transform="translate(248 444) scale(2.9)">${FIG}</g>
+    </svg>`;
+    /* ---- entrar: nevasca no meio da subida, barraca com lamparina ---- */
+    const flakes = (seed, n, r, o) => { let f = ""; for (let i = 0; i < n; i++) { const x = (rnd(seed + i) * 820 - 60).toFixed(0), y = (rnd(seed + i * 3.7 + 9) * 600).toFixed(0), rr = (r * (.6 + rnd(seed + i * 1.9) * .8)).toFixed(1); f += `<circle cx="${x}" cy="${y}" r="${rr}"/><circle cx="${+x + 150}" cy="${+y - 600}" r="${rr}"/>`; } return `<g fill="#fff" opacity="${o}">${f}</g>`; };
+    const inn = `<svg class="jxv-sc jxv-sc-in" viewBox="0 0 620 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>
+      <linearGradient id="jnSk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070617"/><stop offset=".5" stop-color="#1a1446"/><stop offset="1" stop-color="#33287c"/></linearGradient>
+      <linearGradient id="jnM1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3186"/><stop offset="1" stop-color="#1d1850"/></linearGradient>
+      <linearGradient id="jnSn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8e2ff"/><stop offset=".5" stop-color="#b6a8ee"/><stop offset="1" stop-color="#6d5cc0"/></linearGradient>
+      <linearGradient id="jnSn2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f7fdc"/><stop offset="1" stop-color="#3b2f8a"/></linearGradient>
+      <linearGradient id="jnTn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7fa8"/><stop offset="1" stop-color="#b03fd0"/></linearGradient>
+      <linearGradient id="jnTd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f2fb0"/><stop offset="1" stop-color="#5a1f86"/></linearGradient>
+      <radialGradient id="jnGl"><stop offset="0" stop-color="#ffd98a" stop-opacity=".85"/><stop offset=".45" stop-color="#ff9f4a" stop-opacity=".3"/><stop offset="1" stop-color="#ff9f4a" stop-opacity="0"/></radialGradient>
+      <radialGradient id="jnIn" cx=".5" cy=".75" r=".8"><stop offset="0" stop-color="#fff1b8"/><stop offset=".5" stop-color="#ffc25a"/><stop offset="1" stop-color="#e8782a"/></radialGradient>
+      <linearGradient id="jnFog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0820" stop-opacity=".0"/><stop offset="1" stop-color="#cfc6ff" stop-opacity=".22"/></linearGradient></defs>
+      <rect width="620" height="600" fill="url(#jnSk)"/>
+      <path d="M-20 330 L80 220 L150 280 L230 170 L300 250 L360 210 L470 330 L640 300 L640 600 L-20 600Z" fill="url(#jnM1)" opacity=".75"/>
+      <path d="M640 96 L560 150 L520 132 L470 196 L430 190 L360 286 L300 330 L640 330Z" fill="url(#jnSn2)" opacity=".9"/>
+      <path d="M640 96 L560 150 L548 172 L590 164 L612 190 L640 170Z" fill="#fff" opacity=".5"/>
+      <g transform="translate(628 104)" opacity=".7"><line y2="-22" stroke="#f5b545" stroke-width="2"/><path class="jxv-flag" d="M1 -22 q6 -3 12 0 t10 -1 v9 q-5 2 -10 1 t-12 1z" fill="#f5b545"/></g>
+      <path d="M-20 600 L-20 470 L60 440 L130 400 L196 392 L250 380 L430 380 L470 362 L540 300 L640 250 L640 600Z" fill="url(#jnSn)"/>
+      <path d="M430 380 L470 362 L540 300 L640 250 L640 600 L330 600 C400 540 470 470 430 380Z" fill="#3b2f8a" opacity=".38"/>
+      <path class="jxv-way" d="M150 600 C140 560 220 540 214 506 C208 470 150 458 176 428 C192 410 226 404 248 388" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="3" stroke-linecap="round" stroke-dasharray="3 10"/>
+      <path d="M458 364 C500 330 520 300 566 276" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round" stroke-dasharray="3 10"/>
+      <ellipse class="jxv-flick" cx="318" cy="352" rx="220" ry="160" fill="url(#jnGl)"/>
+      <ellipse cx="318" cy="384" rx="120" ry="12" fill="#ffc25a" opacity=".28"/>
+      <g transform="translate(318 380) scale(1.28)">
+        <path d="M-84 0 L0 -104 L84 0Z" fill="url(#jnTn)"/>
+        <path d="M0 -104 L84 0 L30 0Z" fill="url(#jnTd)"/>
+        <path d="M-40 0 L0 -74 L36 0Z" fill="url(#jnIn)"/>
+        <g class="jxv-flick2"><path d="M-40 0 L0 -74 L36 0Z" fill="#fff6d0" opacity=".25"/></g>
+        <g transform="translate(-10 -1)"><path d="M-12 0 q2 -22 10 -24 q10 -2 12 24z" fill="#ff5f8f"/><rect x="-17" y="-22" width="8" height="18" rx="3.500" fill="#c44fd2"/><path d="M-6 0 h20 q4 0 4 -4 q0 -3 -4 -3 h-12z" fill="#3b2a78"/><circle cx="1" cy="-30" r="6.5" fill="#ffe1c9"/><path d="M-6 -31 a7 7 0 0 1 14 0z" fill="#7b3cff"/><path d="M6 -32 h6 a1.500 1.500 0 0 1 0 3 h-6z" fill="#7b3cff"/><path d="M3 -16 q8 2 12 8" stroke="#ff5f8f" stroke-width="4.500" stroke-linecap="round" fill="none"/><circle cx="15.500" cy="-8" r="2.600" fill="#ffe1c9"/></g>
+        <g transform="translate(20 -2)"><path d="M-4 -19 a4 4 0 0 1 8 0" fill="none" stroke="#5a3a1e" stroke-width="1.600"/><rect x="-5" y="-19" width="10" height="3" rx="1" fill="#5a3a1e"/><rect class="jxv-flick2" x="-4" y="-16" width="8" height="12" rx="2" fill="#fff6c8"/><rect x="-5.500" y="-4" width="11" height="4" rx="1" fill="#5a3a1e"/></g>
+        <path d="M-40 0 L0 -74 L-8 -66 L-30 -4Z" fill="#8f2fb0"/>
+        <path d="M-88 2 L0 -108 L88 2" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".92"/>
+        <path d="M-84 0 l-22 10 M84 0 l22 10" stroke="#cfc6ff" stroke-width="1.600" opacity=".7"/>
+        <ellipse cx="-70" cy="4" rx="30" ry="7" fill="#f3efff"/><ellipse cx="72" cy="5" rx="34" ry="8" fill="#cfc6ff"/>
+      </g>
+      <g transform="translate(470 376)"><line x1="0" y1="2" x2="8" y2="-46" stroke="#cfc6ff" stroke-width="3" stroke-linecap="round"/><path d="M-4 -44 q12 -8 26 0" fill="none" stroke="#f5b545" stroke-width="4" stroke-linecap="round"/><rect x="-34" y="-26" width="22" height="28" rx="7" fill="#7b5ad6"/><rect x="-30" y="-14" width="14" height="10" rx="3" fill="#4b33a0"/><path d="M-36 -22 q11 -8 26 0" fill="#f3efff"/></g>
+      <rect width="620" height="600" fill="url(#jnFog)"/>
+      <g class="jxv-wind" stroke="#fff" stroke-linecap="round" fill="none"><path d="M40 160 h120" stroke-width="2" opacity=".28"/><path d="M360 250 h170" stroke-width="2" opacity=".22"/><path d="M120 470 h150" stroke-width="2" opacity=".2"/><path d="M430 520 h110" stroke-width="2" opacity=".24"/></g>
+      <g class="jxv-snow s1">${flakes(3, 26, 3.2, .95)}</g><g class="jxv-snow s2">${flakes(41, 34, 2.1, .75)}</g><g class="jxv-snow s3">${flakes(87, 40, 1.3, .55)}</g>
+    </svg>`;
+    return up + inn;
+  }
   /* Entrada nova (2026-11): cartão com dois lados, aluno e gestão. A faixa colorida desliza como líquido para o outro lado. */
   function gateV2(mode, msg, T0, pws) {
     const adm = mode === "adm";
@@ -485,9 +590,9 @@
         <section class="jxv-pane jxv-alu">${adm ? ghost("Área do aluno", "Sua trilha diária até a aprovação.") : form}</section>
         <section class="jxv-pane jxv-ges">${adm ? form : ghost("Gestão do grupo", "Alunos, pagamentos e finanças.")}</section>
         <div class="jxv-ov">
-          <div class="jxv-ovbg"><video class="jxv-film" src="video/login-sem-legenda.mp4" poster="video/login-sem-legenda.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video></div>
-          <div class="jxv-ovc jxv-ov-r"><span class="jxv-k">Equipe do Grupo RP</span><h2>Faz parte da equipe?</h2><p>Entre na Gestão para acompanhar alunos, pagamentos, gráficos e finanças da A Jornada.</p><button type="button" class="jxv-ghostbtn" data-m="adm">Área do gestor</button></div>
-          <div class="jxv-ovc jxv-ov-l"><span class="jxv-k">Sua trilha diária até a aprovação</span><h2>É aluno da A Jornada?</h2><p>Volte para a sua trilha: meta do dia, revisões, simulados e o edital do seu concurso.</p><button type="button" class="jxv-ghostbtn" data-m="in">Entrar como aluno</button></div>
+          <div class="jxv-ovbg">${jxvCenas()}</div>
+          <div class="jxv-ovc jxv-ov-r"><div class="jxv-cap"><span class="jxv-k jxv-m-in">No meio do caminho</span><span class="jxv-k jxv-m-up">O começo da trilha</span><h2 class="jxv-m-in">Lá fora, a tempestade. Aqui dentro, a sua meta.</h2><h2 class="jxv-m-up">Todo cume começa no primeiro passo.</h2></div><div class="jxv-eq"><p>Faz parte da equipe do Grupo RP?</p><button type="button" class="jxv-ghostbtn" data-m="adm">Área do gestor</button></div></div>
+          <div class="jxv-ovc jxv-ov-l"><div class="jxv-cap"><span class="jxv-k">Sua trilha diária até a aprovação</span><h2>É aluno da A Jornada?</h2></div><div class="jxv-eq"><p>Volte para a sua trilha: meta do dia, revisões e simulados.</p><button type="button" class="jxv-ghostbtn" data-m="in">Entrar como aluno</button></div></div>
         </div>
       </div>
       <p class="jxv-foot"><a href="planos.html">Ver planos e preços →</a></p>
