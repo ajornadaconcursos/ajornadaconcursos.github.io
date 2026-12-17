@@ -681,7 +681,7 @@ body{background:radial-gradient(1000px 620px at 95% -10%,var(--glow1),transparen
 .ctile:hover{background:var(--surface);border-color:var(--line)}
 .mbox{border:1px solid var(--line);border-radius:20px}
 /* botão recolher */
-.sidebot{display:block!important;padding-top:10px}
+.sidebot{display:block!important;padding-top:10px;position:sticky;bottom:0;z-index:3;margin-top:auto;background:linear-gradient(180deg,rgba(7,13,32,0),#070d20 14px);padding-bottom:8px}
 .sxpin{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:#9ba7c6;border-radius:12px;padding:10px 12px;font-weight:600}
 .sxpin:hover{background:#17244b;color:#fff}
 .sxpin svg{width:20px;height:20px;flex:none;transition:transform .35s var(--ease)}
@@ -3684,7 +3684,7 @@ function setView(v) {
 }
 function renderView() { const v = document.body.dataset.view; if (v === 'home') renderHome(); else if (v === 'lib') renderLib(); }
 function sideOpen(on, hover) { $('#side').classList.toggle('open', on); $('#scrim').hidden = !on || !!hover; S.sideHover = on && !!hover; }
-$('#edge').addEventListener('mouseenter', () => { if (!$('#side').classList.contains('open')) sideOpen(true, true); });
+/* o menu só abre ou fecha no clique (sem abrir sozinho ao passar o mouse) */
 addEventListener('mousemove', e => { if (S.sideHover && e.clientX > $('#side').offsetWidth + 40) sideOpen(false); }, { passive: true });
 function hideMenus() { $('#addMenu').hidden = true; $('#rowMenu').hidden = true; }
 function updateNowReading() {
@@ -4123,7 +4123,7 @@ document.querySelectorAll('.side .navb, .side .addbtn, .side .jxback').forEach(b
 $('#sxPin').onclick = () => { SX.setPin(!document.body.classList.contains('sx-pin')); sideOpen(false); };
 // passar o mouse na faixa de ícones abre o menu por cima; o botão de menu fixa ou recolhe
 let sxHovT = 0;
-$('#side').addEventListener('mouseenter', () => { if (!SX.desk() || document.body.classList.contains('sx-pin') || $('#side').classList.contains('open')) return; clearTimeout(sxHovT); sxHovT = setTimeout(() => sideOpen(true, true), 260); });
+
 $('#side').addEventListener('mouseleave', () => clearTimeout(sxHovT));
 const sxSideOpen0 = sideOpen;
 sideOpen = function (on, hover) {
