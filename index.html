@@ -3038,7 +3038,7 @@ div.jx-rkc{cursor:default}
 .jtr-n span{min-width:34px;height:34px;padding:0 6px;border-radius:999px;display:grid;place-items:center;font-weight:800;box-sizing:border-box}
 .jtr-n span[data-s="ok"]{background:#8fe6b0;color:#0b0820;box-shadow:0 0 16px #8fe6b0}.jtr-n span[data-s="fu"]{background:#170f38;border:3px solid rgba(201,184,255,.5);color:#c9b8ff}
 .jtr-n.pk span{font-size:26px;background:none}
-.jtr-n b,.jtr-n small{text-shadow:0 1px 6px rgba(8,6,28,.95),0 0 2px rgba(8,6,28,.9)}.jtr-n small{color:#e6defc}
+.jtr-n b,.jtr-n small{text-shadow:0 1px 6px rgba(8,6,28,.95),0 0 2px rgba(8,6,28,.9)}.jtr-n small{color:#e6defc}@media (max-width:700px){.jtr-n:not(.pk) small{display:none}}
 .jtr-n b{font-size:13px}.jtr-n small{font-size:11px;color:#c9b8ff;white-space:nowrap}
 .jtr-s{display:grid;gap:14px;align-content:start}
 .jtr-c{display:grid;gap:10px;padding:18px 20px!important}.jtr-c>small{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#c9b8ff}.jtr-c>small:first-child{color:#ffb3cc}.jtr-c>b{font:600 24px/1.15 Oswald,var(--f-cond)}.jtr-c>span{font-size:14px;color:#d9ccff}
@@ -11452,7 +11452,7 @@ function jxRevCards(){let ep=0,rf=0,sm=0,mu=0;try{ep=errPend();rf=allRefs().filt
 
 /* ---------- Trilha: montanha da memória ---------- */
 function jxTrilha(side){try{const P=arPool(),td=today(),st=c=>c.st==="new"?0:c.st==="learn"?1:(c.s||0)<7?2:(c.s||0)<30?3:4,cnt=[0,0,0,0,0];P.forEach(c=>cnt[st(c)]++);
-  const LV=[["Novos","ainda não vistos"],["Aprendendo","primeiros dias"],["Revisão curta","menos de 7 dias"],["Fixando","7 a 30 dias"],["Memória longa","mais de 30 dias"]],pts=[[25,92],[34,78],[42,62],[50,46],[57,32]],now=arNowN();
+  const LV=[["Novos","ainda não vistos"],["Aprendendo","primeiros dias"],["Revisão curta","menos de 7 dias"],["Fixando","7 a 30 dias"],["Memória longa","mais de 30 dias"]],pts=[[26,87],[34,75],[42,61],[50,46],[57,32]],now=arNowN();
   const H=[];CARDS().forEach(c=>(c.hist||[]).forEach(h=>H.push(h)));const wk=addDays(td,-6),hw=H.filter(h=>h[0]>=wk),ok=hw.filter(h=>h[1]).length;
   const days=new Set(H.map(h=>h[0]));let run=0,best=0,cur0=0;for(let i=0;i<400;i++){const d=addDays(td,-i);if(days.has(d)){run++;best=Math.max(best,run);if(i===cur0)cur0++}else if(i>0)run=0}
   const B=[["🥾","Primeiro passo","revisou o primeiro card",H.length>0],["🔥","Fogo aceso","3 dias seguidos revisando",best>=3],["🎯","Mira afiada","50 revisões",H.length>=50],["🏔️","Memória longa","10 cards fixados por mais de 30 dias",cnt[4]>=10],["📚","Biblioteca","100 cards na Trilha",P.length>=100],["⭐","Semana cheia","7 dias seguidos",best>=7],["⚡","Maratona","500 revisões",H.length>=500],["🏆","Topo","200 cards em memória longa",cnt[4]>=200]];
