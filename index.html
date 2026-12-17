@@ -1585,6 +1585,8 @@ header.top{display:flex;flex-direction:column}.fmrow2{display:contents}header.to
 .pparts{display:grid;gap:6px;margin-top:10px}
 .pdup{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:-2px 14px 10px 66px;padding:8px 10px;border:1px dashed var(--warn);border-radius:10px}
 @media (max-width:760px){.pdup{margin-left:14px}}
+.pals{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:-4px 14px 10px 66px}.pals .btn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:760px){.pals{margin-left:14px}}
 .ppart{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--raise)}
 .ppart .pn{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--lime);color:var(--lime-ink,#fff);font-weight:800;font-size:12px}
 .ppart .nm2{font-weight:600;font-size:13.5px;overflow-wrap:anywhere}
@@ -6422,10 +6424,13 @@ function detectAula(sid,name){{const q=name.match(/(?:extra|quiz)[^\d]*(\d)\s*[.
    Com IA (só quando a leitura sem IA fica em dúvida e a IA está ligada): manda capa, sumário e títulos para a IA confirmar. */
 const KW_STOP=new Set(["nocoes","nocao","conceito","conceitos","geral","gerais","basico","basicos","principais","aspectos","disposicoes","introducao","demais","outros","outras","sobre","entre","partir","acordo","conforme","segundo","dentre","inclusive","especial","especiais","aplicacao","aplicada","aplicadas","legislacao","direito","lingua","estudo","estudos","parte","partes","tipos","forma","formas","elementos","caracteristicas","classificacao","alteracoes","posteriores","atualizada","atualizacoes","normas","regras","artigo","artigos","lei","leis","decreto"]);
 const KW_C=new WeakMap();
+/* palavras que sozinhas não dizem o assunto ("verbais" de "textos não verbais" achava aulas de verbo; "nominal" achava "pronominal") */
+const KW_SOLO=new Set(["verbal","verbais","nominal","nominais"]);
 function kwOf(tp){if(!Array.isArray(tp))return[];let K=KW_C.get(tp);if(K)return K;const base=(tp[1]||[]).map(String),out=[...base];
   String(tp[0]||"").replace(/\(([^)]*)\)/g,", $1,").split(/[,;:.\/–—]|\s-\s|\se\s|\sou\s/).forEach(fr=>{let w=norm(fr).replace(/[^a-z0-9º ]+/g," ").trim().split(/\s+/).filter(Boolean);
     while(w.length&&(w[0].length<4||KW_STOP.has(w[0])))w.shift();while(w.length&&(w[w.length-1].length<3||KW_STOP.has(w[w.length-1])))w.pop();if(w.length>4)w=w.slice(0,4);const k=w.join(" ");
-    if(k.length>=6&&w.some(x=>x.length>=5&&!KW_STOP.has(x))&&!out.includes(k))out.push(k)});
+    if(w.length===1&&KW_SOLO.has(k))return;
+    if((k.length>=6||(k.length===5&&w.length===1&&/,/.test(String(tp[0]||""))))&&w.some(x=>x.length>=5&&!KW_STOP.has(x))&&!out.includes(k))out.push(k)});
   K=out;KW_C.set(tp,K);return K}
 const pdfNameNo=name=>{const m=String(name||"").match(/aula[\s_\-–.]*(\d{1,2})(?!\d)/i);return m?pad(+m[1]):/aula\s*[úu]nica/i.test(name||"")?"U":""};
 /* matéria: o conteúdo manda; o nome do arquivo só desempata */
@@ -6438,6 +6443,9 @@ function pickSid(ss,name){const R=Object.entries(ss).sort((a,b)=>b[1]-a[1]),b1=R
 function placeOf(sid,ck,name){
   const tc=(ck&&ck.tc&&ck.tc[sid])||[],mx=Math.max(0,...tc),hd=(ck&&ck.hd)||"",no=(ck&&ck.aulaNo)||pdfNameNo(name);
   const tops=tc.map((c,j)=>[c,j]).filter(([c])=>c>=Math.max(4,mx*.35)).sort((a,b)=>b[0]-a[0]).slice(0,4).map(x=>x[1]);
+  /* matéria que segue os tópicos do edital (sem índice de curso): o PDF vai para o tópico de que ele mais fala; os outros tópicos que ele cobre ficam ligados também */
+  if(topicMode(sid)&&!compCourses(sid).length){if(mx<3)return{aula:"",conf:0,tops,no};const R=tc.map((c,j)=>[c,j]).sort((a,b)=>b[0]-a[0]),b1=R[0],b2=R[1]||[0,-1];
+    return{aula:"T"+(b1[1]+1),conf:b1[0]>=8&&b1[0]>=b2[0]*1.5?2:b1[0]>=5&&b1[0]>b2[0]?1:0,tops,no,why:["tp"]}}
   const C=[];const add=(c,a,code)=>{let sc=0;const why=[];
     if(a.f!=="t"&&no&&code===no){sc+=6;why.push("no")}
     if((a.tp||[]).length&&mx){const r=a.tp.reduce((s,j)=>s+(tc[j]||0),0)/mx;sc+=Math.min(6,r*6);if(r>=.5)why.push("tp")}
@@ -6472,6 +6480,18 @@ Responda SOMENTE um JSON: {"materia":"id da matéria","lugar":"código exato da 
   catch(e){return null}}
 /* PDF sem lugar: sem aula, ou numa aula que não existe mais */
 const semLugar=p=>!p.aula||(!auOf(p.sid,p.aula)&&!(QUIZ[p.sid]||[]).includes(p.aula));
+/* matéria sem índice de curso: as "aulas" são os próprios tópicos do edital */
+const topicMode=sid=>{const L=AU(sid);return!!L.length&&L.every(a=>a.f==="t")};
+/* o assunto do PDF combina com o lugar onde ele está? Usa a contagem dos assuntos do edital guardada na leitura (p.tcn).
+   Devolve null quando combina (ou quando ainda não dá para saber) e {j,msg} quando o PDF fala de outro assunto. */
+function pdfFit(p,code){const c=code||p.aula,au=c?auOf(p.sid,c):null,T=p.tcn;if(!au||!Array.isArray(T)||!T.length||!(au.tp||[]).length||p.fitOk===c)return null;
+  const mine=au.tp.reduce((a,j)=>a+(T[j]||0),0),bj=T.reduce((b,x,j)=>x>T[b]?j:b,0),S=ED[EDI[p.sid]];
+  if(au.tp.includes(bj)||T[bj]<6||mine>=Math.max(3,T[bj]*.3)||!S||!S.t[bj])return null;
+  const alt=AU(p.sid).find(a=>a.tp.includes(bj)&&a.c!==c);
+  return{j:bj,v:alt?alt.c:"",msg:`Assunto diferente: o PDF fala de “${tShort(S.t[bj][0])}”, e o ${auLabel(p.sid,c)} é “${tShort(au.d)}”.`}}
+/* tópicos do edital que o PDF cobre, além do lugar principal (pela leitura do conteúdo) */
+const pdfTopics=p=>{const T=p.tcn,set=new Set(p.tp||[]);if(Array.isArray(T)){const mx=Math.max(0,...T);T.forEach((x,j)=>{if(x>=Math.max(6,mx*.5))set.add(j)})}return[...set]};
+const pdfTopicPg=(p,j)=>{const h=p.hits&&p.hits[EDI[p.sid]+":"+j];return h&&h.length?(h.find(g=>g>=(p.ts||1))||h[0]):(p.ts||1)};
 const pdfOnde=(sid,aula,tops,no,ai)=>{const S=SUB(sid),nm=(tops||[]).map(j=>S.t&&S.t[j]?tShort(S.t[j][0]):"").filter(Boolean).slice(0,3);
   return"descoberto pelo conteúdo"+(ai?" com ajuda da IA":"")+(no?` (a capa diz ${no==="U"?"Aula Única":"Aula "+no})`:"")+(nm.length?`, assuntos: ${nm.join("; ")}`:"")};
 /* organiza os PDFs que já estão no painel sem aula definida */
@@ -6489,10 +6509,11 @@ async function organizarPdfs(only){const L=PDFS().filter(p=>(!only||p.sid===only
     let pl=placeOf(sid,ck,p.name);
     if(pl.conf<1&&SAMPLE&&!AI_OFF){setUp(`${k} de ${L.length} · ${p.name}: pedindo ajuda à IA…`);ai=await aiPlace(ck,p.name,sid);if(ai&&ai.aula){pl=Object.assign({},pl,{aula:ai.aula,tops:ai.tops.length?ai.tops:pl.tops})}else ai=null}
     if(!pl.aula){const d=detectAula(sid,p.name);if(d)pl.aula=d}
-    if(!pl.aula){if(sid!==p.sid){p.sid=sid;touch("pdf-"+p.id)}RES.push({raw:1,pid:p.id,name:p.name,where:SUB(sid).n,msg:"Li o conteúdo, mas nenhuma aula desta matéria combina com ele. Escolha a aula na lista da matéria."});continue}
+    if(!pl.aula){if(sid!==p.sid)p.sid=sid;p.tcn=(ck.tc&&ck.tc[sid])||[];touch("pdf-"+p.id);RES.push({raw:1,pid:p.id,name:p.name,where:SUB(sid).n,msg:topicMode(sid)?"Li o conteúdo, mas ele não trata de nenhum tópico do edital desta matéria: o assunto do PDF é diferente do que o edital pede. Se quiser usar mesmo assim, escolha o tópico na lista da matéria.":"Li o conteúdo, mas nenhuma aula desta matéria combina com ele. Escolha a aula na lista da matéria."});continue}
     const hits=sid===info.sid?info.hits:info.hitsFor(sid);
     Object.keys(E).forEach(kk=>{const e=E[kk];if(e&&e.cov&&e.cov.id===p.id){delete e.cov;if(!e.stud)delete E[kk]}});
-    Object.assign(p,{sid,aula:pl.aula,raw:0,pv:2,ts:info.ts||1,qo:info.qo||[],pages:info.pages,qc:info.qc,secs:info.secs,qs:info.qs,hits,tp:pl.tops||[]});p.part=partNo(p.name)||nextPart(sid,pl.aula,p);if(info.st)p.st=info.st;delete p.warn;
+    Object.assign(p,{sid,aula:pl.aula,raw:0,pv:2,ts:info.ts||1,qo:info.qo||[],pages:info.pages,qc:info.qc,secs:info.secs,qs:info.qs,hits,tp:pl.tops||[],tcn:(ck.tc&&ck.tc[sid])||[]});p.part=partNo(p.name)||nextPart(sid,pl.aula,p);if(info.st)p.st=info.st;delete p.warn;delete p.fitOk;
+    {const ws=pdfWarnings(p,info,sid,pl.aula);if(ws.length)p.warn=ws}
     Object.entries(hits).forEach(([kk,pgs])=>{if(!E[kk]||!E[kk].cov)E[kk]=Object.assign(E[kk]||{},{cov:{id:p.id,name:p.name,pg:pgs[0]}})});
     const au=auOf(sid,pl.aula);[...new Set([...(au?au.tp:[]),...(pl.tops||[])])].forEach(j=>{const kk=EDI[sid]+":"+j;if(!E[kk]||!E[kk].cov)E[kk]=Object.assign(E[kk]||{},{cov:{id:p.id,name:p.name,pg:1}})});
     touch("pdf-"+p.id);NEWP.push({sid,aula:pl.aula});
@@ -6539,7 +6560,7 @@ async function addPdfs(files,SID0,aulaSel,assetId){let sid=SID0;
     {const same=aula&&pdfsOf(sid).find(q=>q.aula===aula&&q.size===f.size&&(q.pages||0)===(info.pages||0));if(same){RES.push({raw:1,name:f.name,where:SUB(sid).n+" · "+auLabel(sid,aula),msg:"Este mesmo PDF já está nesta aula ("+same.name+"). Não foi adicionado de novo."});continue}}
     const id=uid();
     const pno=aula?(partNo(f.name)||nextPart(sid,aula)):0;
-    D["pdf-"+id]={id,name:f.name,sid,aula,part:pno||undefined,tp:pl&&pl.tops&&pl.tops.length?pl.tops:undefined,raw:raw?1:0,pv:2,scan:raw?0:2,ts:info.ts||1,qo:info.qo||[],pages:info.pages,cur:1,qc:info.qc,secs:info.secs,qs:info.qs,hits:info.hits,asset:assetId||"",size:f.size,added:today()};if(info.st)D["pdf-"+id].st=info.st;
+    D["pdf-"+id]={id,name:f.name,sid,aula,part:pno||undefined,tp:pl&&pl.tops&&pl.tops.length?pl.tops:undefined,raw:raw?1:0,pv:2,scan:raw?0:2,ts:info.ts||1,qo:info.qo||[],pages:info.pages,cur:1,qc:info.qc,secs:info.secs,qs:info.qs,hits:info.hits,tcn:info.chk&&info.chk.tc?info.chk.tc[sid]||[]:undefined,asset:assetId||"",size:f.size,added:today()};if(info.st)D["pdf-"+id].st=info.st;
     await idbPut(id,new Blob([buf],{type:"application/pdf"}));LOCALP.add(id);
     const E=core().ed;let nc=0;Object.entries(info.hits).forEach(([k,pgs])=>{if(!E[k]||!E[k].cov){E[k]=Object.assign(E[k]||{},{cov:{id,name:f.name,pg:pgs[0]}});nc++}});
     const au=aula?auOf(sid,aula):null;[...new Set([...(au?au.tp:[]),...(pl&&pl.tops||[])])].forEach(j=>{const k=EDI[sid]+":"+j;if(!E[k]||!E[k].cov){E[k]=Object.assign(E[k]||{},{cov:{id,name:f.name,pg:1}});nc++}});
@@ -6582,7 +6603,7 @@ async function autoResumos(L){if(!SAMPLE)return;const sids=new Set();
 /* Releitura de PDFs que ficaram "páginas não lidas" */
 async function rereadPdf(p,quiet){
   try{const buf=await pdfBytes(p);if(!buf)return false;const info=await extractPdf(buf,p.sid);
-    Object.assign(p,{raw:0,pv:2,ts:info.ts||1,qo:info.qo||[],pages:info.pages,qc:info.qc,secs:info.secs,qs:info.qs,hits:info.hits});if(info.st){p.st=info.st;PLC.clear()}
+    Object.assign(p,{raw:0,pv:2,ts:info.ts||1,qo:info.qo||[],pages:info.pages,qc:info.qc,secs:info.secs,qs:info.qs,hits:info.hits,tcn:info.chk&&info.chk.tc?info.chk.tc[p.sid]||[]:p.tcn});if(info.st){p.st=info.st;PLC.clear()}
     const E=core().ed;Object.entries(info.hits).forEach(([k,pgs])=>{if(!E[k]||!E[k].cov)E[k]=Object.assign(E[k]||{},{cov:{id:p.id,name:p.name,pg:pgs[0]}})});
     touch("pdf-"+p.id);simCache.key="";const r=curMeta();if(r&&!r.done&&!started(r.n))replanCurrent();
     if(!quiet)toast(p.name+": "+info.pages+" páginas lidas, conteúdo absorvido");if(p.aula)autoResumos([{sid:p.sid,aula:p.aula}]);return true}
@@ -6600,8 +6621,9 @@ function pdfWarnings(p,info,sid,aula){
   const code=String(aula||"").startsWith("x:")?String(aula).split(":")[2]:aula;
   if(ck.aulaNo&&code&&ck.aulaNo!==code&&!W.length&&(auOf(sid,aula)||{}).f!=="t"){const ex=AU(sid).some(a=>a.c===ck.aulaNo);W.push({k:"aula",v:ex?ck.aulaNo:"",msg:`A capa do PDF diz ${ck.aulaNo==="U"?"Aula Única":"Aula "+ck.aulaNo}, mas ele foi colocado na ${auLabel(sid,aula)}.`})}
   const au=aula?auOf(sid,aula):null;
-  if(au&&au.tp&&au.tp.length&&ck.tcount.length&&!W.some(w=>w.k==="sid")){const mine=au.tp.reduce((a,j)=>a+(ck.tcount[j]||0),0),bj=ck.tcount.reduce((b,c,j)=>c>ck.tcount[b]?j:b,0);
-    if(mine<3&&ck.tcount[bj]>=10&&!au.tp.includes(bj)){const alt=AU(sid).find(a=>a.tp.includes(bj)&&a.c!==au.c);W.push({k:"aula",v:alt?alt.c:"",msg:`O assunto do PDF fala mais de “${tShort(ED[EDI[sid]].t[bj][0])}”, e a ${auLabel(sid,aula)} é sobre “${au.d.slice(0,70)}”.`})}}
+  const TC=(ck.tc&&ck.tc[sid])||ck.tcount||[];
+  if(au&&au.tp&&au.tp.length&&TC.length&&!W.some(w=>w.k==="sid")){const mine=au.tp.reduce((a,j)=>a+(TC[j]||0),0),bj=TC.reduce((b,c,j)=>c>TC[b]?j:b,0);
+    if(!au.tp.includes(bj)&&TC[bj]>=6&&mine<Math.max(3,TC[bj]*.3)){const alt=AU(sid).find(a=>a.tp.includes(bj)&&a.c!==au.c);W.push({k:"aula",v:alt?alt.c:"",msg:`O assunto do PDF fala mais de “${tShort(ED[EDI[sid]].t[bj][0])}”, e ${au.f==="t"?"o":"a"} ${auLabel(sid,aula)} é sobre “${au.d.slice(0,70)}”.`})}}
   return W;
 }
 let LASTRES=null;
@@ -11426,7 +11448,9 @@ function jxSkyMat(SID,part){try{if(!ED.length)return"";const P=progData(),mx=Mat
   const inc=a=>(a.tp||[]).reduce((m,j)=>m+(Pi[j]||0),0),im=Math.max(1e-6,...A.map(inc));
   const dn=a=>{const L=ts.filter(t=>t.aula===a.c);return L.length&&L.every(t=>t.done)},now=a=>nx&&nx.sid===cur&&nx.aula===a.c;
   const nd=A.filter(dn).length,rows=A.map((a,i)=>{const d=dn(a),o=!d&&now(a),p=pdfOfAula(cur,a.c),iv=inc(a);
-    return`<div class="jt-r"><span class="jt-d" data-s="${d?"ok":o?"on":"fu"}">${d?"✓":""}</span><b style="color:${s.col}">${esc(auLabel(cur,a.c))}</b><span class="jt-t">${esc(a.d||"")}</span><span class="jt-i"><i><em style="width:${has?Math.min(100,iv).toFixed(1):0}%"></em></i><small>${has?(iv>0?pv1(iv)+"% da matéria":"não caiu nas provas"):"incidência ainda não medida"}</small></span><span class="jt-c">${p?`<button class="chip" data-a="lxOpen" data-pid="${p.id}" data-pa="1">PDF</button>`:`<span class="chip off">PDF</span>`}<button class="chip" data-a="gtab" data-t="resumos">Resumo</button><button class="chip" data-a="gtab" data-t="mapas">Mapa</button>${(()=>{const u=tecAulaUrl(cur,a.c);return u?`<a class="chip" href="${esc(u)}" target="_blank" rel="noopener" title="Questões desta aula no TEC" data-tas="${esc(tShort(a.d||""))}">TEC</a>`:""})()}</span></div>`}).join("");
+    return`<div class="jt-r"><span class="jt-d" data-s="${d?"ok":o?"on":"fu"}">${d?"✓":""}</span><b style="color:${s.col}">${esc(auLabel(cur,a.c))}</b><span class="jt-t">${esc(a.d||"")}</span><span class="jt-i"><i><em style="width:${has?Math.min(100,iv).toFixed(1):0}%"></em></i><small>${has?(iv>0?pv1(iv)+"% da matéria":"não caiu nas provas"):"incidência ainda não medida"}</small></span><span class="jt-c">${(()=>{if(p){const f=p.warn&&p.warn.length?p.warn[0]:pdfFit(p);return`<button class="chip${f?" warn":""}" data-a="lxOpen" data-pid="${p.id}" data-pa="1"${f?` title="${esc(f.msg)}"`:""}>${f?"PDF ≠":"PDF"}</button>`}
+      const j=a.f==="t"?(a.tp||[])[0]:undefined,o=j===undefined?null:pdfsOf(cur).find(x=>!semLugar(x)&&!x.raw&&pdfTopics(x).includes(j));
+      return o?`<button class="chip" data-a="lxOpen" data-pid="${o.id}" data-pa="${pdfTopicPg(o,j)}" title="Este tópico está no ${esc(o.name)}, a partir da p. ${pdfTopicPg(o,j)}">PDF</button>`:`<span class="chip off">PDF</span>`})()}<button class="chip" data-a="gtab" data-t="resumos">Resumo</button><button class="chip" data-a="gtab" data-t="mapas">Mapa</button>${(()=>{const u=tecAulaUrl(cur,a.c);return u?`<a class="chip" href="${esc(u)}" target="_blank" rel="noopener" title="Questões desta aula no TEC" data-tas="${esc(tShort(a.d||""))}">TEC</a>`:""})()}</span></div>`}).join("");
   const top=has?S.t.map((t,j)=>({t:t[0],p:Pi[j]})).sort((a,b)=>b.p-a.p).slice(0,5):[],tm=Math.max(1e-6,...top.map(o=>o.p));
   if(part!=="trail"){const tp=jxTopo(cur);if(tp)return tp}
   if(part!=="trail")return`<section class="jx-msky" style="--h:${skyLay(n,12).h}px;--hm:${skyLay(n,5).h}px" aria-label="Constelações do Edital"><span class="jm-t">${POS()?"Sóis do Edital em chamas: cada sol é uma matéria, do tamanho do quanto cai · toque para abrir a trilha dela abaixo":"Constelações do Edital: cada estrela é uma matéria, do tamanho do quanto cai · toque para abrir a trilha dela abaixo"}</span>${st}</section>`;
@@ -12884,9 +12908,15 @@ function impModal(){
   </div></div>`;
 }
 /* ---------- Aba Materiais ---------- */
+/* aviso de assunto diferente: o PDF está num lugar cujo assunto não é o que ele mais trata */
+function fitHTML(p){if(p.warn&&p.warn.length){const w=p.warn[0];return`<span class="chip warn" title="${esc(p.warn.map(x=>x.msg).join(" "))}">${esc(w.msg)}</span>${w.k==="sid"?`<button class="btn sm pri" data-a="pfix" data-id="${p.id}" data-k="sid" data-v="${w.v}">Mover para ${esc(SUB(w.v).c)}</button>`:w.v?`<button class="btn sm pri" data-a="pfix" data-id="${p.id}" data-k="aula" data-v="${w.v}">Mover para ${esc(auLabel(p.sid,w.v))}</button>`:""}<button class="btn sm" data-a="pfix" data-id="${p.id}" data-k="keep">Está certo</button>`}
+  const f=pdfFit(p);if(!f)return"";return`<span class="chip warn" title="${esc(f.msg)}">${esc(f.msg)}</span>${f.v?`<button class="btn sm pri" data-a="pfix" data-id="${p.id}" data-k="aula" data-v="${f.v}">Mover para ${esc(auLabel(p.sid,f.v))}</button>`:""}<button class="btn sm" data-a="pfix" data-id="${p.id}" data-k="keep">Está certo</button>`}
+/* matéria pelos tópicos do edital: outros PDFs que também tratam deste tópico (um PDF de aula costuma cobrir vários tópicos) */
+function alsoHTML(sid,a){const j=(a.tp||[])[0];if(j===undefined)return"";const L=pdfsOf(sid).filter(p=>p.aula!==a.c&&!semLugar(p)&&pdfTopics(p).includes(j));if(!L.length)return"";
+  return`<div class="pals"><span class="muted small">${ic("book")} Também trata deste tópico:</span>${L.map(p=>`<button class="btn sm ghost" data-a="read" data-id="${p.id}" data-pa="${pdfTopicPg(p,j)}" data-pb="${p.pages||1}" title="${esc(p.name)} · está no ${esc(auLabel(sid,p.aula))}">${esc(p.name.replace(/\.pdf$/i,"").slice(0,34))} · p. ${pdfTopicPg(p,j)}</button>`).join("")}</div>`}
 /* lista das partes de uma aula fracionada: cada PDF com as suas páginas, abrir, questões, mudar a ordem e remover */
 function partsHTML(sid,c,PS){return`<div class="pparts">${PS.map((q,k)=>`<div class="ppart"><span class="pn">${k+1}</span><div style="min-width:0"><div class="nm2">${esc(q.name)}</div>
-  <div class="row" style="gap:6px;margin-top:4px">${cloudChip(q)}${q.raw?`<span class="chip warn">páginas não lidas</span><button class="btn sm" data-a="reread" data-id="${q.id}">${ic("reset")} Ler de novo</button>`:`<span class="chip">${q.pages} págs. · teoria p. ${q.ts||1}–${teoEnd(q)}${q.qc?" · questões p. "+q.qc:""}</span>`}${q.warn&&q.warn.length?`<span class="chip warn" title="${esc(q.warn.map(w=>w.msg).join(" "))}">Conferir</span>`:""}</div></div>
+  <div class="row" style="gap:6px;margin-top:4px">${cloudChip(q)}${q.raw?`<span class="chip warn">páginas não lidas</span><button class="btn sm" data-a="reread" data-id="${q.id}">${ic("reset")} Ler de novo</button>`:`<span class="chip">${q.pages} págs. · teoria p. ${q.ts||1}–${teoEnd(q)}${q.qc?" · questões p. "+q.qc:""}</span>`}${fitHTML(q)}</div></div>
   <div class="row" style="gap:4px;justify-content:flex-end">${k?`<button class="ibtn xs" data-a="partMv" data-id="${q.id}" data-d="-1" aria-label="Subir a parte ${k+1}">↑</button>`:""}${k<PS.length-1?`<button class="ibtn xs" data-a="partMv" data-id="${q.id}" data-d="1" aria-label="Descer a parte ${k+1}">↓</button>`:""}${q.raw?"":`<button class="btn sm" data-a="read" data-id="${q.id}" data-pa="1" data-pb="${q.pages}">${ic("book")} Abrir</button><button class="btn sm" data-a="pmap" data-id="${q.id}" aria-expanded="${UI.pmap===q.id}">${ic("list")} Questões</button>`}<button class="btn sm ghost" data-a="delPdf" data-id="${q.id}" aria-label="Remover a parte ${k+1}">${ic("trash")}</button></div></div>`).join("")}</div>`}
 function vMateriais(){
   const C=core(),ad=C.adone||{};
@@ -12903,9 +12933,10 @@ function vMateriais(){
       const altc=isU?(anyPdfOfAula(s.id,a.c)?`<span class="chip lime">Substitui as Aulas ${alt[a.c].join(", ")}</span>`:`<span class="chip">Opcional · outro curso (Prof. Herbert Almeida). Envie o PDF para usar no lugar das Aulas ${alt[a.c].join(", ")}</span>`):cov&&anyPdfOfAula(s.id,cov[0])&&!dn?`<span class="chip">Coberta pela Aula Única</span>`:"";
       const PS=allPartsOf(s.id,a.c),multi=PS.length>1,te=p&&!multi?teoEnd(p):0;
       return`<div class="pdfrow"><div class="pdfic" style="${p?"":"color:var(--mute)"}">${a.f==="v"?"VÍD":a.f==="t"?"EDT":p?"PDF":"—"}</div><div style="min-width:0"><div class="nm">${esc(auLabel(s.id,a.c))} · <span style="font-weight:500">${esc(a.d)}</span></div>
-        <div class="row" style="margin-top:6px;gap:6px">${altc&&(altc.includes("Opcional")||altc.includes("Coberta"))?"":st}${p&&!multi?cloudChip(p):""}${multi?`<span class="chip lime">Aula em ${PS.length} partes</span>`:""}${fl}${altc}${p&&!multi&&p.warn&&p.warn.length?`<span class="chip warn" title="${esc(p.warn.map(w=>w.msg).join(" "))}">Conferir: ${esc(p.warn[0].msg.slice(0,60))}…</span><button class="btn sm" data-a="pfix" data-id="${p.id}" data-k="keep">Está certo</button>`:""}${p&&!multi&&p.raw?`<span class="chip warn">PDF guardado · páginas não lidas</span><button class="btn sm" data-a="reread" data-id="${p.id}">${ic("reset")} Ler de novo</button>`:""}${p&&!multi&&!p.raw?`<span class="chip ok">${ic("check")} Conteúdo absorvido</span><span class="chip">${p.pages} págs. · teoria da p. ${p.ts||1} à ${te}${p.qc?" · questões da p. "+p.qc:""}</span>${p.asset?`<span class="chip ok">${ic("cloud")} Na sua conta</span>`:""}`:""}</div>
+        <div class="row" style="margin-top:6px;gap:6px">${altc&&(altc.includes("Opcional")||altc.includes("Coberta"))?"":st}${p&&!multi&&a.f==="t"?`<span class="chip lime" title="PDF ligado a este tópico">${ic("book")} ${esc(p.name.replace(/\.pdf$/i,"").slice(0,40))}</span>`:""}${p&&!multi?cloudChip(p):""}${multi?`<span class="chip lime">${a.f==="t"?PS.length+" PDFs neste tópico":"Aula em "+PS.length+" partes"}</span>`:""}${fl}${altc}${p&&!multi?fitHTML(p):""}${p&&!multi&&p.raw?`<span class="chip warn">PDF guardado · páginas não lidas</span><button class="btn sm" data-a="reread" data-id="${p.id}">${ic("reset")} Ler de novo</button>`:""}${p&&!multi&&!p.raw?`<span class="chip ok">${ic("check")} Conteúdo absorvido</span><span class="chip">${p.pages} págs. · teoria da p. ${p.ts||1} à ${te}${p.qc?" · questões da p. "+p.qc:""}</span>${p.asset?`<span class="chip ok">${ic("cloud")} Na sua conta</span>`:""}`:""}</div>
         ${p&&te?`<div class="prog"><i style="width:${Math.min(100,lido/te*100)}%"></i></div>`:""}${a.f==="t"||(!p&&(dn||j<pr.i))?"":planHTML(s.id,a.c)}${multi?partsHTML(s.id,a.c,PS):""}</div>
         <div class="row" style="justify-content:flex-end">${rsMatBtn(s.id,a.c)}${a.f==="t"?"":tecAulaBtn(s.id,a.c,"ghost")}${p&&!multi?`<button class="btn sm" data-a="read" data-id="${p.id}" data-pa="1" data-pb="${p.pages}">${ic("book")} Abrir</button><button class="btn sm" data-a="pmap" data-id="${p.id}" aria-expanded="${UI.pmap===p.id}">${ic("list")} Questões</button><button class="btn sm ghost" data-a="delPdf" data-id="${p.id}" aria-label="Remover o PDF da ${esc(auLabel(s.id,a.c))}">${ic("trash")}</button>`:""}${p?upBtn(ic("plus")+" Adicionar parte","btn sm",s.id,a.c):a.f==="v"?"":upBtn(ic("plus")+" Enviar PDF","btn sm",s.id,a.c)}</div></div>
+        ${a.f==="t"?alsoHTML(s.id,a):""}
         ${dupsOf(s.id,a.c).map(q=>`<div class="pdup"><span class="chip warn">Outro PDF nesta aula</span><b class="small" style="overflow-wrap:anywhere">${esc(q.name)}</b><span class="muted small">Ele não está sendo usado. É uma parte desta aula?</span><span class="row" style="gap:6px"><button class="btn sm pri" data-a="partUse" data-id="${q.id}">${ic("plus")} Usar como parte ${PS.length+1}</button><button class="btn sm" data-a="read" data-id="${q.id}" data-pa="1" data-pb="${q.pages||1}">${ic("book")} Abrir</button><button class="btn sm ghost" data-a="delPdf" data-id="${q.id}" aria-label="Remover ${esc(q.name)}">${ic("trash")}</button></span></div>`).join("")}
         ${PS.filter(q=>UI.pmap===q.id).map(pmapHTML).join("")}`}).join("");
     const QZ=QUIZ[s.id]||[];
@@ -12914,8 +12945,8 @@ function vMateriais(){
         <div class="row" style="margin-top:6px;gap:6px">${p?cloudChip(p):""}${p?`<span class="chip ok">${ic("check")} PDF enviado</span><span class="chip">${p.pages?p.pages+" págs.":"páginas não lidas"}</span>`:`<span class="chip">Aguardando PDF</span>`}<span class="chip">Entra nas questões ${au?"da "+esc(auLabel(s.id,au.c)):"da aula"}</span></div></div>
         <div class="row" style="justify-content:flex-end">${p?`<button class="btn sm" data-a="read" data-id="${p.id}" data-pa="1" data-pb="${p.pages||1}">${ic("book")} Abrir</button><button class="btn sm ghost" data-a="delPdf" data-id="${p.id}" aria-label="Remover o PDF da Aula Extra ${q}">${ic("trash")}</button>`:upBtn(ic("plus")+" Enviar PDF","btn sm",s.id,q)}</div></div>`}).join(""):"";
     const extra=pdfsOf(s.id).filter(p=>!L.some(a=>a.c===p.aula)&&!QZ.includes(p.aula)&&!compAula(s.id,p.aula||""));
-    const exh=extra.length?`<div class="qzh row" style="justify-content:space-between;align-items:center;gap:8px"><span>${extra.length} PDF${extra.length>1?"s":""} sem aula definida</span><button class="btn sm pri" data-a="pOrg" data-s="${s.id}">${ic("target")} Organizar pelo conteúdo</button></div>`:"";
-    const ex=exh+extra.map(p=>`<div class="pdfrow"><div class="pdfic">PDF</div><div style="min-width:0"><div class="nm">${esc(p.name)}</div><div class="row" style="margin-top:6px;gap:6px">${cloudChip(p)}${(QUIZ[s.id]||[]).includes(p.aula)?`<span class="chip lime">Quiz da Aula ${esc(p.aula)}</span>`:`<span class="chip warn">Sem aula definida</span>`}<span class="chip">${p.pages} págs.</span></div></div><div class="row" style="justify-content:flex-end"><select class="inp" style="width:auto" data-c="paula" data-id="${p.id}" aria-label="Aula deste PDF"><option value="">Escolher aula…</option>${AU(s.id).map(a=>`<option value="${a.c}" ${p.aula===a.c?"selected":""}>${esc(auLabel(s.id,a.c))}</option>`).join("")}${(QUIZ[s.id]||[]).map(q=>`<option value="${q}" ${p.aula===q?"selected":""}>Quiz ${q}</option>`).join("")}</select><button class="btn sm" data-a="read" data-id="${p.id}" data-pa="1" data-pb="${p.pages}">${ic("book")} Abrir</button><button class="btn sm ghost" data-a="delPdf" data-id="${p.id}" aria-label="Remover ${esc(p.name)}">${ic("trash")}</button></div></div>${UI.pmap===p.id?pmapHTML(p):""}`).join("");
+    const exh=extra.length?`<div class="qzh row" style="justify-content:space-between;align-items:center;gap:8px"><span>${extra.length} PDF${extra.length>1?"s":""} sem ${topicMode(s.id)?"tópico do edital":"aula definida"}</span><button class="btn sm pri" data-a="pOrg" data-s="${s.id}">${ic("target")} Organizar pelo conteúdo</button></div>`:"";
+    const ex=exh+extra.map(p=>`<div class="pdfrow"><div class="pdfic">PDF</div><div style="min-width:0"><div class="nm">${esc(p.name)}</div><div class="row" style="margin-top:6px;gap:6px">${cloudChip(p)}${(QUIZ[s.id]||[]).includes(p.aula)?`<span class="chip lime">Quiz da Aula ${esc(p.aula)}</span>`:`<span class="chip warn">${topicMode(s.id)?"Sem tópico do edital":"Sem aula definida"}</span>`}${Array.isArray(p.tcn)&&p.tcn.length&&Math.max(...p.tcn)<3?`<span class="chip warn" title="A plataforma leu o PDF e não achou nenhum tópico do edital desta matéria no conteúdo">Assunto fora do edital</span>`:""}${p.pages?`<span class="chip">${p.pages} págs.</span>`:""}</div></div><div class="row" style="justify-content:flex-end"><select class="inp" style="width:auto" data-c="paula" data-id="${p.id}" aria-label="${topicMode(s.id)?"Tópico do edital":"Aula"} deste PDF"><option value="">${topicMode(s.id)?"Escolher tópico…":"Escolher aula…"}</option>${AU(s.id).map(a=>`<option value="${a.c}" ${p.aula===a.c?"selected":""}>${esc(auLabel(s.id,a.c))}</option>`).join("")}${(QUIZ[s.id]||[]).map(q=>`<option value="${q}" ${p.aula===q?"selected":""}>Quiz ${q}</option>`).join("")}</select><button class="btn sm" data-a="read" data-id="${p.id}" data-pa="1" data-pb="${p.pages}">${ic("book")} Abrir</button><button class="btn sm ghost" data-a="delPdf" data-id="${p.id}" aria-label="Remover ${esc(p.name)}">${ic("trash")}</button></div></div>${UI.pmap===p.id?pmapHTML(p):""}`).join("");
     const opn=!!(UI.mopen&&UI.mopen[s.id]),jx=VIS(),qq=qOf(ED[i]),pp=L.length?Math.round(nd/L.length*100):0;
     list+=`<details class="card msub${jx?" mx":""}" data-sid="${s.id}" ${opn?"open data-uopen":""}><summary class="card-h" style="cursor:pointer;list-style:none;${jx?"--c:"+s.col:""}"><span class="code" style="border-color:${s.col}">${s.c}</span><h2>${esc(s.n)}</h2>${jx?`<span class="mx-q"><span>${qq} questões · ${pv1(qq/(qTot()||1)*100)}% da prova</span><i title="Peso na prova, comparado à matéria que mais cai"><em style="width:${(qq/Math.max(1,...ED.map(x=>qOf(x)))*100).toFixed(0)}%"></em></i></span><span class="mx-p"><i><em style="width:${pp}%"></em></i><small>${nd} de ${L.length} ${isC?"aulas":"tópicos"} · ${pp}%</small></span><span class="mx-s">${cc?esc(cc.plat||"Seu curso"):isC?"Estratégia":"Pelo edital"} · ${pdfsOf(s.id).length} PDF${pdfsOf(s.id).length===1?"":"s"}</span>`:`<span class="r muted small">${cc?esc(cc.plat||"Seu curso")+" · ":isC?"Estratégia · ":"Pelo edital · "}${nd} de ${L.length} ${isC?"aulas":"tópicos"} concluídos · ${pdfsOf(s.id).length} PDF${pdfsOf(s.id).length===1?"":"s"}</span>`}</summary>${jx&&opn?jxSkyMat(s.id,"trail"):""}${jx?`<details class="mx-g" ${UI.mxg&&UI.mxg[s.id]?"open":""} data-mxg="${s.id}"><summary>${ic("list")} Gerenciar PDFs, links das aulas e questões</summary>`:""}
       <div class="card-b row" style="padding-block:10px;border-bottom:1px solid var(--line);justify-content:space-between;align-items:center">${tecMatRow(s)}</div>
@@ -14572,7 +14603,7 @@ document.addEventListener("pointerup",e=>{if(!RP)return;let ok=true;if(RP.tap){c
 document.addEventListener("pointercancel",()=>rpEnd(false,true));
 /* ================= Concursos em paralelo: cadastro ================= */
 const PSTOP=new Set("a o e de da do das dos em na no nas nos para por com sem as os um uma ao aos à às sua seu suas seus que se n nº art arts artigo artigos sobre entre ou como sua seus pela pelo pelas pelos".split(" "));
-function kwOf(t){const segs=norm(t).replace(/\([^)]*\)/g," ").split(/[,;:\/]| e | ou |\. /).map(x=>x.replace(/[^a-z0-9 .º-]/g," ").replace(/\s+/g," ").trim()).filter(x=>x.length>=4&&x.length<=40&&!PSTOP.has(x));
+function kwTxt(t){const segs=norm(t).replace(/\([^)]*\)/g," ").split(/[,;:\/]| e | ou |\. /).map(x=>x.replace(/[^a-z0-9 .º-]/g," ").replace(/\s+/g," ").trim()).filter(x=>x.length>=4&&x.length<=40&&!PSTOP.has(x));
   const out=[...new Set(segs)].slice(0,5);if(!out.length){const w=norm(t).split(/\s+/).slice(0,4).join(" ");if(w)out.push(w)}return out}
 function subCode(n,used){const w=norm(n).replace(/[^a-z ]/g," ").split(/\s+/).filter(x=>x&&!PSTOP.has(x)&&!["nocoes","basicas","basicos","conhecimentos","gerais","especificos"].includes(x));
   let c=w[0]==="lingua"&&w[1]?w[1].slice(0,4):w[0]==="direito"&&w[1]==="processual"&&w[2]?"DP"+w[2][0]:w[0]==="direito"&&w[1]?"D"+w[1].slice(0,3):w[0]==="legislacao"&&w[1]?"L"+w[1].slice(0,3):(w[0]||"mat").slice(0,4);c=c.toUpperCase();let k=c,i=2;while(used.has(k))k=c.slice(0,3)+(i++);used.add(k);return k}
@@ -14609,7 +14640,7 @@ function parseEdital(txt){
   out.forEach(x=>{const r=[];x.t.forEach(t=>{const p=r[r.length-1];if(p&&p.length<600&&(FRAG.test(t)||open(p)))r[r.length-1]+="; "+t;else if(p&&/^[a-zà-ú(]/.test(t)&&p.length<260&&(/(?:,|-|(?:^|\s)(?:e|ou|de|da|do|das|dos|a|o|as|os|ao|aos|à|às|com|em|na|no|nas|nos|para|por|pela|pelo|sem|que|sobre|entre))$/i.test(p)||/^(?:e|ou)\s/.test(t)))r[r.length-1]+=" "+t;else r.push(t)});x.t=r.map(t=>t.slice(0,300))});
   out.forEach(x=>{x.t=[...new Set(x.t)]});edQSplit(out);return out}
 const PCOLS=["#e0457b","#f07b3c","#3f9cea","#a98cf8","#2fb8a5","#e9b325","#58b724","#8f9bb0","#f2695c","#29a3d6","#c48a4a","#7c6fd6","#d4569e","#3aa86b"];
-function makeSubs(raw,start,used){used=used||new Set();return raw.map((x,i)=>({id:"s"+(start+i+1),c:subCode(x.n,used),n:x.n,...(x.bloco?{bl:String(x.bloco).slice(0,90)}:{}),w:x.q&&x.q>0?Math.min(40,x.q):Math.max(3,Math.min(12,Math.round(x.t.length*.7))),b:1,col:PCOLS[(start+i)%PCOLS.length],t:x.t.map(t=>[t,kwOf(t)])}))}
+function makeSubs(raw,start,used){used=used||new Set();return raw.map((x,i)=>({id:"s"+(start+i+1),c:subCode(x.n,used),n:x.n,...(x.bloco?{bl:String(x.bloco).slice(0,90)}:{}),w:x.q&&x.q>0?Math.min(40,x.q):Math.max(3,Math.min(12,Math.round(x.t.length*.7))),b:1,col:PCOLS[(start+i)%PCOLS.length],t:x.t.map(t=>[t,kwTxt(t)])}))}
 function plansCard(){
   const L=allPlans();
   return`<section class="card"><div class="card-h"><h2>Meus concursos</h2><span class="r muted small">cada um com edital, metas e progresso próprios</span></div><div class="card-b pll">
@@ -15314,7 +15345,7 @@ async function edtApplyM(){edRead();const X=UI.edx;if(!X)return;const DIFF=edDif
   if(sel.prova){const R=qwBuild(P,X.subs);c.qw=Object.assign(c.qw||{},R.qw);c.qb=R.qb;c.qwe={};c.qbv=1;const nb=qwRebalance(),n=Object.keys(R.qw).length+nb;
     if(n)msg.push("questões de "+n+" matérias"+(R.qb.some(b=>b.n!=="Demais matérias")?" (blocos repartidos)":""));else if(P.disc||P.obj)msg.push("estrutura da prova")}
   if(sel.subs&&!IS_TJ&&(X.subs||[]).length){const used=new Set(ED.map(x=>x.c)),extra=[];let add=0,addS=0;
-    X.subs.forEach(x=>{const o=PLAN.ed.find(y=>norm(y.n)===norm(x.n))||edMatch(x.n,PLAN.ed);if(o){x.t.forEach(t=>{if(!o.t.some(y=>norm(y[0])===norm(t))){o.t.push([t,kwOf(t)]);add++}})}else extra.push(x)});
+    X.subs.forEach(x=>{const o=PLAN.ed.find(y=>norm(y.n)===norm(x.n))||edMatch(x.n,PLAN.ed);if(o){x.t.forEach(t=>{if(!o.t.some(y=>norm(y[0])===norm(t))){o.t.push([t,kwTxt(t)]);add++}})}else extra.push(x)});
     const ns=makeSubs(extra,PLAN.ed.reduce((m,x)=>Math.max(m,+String(x.id).replace(/\D/g,"")||0),0),used);ns.forEach(x=>{PLAN.ed.push(x);addS++;add+=x.t.length});
     if(add){reload=true;msg.push(addS+" matérias novas e "+add+" assuntos")}
     /* edital atual chegando depois do anterior: assuntos que saíram do edital ficam com incidência zero (vão para o fim da fila);
@@ -15896,8 +15927,8 @@ const A={
   async pfix(el){const p=pdf(el.dataset.id);if(!p)return;const k=el.dataset.k,v=el.dataset.v;pushUndo("Corrigir PDF "+p.name.slice(0,30));
     const E=core().ed,unCov=()=>{Object.keys(E).forEach(kk=>{const e=E[kk];if(e&&e.cov&&e.cov.id===p.id){delete e.cov;if(!e.stud)delete E[kk]}})},reCov=()=>{const au=p.aula?auOf(p.sid,p.aula):null;if(au)au.tp.forEach(j=>{const kk=EDI[p.sid]+":"+j;if(!E[kk]||!E[kk].cov)E[kk]=Object.assign(E[kk]||{},{cov:{id:p.id,name:p.name,pg:1}})})};
     if(k!=="keep"){unCov()}
-    if(k==="keep"){delete p.warn;touch("pdf-"+p.id);toast("Mantido como está")}
-    else if(k==="aula"){const old=p.aula;PDFS().forEach(q=>{if(q!==p&&q.sid===p.sid&&q.aula===v&&!q.part){q.aula=old;touch("pdf-"+q.id)}});p.aula=v;p.part=nextPart(p.sid,v,p);delete p.warn;touch("pdf-"+p.id);reCov();toast("PDF movido para "+auLabel(p.sid,v))}
+    if(k==="keep"){delete p.warn;p.fitOk=p.aula;touch("pdf-"+p.id);toast("Mantido como está")}
+    else if(k==="aula"){const old=p.aula;PDFS().forEach(q=>{if(q!==p&&q.sid===p.sid&&q.aula===v&&!q.part){q.aula=old;touch("pdf-"+q.id)}});p.aula=v;p.part=nextPart(p.sid,v,p);delete p.warn;delete p.fitOk;touch("pdf-"+p.id);reCov();toast("PDF movido para "+auLabel(p.sid,v))}
     else if(k==="sid"){p.sid=v;p.aula=(p.warn||[]).length&&p.name?detectAula(v,p.name):"";delete p.warn;touch("pdf-"+p.id);toast("PDF movido para "+SUB(v).n+(p.aula?" · "+auLabel(v,p.aula):": escolha a aula na lista da matéria"));await rereadPdf(p,true);reCov()}
     simCache.key="";const r=curMeta();if(r&&!r.done&&!started(r.n))replanCurrent();
     if($("layer3").innerHTML&&LASTRES)renderUpResult();render();if(p.aula&&!p.warn)autoResumos([{sid:p.sid,aula:p.aula}])},
@@ -16064,7 +16095,7 @@ document.addEventListener("change",e=>{
   else if(k==="psub"){UI.psub=el.value;UI.psubSet=1;render()}
   else if(k==="dA"||k==="dB"||k==="dS"){const F=dFilter();if(k==="dA")F.a=+el.value;if(k==="dB")F.b=+el.value;if(k==="dS")F.sid=el.value;if(F.b<F.a){if(k==="dA")F.b=F.a;else F.a=F.b}render()}
   else if(k==="pfile"){if(el.files&&el.files.length&&$("pSub").value==="*"){addPdfsAll([...el.files]);el.value=""}else if(el.files&&el.files.length)addPdfs([...el.files],el.dataset.sid||$("pSub").value,el.dataset.aula||($("pAula")?$("pAula").value:""));el.value=""}
-  else if(k==="paula"){const p=pdf(el.dataset.id);if(p){p.aula=el.value;p.part=el.value?nextPart(p.sid,el.value,p):undefined;touch("pdf-"+p.id);simCache.key="";const r=curMeta();if(r&&!started(r.n)&&replanCurrent())toast("Meta atual refeita com o PDF na aula certa");render()}}
+  else if(k==="paula"){const p=pdf(el.dataset.id);if(p){p.aula=el.value;p.part=el.value?nextPart(p.sid,el.value,p):undefined;delete p.fitOk;touch("pdf-"+p.id);simCache.key="";const fit=el.value?pdfFit(p):null;const r=curMeta();if(r&&!started(r.n)&&replanCurrent()&&!fit)toast("Meta atual refeita com o PDF na aula certa");if(fit)toast("Atenção: "+fit.msg);render()}}
 });
 document.addEventListener("keydown",e=>{
   const rd=document.querySelector("#layer2 .reader");
@@ -16137,7 +16168,7 @@ Texto do edital:
   npRm(el){npRead();UI.np.subs.splice(+el.dataset.i,1);npModal()},
   async npSave(){npRead();const N=UI.np;if(!N||!N.subs.length)return;
     if(N.edit){const used=new Set(ED.map(x=>x.c));let add=0,addS=0;const extra=[];
-      N.subs.forEach(x=>{const o=PLAN.ed.find(y=>norm(y.n)===norm(x.n));if(o){x.t.forEach(t=>{if(!o.t.some(y=>norm(y[0])===norm(t))){o.t.push([t,kwOf(t)]);add++}});if(x.q)o.w=Math.min(40,x.q)}else extra.push(x)});
+      N.subs.forEach(x=>{const o=PLAN.ed.find(y=>norm(y.n)===norm(x.n));if(o){x.t.forEach(t=>{if(!o.t.some(y=>norm(y[0])===norm(t))){o.t.push([t,kwTxt(t)]);add++}});if(x.q)o.w=Math.min(40,x.q)}else extra.push(x)});
       const ns=makeSubs(extra,PLAN.ed.reduce((m,x)=>Math.max(m,+String(x.id).replace(/\D/g,"")||0),0),used);ns.forEach(x=>{PLAN.ed.push(x);addS++;add+=x.t.length});
       await savePlans();touch("core");toast(addS+" matérias novas e "+add+" assuntos adicionados. Recarregando…");setTimeout(()=>switchPlanReload(),600);return}
     if(!N.name){toast("Dê um nome ao concurso");const e=$("np_name");if(e)e.focus();return}
