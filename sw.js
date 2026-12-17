@@ -35,7 +35,7 @@ async function blob(req, id) {
 
 /* Abertura rápida: o app (a página e os arquivos dela) fica guardado no aparelho e abre na hora;
    em segundo plano a versão nova é baixada, e a própria página avisa "Há uma versão nova" para atualizar. */
-const SHELL = "jx-shell-v3";
+const SHELL = "jx-shell-v4";
 const SHELL_OK = p => p === "/" || p === "/index.html" || /^\/(claude-shim|config|est-jornada|fzstd|jszip\.min|tec-cadernos)\.js$/.test(p) || /\.(png|svg|webp|woff2?)$/.test(p);
 async function swr(e) {
   const c = await caches.open(SHELL), req = e.request, key = new URL(req.url).pathname === "/" ? "/index.html" : req;
