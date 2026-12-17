@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="A Jornada">
 <script src="/config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="/claude-shim.js?v=202612171345"></script>
+<script src="/claude-shim.js?v=202612171630"></script>
 <meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 .jw-s.jw-fade{animation:jwFade 1s ease}@keyframes jwFade{from{opacity:.35}}@media (prefers-reduced-motion:reduce){.jw-s.jw-fade{animation:none}}
 
@@ -4365,7 +4365,7 @@ function obArt(step){let n=0;try{const M=ME();n=(M.cur||[]).length+(M.out?1:0)}c
   const img=OA_IMG[step-1];if(!img)return"";
   const fresh=UI.obArtStep!==step;UI.obArtStep=step;
   return`<figure class="ob-art${fresh?" in":""}" aria-label="${esc(OA_CAP[step-1])}"><svg viewBox="0 0 640 291" preserveAspectRatio="xMidYMid slice" role="img" aria-hidden="true"><image href="${img}" width="640" height="291" preserveAspectRatio="xMidYMid slice"/>${oaOver(step,n)}</svg><figcaption class="oa-cap"><i>${step}</i>${esc(OA_CAP[step-1])}</figcaption></figure>`}
-const OA_IMG=["img/ob-1.webp","img/ob-2.webp","img/ob-3.webp","img/ob-4.webp"];
+const OA_IMG=["img/ob-1.webp?v=3","img/ob-2.webp?v=3","img/ob-3.webp?v=3","img/ob-4.webp?v=3"];
 
 /* fim da entrevista: o alpinista sai de casa e parte pela trilha rumo à montanha */
 function obDepart(){if(document.getElementById("obDep"))return;const nick=(()=>{try{return ME().nick||""}catch(e){return""}})(),d=document.createElement("div");d.id="obDep";d.className="ob-dep";d.setAttribute("role","dialog");d.setAttribute("aria-label","A sua jornada começa");
@@ -11347,7 +11347,7 @@ function jxIns(h){try{if(!VIS())return h;try{const g=GP[TAB],gl=g?(NAV.find(x=>x
 function jxRev(){let cd=0,due=0,ep=0,rf=0;try{cd=arNowN();due=dueRevs().length;ep=errPend();rf=allRefs().filter(x=>!x.done&&refLeft(x)<=5).length}catch(e){}const tot=cd+due+ep+rf;
   const sp=[...Array(7)].map((_,i)=>`<i style="left:${46+((i*13)%16)}%;animation-delay:${(i*.37).toFixed(2)}s"></i>`).join("");
   const go=cd?`<button class="btn pri" data-a="tab" data-t="arena">Começar pelos cards</button>`:due?`<button class="btn pri" data-a="jxScroll" data-q="#rvDue">Ir para as revisões</button>`:ep?`<button class="btn pri" data-a="gtab" data-t="erradas">Refazer as erradas</button>`:rf?`<button class="btn pri" data-a="gtab" data-t="reforcos">Ver os reforços</button>`:"";
-  return`<div class="jx-rg"><section class="jx-camp" aria-label="Acampamento de revisão"><div class="jx-sc" aria-hidden="true">${rfx("img/cena-camp.webp","stars fire",{w:1200,h:900,pos:"45% 78%",org:"45% 70%",kb:32,shade:"linear-gradient(180deg,rgba(11,8,32,.72),rgba(11,8,32,0) 30%,rgba(11,8,32,0) 66%,rgba(11,8,32,.82))",p:{sky:.4,n:50,fire:[536,650],fr:250,sparks:14,sh:170}})}</div>
+  return`<div class="jx-rg"><section class="jx-camp" aria-label="Acampamento de revisão"><div class="jx-sc" aria-hidden="true">${rfx("img/cena-camp.webp?v=3","stars fire",{w:1200,h:900,pos:"45% 78%",org:"45% 70%",kb:32,shade:"linear-gradient(180deg,rgba(11,8,32,.72),rgba(11,8,32,0) 30%,rgba(11,8,32,0) 66%,rgba(11,8,32,.82))",p:{sky:.4,n:50,fire:[536,650],fr:250,sparks:14,sh:170}})}</div>
    <div class="jx-ct"><small>Acampamento de revisão</small><b>${tot?tot+" "+(tot===1?"item":"itens")+" ao redor da fogueira":"Tudo revisado por hoje"}</b><span>${tot?"Revise antes que a memória esfrie: o que volta hoje é o que você está prestes a esquecer.":"A fogueira continua acesa. Amanhã voltam os próximos cards e revisões."}</span>
     <div class="jx-cn"><span><b>${cd}</b>cards</span><span><b>${due}</b>revisões</span><span><b>${ep}</b>erradas</span><span><b>${rf}</b>reforços no prazo</span></div>${go}</div></section>${(()=>{try{return`<div class="jx-rq">${rvQueueHTML()}</div>`}catch(e){return""}})()}</div>`}
 function jxCam(){try{const c=core(),ms=c.metas,rem=remainingMetas(),tot=ms.length+rem;if(!tot)return"";const r=curMeta(),cur=r?r.n:0,pv=(()=>{try{return provaTBD()?"":dm(prova())}catch(e){return""}})();
@@ -11495,10 +11495,10 @@ function jxDesBot(){try{const L=pfData().slice(0,4);return`<div class="jx-c2"><s
 /* Cantinho: fotos de praia (Pexels, licença livre) com luz e mar em movimento */
 const MS_SH="linear-gradient(90deg,rgba(10,6,30,.62),rgba(10,6,30,.12) 52%,transparent 70%),linear-gradient(0deg,rgba(10,6,30,.5),transparent 42%),linear-gradient(180deg,rgba(10,6,30,.32),transparent 26%)";
 const MS_TH={
- dawn:{n:"Amanhecer",src:"img/cantinho-amanhecer.webp",fx:"sun sea motes",o:{pos:"35% 42%",org:"34% 38%",p:{sun:[550,295],sr:420,sa:.8,ray:1.25,sea:[40,470,860,760],gx:550,gn:80,warm:1,mn:22}}},
- day:{n:"Praia",src:"img/cantinho-dia.webp",fx:"sun sea",o:{pos:"50% 72%",org:"55% 62%",p:{sun:[1660,-60],sr:900,sa:.55,ray:2.55,sea:[660,535,1600,650],gn:90}}},
- sunset:{n:"Pôr do sol",src:"img/cantinho-por-do-sol.webp",fx:"sun sea motes",o:{pos:"50% 46%",org:"48% 40%",p:{sun:[760,312],sr:520,sa:.9,sea:[120,410,1400,700],gx:760,gn:90,warm:1,mn:18}}},
- night:{n:"Noite",src:"img/cantinho-noite.webp",fx:"stars sea",o:{pos:"50% 55%",org:"45% 45%",p:{sky:.52,n:40,sea:[340,500,1100,640],gn:36}}}};
+ dawn:{n:"Amanhecer",src:"img/cantinho-amanhecer.webp?v=3",fx:"sun sea motes",o:{pos:"35% 42%",org:"34% 38%",p:{sun:[1086,346],sr:420,sa:.8,ray:1.25,sea:[300,392,1600,760],gx:1086,gn:80,warm:1,mn:22}}},
+ day:{n:"Praia",src:"img/cantinho-dia.webp?v=3",fx:"sun sea",o:{pos:"50% 72%",org:"55% 62%",p:{sun:[1660,-60],sr:900,sa:.55,ray:2.55,sea:[480,402,1600,640],gn:90}}},
+ sunset:{n:"Pôr do sol",src:"img/cantinho-por-do-sol.webp?v=3",fx:"sun sea motes",o:{pos:"50% 46%",org:"48% 40%",p:{sun:[894,440],sr:520,sa:.9,sea:[200,490,1600,720],gx:894,gn:90,warm:1,mn:18}}},
+ night:{n:"Noite",src:"img/cantinho-noite.webp?v=3",fx:"stars sea",o:{pos:"50% 18%",org:"45% 45%",p:{sky:.52,n:40,sea:[160,478,1600,700],gn:36}}}};
 function msTheme(){const M=MOT(),c=M.cena||"auto";if(MS_TH[c])return c;const h=new Date().getHours();return h>=5&&h<7?"dawn":h>=7&&h<16?"day":h>=16&&h<19?"sunset":"night"}
 function msAutoT(){const h=new Date().getHours();return h>=5&&h<7?"dawn":h>=7&&h<16?"day":h>=16&&h<19?"sunset":"night"}
 setInterval(()=>{try{if(TAB!=="motivacao"||MOT().cena)return;const el=document.querySelector(".ms-scene");if(el&&!el.classList.contains("ms-"+msAutoT()))render()}catch(e){}},60000);
@@ -11519,7 +11519,7 @@ function jxMotCards(){try{const M=MOT(),fr=M.items.filter(x=>x.k==="frase"),td=t
    <section class="card"><div class="card-b jc3"><small>Carta para o dia da prova</small>${open?`<span class="jx-q">${esc(ca.tx)}</span><span class="muted small">escrita em ${dm(ca.at)}</span>`:ca?`<span>Escrita em ${dm(ca.at)}. Ela abre sozinha ${pv?"na manhã de "+dm(pv):"no dia da prova"}.</span><div class="jx-lt"><span>✉️</span><span>Lacrada${left!=null?" · abre em "+dias(left):""}</span></div>`:`<span class="muted small">Escreva agora para você mesmo ler na manhã da prova. Ela fica lacrada até lá.</span><textarea class="inp" id="motCarta" rows="3" placeholder="Querido eu do dia da prova…"></textarea><button class="btn sm" data-a="motCarta">Lacrar a carta</button>`}</div></section></div>`}catch(e){return""}}
 
 /* ---------- faixa-assinatura das demais abas: cena ilustrada + números reais ---------- */
-function jxBand(o){return`<section class="jx-band" aria-label="${esc(o.t)}">${rfx("img/cena-foco.webp","stars",{w:1600,h:900,pos:"62% 64%",org:"60% 55%",kb:44,p:{sky:.55,n:26},shade:"linear-gradient(90deg,rgba(14,9,36,.94) 0%,rgba(14,9,36,.72) 40%,rgba(14,9,36,.28) 100%)"})}<div class="jb-t"><small>${esc(o.k)}</small><b>${esc(o.t)}</b>${o.s?`<span>${o.s}</span>`:""}${o.kp&&o.kp.length?`<div class="jb-k">${o.kp.map(([v,l,c])=>`<span><b${c?` style="color:${c}"`:""}>${v}</b>${esc(l)}</span>`).join("")}</div>`:""}${o.cta||""}</div><div class="jb-a">${o.art||""}</div></section>`}
+function jxBand(o){return`<section class="jx-band" aria-label="${esc(o.t)}">${rfx("img/cena-foco.webp?v=3","stars",{w:1600,h:900,pos:"62% 64%",org:"60% 55%",kb:44,p:{sky:.55,n:26},shade:"linear-gradient(90deg,rgba(14,9,36,.94) 0%,rgba(14,9,36,.72) 40%,rgba(14,9,36,.28) 100%)"})}<div class="jb-t"><small>${esc(o.k)}</small><b>${esc(o.t)}</b>${o.s?`<span>${o.s}</span>`:""}${o.kp&&o.kp.length?`<div class="jb-k">${o.kp.map(([v,l,c])=>`<span><b${c?` style="color:${c}"`:""}>${v}</b>${esc(l)}</span>`).join("")}</div>`:""}${o.cta||""}</div><div class="jb-a">${o.art||""}</div></section>`}
 /* arte das faixas no estilo adulto (flat com acabamento): cena de fundo com serras, neve, pinheiros e brilho; objeto com volume (face clara, sombra, espessura, detalhes). Cores pelo tema (.jx-band), então seguem o pré e o pós-edital */
 function jbDefs(){return`<defs><linearGradient id="jfShL" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient><linearGradient id="jfShR" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".2"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient><linearGradient id="jfShT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><radialGradient id="jfGl"><stop offset="0" class="jf-acs" stop-opacity=".32"/><stop offset="1" class="jf-acs" stop-opacity="0"/></radialGradient></defs>`}
 function jbPine(x,y,h){const w=h*.42;return`<path class="jf-bg2" d="M${x} ${y-h} L${x-w/2} ${y} H${x}Z"/><path class="jf-ink2" opacity=".55" d="M${x} ${y-h} L${x} ${y} H${x+w/2}Z"/>`}
@@ -13869,8 +13869,8 @@ function pfVolcano(ph){const W=1600,H=1000;let g=`<defs>${jwHeroDefs()}<linearGr
   return`<svg class="pf-bg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${g}</svg>`}
 function pfScene(ph){if(POS())return pfVolcano(ph);
   /* foco: cordilheira sob o céu estrelado; pausa: descanso ao lado da fogueira */
-  return ph==="foco"?rfx("img/cena-foco.webp","stars",{cls:"pf-bg",w:1600,h:900,org:"35% 70%",fog:true,fogTop:"58%",fogOp:.22,kb:36,p:{sky:.6,n:110},shade:"radial-gradient(60% 55% at 50% 46%,rgba(8,6,28,.5),rgba(8,6,28,0) 75%)"})
-    :rfx("img/cena-pausa.webp","stars fire",{cls:"pf-bg",w:1600,h:900,pos:"14% 60%",org:"25% 75%",kb:36,p:{sky:.5,n:70,fire:PF_FOGO,fr:300,sparks:18},shade:"radial-gradient(60% 55% at 50% 46%,rgba(8,6,28,.5),rgba(8,6,28,0) 75%)"})}
+  return ph==="foco"?rfx("img/cena-foco.webp?v=3","stars",{cls:"pf-bg",w:1600,h:900,org:"35% 70%",fog:true,fogTop:"58%",fogOp:.22,kb:36,p:{sky:.6,n:110},shade:"radial-gradient(60% 55% at 50% 46%,rgba(8,6,28,.5),rgba(8,6,28,0) 75%)"})
+    :rfx("img/cena-pausa.webp?v=3","stars fire",{cls:"pf-bg",w:1600,h:900,pos:"14% 60%",org:"25% 75%",kb:36,p:{sky:.5,n:70,fire:PF_FOGO,fr:300,sparks:18},shade:"radial-gradient(60% 55% at 50% 46%,rgba(8,6,28,.5),rgba(8,6,28,0) 75%)"})}
 const PF_FOGO=[459,680];
 function pfHeroAt(fr){const r=180,a=fr*2*Math.PI,x=210+Math.sin(a)*(r+22),y=210-Math.cos(a)*(r+22)+10;return`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(.62)`}
 function pfDraw(full){const w=$("pfWrap");if(!w||w.hidden)return;const C=pfCfg(),X=pfLeft();
