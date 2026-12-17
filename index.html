@@ -2598,6 +2598,10 @@ html .rfx-img,html .jb-pt,html image.jb-im{opacity:0;filter:blur(6px) saturate(.
 html .rfx-img.ld,html .jb-pt.ld,html image.jb-im.ld{opacity:1;filter:none}
 .rfx:has(.rfx-img:not(.ld)),.jb-a:has(.jb-pt:not(.ld)){background:linear-gradient(100deg,transparent 30%,rgba(160,107,255,.10) 50%,transparent 70%) 0 0/250% 100%;animation:jxShim 1.4s linear infinite}
 @keyframes jxShim{to{background-position:-250% 0}}
+/* anel de atividades no tema claro: miolo branco com borda lavanda, número escuro e a atividade atual em roxo */
+html:root[data-lav="1"] .mr-core{fill:#fff;stroke:rgba(123,60,255,.22);stroke-width:1.5;filter:drop-shadow(0 4px 10px rgba(80,40,160,.14))}
+html:root[data-lav="1"] path.mr-cur{stroke:#7b3cff}
+html:root[data-lav="1"] .mr-n b{color:#1d1640!important;-webkit-text-fill-color:#1d1640!important;text-shadow:none!important}html:root[data-lav="1"] .mr-n b small{color:#6b5aa6!important;-webkit-text-fill-color:#6b5aa6!important}html:root[data-lav="1"] .mr-n span{color:#7b3cff!important}
 :root[data-lav="1"] .rfx{background-color:#efe9ff}
 @media (prefers-reduced-motion:reduce){html .rfx-img,html .jb-pt,html image.jb-im{transition:none;filter:none}}
 @keyframes rfxKb{from{transform:scale(1.01)}to{transform:scale(1.12) translate(-1%,-.7%)}}
@@ -9947,8 +9951,8 @@ function calHTML(r,ts,locks){
 /* ---------- visual Jornada: peças do Hoje ---------- */
 function metaRing(ts,locks,dn){const n=Math.max(1,ts.length),R=80,C=100,st=360/n,gp=Math.min(4,st*.28),cur=ts.findIndex(t=>!t.done&&!locks[t.id]);
   const pt=a=>{const r=(a-90)*Math.PI/180;return(C+R*Math.cos(r)).toFixed(1)+" "+(C+R*Math.sin(r)).toFixed(1)};
-  const arcs=ts.map((t,i)=>{const a0=i*st+gp/2,a1=(i+1)*st-gp/2,s=SUB(t.sid),on=!!t.done,now=i===cur;return`<path d="M ${pt(a0)} A ${R} ${R} 0 ${a1-a0>180?1:0} 1 ${pt(a1)}" fill="none" stroke="${on?s.col:now?"#ffffff":"rgba(160,107,255,.22)"}" stroke-width="${on?15:now?17:11}" stroke-linecap="round"><title>${esc((s.c||s.n)+" · "+taskTitle(t))}</title></path>`}).join("");
-  return`<svg viewBox="0 0 200 200" role="img" aria-label="${dn} de ${ts.length} atividades cumpridas"><circle cx="100" cy="100" r="96" fill="none" stroke="rgba(160,107,255,.14)"/>${arcs}<circle cx="100" cy="100" r="56" fill="rgba(11,8,32,.85)"/></svg><div class="mr-n"><b>${dn}<small>/${ts.length}</small></b><span>atividades</span></div>`}
+  const arcs=ts.map((t,i)=>{const a0=i*st+gp/2,a1=(i+1)*st-gp/2,s=SUB(t.sid),on=!!t.done,now=i===cur;return`<path d="M ${pt(a0)} A ${R} ${R} 0 ${a1-a0>180?1:0} 1 ${pt(a1)}" fill="none" class="${now?"mr-cur":""}" stroke="${on?s.col:now?"#ffffff":"rgba(160,107,255,.22)"}" stroke-width="${on?15:now?17:11}" stroke-linecap="round"><title>${esc((s.c||s.n)+" · "+taskTitle(t))}</title></path>`}).join("");
+  return`<svg viewBox="0 0 200 200" role="img" aria-label="${dn} de ${ts.length} atividades cumpridas"><circle cx="100" cy="100" r="96" fill="none" stroke="rgba(160,107,255,.14)"/>${arcs}<circle class="mr-core" cx="100" cy="100" r="56" fill="rgba(11,8,32,.85)"/></svg><div class="mr-n"><b>${dn}<small>/${ts.length}</small></b><span>atividades</span></div>`}
 function metaChips(ts){const by={},ord=[];ts.forEach(t=>{if(!by[t.sid]){by[t.sid]={t:0,d:0};ord.push(t.sid)}by[t.sid].t++;if(t.done)by[t.sid].d++});
   return`<div class="mr-cs">${ord.map(sid=>{const s=SUB(sid),x=by[sid];return`<span class="mr-c" style="--c:${s.col}" data-g="${x.d?1:0}" data-f="${x.d===x.t?1:0}" title="${esc(s.n)}">${esc(s.c||s.n)} <small>${x.d}/${x.t}</small></span>`}).join("")}</div>`}
 function metaNow(ts,locks,r){if(r.done)return"";const t=ts.find(x=>!x.done&&!locks[x.id]);if(!t)return"";const s=SUB(t.sid);
