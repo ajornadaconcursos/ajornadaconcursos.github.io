@@ -187,6 +187,14 @@ html:root[data-lav="1"] .nav>button.nav-lx[aria-current="page"]{color:#7a4f00!im
 html:root[data-lav="1"] .jx-band .jb-t>b,html:root[data-lav="1"] .jx-camp .jx-ct>b{color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:0 2px 10px rgba(8,5,24,.45)}
 html:root[data-lav="1"] .jx-band .jb-t>span,html:root[data-lav="1"] .jx-camp .jx-ct>span{color:#e6dcff!important}
 html:root[data-lav="1"] .jx-band .jb-t>small,html:root[data-lav="1"] .jx-camp .jx-ct>small{color:#ffb3cc!important}
+html:root[data-lav="1"] .jtr-n b,html:root[data-lav="1"] .jtr-pkl b,html:root[data-lav="1"] .jx-cam .jc-l{color:#fff!important;-webkit-text-fill-color:#fff!important;fill:#fff!important;text-shadow:0 1px 3px rgba(8,5,24,.9),0 0 10px rgba(8,5,24,.6)}
+html:root[data-lav="1"] .jtr-n small,html:root[data-lav="1"] .jtr-pkl small{color:#f1eaff!important;text-shadow:0 1px 3px rgba(8,5,24,.9)}
+/* calendário "Dias de estudo": a classe .cal também é usada nos destaques dos resumos e virava uma linha só; aqui volta a ser a grade de 7 dias */
+.cal.cal-m{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:6px!important;margin:0!important;padding:0!important;align-items:stretch!important;flex-direction:row!important;border-radius:0;font-size:inherit;line-height:normal}
+.cal.cal-m .c{min-height:30px}
+/* etiquetas das matérias (PORT, DPEN...): sigla sempre centralizada, e a etiqueta centralizada na coluna das tabelas, em todos os modos */
+html .code{text-align:center!important;justify-content:center;box-sizing:border-box}
+html td .code{min-width:58px;display:inline-block;margin-right:8px}
 /* tema claro: o fundo claro cobre a página inteira (antes só a primeira tela) e leva a montanha pintada, bem suave, ao fundo */
 :root[data-lav="1"]{background:radial-gradient(1100px 520px at 85% -10%,rgba(160,107,255,.20),transparent 60%),linear-gradient(180deg,#f6f2ff 0%,rgba(246,242,255,.93) 40%,rgba(246,242,255,.80) 100%),url(img/cena-caminho.webp?v=1) center 80%/cover no-repeat fixed,#f6f2ff!important;min-height:100%}
 html:root[data-lav="1"] body{background:transparent!important;min-height:100vh}
@@ -11327,7 +11335,7 @@ function calCard(){
     cells+=`<span class="c ${l} ${k===td?"td":""}" tabindex="0" data-tip="${pad(d)}/${pad(cm.m+1)}/${cm.y}|Atividades: ${x.a}|Revisões de erros: ${x.r}|Tempo de estudo: ${fmtH(x.m)}">${d}</span>`}
   return`<section class="card"><div class="card-h"><h2>Dias de estudo</h2><div class="r"><button class="ibtn" data-a="cal" data-d="-1" aria-label="Mês anterior">${ic("left")}</button><b style="min-width:128px;text-align:center">${MESESL[cm.m]} ${cm.y}</b><button class="ibtn" data-a="cal" data-d="1" aria-label="Próximo mês">${ic("right")}</button></div></div>
   <div class="card-b" style="display:grid;gap:14px"><div class="stats3"><div class="stat"><small>Dias de estudo</small><b>${sd} no mês</b></div><div class="stat"><small>Melhor sequência</small><b>${dias(best)} seguidos</b></div><div class="stat"><small>Média de atividades por dia</small><b>${sd?(acts/sd).toFixed(2).replace(".",","):"0"}</b></div></div>
-  <div class="cal">${cells}</div>
+  <div class="cal cal-m">${cells}</div>
   <div class="legend"><span><i style="background:var(--raise);border:1px dashed var(--line2)"></i>Sem registro</span><span><i style="background:#2f7d16"></i>Estudo leve, até 2h</span><span><i style="background:#5dbb2a"></i>Estudo forte, 2h a 4h</span><span><i style="background:var(--lime)"></i>Estudo extremo, 4h ou mais</span></div></div></section>`;
 }
 function perfMetaCard(tot){
