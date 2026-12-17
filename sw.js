@@ -3,7 +3,8 @@
    buscando o arquivo no Storage do seu Supabase, com o login de quem está usando. */
 let AUTH = null;
 self.addEventListener("install", () => self.skipWaiting());
-self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
+/* ao ativar, apaga as cópias antigas (a v1 guardava imagens sem olhar a versão ?v= e mostrava figuras velhas) */
+self.addEventListener("activate", e => e.waitUntil((async () => { for (const k of await caches.keys()) if (k.startsWith("jx-shell-") && k !== SHELL) await caches.delete(k); await self.clients.claim(); })()));
 self.addEventListener("message", e => { const d = e.data || {}; if (d.t === "auth" && d.token) AUTH = d; });
 
 async function askAuth() {
@@ -34,11 +35,11 @@ async function blob(req, id) {
 
 /* Abertura rápida: o app (a página e os arquivos dela) fica guardado no aparelho e abre na hora;
    em segundo plano a versão nova é baixada, e a própria página avisa "Há uma versão nova" para atualizar. */
-const SHELL = "jx-shell-v1";
+const SHELL = "jx-shell-v2";
 const SHELL_OK = p => p === "/" || p === "/index.html" || /^\/(claude-shim|config|est-jornada|fzstd|jszip\.min|tec-cadernos)\.js$/.test(p) || /\.(png|svg|webp|woff2?)$/.test(p);
 async function swr(e) {
   const c = await caches.open(SHELL), req = e.request, key = new URL(req.url).pathname === "/" ? "/index.html" : req;
-  const hit = await c.match(key, { ignoreSearch: true });
+  const hit = await c.match(key, { ignoreSearch: key === "/index.html" || new URL(req.url).pathname === "/index.html" });
   const net = fetch(req).then(r => { if (r && r.ok && r.type === "basic") c.put(key, r.clone()); return r; }).catch(() => null);
   if (hit) { e.waitUntil(net); return hit; }
   return (await net) || new Response("Sem conexão.", { status: 503 });
