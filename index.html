@@ -2588,6 +2588,13 @@ html body .alist .arow .tpc{font-size:14.5px;padding:3px 10px;border-radius:999p
 /* cenas realistas: foto com câmera lenta, névoa passando e um quadro de efeitos por cima */
 .rfx{position:absolute;inset:0;overflow:hidden;background:#0b0820;pointer-events:none}
 .rfx-img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;will-change:transform;animation:rfxKb 28s ease-in-out infinite alternate}
+/* entrada suave das pinturas: a imagem nasce transparente e aparece quando termina de carregar, em todos os modos */
+html .rfx-img,html .jb-pt,html image.jb-im{opacity:0;filter:blur(6px) saturate(.85);transition:opacity .7s ease,filter .9s ease}
+html .rfx-img.ld,html .jb-pt.ld,html image.jb-im.ld{opacity:1;filter:none}
+.rfx:has(.rfx-img:not(.ld)),.jb-a:has(.jb-pt:not(.ld)){background:linear-gradient(100deg,transparent 30%,rgba(160,107,255,.10) 50%,transparent 70%) 0 0/250% 100%;animation:jxShim 1.4s linear infinite}
+@keyframes jxShim{to{background-position:-250% 0}}
+:root[data-lav="1"] .rfx{background-color:#efe9ff}
+@media (prefers-reduced-motion:reduce){html .rfx-img,html .jb-pt,html image.jb-im{transition:none;filter:none}}
 @keyframes rfxKb{from{transform:scale(1.01)}to{transform:scale(1.12) translate(-1%,-.7%)}}
 .rfx-fog{position:absolute;left:0;top:40%;height:45%;width:calc(100% + 1000px);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1000' height='500'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0045 .008' numOctaves='4' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .8 0 0 0 0 .86 0 0 0 0 1 1.5 0 0 0 -.6'/%3E%3C/filter%3E%3Crect width='1000' height='500' filter='url(%23f)'/%3E%3C/svg%3E") repeat-x 0 0/1000px 100%;opacity:.3;will-change:transform;animation:rfxFog 60s linear infinite;-webkit-mask-image:linear-gradient(180deg,transparent,#000 35%,#000 68%,transparent);mask-image:linear-gradient(180deg,transparent,#000 35%,#000 68%,transparent)}
 .rfx-fog.w{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1000' height='500'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0045 .008' numOctaves='4' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .9 0 0 0 0 .8 1.5 0 0 0 -.6'/%3E%3C/filter%3E%3Crect width='1000' height='500' filter='url(%23f)'/%3E%3C/svg%3E")}
@@ -17180,4 +17187,10 @@ if(typeof lzCaderno==="function"){const cad0=lzCaderno;window.lzCaderno=function
 .lz-jr{margin:10px 0 2px;padding:10px 12px;border-radius:12px;border-left:3px solid #3aa0ff;background:color-mix(in srgb,#3aa0ff 10%,transparent)}
 .lz-jr p{margin:4px 0;font-size:14px;line-height:1.55}
 </style>
+<script>/* marca as pinturas carregadas (ld) para a entrada suave; reserva de 2,5 s se o evento falhar */
+(function(){const SEL=".rfx-img,.jb-pt,image.jb-im";const ok=i=>{if(!i.classList.contains("ld"))requestAnimationFrame(()=>i.classList.add("ld"))};
+document.addEventListener("load",e=>{const t=e.target;if(t&&t.matches&&t.matches(SEL))ok(t)},true);
+document.addEventListener("error",e=>{const t=e.target;if(t&&t.matches&&t.matches(SEL))ok(t)},true);
+const scan=()=>{document.querySelectorAll(SEL).forEach(i=>{if(i.classList.contains("ld"))return;if(i.tagName==="IMG"&&i.complete&&i.naturalWidth)ok(i);else if(!i._ldT)i._ldT=setTimeout(()=>ok(i),2500)})};
+new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true});scan()})();</script>
 </body></html>
