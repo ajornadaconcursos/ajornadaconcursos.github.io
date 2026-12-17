@@ -165,6 +165,17 @@
 .gs-anim .gs-rt td[style]{animation:gsFade .5s both}.gs-anim .gs-kp,.gs-anim .gs-bal{animation:gsRise .5s cubic-bezier(.22,.8,.24,1) both}
 @media (prefers-reduced-motion:reduce){.gs-anim *{animation:none!important}}
 @media (max-width:900px){.gs-cc{grid-template-columns:1fr}.gs-sd{position:static;padding:10px}.gs-sd>.gs-kk{display:none}.gs-sd nav{display:flex;overflow-x:auto;gap:6px}.gs-sd nav button{flex:none;padding:6px 10px 6px 6px}.gs-ic{width:28px;height:28px}}
+
+
+/* entrada suave: quadros do Desempenho sobem um a um; as metas da trilha aparecem em sequência, de baixo até o cume */
+.kcol>.pj-k{animation:rpf-pop .5s cubic-bezier(.2,.8,.2,1) both}.kcol>.pj-k:nth-child(2){animation-delay:.07s}.kcol>.pj-k:nth-child(3){animation-delay:.14s}.kcol>.pj-k:nth-child(4){animation-delay:.21s}
+.jx-cam .jc-in{transform-box:fill-box;transform-origin:center;animation:jcPop .42s cubic-bezier(.34,1.56,.64,1) both;animation-delay:calc(var(--i)*28ms + .15s)}
+.jx-cam .jc-v svg>path{animation:rpf-fade .9s ease both}
+@keyframes jcPop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.kcol>.pj-k,.jx-cam .jc-in,.jx-cam .jc-v svg>path{animation:none}}
+
+/* Pós-Edital: o manual do Tutorial continua visível, puxado para o vermelho do modo */
+:root[data-pos="1"] .jx-band.jb-keep>.rfx{display:block!important;filter:hue-rotate(-38deg) saturate(1.15) brightness(.95)}
 </style><script>try{if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){document.documentElement.dataset.lav="1";document.documentElement.style.colorScheme="light"}}catch(e){}</script>
 <style id="ctp-css">/* Constelações do Edital em perspectiva */
 .ctp{--ctp-a:#8f5cff;--ctp-b:#ff5f8f;--ctp-hot:#ff5f8f;position:relative;border-radius:20px;border:1px solid color-mix(in srgb,var(--fg) 10%,transparent);background:radial-gradient(80% 90% at 50% 60%,rgba(123,60,255,.16),transparent 70%),linear-gradient(180deg,#0e0b26,#090719);padding:16px 18px 10px;margin:0 0 16px;overflow:hidden;color:#efeaff}
@@ -9288,7 +9299,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("tour5"))tourShow
 function lxOpen(o){o=o||{};try{const t5=$("tour5");if(t5)t5.remove()}catch(e){}if(o.tid)UI.lxTask={tid:o.tid,pid:o.pid};
   if(!o.inFrame&&core().cfg.lxWin!==false&&lxPopup(o)){if(o.tid&&o.pid){const tk=findTask(o.tid);lxArtPage(pdf(o.pid),tk&&tk.t).then(ap=>{if(ap&&ap!==o.pa){const go=()=>{try{const W=LXW;if(W&&!W.closed&&W.JXL&&W.JXL.ready){W.JXL.open(o.pid,ap);return true}}catch(e){}return false};let n=0;const t=setInterval(()=>{if(go()||++n>60)clearInterval(t)},300)}})}return}
   let w=$("lxWrap");
-  if(!w){w=document.createElement("div");w.id="lxWrap";w.className="lx-wrap";w.innerHTML=`<iframe id="lxFrame" title="Scribax" src="lexis/index.html?v=20261217154800" allow="autoplay; clipboard-write"></iframe>`;document.body.appendChild(w);LXF=$("lxFrame")}
+  if(!w){w=document.createElement("div");w.id="lxWrap";w.className="lx-wrap";w.innerHTML=`<iframe id="lxFrame" title="Scribax" src="lexis/index.html?v=20261217155500" allow="autoplay; clipboard-write"></iframe>`;document.body.appendChild(w);LXF=$("lxFrame")}
   w.hidden=false;document.documentElement.classList.add("lx-on");
   const go=()=>{try{const W=LXF.contentWindow;if(W&&W.JXL&&W.JXL.ready){if(o.pid)W.JXL.open(o.pid,o.pa||1);else W.JXL.home();return true}}catch(e){}return false};
   if(!go()){let n=0;const t=setInterval(()=>{if(go()||++n>80)clearInterval(t)},250)}}
@@ -11378,9 +11389,11 @@ function jxRev(){let cd=0,due=0,ep=0,rf=0;try{cd=arNowN();due=dueRevs().length;e
 function jxCam(){try{const c=core(),ms=c.metas,rem=remainingMetas(),tot=ms.length+rem;if(!tot)return"";const r=curMeta(),cur=r?r.n:0,pv=(()=>{try{return provaTBD()?"":dm(prova())}catch(e){return""}})();
   /* trilha em zigue-zague subindo a montanha pintada (pontos na imagem 1600x800): cume S, pés das encostas L e R */
   const mob=matchMedia("(max-width:700px)").matches,S=[970,62],L=[240,600],Rt=[1530,600],vx=mob?520:0,vw=mob?900:1600,VH=800,x0=vx+(mob?70:150),x1=vx+vw-(mob?70:110);
-  const per=mob?4:8,R=Math.max(2,Math.min(9,Math.ceil(tot/per))),yb=730,yt=190,wp=[];
-  const span=y=>{const f=Math.max(.08,(y-S[1])/(L[1]-S[1]));return[Math.max(x0,S[0]-f*(S[0]-L[0])*.9),Math.min(x1,S[0]+f*(Rt[0]-S[0])*.9)]};
-  for(let k=0;k<R;k++){const y=yb-k*(yb-yt)/(R-1||1),[a,b]=span(Math.min(y,L[1]));const l2r=k%2===0;wp.push(l2r?[a,y]:[b,y],l2r?[b,y]:[a,y])}
+  /* caminho de verdade: começa no pé da montanha, no meio, e sobe em ziguezague (cada perna subindo na diagonal), estreitando até o cume */
+  const per=mob?6:5,R=Math.max(3,Math.min(10,Math.ceil(tot/per))),yb=712,yt=150,wp=[];
+  const span=y=>{const f=Math.max(.1,Math.min(1,(y-S[1])/(L[1]-S[1])));const w=mob?.5:.58;return[Math.max(x0,S[0]-f*(S[0]-L[0])*w),Math.min(x1,S[0]+f*(Rt[0]-S[0])*w*.82)]};
+  wp.push([S[0]+30,yb+14]);
+  for(let j=0;j<=R;j++){const y=yb-j*(yb-yt)/R,[a,b]=span(y);wp.push([j%2===0?a:b,y])}
   wp.push([S[0],S[1]+18]);
   /* curva suave nas voltas: amostra a polilinha com cantos arredondados */
   const P=[];for(let i=0;i<wp.length-1;i++){const p0=wp[Math.max(0,i-1)],p1=wp[i],p2=wp[i+1],p3=wp[Math.min(wp.length-1,i+2)];for(let k=0;k<20;k++){const t=k/20,t2=t*t,t3=t2*t;P.push([0,1].map(d=>.5*((2*p1[d])+(-p0[d]+p2[d])*t+(2*p0[d]-5*p1[d]+4*p2[d]-p3[d])*t2+(-p0[d]+3*p1[d]-3*p2[d]+p3[d])*t3)))}}P.push(wp[wp.length-1]);
@@ -11392,7 +11405,7 @@ function jxCam(){try{const c=core(),ms=c.metas,rem=remainingMetas(),tot=ms.lengt
   const nr=mob?26:19,fs=mob?22:16;
   const nodes=pts.map((p,i)=>{const n=i+1,m=ms.find(x=>x.n===n),last=n===tot,on=n===cur&&!(m&&m.done),ok=m&&m.done;
     const cls=last?"pk":ok?"ok":on?"on":"fu",lab=on?"hoje":last?(pv?"prova "+pv:"prova"):"";
-    return`<g class="jc-${cls}" transform="translate(${p[0].toFixed(0)} ${p[1].toFixed(0)})">${last?`<path d="M0 0 V-58" stroke="#2a2140" stroke-width="4"/><path d="M0 -58 L40 -46 L0 -34Z" fill="#ff5f8f"/><ellipse cx="0" cy="2" rx="14" ry="4" fill="rgba(0,0,0,.35)"/>`:`<circle r="${on?nr+5:nr}"/>`}${last?"":`<text y="${(fs*.36).toFixed(0)}" text-anchor="middle" style="font-size:${fs}px">${ok?"✓":pad(n)}</text>`}${lab?`<text class="jc-l" x="${last?48:0}" y="${last?-38:nr+fs+8}" text-anchor="${last?"start":"middle"}" style="font-size:${fs+2}px">${lab}</text>`:""}<title>${last?"Prova":"Meta "+pad(n)}${m&&m.start?" · início "+dm(m.start):""}${ok?" · cumprida":""}</title></g>`}).join("");
+    return`<g class="jc-${cls}" transform="translate(${p[0].toFixed(0)} ${p[1].toFixed(0)})"><g class="jc-in" style="--i:${i}">${last?`<path d="M0 0 V-58" stroke="#2a2140" stroke-width="4"/><path d="M0 -58 L40 -46 L0 -34Z" fill="#ff5f8f"/><ellipse cx="0" cy="2" rx="14" ry="4" fill="rgba(0,0,0,.35)"/>`:`<circle r="${on?nr+5:nr}"/>`}${last?"":`<text y="${(fs*.36).toFixed(0)}" text-anchor="middle" style="font-size:${fs}px">${ok?"✓":pad(n)}</text>`}${lab?`<text class="jc-l" x="${last?48:0}" y="${last?-38:nr+fs+8}" text-anchor="${last?"start":"middle"}" style="font-size:${fs+2}px">${lab}</text>`:""}<title>${last?"Prova":"Meta "+pad(n)}${m&&m.start?" · início "+dm(m.start):""}${ok?" · cumprida":""}</title></g></g>`}).join("");
   return`<section class="card jx-cam" aria-label="Caminho até a prova"><div class="card-h"><h2>${tot} metas até o topo</h2><span class="r muted small">${di} cumprida${di===1?"":"s"} · ${Math.round(di/tot*100)}% do caminho${pv?" · prova "+pv:""}</span></div>
    <div class="jc-v"><svg viewBox="${vx} 0 ${vw} ${VH}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${di} de ${tot} metas cumpridas"><defs><linearGradient id="jcG" x1="0" x2="1"><stop offset="0" stop-color="#ffb347"/><stop offset="1" stop-color="#ff5f8f"/></linearGradient><linearGradient id="jcSh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0820" stop-opacity=".35"/><stop offset=".3" stop-color="#0b0820" stop-opacity="0"/><stop offset=".8" stop-color="#0b0820" stop-opacity=".1"/><stop offset="1" stop-color="#0b0820" stop-opacity=".55"/></linearGradient></defs><image href="img/cena-caminho.webp?v=1" x="0" y="0" width="1600" height="800" preserveAspectRatio="xMidYMid slice"/><rect x="0" y="0" width="1600" height="800" fill="url(#jcSh)"/><path d="${d}" fill="none" stroke="rgba(20,12,44,.55)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="3.5" stroke-dasharray="2 12" stroke-linecap="round" stroke-linejoin="round"/>${dn?`<path d="${dn}" fill="none" stroke="url(#jcG)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`:""}${nodes}</svg></div>
    <div class="jc-lg"><span><i class="ok"></i>cumprida</span><span><i class="on"></i>meta atual</span><span><i class="fu"></i>próximas</span><span><i class="pk"></i>prova</span></div></section>`}catch(e){console.error(e);return""}}
@@ -11499,12 +11512,12 @@ function jxRevCards(){let ep=0,rf=0,sm=0,mu=0;try{ep=errPend();rf=allRefs().filt
 
 /* ---------- Trilha: montanha da memória ---------- */
 function jxTrilha(side){try{const P=arPool(),td=today(),st=c=>c.st==="new"?0:c.st==="learn"?1:(c.s||0)<7?2:(c.s||0)<30?3:4,cnt=[0,0,0,0,0];P.forEach(c=>cnt[st(c)]++);
-  const LV=[["Novos","ainda não vistos"],["Aprendendo","primeiros dias"],["Revisão curta","menos de 7 dias"],["Fixando","7 a 30 dias"],["Memória longa","mais de 30 dias"]],pts=[[25,81.1],[31.25,67.8],[36.25,53.3],[42.5,38.9],[49.4,25.6]],now=arNowN();
+  const LV=[["Novos","ainda não vistos"],["Aprendendo","primeiros dias"],["Revisão curta","menos de 7 dias"],["Fixando","7 a 30 dias"],["Memória longa","mais de 30 dias"]],pts=[[36,84],[62,70],[42,55],[59,41],[48,28]],now=arNowN();
   const H=[];CARDS().forEach(c=>(c.hist||[]).forEach(h=>H.push(h)));const wk=addDays(td,-6),hw=H.filter(h=>h[0]>=wk),ok=hw.filter(h=>h[1]).length;
   const days=new Set(H.map(h=>h[0]));let run=0,best=0,cur0=0;for(let i=0;i<400;i++){const d=addDays(td,-i);if(days.has(d)){run++;best=Math.max(best,run);if(i===cur0)cur0++}else if(i>0)run=0}
   const B=[["🥾","Primeiro passo","revisou o primeiro card",H.length>0],["🔥","Fogo aceso","3 dias seguidos revisando",best>=3],["🎯","Mira afiada","50 revisões",H.length>=50],["🏔️","Memória longa","10 cards fixados por mais de 30 dias",cnt[4]>=10],["📚","Biblioteca","100 cards na Trilha",P.length>=100],["⭐","Semana cheia","7 dias seguidos",best>=7],["⚡","Maratona","500 revisões",H.length>=500],["🏆","Topo","200 cards em memória longa",cnt[4]>=200]];
   const nodes=LV.map(([n,d],i)=>`<div class="jtr-n" style="left:${pts[i][0]}%;top:${pts[i][1]}%"><span data-s="${cnt[i]?"ok":"fu"}">${cnt[i]}</span><b>${n}</b><small>${d}</small></div>`).join("");
-  return`<div class="jtr"><section class="jtr-m" aria-label="Montanha da memória"><div class="jtr-st">${rfx("img/cena-memoria.webp?v=4","stars",{w:1600,h:900,pos:"50% 50%",kb:40,p:{sky:.3,n:36},shade:"linear-gradient(180deg,rgba(11,8,32,.38),rgba(11,8,32,.12) 38%,rgba(11,8,32,.25) 60%,rgba(11,8,32,.6))"})}<svg viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"><path d="M360 900 C380 820 395 760 400 730 S470 640 500 610 S560 520 580 480 S650 380 680 350 S760 250 790 230 S860 160 890 134" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>${nodes}<div class="jtr-pk" style="left:55.6%;top:14.9%"><svg viewBox="0 0 24 36" aria-hidden="true"><ellipse cx="2.2" cy="34.4" rx="3.4" ry="1.3" fill="rgba(22,14,28,.55)"/><path d="M2 35V2" stroke="#3a3440" stroke-width="1.9" stroke-linecap="round"/><path d="M1.5 33V3" stroke="rgba(255,255,255,.55)" stroke-width=".6"/><path class="jtr-fl" d="M2.8 3c4.5-1.2 8.5 1.4 16.5 0l-4.2 5.6 4.2 5.8c-8 1.3-12-1.2-16.5 0z" fill="#e8476f"/></svg><div class="jtr-pkl"><b>Topo</b><small>tudo na memória longa</small></div></div></div></section>
+  return`<div class="jtr"><section class="jtr-m" aria-label="Montanha da memória"><div class="jtr-st">${rfx("img/cena-memoria.webp?v=4","stars",{w:1600,h:900,pos:"50% 50%",kb:40,p:{sky:.3,n:36},shade:"linear-gradient(180deg,rgba(11,8,32,.38),rgba(11,8,32,.12) 38%,rgba(11,8,32,.25) 60%,rgba(11,8,32,.6))"})}<svg viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"><path d="M560 900 L576 756 C700 720 900 690 992 630 C900 580 720 560 672 495 C760 450 900 420 944 369 C880 320 780 300 768 252 C790 200 840 170 880 134" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>${nodes}<div class="jtr-pk" style="left:55.6%;top:14.9%"><svg viewBox="0 0 24 36" aria-hidden="true"><ellipse cx="2.2" cy="34.4" rx="3.4" ry="1.3" fill="rgba(22,14,28,.55)"/><path d="M2 35V2" stroke="#3a3440" stroke-width="1.9" stroke-linecap="round"/><path d="M1.5 33V3" stroke="rgba(255,255,255,.55)" stroke-width=".6"/><path class="jtr-fl" d="M2.8 3c4.5-1.2 8.5 1.4 16.5 0l-4.2 5.6 4.2 5.8c-8 1.3-12-1.2-16.5 0z" fill="#e8476f"/></svg><div class="jtr-pkl"><b>Topo</b><small>tudo na memória longa</small></div></div></div></section>
    <div class="jtr-s">${side||`<section class="card jtr-c"><small>Desafio de agora</small><b>${now?dias0(now,"card pronto","cards prontos"):"Tudo em dia"}</b><button class="btn pri" data-a="arGo" ${now?"":"disabled"}>Começar desafio</button></section>`}
    <section class="card jtr-c"><small>Conquistas</small><div class="jtr-b">${B.map(([e,n,d,on])=>`<span data-on="${on?1:0}" title="${esc(n+": "+d)}">${e}</span>`).join("")}</div></section>
    <section class="card jtr-c"><small>Esta semana</small><div class="jtr-w"><span>Revisões feitas</span><b>${hw.length}</b></div><div class="jtr-w"><span>Acerto na Trilha</span><b>${hw.length?Math.round(ok/hw.length*100)+"%":"–"}</b></div><div class="jtr-w"><span>Melhor sequência</span><b>${dias0(best,"dia","dias")}</b></div></section></div></div>`}catch(e){console.error(e);return""}}
@@ -11670,7 +11683,7 @@ function jxBandTab(){try{const td=today();
   if(TAB==="mural"){const n=MUR().length;return jxBand({k:"Mural de lembretes",t:n?dias0(n,"lembrete no mural","lembretes no mural"):"Cole o primeiro lembrete",s:"Regras, prazos e recados que você quer ver sempre: fixe no topo o que mais importa.",art:jbNotes()})}
   if(TAB==="comparativo")return jxBand({k:"Comparativo",t:"Você e a sua referência",s:"Compare a sua evolução com o que o plano pede e, se quiser, com os alunos do mesmo concurso.",art:jbTwo()});
   if(TAB==="assinatura"){const A=window.JX_ACESSO||{},t=A.st==="dono"?"Conta de administrador":A.st==="teste"?(A.left>0?"Teste: "+dias(A.left)+" restantes":"Teste terminando"):A.st==="ativo"||A.st==="pago"?"Assinatura ativa":"Sua assinatura";return jxBand({k:"Seu acesso",t,s:"A chave para seguir a trilha até o topo: planos, pagamento e termos de uso.",art:jbKey()})}
-  if(TAB==="tutorial")return jxBand({bg:{src:"img/cena-tutorial.webp?v=2",fx:"motes",w:1600,h:480,pos:"78% 55%",org:"78% 55%",p:{mn:14,warm:1}},k:"Tutorial",t:"Aprenda a usar a Jornada",s:"Cada capítulo mostra uma tela em animação curta, com o passo a passo e dicas.",art:""});
+  if(TAB==="tutorial")return jxBand({cls:"jb-keep",bg:{src:"img/cena-tutorial.webp?v=2",fx:"motes",w:1600,h:480,pos:"78% 55%",org:"78% 55%",p:{mn:14,warm:1}},k:"Tutorial",t:"Aprenda a usar a Jornada",s:"Cada capítulo mostra uma tela em animação curta, com o passo a passo e dicas.",art:""});
   return""}catch(e){console.error(e);return""}}
 
 /* planetas em órbita elíptica de verdade (lei de Kepler): a Estrela-Guia fica num foco, o planeta acelera perto dela e desacelera longe */
@@ -13870,7 +13883,7 @@ function rfx(src,fx,o){o=o||{};const kb=o.kb||28,now=Date.now()/1000,dl=v=>(-(no
   const dot=rgb=>{const o=document.createElement("canvas");o.width=o.height=32;const q=o.getContext("2d"),g=q.createRadialGradient(16,16,0,16,16,16);g.addColorStop(0,`rgba(${rgb},1)`);g.addColorStop(.35,`rgba(${rgb},.55)`);g.addColorStop(1,`rgba(${rgb},0)`);q.fillStyle=g;q.fillRect(0,0,32,32);return o};
   let SOFT,WARM;
   /* ponto da foto -> ponto no quadro, seguindo o corte da imagem e a câmera lenta */
-  const at=(cv,ax,ay)=>{const im=cv._im,r=im.getBoundingClientRect(),q=cv._r,iw=cv._iw,ih=cv._ih,s=Math.max(r.width/iw,r.height/ih),o=cv._op;return[r.left-q.left+(r.width-iw*s)*o[0]+ax*s,r.top-q.top+(r.height-ih*s)*o[1]+ay*s,s]};
+  const at=(cv,ax,ay)=>{const im=cv._im,r=cv._ir||(cv._ir=im.getBoundingClientRect()),q=cv._r,iw=cv._iw,ih=cv._ih,s=Math.max(r.width/iw,r.height/ih),o=cv._op;return[r.left-q.left+(r.width-iw*s)*o[0]+ax*s,r.top-q.top+(r.height-ih*s)*o[1]+ay*s,s]};
   const glow=(c,x,y,rad,rgb,a)=>{const g=c.createRadialGradient(x,y,0,x,y,rad);g.addColorStop(0,`rgba(${rgb[0]},${a})`);g.addColorStop(.38,`rgba(${rgb[1]},${a*.32})`);g.addColorStop(1,`rgba(${rgb[1]},0)`);c.fillStyle=g;c.fillRect(x-rad,y-rad,rad*2,rad*2)};
   const FX={
     /* estrelas piscando e, de vez em quando, uma estrela cadente; p.sky = fração de cima da cena que é céu */
@@ -13900,14 +13913,17 @@ function rfx(src,fx,o){o=o||{};const kb=o.kb||28,now=Date.now()/1000,dl=v=>(-(no
       c.globalAlpha=1;c.globalCompositeOperation="source-over"}
   };
   let list=[],scan=0;
+  let last=0;
   function frame(ts){requestAnimationFrame(frame);if(document.hidden)return;
+    /* leve: 30 quadros por segundo bastam para brilhos lentos, e as medidas da tela só são lidas a cada meio segundo */
+    if(ts-last<32)return;last=ts;
     if(ts-scan>500){scan=ts;list=[...document.querySelectorAll("canvas.rfx-cv")];
-      for(const cv of list){const r=cv.getBoundingClientRect();cv._r=r;cv._vis=r.width>2&&r.height>2&&r.bottom>0&&r.top<innerHeight;if(!cv._vis)continue;
+      for(const cv of list){const r=cv.getBoundingClientRect();cv._r=r;cv._ir=null;cv._vis=r.width>2&&r.height>2&&r.bottom>0&&r.top<innerHeight;if(!cv._vis)continue;
         if(!cv._c){cv._c=cv.getContext("2d");cv._im=cv.parentNode.querySelector(".rfx-img");cv._fx=(cv.dataset.fx||"").split(" ").filter(k=>FX[k]);cv._iw=+cv.dataset.w||1600;cv._ih=+cv.dataset.h||900;try{cv._p=JSON.parse(cv.dataset.p||"{}")}catch(e){cv._p={}}}
-        const D=(window.devicePixelRatio||1)>=1.5?1.5:1;if(cv._w!==r.width||cv._h!==r.height){cv._w=r.width;cv._h=r.height;cv._d=D;cv.width=Math.max(1,r.width*D|0);cv.height=Math.max(1,r.height*D|0);const m=(getComputedStyle(cv._im).objectPosition||"50% 50%").split(" ").map(v=>parseFloat(v)/100);cv._op=[isNaN(m[0])?.5:m[0],isNaN(m[1])?.5:m[1]]}}}
+        const D=(window.devicePixelRatio||1)>=1.5&&r.width<700?1.5:1;if(cv._w!==r.width||cv._h!==r.height){cv._w=r.width;cv._h=r.height;cv._d=D;cv.width=Math.max(1,r.width*D|0);cv.height=Math.max(1,r.height*D|0);const m=(getComputedStyle(cv._im).objectPosition||"50% 50%").split(" ").map(v=>parseFloat(v)/100);cv._op=[isNaN(m[0])?.5:m[0],isNaN(m[1])?.5:m[1]]}}}
     if(!list.length)return;if(!SOFT){SOFT=dot("255,255,255");WARM=dot("255,226,170")}
     const t=Date.now()/1000%86400;
-    for(const cv of list){if(!cv._vis||!cv._c||!cv.isConnected||!cv._fx.length)continue;const c=cv._c;cv._r=cv.getBoundingClientRect();c.setTransform(cv._d,0,0,cv._d,0,0);c.clearRect(0,0,cv._w,cv._h);for(const k of cv._fx){try{FX[k](c,cv._w,cv._h,t,cv,cv._p)}catch(e){}}}}
+    for(const cv of list){if(!cv._vis||!cv._c||!cv.isConnected||!cv._fx.length)continue;const c=cv._c;c.setTransform(cv._d,0,0,cv._d,0,0);c.clearRect(0,0,cv._w,cv._h);for(const k of cv._fx){try{FX[k](c,cv._w,cv._h,t,cv,cv._p)}catch(e){}}}}
   requestAnimationFrame(frame)})();
 function pfVolcano(ph){const W=1600,H=1000;let g=`<defs>${jwHeroDefs()}<linearGradient id="pfSkyV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#120202"/><stop offset=".55" stop-color="#3d0a04"/><stop offset="1" stop-color="#8a1f08"/></linearGradient><linearGradient id="pfVo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a120b"/><stop offset="1" stop-color="#0c0302"/></linearGradient><radialGradient id="pfCr"><stop offset="0" stop-color="#fff0a0"/><stop offset=".35" stop-color="#ffb020"/><stop offset=".7" stop-color="#ff4d1a" stop-opacity=".7"/><stop offset="1" stop-color="#ff2e1a" stop-opacity="0"/></radialGradient><linearGradient id="pfLvG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0a0"/><stop offset=".4" stop-color="#ffb020"/><stop offset="1" stop-color="#e0360f"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#pfSkyV)"/>`;
   /* fumaça e cinzas caindo */
@@ -13969,7 +13985,7 @@ let LXW=null;
 function lxArtPage(p,t){return(async()=>{try{const g=(t&&t.gx&&t.gx.assuntos||[]).join(" ")+" "+(t&&t.topic?topicName(t.topic):"");const m=g.match(/arts?\.?\s*(\d{1,4})/i);if(!m||!p||!p.pages)return 0;
   const a=Math.max(1,(t&&t.pa)||1),b=Math.min(p.pages,Math.max(a,(t&&t.pb)||p.pages));const re=new RegExp("Art\\.?\\s*"+m[1]+"\\s*[º°o]?\\b","i");
   for(let i=a;i<=b;i++){const x=await pagesText(p,i,i,6000).catch(()=>"");if(re.test(x))return i}}catch(e){}return 0})()}
-function lxPopup(o){if(TIER()==="basico"&&!premOk("popup",true))return false;const u="lexis/index.html?v=20261217154800&win=1"+(o.pid?"&pid="+encodeURIComponent(o.pid)+"&pa="+(o.pa||1):"")+(o.tid?"&tid="+encodeURIComponent(o.tid):"");
+function lxPopup(o){if(TIER()==="basico"&&!premOk("popup",true))return false;const u="lexis/index.html?v=20261217155500&win=1"+(o.pid?"&pid="+encodeURIComponent(o.pid)+"&pa="+(o.pa||1):"")+(o.tid?"&tid="+encodeURIComponent(o.tid):"");
   const W=Math.min(1280,screen.availWidth||1280),H=Math.min(900,screen.availHeight||900);
   try{LXW=window.open(u,"scribax","popup=yes,width="+W+",height="+H+",left="+Math.max(0,((screen.availWidth||W)-W)/2)+",top=20")}catch(e){LXW=null}
   if(!LXW)return false;try{LXW.focus()}catch(e){}
@@ -14087,7 +14103,11 @@ function vDesempenho0(){
   const th=(k,l)=>`<th><button data-a="dsort" data-k="${k}" ${S.k===k?`aria-sort="${S.d>0?"ascending":"descending"}"`:""}>${l}</button></th>`;
   const rows=list.map(({s,b,p})=>`<tr><td><span class="code" style="margin-right:8px;border-color:${s.col}">${s.c}</span>${esc(s.n)}</td><td>${b.f||"–"}</td><td>${b.f?b.a:"–"}</td><td>${b.f?p.toFixed(1).replace(".",",")+"%":"–"}${b.f?`<span class="pbar"><i style="width:${p}%;background:${col(p)}"></i></span>`:""}</td><td>${avgA(b)}</td><td>${avgR(b)}</td><td>${b.min?fmtH(b.min):"–"}</td></tr>`).join("");
   const tp=T.f?T.a/T.f*100:0;
-  const kp=`<div class="kcol"><div class="kpi k1"><small>Seu desempenho${ic("desempenho")}</small><b>${T.f?tp.toFixed(1).replace(".",","):"0"}%</b><span class="sub">${T.a} acertos em ${T.f}</span></div><div class="kpi k2"><small>Horas estudadas${ic("clock")}</small><b>${fmtH(T.min)}</b><span class="sub">no intervalo escolhido</span></div><div class="kpi k3"><small>Questões resolvidas${ic("check")}</small><b>${T.f.toLocaleString("pt-BR")}</b><span class="sub">TEC e mapas de PDF</span></div><div class="kpi k4"><small>Média de horas diárias${ic("rotina")}</small><b>${fmtH(R0.days?T.min/R0.days:0)}</b><span class="sub">em ${dias(R0.days)} de estudo</span></div></div>`;
+  /* quadros no mesmo padrão do painel do dia (Hoje): cartão escuro, título em caixa alta, anel ou barra de progresso */
+  const kRing=(v,c)=>{const L=2*Math.PI*16;return`<svg viewBox="0 0 40 40" class="pj-mr"><circle cx="20" cy="20" r="16" class="pj-trk" stroke-width="5" fill="none"/>${v>0?`<circle cx="20" cy="20" r="16" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(L*Math.min(100,v)/100).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 20 20)"/>`:""}</svg>`};
+  const kC=(t,v,sb,vis,cl)=>`<div class="pj-k${cl?" "+cl:""}"><small>${t}</small><div class="pj-kv"><b>${v}</b>${vis||""}</div><span>${sb}</span></div>`;
+  const hrsP=Number(core().cfg.hrs)||4,md=R0.days?T.min/R0.days:0,avp=Math.round(md/(hrsP*60)*100),tpv=T.f?tp:0,hp2=R0.days?Math.min(100,Math.round(T.min/(R0.days*hrsP*60)*100)):0;
+  const kp=`<div class="kcol">${kC("Seu desempenho",(T.f?tp.toFixed(1).replace(".",","):"0")+"%",T.f?`${T.a} acertos em ${T.f}`:"resolva questões para medir",kRing(tpv,tpv>=80?"#4be3a1":tpv>=60?"#c44fd2":"#ff5f8f"))}${kC("Horas estudadas",fmtH(T.min),`${hp2}% do plano no intervalo`,`<div class="pj-kb"><i style="width:${hp2}%"></i></div>`,"pj-k--bar")}${kC("Questões resolvidas",T.f.toLocaleString("pt-BR"),"TEC e mapas de PDF")}${kC("Média de horas diárias",fmtH(md),`${avp}% do plano de ${hrsP} h · ${dias(R0.days)}`,kRing(avp,"#7b3cff"))}</div>`;
   // Tempo e desempenho
   const tt=UI.dtab||"dia";let tdb="";
   const msIn=ms.filter(m=>m.n>=F.a&&m.n<=F.b);
