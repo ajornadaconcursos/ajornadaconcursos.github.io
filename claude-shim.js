@@ -393,19 +393,18 @@
 /* cenas da entrada: nevasca (entrar) e amanhecer no pé da montanha (criar conta) */
 #jx-gate.jx-v2 .jxv-ovbg{background:#120a2e}
 #jx-gate.jx-v2 .jxv-ovbg::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(11,8,32,.78) 0%,rgba(11,8,32,0) 38%,rgba(11,8,32,0) 80%,rgba(11,8,32,.7) 100%)}
-#jx-gate.jx-v2 .jxv-sc{position:absolute;inset:0;width:100%;height:100%;display:block;transition:opacity .9s ease}
-#jx-gate.jx-v2 .jxv-sc-up{opacity:0}#jx-gate.jx-v2[data-mode=up] .jxv-sc-up{opacity:1}#jx-gate.jx-v2[data-mode=up] .jxv-sc-in{opacity:0}
-#jx-gate.jx-v2[data-mode=up] .jxv-sc-in *,#jx-gate.jx-v2:not([data-mode=up]) .jxv-sc-up *{animation-play-state:paused!important}
-#jx-gate.jx-v2 .jxv-snow.s1{animation:jxvSnow 5.5s linear infinite}#jx-gate.jx-v2 .jxv-snow.s2{animation:jxvSnow 8s linear infinite}#jx-gate.jx-v2 .jxv-snow.s3{animation:jxvSnow 12s linear infinite}
-@keyframes jxvSnow{to{transform:translate(-150px,600px)}}
-#jx-gate.jx-v2 .jxv-wind{animation:jxvWind 3.2s ease-in infinite}@keyframes jxvWind{0%{transform:translateX(260px);opacity:0}30%{opacity:1}100%{transform:translateX(-420px);opacity:0}}
-#jx-gate.jx-v2 .jxv-flick{animation:jxvFlick 2.6s ease-in-out infinite alternate}@keyframes jxvFlick{0%{opacity:.75}40%{opacity:1}70%{opacity:.82}100%{opacity:.95}}
-#jx-gate.jx-v2 .jxv-flick2{animation:jxvFlick2 1.7s ease-in-out infinite alternate}@keyframes jxvFlick2{from{opacity:.55}to{opacity:1}}
-#jx-gate.jx-v2 .jxv-flag{transform-box:fill-box;transform-origin:left center;animation:jxvFlag 1.4s ease-in-out infinite}@keyframes jxvFlag{50%{transform:skewY(-9deg) scaleX(.9)}}
-#jx-gate.jx-v2 .jxv-pulse{animation:jxvFlick2 4s ease-in-out infinite alternate}
-#jx-gate.jx-v2 .jxv-drift{animation:jxvDrift 46s linear infinite alternate}#jx-gate.jx-v2 .jxv-drift.b{animation-duration:64s;animation-direction:alternate-reverse}@keyframes jxvDrift{from{transform:translateX(-40px)}to{transform:translateX(70px)}}
-#jx-gate.jx-v2 .jxv-birds{animation:jxvBirds 30s linear infinite}@keyframes jxvBirds{from{transform:translate(-200px,20px)}to{transform:translate(620px,-70px)}}
-#jx-gate.jx-v2 .jxv-way{animation:jxvWay 1.6s linear infinite}@keyframes jxvWay{to{stroke-dashoffset:-13}}
+#jx-gate.jx-v2 .jxv-sc{position:absolute;inset:-3%;display:block;overflow:hidden;transition:opacity 1.1s ease,transform .9s cubic-bezier(.2,.7,.2,1);transform:translate3d(calc(var(--px,0)*-16px),calc(var(--py,0)*-10px),0)}
+#jx-gate.jx-v2 .jxv-sc-up,#jx-gate.jx-v2 .jxv-sc-adm{opacity:0}#jx-gate.jx-v2[data-mode=up] .jxv-sc-up,#jx-gate.jx-v2[data-mode=adm] .jxv-sc-adm{opacity:1}#jx-gate.jx-v2[data-mode=up] .jxv-sc-in,#jx-gate.jx-v2[data-mode=adm] .jxv-sc-in{opacity:0}
+#jx-gate.jx-v2[data-mode=up] .jxv-sc-in *,#jx-gate.jx-v2[data-mode=adm] .jxv-sc-in *,#jx-gate.jx-v2:not([data-mode=up]) .jxv-sc-up *,#jx-gate.jx-v2:not([data-mode=adm]) .jxv-sc-adm *{animation-play-state:paused!important}
+#jx-gate.jx-v2 .jxv-sc-adm .jxv-kb{transform-origin:52% 30%;animation-duration:32s}#jx-gate.jx-v2 .jxv-sc-adm .jxv-fog{top:52%;height:40%;opacity:.22;animation-duration:80s}
+#jx-gate.jx-v2 .jxv-kb{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;will-change:transform;animation:jxvKb 24s ease-in-out infinite alternate}
+#jx-gate.jx-v2 .jxv-sc-in .jxv-kb{transform-origin:22% 64%;object-position:8% 50%}#jx-gate.jx-v2 .jxv-sc-up .jxv-kb{transform-origin:60% 25%;object-position:8% 50%;animation-duration:30s}
+@keyframes jxvKb{from{transform:scale(1.01)}to{transform:scale(1.13) translate(-1%,-.8%)}}
+#jx-gate.jx-v2 .jxv-fog{position:absolute;left:0;top:18%;height:50%;width:calc(100% + 1000px);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1000' height='500'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0045 .008' numOctaves='4' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .78 0 0 0 0 .85 0 0 0 0 1 1.5 0 0 0 -.6'/%3E%3C/filter%3E%3Crect width='1000' height='500' filter='url(%23f)'/%3E%3C/svg%3E") repeat-x 0 0/1000px 100%;opacity:.36;pointer-events:none;will-change:transform;animation:jxvFog 38s linear infinite;-webkit-mask-image:linear-gradient(180deg,transparent,#000 35%,#000 68%,transparent);mask-image:linear-gradient(180deg,transparent,#000 35%,#000 68%,transparent)}
+#jx-gate.jx-v2 .jxv-fog.b{top:48%;height:52%;opacity:.3;animation-duration:23s;background-position:420px 0}
+#jx-gate.jx-v2 .jxv-fog.w{top:44%;height:42%;opacity:.32;animation-duration:64s;animation-direction:reverse;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1000' height='500'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0045 .008' numOctaves='4' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .9 0 0 0 0 .8 1.5 0 0 0 -.6'/%3E%3C/filter%3E%3Crect width='1000' height='500' filter='url(%23f)'/%3E%3C/svg%3E")}
+@keyframes jxvFog{to{transform:translate3d(-1000px,0,0)}}
+#jx-gate.jx-v2 .jxv-fx{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 #jx-gate.jx-v2 .jxv-ovc{justify-content:space-between!important;padding-top:34px;padding-bottom:18px}
 #jx-gate.jx-v2 .jxv-cap h2{font:600 27px/1.12 Oswald,Figtree,sans-serif;margin:8px 0 0;letter-spacing:.01em;text-shadow:0 3px 18px rgba(0,0,0,.6)}
 #jx-gate.jx-v2 .jxv-cap .jxv-k{color:#ffd98a;letter-spacing:.2em}
@@ -415,10 +414,35 @@
 #jx-gate.jx-v2 .jxv-m-up{display:none}#jx-gate.jx-v2[data-mode=up] .jxv-m-up{display:block}#jx-gate.jx-v2[data-mode=up] .jxv-m-in{display:none}
 @media (max-width:860px){
 #jx-gate.jx-v2 .jxv-ov{display:block!important;position:relative;left:0;top:auto;bottom:auto;width:100%;height:clamp(200px,70vw,330px);order:-1;transform:none!important;transition:none}
-#jx-gate.jx-v2 .jxv-sc{top:0;bottom:auto;height:calc(100% + 54px)}
+#jx-gate.jx-v2 .jxv-sc-in .jxv-kb{object-position:50% 72%}#jx-gate.jx-v2 .jxv-sc-up .jxv-kb{object-position:50% 100%}#jx-gate.jx-v2 .jxv-sc-adm .jxv-kb{object-position:50% 58%}
 #jx-gate.jx-v2 .jxv-ovbg{border-radius:0;box-shadow:none}#jx-gate.jx-v2 .jxv-ovbg::after{background:linear-gradient(180deg,rgba(11,8,32,0) 60%,rgba(20,14,44,.9) 100%)}
 #jx-gate.jx-v2 .jxv-ovc{display:none!important}}
-@media (prefers-reduced-motion:reduce){#jx-gate.jx-v2 .jxv-sc *{animation:none!important}#jx-gate.jx-v2 .jxv-sc{transition:none}}
+@media (prefers-reduced-motion:reduce){#jx-gate.jx-v2 .jxv-sc *{animation:none!important}#jx-gate.jx-v2 .jxv-sc{transition:none;transform:none}}
+
+/* entrada no formato cena à esquerda | formulário à direita, com borda ondulada e clima que muda por tela */
+#jx-gate.jx-v2 .jxv-ovc{align-items:stretch!important;text-align:left;padding:26px 52px 24px 30px!important;opacity:1!important;transform:none!important;pointer-events:none}
+#jx-gate.jx-v2 .jxv-wel{text-align:center;font:700 12px Figtree,sans-serif;letter-spacing:.55em;text-transform:uppercase;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+#jx-gate.jx-v2 .jxv-say h2{font:600 25px/1.14 Oswald,Figtree,sans-serif;margin:0 0 6px;color:#fff;text-shadow:0 3px 18px rgba(0,0,0,.75);max-width:340px}
+#jx-gate.jx-v2 .jxv-say small{font-size:12.5px;color:rgba(255,255,255,.78);text-shadow:0 2px 10px rgba(0,0,0,.7)}
+#jx-gate.jx-v2 .jxv-m-adm{display:none}#jx-gate.jx-v2[data-mode=adm] .jxv-m-adm{display:block}#jx-gate.jx-v2[data-mode=adm] .jxv-m-in{display:none}
+#jx-gate.jx-v2 .jxv-ovbg::after{background:linear-gradient(180deg,rgba(11,8,32,.6) 0%,rgba(11,8,32,0) 22%,rgba(11,8,32,0) 62%,rgba(11,8,32,.86) 100%)}
+#jx-gate.jx-v2 .jxv-sw{margin:16px 0 0;font-size:13.5px}
+#jx-gate.jx-v2 .jxv-card{transition:background .8s ease,border-color .8s ease}
+#jx-gate.jx-v2[data-mode=in] .jxv-card,#jx-gate.jx-v2[data-mode=reset] .jxv-card{background:rgba(17,18,58,.9)}
+#jx-gate.jx-v2[data-mode=up] .jxv-card{background:rgba(44,18,46,.92);border-color:rgba(255,170,120,.22)}
+#jx-gate.jx-v2[data-mode=adm] .jxv-card{background:rgba(12,26,44,.92);border-color:rgba(120,220,190,.2)}
+#jx-gate.jx-v2[data-mode=up] .jxv-go{background:linear-gradient(90deg,#f5b545,#ff7a5a)!important;color:#2a1230!important;box-shadow:0 12px 28px -12px rgba(255,140,80,.7)}
+#jx-gate.jx-v2[data-mode=adm] .jxv-go{background:linear-gradient(90deg,#17b39a,#46dd9a)!important;color:#06231f!important;box-shadow:0 12px 28px -12px rgba(60,220,160,.6)}
+#jx-gate.jx-v2[data-mode=up] .jxv-badge.alu{background:rgba(255,170,90,.14);color:#ffd9a8;border-color:rgba(255,170,90,.34)}
+#jx-gate.jx-v2[data-mode=up] .jxv-link.b{color:#ffd9a8}
+@media (min-width:861px){
+#jx-gate.jx-v2 .jxv-card{grid-template-columns:46% 54%}
+#jx-gate.jx-v2 .jxv-pane{grid-column:2;grid-row:1;padding-left:clamp(44px,5vw,72px)}
+#jx-gate.jx-v2.is-alu .jxv-ges,#jx-gate.jx-v2.is-adm .jxv-alu{display:none}
+#jx-gate.jx-v2 .jxv-ov{left:0;width:calc(46% + 28px);transform:none!important;transition:none}
+#jx-gate.jx-v2 .jxv-ovbg{border-radius:0;box-shadow:none;animation:none!important;clip-path:polygon(0 0,calc(100% - 21.3px) 0.00%,calc(100% - 24.1px) 4.17%,calc(100% - 26.0px) 8.33%,calc(100% - 26.9px) 12.50%,calc(100% - 26.8px) 16.67%,calc(100% - 25.6px) 20.83%,calc(100% - 23.4px) 25.00%,calc(100% - 20.5px) 29.17%,calc(100% - 17.1px) 33.33%,calc(100% - 13.3px) 37.50%,calc(100% - 9.7px) 41.67%,calc(100% - 6.4px) 45.83%,calc(100% - 3.7px) 50.00%,calc(100% - 1.9px) 54.17%,calc(100% - 1.0px) 58.33%,calc(100% - 1.3px) 62.50%,calc(100% - 2.6px) 66.67%,calc(100% - 4.8px) 70.83%,calc(100% - 7.8px) 75.00%,calc(100% - 11.3px) 79.17%,calc(100% - 15.0px) 83.33%,calc(100% - 18.6px) 87.50%,calc(100% - 21.9px) 91.67%,calc(100% - 24.5px) 95.83%,calc(100% - 26.2px) 100.00%,0 100%)}
+}
+@media (max-width:860px){#jx-gate.jx-v2 .jxv-sw{display:none}}
 
 /* entrada do cartão: desliza para cima e aparece aos poucos */
 #jx-gate.jx-v2 .jxv-wrap{animation:jxvRise .7s cubic-bezier(.16,1,.3,1) .12s both}
@@ -489,25 +513,112 @@
     return `<label for="${id}">${label}</label><div class="jx-in"><input id="${id}" class="pw" type="password" minlength="6" autocomplete="${ac}" required><button type="button" class="jx-eye" data-eye="${id}" aria-label="Mostrar senha" aria-pressed="false" title="Mostrar senha">${EYE}</button></div>${hint ? `<div class="jx-hint">${hint}</div>` : ""}`;
   }
   /* Cenas da entrada (2026-12): criar conta = alpinista no pé da montanha, ao amanhecer; entrar = meio do caminho, nevasca, barraca com lamparina.
-     Desenho vetorial em camadas, animado só com CSS; as duas ficam empilhadas e trocam com esmaecimento. */
+     Foto de fundo com câmera lenta, névoa passando e, por cima, um quadro de desenho (canvas) com neve ao vento, luz da lamparina, raios de sol e poeira de luz. */
   function jxvCenas() {
-    const rnd = n => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
-    const flakes = (seed, n, r, o) => { let f = ""; for (let q = 0; q < n; q++) { const x = (rnd(seed + q) * 820 - 60).toFixed(0), y = (rnd(seed + q * 3.7 + 9) * 600).toFixed(0), rr = (r * (.6 + rnd(seed + q * 1.9) * .8)).toFixed(1); f += `<circle cx="${x}" cy="${y}" r="${rr}"/><circle cx="${+x + 150}" cy="${+y - 600}" r="${rr}"/>`; } return `<g fill="#fff" opacity="${o}">${f}</g>`; };
-    /* cenas pintadas: a imagem cobre o quadro; a luz do sol, a neve e o brilho da lamparina ficam por cima, no mesmo enquadramento */
-    const up = `<svg class="jxv-sc jxv-sc-up" viewBox="0 0 1200 1200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>
-      <radialGradient id="jcSg"><stop offset="0" stop-color="#fff6cf" stop-opacity=".8"/><stop offset=".4" stop-color="#ffd27a" stop-opacity=".3"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient></defs>
-      <rect width="1200" height="1200" fill="#8f7fd0"/>
-      <image href="img/login-inicio.webp" width="1200" height="1200" preserveAspectRatio="xMidYMid slice"/>
-      <circle class="jxv-pulse" cx="84" cy="406" r="210" fill="url(#jcSg)" style="mix-blend-mode:screen"/>
-    </svg>`;
-    const inn = `<svg class="jxv-sc jxv-sc-in" viewBox="0 0 1200 1200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>
-      <radialGradient id="jnGl"><stop offset="0" stop-color="#ffe2a0" stop-opacity=".75"/><stop offset=".4" stop-color="#ffab52" stop-opacity=".28"/><stop offset="1" stop-color="#ff9f4a" stop-opacity="0"/></radialGradient></defs>
-      <rect width="1200" height="1200" fill="#1a1848"/>
-      <image href="img/login-nevasca.webp" width="1200" height="1200" preserveAspectRatio="xMidYMid slice"/>
-      <ellipse class="jxv-flick" cx="412" cy="560" rx="210" ry="130" fill="url(#jnGl)" style="mix-blend-mode:screen"/>
-      <g transform="scale(2)"><g class="jxv-snow s1">${flakes(3, 16, 2.2, .9)}</g><g class="jxv-snow s2">${flakes(41, 26, 1.5, .7)}</g><g class="jxv-snow s3">${flakes(87, 34, 1, .5)}</g></g>
-    </svg>`;
-    return up + inn;
+    return `<div class="jxv-sc jxv-sc-in"><img class="jxv-kb" src="img/login-nevasca.webp" alt="" decoding="async"><i class="jxv-fog"></i><i class="jxv-fog b"></i></div>
+      <div class="jxv-sc jxv-sc-up"><img class="jxv-kb" src="img/login-inicio.webp" alt="" decoding="async"><i class="jxv-fog w"></i></div>
+      <div class="jxv-sc jxv-sc-adm"><img class="jxv-kb" src="img/login-gestor.webp" alt="" decoding="async" loading="lazy"><i class="jxv-fog b"></i></div>
+      <canvas class="jxv-fx" aria-hidden="true"></canvas>`;
+  }
+  /* gestor: acampamento-base à noite; JXV_ROTA = luzes dos alunos subindo a encosta, JXV_BASE = barraca de comando (pontos da foto 1200x1200) */
+  const JXV_ROTA = [[680, 210], [640, 250], [600, 290], [580, 330], [550, 360], [520, 400], [540, 430], [600, 450], [640, 470], [670, 490], [710, 516]], JXV_BASE = [630, 800];
+  const JXV_TENT = [205, 785], JXV_SUN = [16, 406], JXV_RAY = 0.15;
+  function jxvFx(g) {
+    const cv = g.querySelector(".jxv-fx"); if (!cv || cv._on) return; cv._on = 1;
+    if (!g._jxvPm) { g._jxvPm = 1; g.addEventListener("pointermove", e => { if (e.pointerType === "touch") return; const o = g.querySelector(".jxv-ovbg"); if (!o) return; o.style.setProperty("--px", (e.clientX / innerWidth - .5).toFixed(3)); o.style.setProperty("--py", (e.clientY / innerHeight - .5).toFixed(3)); }, { passive: true }); }
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+    const c = cv.getContext("2d"); if (!c) return;
+    const imIn = g.querySelector(".jxv-sc-in .jxv-kb"), imUp = g.querySelector(".jxv-sc-up .jxv-kb"), imAd = g.querySelector(".jxv-sc-adm .jxv-kb");
+    const R = n => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
+    const fl = Array.from({ length: 230 }, (_, i) => ({ x: R(i + 1), y: R(i * 3.3 + 7), z: R(i * 1.7 + 2) }));
+    const mt = Array.from({ length: 48 }, (_, i) => ({ x: R(i + 91), y: R(i * 2.9 + 13), z: .35 + R(i * 1.3 + 5) * .65, p: R(i * 4.1) * 6.28 }));
+    const dot = rgb => { const o = document.createElement("canvas"); o.width = o.height = 32; const q = o.getContext("2d"), gr = q.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, `rgba(${rgb},1)`); gr.addColorStop(.35, `rgba(${rgb},.55)`); gr.addColorStop(1, `rgba(${rgb},0)`); q.fillStyle = gr; q.fillRect(0, 0, 32, 32); return o; };
+    const soft = dot("255,255,255"), warm = dot("255,226,170");
+    /* faixa vertical da aurora: verde embaixo, azul-esverdeado sumindo para cima */
+    const aur = (() => { const o = document.createElement("canvas"); o.width = 1; o.height = 64; const q = o.getContext("2d"), gr = q.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, "rgba(90,160,255,0)"); gr.addColorStop(.45, "rgba(70,225,190,.35)"); gr.addColorStop(.82, "rgba(110,255,170,.95)"); gr.addColorStop(1, "rgba(110,255,170,0)"); q.fillStyle = gr; q.fillRect(0, 0, 1, 64); return o; })();
+    const key = () => g.dataset.mode === "up" ? "up" : g.dataset.mode === "adm" ? "adm" : "in";
+    let W = 0, H = 0, D = 1, last = 0, chk = 0; const w = { in: 0, up: 0, adm: 0 }; w[key()] = 1;
+    const size = () => { const r = cv.getBoundingClientRect(); D = (window.devicePixelRatio || 1) >= 1.5 ? 1.5 : 1; if (Math.abs(r.width - W) < 1 && Math.abs(r.height - H) < 1) return; W = r.width; H = r.height; [imIn, imUp, imAd].forEach(i => { if (i) i._op = null; }); cv.width = Math.max(1, W * D | 0); cv.height = Math.max(1, H * D | 0); };
+    /* ponto da foto (em 1200x1200) -> ponto no quadro, acompanhando o corte, a câmera lenta e o movimento do mouse */
+    const pos = im => { if (!im._op) { const m = (getComputedStyle(im).objectPosition || "50% 50%").split(" ").map(v => parseFloat(v) / 100); im._op = [isNaN(m[0]) ? .5 : m[0], isNaN(m[1]) ? .5 : m[1]]; } return im._op; };
+    const at = (im, ax, ay) => { const r = im.getBoundingClientRect(), q = cv.getBoundingClientRect(), s = Math.max(r.width, r.height) / 1200, o = pos(im); return [r.left - q.left + (r.width - 1200 * s) * o[0] + ax * s, r.top - q.top + (r.height - 1200 * s) * o[1] + ay * s, s]; };
+    function snow(t, dt, a) {
+      const [gx, gy, s] = at(imIn, JXV_TENT[0], JXV_TENT[1]);
+      const f = .8 + .12 * Math.sin(t * 7.3) + .07 * Math.sin(t * 17.1) - (Math.sin(t * 2.1) > .94 ? .16 : 0), rad = 210 * s;
+      const gr = c.createRadialGradient(gx, gy, 0, gx, gy, rad);
+      gr.addColorStop(0, `rgba(255,214,140,${.6 * f * a})`); gr.addColorStop(.35, `rgba(255,160,70,${.17 * f * a})`); gr.addColorStop(1, "rgba(255,150,60,0)");
+      c.globalCompositeOperation = "lighter"; c.fillStyle = gr; c.fillRect(gx - rad, gy - rad, rad * 2, rad * 2); c.globalCompositeOperation = "source-over";
+      const wind = .62 + .3 * Math.sin(t * .37) + .18 * Math.sin(t * 1.13 + 1);
+      c.lineCap = "round"; c.strokeStyle = "#fff";
+      for (const p of fl) {
+        const sp = .25 + p.z * .9, vx = -wind * sp * .5, vy = sp * .4;
+        p.x += vx * dt; p.y += vy * dt + Math.sin(t * 1.7 + p.z * 40) * .0006;
+        if (p.x < -.05) p.x += 1.1; if (p.y > 1.05) p.y -= 1.1;
+        const x = p.x * W, y = p.y * H, r = .45 + p.z * p.z * 1.7;
+        if (p.z > .9) { c.globalAlpha = .3 * a; const d = r * 4.5; c.drawImage(soft, x - d, y - d, d * 2, d * 2); }
+        else { c.globalAlpha = (.22 + p.z * .6) * a; c.lineWidth = r; c.beginPath(); c.moveTo(x, y); c.lineTo(x - vx * W * .016, y - vy * H * .016); c.stroke(); }
+      }
+      c.globalAlpha = 1;
+    }
+    function dawn(t, dt, a) {
+      const [sx, sy, s] = at(imUp, JXV_SUN[0], JXV_SUN[1]);
+      c.globalCompositeOperation = "lighter";
+      const br = .78 + .22 * Math.sin(t * .55), rad = 380 * s;
+      const gr = c.createRadialGradient(sx, sy, 0, sx, sy, rad);
+      gr.addColorStop(0, `rgba(255,240,200,${.42 * br * a})`); gr.addColorStop(.4, `rgba(255,200,120,${.14 * br * a})`); gr.addColorStop(1, "rgba(255,190,110,0)");
+      c.fillStyle = gr; c.fillRect(sx - rad, sy - rad, rad * 2, rad * 2);
+      const len = 1500 * s;
+      for (let i = 0; i < 6; i++) {
+        const ang = JXV_RAY + (i - 2.5) * .2 + Math.sin(t * .11 + i * 1.7) * .06, half = .05 + .05 * R(i + 3), al = (.05 + .04 * Math.sin(t * .31 + i * 2.1)) * a;
+        const ex = sx + Math.cos(ang) * len, ey = sy + Math.sin(ang) * len, lg = c.createLinearGradient(sx, sy, ex, ey);
+        lg.addColorStop(0, `rgba(255,228,165,${al})`); lg.addColorStop(.55, `rgba(255,214,150,${al * .45})`); lg.addColorStop(1, "rgba(255,210,150,0)");
+        c.fillStyle = lg; c.beginPath(); c.moveTo(sx, sy); c.lineTo(sx + Math.cos(ang - half) * len, sy + Math.sin(ang - half) * len); c.lineTo(sx + Math.cos(ang + half) * len, sy + Math.sin(ang + half) * len); c.closePath(); c.fill();
+      }
+      for (const p of mt) {
+        p.y -= (.012 + .022 * p.z) * dt; p.x += (.01 + .012 * p.z) * dt + Math.sin(t * .6 + p.p) * .0004;
+        if (p.y < -.04) p.y += 1.08; if (p.x > 1.04) p.x -= 1.08;
+        c.globalAlpha = (.18 + .6 * (.5 + .5 * Math.sin(t * 1.3 + p.p))) * a * p.z; const d = 1.6 + p.z * 3.4;
+        c.drawImage(warm, p.x * W - d, p.y * H - d, d * 2, d * 2);
+      }
+      c.globalAlpha = 1; c.globalCompositeOperation = "source-over";
+    }
+    function camp(t, dt, a) {
+      const [bx, by, s] = at(imAd, JXV_BASE[0], JXV_BASE[1]);
+      c.globalCompositeOperation = "lighter";
+      /* aurora: três cortinas que ondulam devagar no alto do céu */
+      for (let b = 0; b < 3; b++) {
+        const base = H * (.05 + b * .05), hh = H * (.2 - b * .03), st = 4;
+        for (let x = -st; x < W + st; x += st) {
+          const u = x / W, y = base + Math.sin(u * 5.2 + t * .22 + b * 2.1) * H * .045 + Math.sin(u * 11.7 - t * .31 + b) * H * .018;
+          const al = (.5 + .5 * Math.sin(u * 8.3 + t * .55 + b * 1.9)) * (.55 + .45 * Math.sin(u * 23 + t * 1.4 + b * 4)) * (.2 - b * .04) * a;
+          if (al < .01) continue; c.globalAlpha = al; c.drawImage(aur, x, y - hh * .75, st, hh);
+        }
+      }
+      /* luz da barraca de comando e as lanternas dos alunos na encosta */
+      const f = .82 + .1 * Math.sin(t * 6.1) + .06 * Math.sin(t * 14.3), rad = 170 * s;
+      const gr = c.createRadialGradient(bx, by, 0, bx, by, rad); gr.addColorStop(0, `rgba(255,210,140,${.5 * f * a})`); gr.addColorStop(.4, `rgba(255,160,70,${.15 * f * a})`); gr.addColorStop(1, "rgba(255,150,60,0)");
+      c.globalAlpha = 1; c.fillStyle = gr; c.fillRect(bx - rad, by - rad, rad * 2, rad * 2);
+      JXV_ROTA.forEach((pt, i) => { const [x, y] = at(imAd, pt[0], pt[1]), tw = .45 + .55 * (.5 + .5 * Math.sin(t * (1.1 + R(i) * 1.6) + i * 2.3)), d = (3.2 + R(i + 5) * 2.4) * Math.max(.6, s * 1.6); c.globalAlpha = tw * a; c.drawImage(warm, x - d, y - d, d * 2, d * 2); });
+      c.globalAlpha = 1; c.globalCompositeOperation = "source-over";
+      /* neve fina e calma */
+      c.fillStyle = "#fff";
+      for (let i = 0; i < 70; i++) { const p = fl[i]; p.x -= (.012 + p.z * .02) * dt; p.y += (.03 + p.z * .05) * dt; if (p.x < -.05) p.x += 1.1; if (p.y > 1.05) p.y -= 1.1; c.globalAlpha = (.2 + p.z * .5) * a; c.beginPath(); c.arc(p.x * W, p.y * H, .5 + p.z * 1.1, 0, 6.3); c.fill(); }
+      c.globalAlpha = 1;
+    }
+    function frame(ts) {
+      if (!cv.isConnected) return;
+      requestAnimationFrame(frame);
+      const t = ts / 1000, dt = Math.min(.05, (ts - last) / 1000 || .016); last = ts;
+      if (document.hidden) return;
+      if (t - chk > .5) { chk = t; size(); }
+      if (W < 2 || H < 2) return;
+      const now = key(), e = Math.min(1, dt * 2.4); for (const m in w) w[m] += ((m === now ? 1 : 0) - w[m]) * e;
+      c.setTransform(D, 0, 0, D, 0, 0); c.clearRect(0, 0, W, H);
+      if (w.in > .01) snow(t, dt, w.in);
+      if (w.up > .01) dawn(t, dt, w.up);
+      if (w.adm > .01 && imAd) camp(t, dt, w.adm);
+    }
+    size(); requestAnimationFrame(frame);
   }
   /* Entrada nova (2026-11): cartão com dois lados, aluno e gestão. A faixa colorida desliza como líquido para o outro lado. */
   function gateV2(mode, msg, T0, pws) {
@@ -525,6 +636,7 @@
         <button class="jx-btn jxv-go" type="submit">${btn}</button>
         <div class="jx-msg" role="status" aria-live="polite">${msg || ""}</div>
         <div class="jxv-alts">${alt}</div>
+        <p class="jxv-sw">${adm ? '<button type="button" class="jxv-link" data-m="in">Sou aluno →</button>' : '<button type="button" class="jxv-link" data-m="adm">Sou da equipe de gestão →</button>'}</p>
         ${adm ? '<p class="jxv-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Acesso protegido: só contas de administrador entram aqui.</p>' : ""}
       </form>`;
     const ghost = (t, d) => `<div class="jxv-ghost" aria-hidden="true"><h2>${t}</h2><p>${d}</p></div>`;
@@ -537,8 +649,7 @@
         <section class="jxv-pane jxv-ges">${adm ? form : ghost("Gestão do grupo", "Alunos, pagamentos e finanças.")}</section>
         <div class="jxv-ov">
           <div class="jxv-ovbg">${jxvCenas()}</div>
-          <div class="jxv-ovc jxv-ov-r"><div class="jxv-cap"><span class="jxv-k jxv-m-in">No meio do caminho</span><span class="jxv-k jxv-m-up">O começo da trilha</span><h2 class="jxv-m-in">Lá fora, a tempestade. Aqui dentro, a sua meta.</h2><h2 class="jxv-m-up">Todo cume começa no primeiro passo.</h2></div><div class="jxv-eq"><p>Faz parte da equipe do Grupo RP?</p><button type="button" class="jxv-ghostbtn" data-m="adm">Área do gestor</button></div></div>
-          <div class="jxv-ovc jxv-ov-l"><div class="jxv-cap"><span class="jxv-k">Sua trilha diária até a aprovação</span><h2>É aluno da A Jornada?</h2></div><div class="jxv-eq"><p>Volte para a sua trilha: meta do dia, revisões e simulados.</p><button type="button" class="jxv-ghostbtn" data-m="in">Entrar como aluno</button></div></div>
+          <div class="jxv-ovc jxv-ov1"><span class="jxv-wel">Boas-vindas</span><div class="jxv-say"><h2 class="jxv-m-in">Lá fora, a tempestade. Aqui dentro, a sua meta.</h2><h2 class="jxv-m-up">Todo cume começa no primeiro passo.</h2><h2 class="jxv-m-adm">Quem guia a expedição entra por aqui.</h2><small>A Jornada · sua trilha diária até a aprovação</small></div></div>
         </div>
       </div>
       <p class="jxv-foot"><a href="planos.html">Ver planos e preços →</a></p>
@@ -587,6 +698,7 @@
       ${mini.length ? `<div class="jx-duo">${mini.map(([m, t, d]) => `<button type="button" class="jx-card jx-mini" data-m="${m}"><b>${t}</b><span>${d}</span></button>`).join("")}</div>` : ""}
       ${mode === "in" || mode === "up" ? `<p style="text-align:center;margin:14px 0 0"><a href="planos.html" style="color:#c9b2ff;font-weight:600">Ver planos e preços →</a></p><p style="text-align:center;margin:10px 0 0"><button type="button" data-m="adm" style="all:unset;cursor:pointer;color:#cbbfe8;font-size:13px;text-decoration:underline;text-underline-offset:3px">Área do gestor (equipe do Grupo RP)</button></p>` : ""}
     </div>`;
+    if (V2) jxvFx(g);
     g.querySelectorAll("[data-m]").forEach(a => a.onclick = () => {
       const to = a.dataset.m, toAdm = to === "adm", fromAdm = mode === "adm";
       let calm = false; try { calm = matchMedia("(prefers-reduced-motion:reduce)").matches || innerWidth <= 860; } catch (e) { }
