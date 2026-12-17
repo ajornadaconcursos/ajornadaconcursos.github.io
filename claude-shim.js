@@ -216,7 +216,7 @@
   #jx-gate .jx-top{display:flex;align-items:center;justify-content:center;gap:12px;padding:4px 0 2px}
   #jx-gate .jx-tile{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(150deg,#2b0f63,#170b38);box-shadow:0 0 0 1px rgba(160,107,255,.35),0 8px 24px rgba(123,60,255,.35)}
   #jx-gate .jx-logo{width:34px;height:34px}
-  #jx-gate .jx-name{font:700 22px Oswald,Figtree,sans-serif;letter-spacing:.06em}
+  #jx-gate .jx-name{font:600 22px Oswald,Barlow,sans-serif;letter-spacing:.08em}
   #jx-gate .jx-pill{border:0;border-radius:8px;padding:7px 12px;font:600 13px Figtree,sans-serif;color:#e6dcff;background:rgba(255,255,255,.08);cursor:pointer}
   #jx-gate .jx-pill[aria-pressed="true"]{background:linear-gradient(135deg,#7b3cff,#a06bff);color:#fff;box-shadow:0 4px 14px rgba(123,60,255,.45)}
   #jx-gate .jx-card{background:rgba(22,16,48,.80);backdrop-filter:blur(10px);border:1px solid rgba(160,107,255,.32);border-radius:14px;padding:22px 22px 20px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
@@ -459,7 +459,7 @@
 #jx-gate.jx-v2 .jxv-form{animation:jxvForm .45s cubic-bezier(.16,1,.3,1) both}
 @keyframes jxvForm{from{transform:translateY(8px)}}
 @keyframes jxvRise2{from{transform:translateY(14px)}}
-#jx-gate.jx-v2 .jxv-top .jx-name{font:700 22px Unbounded,Figtree,sans-serif;letter-spacing:.06em;color:#f1ecff}
+#jx-gate.jx-v2 .jxv-top .jx-name{font:600 24px Oswald,Barlow,sans-serif;letter-spacing:.08em;color:#f1ecff}
 #jx-gate.jx-v2 .jxv-card{background:rgba(22,15,54,.94);border:1px solid rgba(160,107,255,.24);border-radius:18px;box-shadow:0 30px 70px -30px rgba(0,0,0,.85)}
 #jx-gate.jx-v2 .jxv-form h1{font-family:Oswald,"Barlow Semi Condensed",Barlow,sans-serif!important;font-weight:600!important;font-size:32px;line-height:1.15;letter-spacing:0;background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;-webkit-text-fill-color:#f1f0ff!important;color:#f1f0ff!important}
 #jx-gate.jx-v2 .jxv-sub{color:#b3aad6;font-size:15px}
