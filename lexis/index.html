@@ -759,6 +759,7 @@ html:root[data-theme="light"] .sxhero h1 em{background:linear-gradient(90deg,#2f
   body:not(.sx-pin) .side:not(.open) .folders{display:none}
 }
 .sxw-chip{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px;border-radius:999px;background:rgba(13,24,56,.92);border:1px solid #f2b441;color:#eef1f9;font:600 13px 'Source Sans 3',system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.4);backdrop-filter:blur(6px);opacity:.82;transition:opacity .2s}
+body:has(#setPanel:not([hidden])) .sxw-chip,body:has(#speedPanel:not([hidden])) .sxw-chip,body:has(#colorPanel:not([hidden])) .sxw-chip,body:has(.modal:not([hidden])) .sxw-chip{opacity:0;pointer-events:none}
 .sxw-chip:hover{opacity:1}.sxw-dot{width:8px;height:8px;border-radius:50%;background:#3ecf8e;animation:sxwP 1.6s infinite}@keyframes sxwP{50%{opacity:.3}}
 .sxw-n{max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.8}.sxw-t{font-variant-numeric:tabular-nums;color:#f2b441}
 .sxw-b{border:0;border-radius:999px;padding:6px 12px;background:linear-gradient(90deg,#f2b441,#ffd36e);color:#0a1128;font-weight:700;cursor:pointer}
@@ -808,6 +809,63 @@ html.sx-win{--rail:58px}
 .sxpp b{color:var(--text,#eef1f9)}.sxpp em{font-style:normal}
 @media (max-width:1180px){.sxpp em{display:none}}body.sx-stud .sxpp em{display:none}
 
+</style>
+<style id="jx-vidro">
+/* ===== Scribax "vidro": referência de dashboard em vidro fosco, nas cores da Jornada (azul-noite e dourado) e com a mesma estrutura ===== */
+:root{--gl-bg:rgba(255,255,255,.055);--gl-bg2:rgba(255,255,255,.085);--gl-line:rgba(255,255,255,.11);--gl-hi:inset 0 1px 0 rgba(255,255,255,.09);--gl-blur:blur(22px) saturate(1.35)}
+/* fundo com luzes suaves para o vidro ter o que desfocar */
+:root:not([data-theme="light"]) body{background:radial-gradient(900px 520px at 88% -8%,rgba(242,180,65,.16),transparent 62%),radial-gradient(800px 600px at -6% 30%,rgba(47,116,240,.22),transparent 60%),radial-gradient(760px 520px at 60% 108%,rgba(123,97,255,.18),transparent 62%),#070d20!important;background-attachment:fixed!important}
+/* painéis de vidro */
+:root:not([data-theme="light"]) :is(.sxhero,.sxh-m,.sxh-k span,.lbtn,.sxstat,#setPanel,#speedPanel,#colorPanel,.mbox){background:linear-gradient(160deg,var(--gl-bg2),var(--gl-bg))!important;border:1px solid var(--gl-line)!important;backdrop-filter:var(--gl-blur);-webkit-backdrop-filter:var(--gl-blur);box-shadow:var(--gl-hi),0 24px 50px -30px rgba(0,0,0,.85)!important}
+:root:not([data-theme="light"]) .sxhero{border-radius:28px!important;background:radial-gradient(520px 300px at 86% 40%,rgba(242,180,65,.22),transparent 70%),linear-gradient(125deg,rgba(47,116,240,.30),rgba(255,255,255,.04) 58%)!important}
+:root:not([data-theme="light"]) .sxh-m{border-radius:24px!important}
+:root:not([data-theme="light"]) :is(.sxh-k span,.lbtn){border-radius:20px!important}
+:root:not([data-theme="light"]) .sxstat{border-radius:16px!important;background:rgba(255,255,255,.06)!important}
+:root:not([data-theme="light"]) .sxstat::before{display:none}
+/* barra do topo: ilha de vidro em pílula */
+@media (min-width:900px){:root:not([data-theme="light"]) .topbar{margin:12px 28px 0;border-radius:999px;padding-inline:18px!important;background:rgba(255,255,255,.045);border:1px solid var(--gl-line);backdrop-filter:var(--gl-blur);-webkit-backdrop-filter:var(--gl-blur);box-shadow:var(--gl-hi)}}
+/* menu recolhido: faixa flutuante em pílula, como no painel de referência */
+@media (min-width:900px){
+ :root:not([data-theme="light"]) body:not(.sx-pin) .side:not(.open){top:12px!important;bottom:12px!important;left:10px!important;border-radius:30px;border:1px solid var(--gl-line)!important;background:rgba(14,24,56,.55)!important;backdrop-filter:var(--gl-blur);-webkit-backdrop-filter:var(--gl-blur);box-shadow:var(--gl-hi),0 20px 50px -20px rgba(0,0,0,.7)}
+ :root:not([data-theme="light"]) body:not(.sx-pin) .side:not(.open) .sidebot{background:none!important}
+ :root:not([data-theme="light"]) body:not(.sx-pin) .mainwrap{padding-left:calc(var(--rail) + 18px)}
+ :root:not([data-theme="light"]) body:not(.sx-pin) .side:not(.open) :is(.navb,.fbtn){border-radius:999px!important;width:42px;height:42px;padding:0!important;align-self:center;margin-inline:auto}
+}
+:root:not([data-theme="light"]) .side.open,:root:not([data-theme="light"]) body.sx-pin .side{background:linear-gradient(180deg,rgba(16,28,64,.82),rgba(7,13,32,.9))!important;backdrop-filter:var(--gl-blur);-webkit-backdrop-filter:var(--gl-blur)}
+:root:not([data-theme="light"]) .side .navb.on,:root:not([data-theme="light"]) .side .navb[aria-current="true"]{background:rgba(255,255,255,.08)!important;border-radius:16px}
+/* cartões-joia: cada matéria com a sua cor, gráfico pequeno e botão redondo de abrir */
+.cont.jw-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.ccard.jw{position:relative;display:grid;grid-template-rows:auto 1fr auto auto;align-items:start;gap:6px;text-align:left;min-height:206px;padding:12px 14px 14px;border-radius:22px;overflow:hidden;color:#fff;background:radial-gradient(120% 90% at 20% 0%,color-mix(in srgb,var(--c1) 92%,#fff 8%),transparent 70%),linear-gradient(165deg,var(--c1) 0%,var(--c2) 62%,#0a1028 100%);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 22px 40px -26px var(--c1);transition:transform .35s var(--sx-spring),box-shadow .35s}
+.ccard.jw::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.10),transparent 30%,rgba(5,8,24,.45));pointer-events:none}
+.ccard.jw:hover{transform:translateY(-5px);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 28px 48px -24px var(--c1)}
+.ccard.jw>*{position:relative;z-index:1;-webkit-line-clamp:unset!important;display:block}
+.jw-top{display:flex!important;align-items:center;justify-content:space-between;font-size:11.5px!important}
+.jw-top em{font-style:normal;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(10,16,40,.35);backdrop-filter:blur(6px)}
+.jw-top i{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.18)}
+.jw-art svg{width:100%;height:78px;display:block}
+.jw-art rect{fill:rgba(255,255,255,.28)}.jw-art rect.on{fill:#fff}
+.jw-art .tk{fill:none;stroke:rgba(255,255,255,.22);stroke-width:7}.jw-art .pr{fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round}
+.jw-art text{fill:#fff;font:700 15px Oswald,var(--f-brand)}
+.jw-art .ar{fill:rgba(255,255,255,.16)}.jw-art .ln{fill:none;stroke:#fff;stroke-width:2.4;stroke-linejoin:round}
+.jw-chip{justify-self:start;font-size:10.5px!important;font-weight:700;letter-spacing:.04em;padding:2px 8px;border-radius:6px;background:rgba(10,16,40,.38);max-width:calc(100% - 46px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jw-t{font-size:14.5px;line-height:1.25;font-weight:700;padding-right:44px;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.jw-play{position:absolute!important;right:12px;bottom:12px;width:34px;height:34px;border-radius:50%;background:#fff;display:grid!important;place-items:center;box-shadow:0 8px 18px -6px rgba(0,0,0,.5);transition:transform .3s var(--sx-spring)}
+.jw-play svg{width:15px;height:15px;fill:#0a1128;margin-left:2px}
+.ccard.jw:hover .jw-play{transform:scale(1.12)}
+/* Criar: cartões cheios de cor, no lugar do ícone solto */
+:root:not([data-theme="light"]) .create .ctile{background:radial-gradient(130% 120% at 0% 0%,color-mix(in srgb,var(--tc) 38%,transparent),transparent 60%),linear-gradient(160deg,color-mix(in srgb,var(--tc) 20%,rgba(255,255,255,.05)),rgba(255,255,255,.03))!important;border:1px solid color-mix(in srgb,var(--tc) 35%,rgba(255,255,255,.1))!important;border-radius:24px!important;backdrop-filter:var(--gl-blur);-webkit-backdrop-filter:var(--gl-blur)}
+:root:not([data-theme="light"]) .create .ctile .ic{background:var(--tc)!important;color:#fff!important;box-shadow:0 12px 26px -10px var(--tc)}
+/* tema claro: só os cartões-joia ganham contorno leve */
+html:root[data-theme="light"] .ccard.jw{border-color:rgba(10,20,60,.08)}
+@media (max-width:620px){.cont.jw-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ccard.jw{min-height:180px;padding:10px 11px 12px}.jw-art svg{height:62px}}
+@media (prefers-reduced-motion:reduce){.ccard.jw,.jw-play{transition:none}}
+/* biblioteca: o selo de cada PDF ganha a cor da sua matéria */
+:root:not([data-theme="light"]) .ltable .mini[style*="--c1"]{background:linear-gradient(160deg,var(--c1),var(--c2))!important;color:#fff!important;border-radius:10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+:root:not([data-theme="light"]) .ltable tr.row:hover td{background:rgba(255,255,255,.035)}
+/* medalhão dos fones pintado (mesmo estilo das cenas da Jornada); anéis e barras continuam animados */
+.sxmed{inset:20%!important;background:#0b1430 url(../img/sx-fones.webp?v=1) center/cover no-repeat!important;box-shadow:0 0 0 2px rgba(242,180,65,.35),0 0 60px rgba(242,180,65,.38),inset 0 0 22px rgba(5,8,24,.55)!important}
+.sxmed svg{display:none}
+@media (max-width:760px){.sxmed{inset:6%!important}}
 </style>
 
 <div class="app">
@@ -3718,11 +3776,33 @@ function renderFolders() {
   if (newFolderOpen) setTimeout(() => $('#fname') && $('#fname').focus(), 0);
 }
 
+/* visual "vidro" do Scribax: cartões-joia com a cor de cada matéria (referência de dashboard em vidro fosco, nas cores da Jornada) */
+const SXC = [['#f2b441', '#7a4a08'], ['#2f74f0', '#0f2c6a'], ['#7b61ff', '#291b6e'], ['#1fb5a8', '#0a4650'], ['#e8448f', '#56123f'], ['#2fbf6a', '#0c472a'], ['#ff7a3d', '#5c1f0b'], ['#5a7bff', '#1a2264']];
+function sxHash(t) { let h = 7; for (const c of String(t || '')) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }
+function sxCol(t) { return SXC[sxHash(t) % SXC.length]; }
+function sxArt(k, pct, seed) {
+  const r = n => ((sxHash(seed + n) % 1000) / 1000);
+  if (k === 0) { let g = ''; for (let i = 0; i < 9; i++) { const h = 18 + Math.round((.35 + .65 * r(i)) * (i / 8 * .6 + .4) * 46); g += `<rect x="${4 + i * 13}" y="${70 - h}" width="9" height="${h}" rx="2.5" class="${i / 9 * 100 < Math.max(pct, 12) ? 'on' : ''}"/>`; } return `<svg viewBox="0 0 122 72">${g}</svg>`; }
+  if (k === 1) { const c = 2 * Math.PI * 24, v = Math.max(pct, 3); return `<svg viewBox="0 0 122 72"><circle cx="61" cy="38" r="24" class="tk"/><circle cx="61" cy="38" r="24" class="pr" stroke-dasharray="${(c * v / 100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 61 38)"/><text x="61" y="43" text-anchor="middle">${pct}</text></svg>`; }
+  if (k === 2) { let d = 'M4 60'; for (let i = 1; i <= 8; i++) d += ` L${4 + i * 14.25} ${Math.round(60 - i * 4.2 - r(i) * 16)}`; return `<svg viewBox="0 0 122 72"><path d="${d} L118 72 L4 72Z" class="ar"/><path d="${d}" class="ln"/></svg>`; }
+  const a = Math.PI * (1 - Math.max(pct, 4) / 100), x = 61 + 34 * Math.cos(a), y = 62 - 34 * Math.sin(a);
+  return `<svg viewBox="0 0 122 72"><path d="M27 62 A34 34 0 0 1 95 62" class="tk"/><path d="M27 62 A34 34 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)}" class="pr"/><text x="61" y="60" text-anchor="middle">${pct}</text></svg>`;
+}
+function sxJewel(o) {
+  const [c1, c2] = sxCol(o.seed);
+  return `<button class="ccard jw" ${o.attr} style="--c1:${c1};--c2:${c2}"><span class="jw-top"><em>${esc(o.top)}</em><i></i></span><span class="jw-art" aria-hidden="true">${sxArt(o.art, o.pct, o.seed)}</span><span class="jw-chip">${esc(o.chip)}</span><b class="jw-t">${esc(o.title)}</b><span class="jw-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span></button>`;
+}
+function sxMaterias() {
+  const F = (LIB.folders || []).map(f => { const ds = LIB.docs.filter(d => d.folder === f.id), st = ds.map(docStats); return { f, n: ds.length, pct: ds.length ? Math.round(st.reduce((a, x) => a + x.pct, 0) / ds.length) : 0 }; }).filter(x => x.n).sort((a, b) => b.n - a.n).slice(0, 8);
+  if (!F.length) return '';
+  return `<div class="sec"><h2>Suas matérias</h2><div class="cont jw-row jw-mat">` + F.map((x, i) => sxJewel({ attr: `data-sxf="${x.f.id}"`, seed: x.f.name, chip: x.n + (x.n > 1 ? ' PDFs' : ' PDF'), title: x.f.name, top: x.pct + '% lido', pct: x.pct, art: (i + 1) % 4 })).join('') + `</div></div>`;
+}
 function renderHome() {
   const recent = [...LIB.docs].sort((a, b) => (b.opened || b.added) - (a.opened || a.added)).slice(0, 4);
-  const tile = (id, bg, fg, icon, title, sub) => `<button class="ctile" data-create="${id}"><span class="ic" style="background:${bg};color:${fg}">${icon}</span><span><b>${title}</b><small>${sub}</small></span></button>`;
+  const tile = (id, bg, fg, icon, title, sub) => `<button class="ctile" data-create="${id}" style="--tc:${fg}"><span class="ic" style="background:${bg};color:${fg}">${icon}</span><span><b>${title}</b><small>${sub}</small></span></button>`;
   $('#homein').innerHTML = `<div class="lhead">${mobMenu}<h1 class="vtitle">${greeting()}</h1></div>${sxHero()}
-  ${recent.length ? `<div class="sec"><h2>Continuar</h2><div class="cont">` + recent.map(d => { const { pct } = docStats(d); return `<button class="ccard" data-open="${d.key}"><span class="ccover">${esc(d.name.trim().charAt(0).toUpperCase())}<img alt="" hidden data-th="${d.key}"><span class="bar" style="width:${pct}%"></span></span><span>${esc(d.name)}</span></button>`; }).join('') + `</div></div>` : ''}
+  ${recent.length ? `<div class="sec"><h2>Continuar</h2><div class="cont jw-row">` + recent.map((d, i) => { const { pct } = docStats(d); const f = LIB.folders.find(x => x.id === d.folder); return sxJewel({ key: d.key, attr: `data-open="${d.key}"`, seed: f ? f.name : d.name, chip: f ? f.name : 'Sem pasta', title: d.name, top: pct + '% lido', pct, art: i % 4, play: 'Abrir ' + d.name }); }).join('') + `</div></div>` : ''}
+  ${sxMaterias()}
   <div class="sec"><h2>Ouvir</h2><div class="listen">
     <label class="lbtn upw"><input type="file" class="upi" accept="application/pdf,.pdf" multiple aria-label="Escolher PDF">${FICON.plus} Enviar arquivo</label>
     <button class="lbtn" data-new="paste">${FICON.text} Colar texto</button>
@@ -3807,7 +3887,7 @@ function renderLib() {
       const g = libSort === 'recent' ? dateGroup(when(d)) : null;
       const gh = g && g !== lastG ? `<tr class="grp"><td colspan="5">${g}</td></tr>` : '';
       lastG = g;
-      return gh + `<tr class="row ${libSel && libSel.has(d.key) ? 'picked' : ''}" draggable="true" data-k="${d.key}" data-open="${d.key}"><td><div class="nm"><span class="mini">${esc(kindLabel(d))}<img alt="" hidden data-th="${d.key}"></span><div style="min-width:0"><div class="t">${esc(d.name)}</div>${dotsFor(hs)}</div></div></td>
+      return gh + `<tr class="row ${libSel && libSel.has(d.key) ? 'picked' : ''}" draggable="true" data-k="${d.key}" data-open="${d.key}"><td><div class="nm"><span class="mini" style="${(() => { const f = LIB.folders.find(x => x.id === d.folder), c = sxCol(f ? f.name : d.name); return `--c1:${c[0]};--c2:${c[1]}`; })()}">${esc(kindLabel(d))}<img alt="" hidden data-th="${d.key}"></span><div style="min-width:0"><div class="t">${esc(d.name)}</div>${dotsFor(hs)}</div></div></td>
         <td class="c-type">${kindLabel(d)}</td><td class="c-date">${fmtDate(when(d))}${cloudTag(d)}</td><td class="c-prog">${pct}%</td><td class="act"><button class="more" data-more="${d.key}" title="Mais opções">${FICON.more}</button></td></tr>`;
     }).join('') + '</tbody></table>';
   }
@@ -3877,6 +3957,7 @@ document.addEventListener('click', e => {
     pickDoc(names[c][0], names[c][1], c === 'podcast' ? makePodcast : runStudy(c));
     return;
   }
+  const sxf = t.closest('[data-sxf]'); if (sxf) { curFolder = sxf.dataset.sxf; renaming = false; delArm = null; setView('lib'); renderFolders(); return; }
   const more = t.closest('[data-more]'); if (more) { e.stopPropagation(); rowMenu(more.dataset.more, more); return; }
   const op = t.closest('[data-open]'); if (op && !t.closest('#rowMenu')) { openDoc(op.dataset.open); return; }
   const th = t.closest('[data-th]'); if (th && th.tagName === 'BUTTON') { prefs.theme = th.dataset.th; savePrefs(); applyTheme(); return; }
