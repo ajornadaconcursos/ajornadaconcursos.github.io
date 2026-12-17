@@ -177,8 +177,15 @@
 /* Pós-Edital: o manual do Tutorial continua visível, puxado para o vermelho do modo */
 :root[data-pos="1"] .jx-band.jb-keep>.rfx{display:block!important;filter:hue-rotate(-38deg) saturate(1.15) brightness(.95)}
 
-:root[data-lav="1"] .mvt>button[aria-pressed="true"]{color:#5b2bd6!important;border-bottom-color:#7b3cff!important}
+html:root[data-lav="1"] .mvt>button[aria-pressed="true"],html:root[data-lav="1"] .tabs2 button[aria-pressed="true"],html:root[data-lav="1"] .wk-mode button[aria-pressed="true"],html:root[data-lav="1"] .mm-vw button[aria-pressed="true"]{color:#5b2bd6!important;border-bottom-color:#7b3cff!important}
+html:root[data-lav="1"] .tu-menu button:not([aria-current="true"]),html:root[data-lav="1"] .tu-menu button:not([aria-current="true"]) span{color:#3b2d6b!important}
+html:root[data-lav="1"] .tu-menu button:not([aria-current="true"]) small{color:#7a5cd6!important}
+html:root[data-lav="1"] .lz-uf{color:#9a6a00!important}
 :root[data-lav="1"] .nav>button[aria-current="page"]:hover{background:linear-gradient(135deg,#7b3cff,#b04be0)!important;color:#fff!important;filter:brightness(1.06)}
+/* modo claro: faixas e cenas pintadas continuam escuras, então o texto sobre elas fica claro */
+html:root[data-lav="1"] .jx-band .jb-t>b,html:root[data-lav="1"] .jx-camp .jx-ct>b{color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:0 2px 10px rgba(8,5,24,.45)}
+html:root[data-lav="1"] .jx-band .jb-t>span,html:root[data-lav="1"] .jx-camp .jx-ct>span{color:#e6dcff!important}
+html:root[data-lav="1"] .jx-band .jb-t>small,html:root[data-lav="1"] .jx-camp .jx-ct>small{color:#ffb3cc!important}
 /* tema claro: o fundo claro cobre a página inteira (antes só a primeira tela) e leva a montanha pintada, bem suave, ao fundo */
 :root[data-lav="1"]{background:radial-gradient(1100px 520px at 85% -10%,rgba(160,107,255,.20),transparent 60%),linear-gradient(180deg,#f6f2ff 0%,rgba(246,242,255,.93) 40%,rgba(246,242,255,.80) 100%),url(img/cena-caminho.webp?v=1) center 80%/cover no-repeat fixed,#f6f2ff!important;min-height:100%}
 html:root[data-lav="1"] body{background:transparent!important;min-height:100vh}
@@ -9305,7 +9312,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("tour5"))tourShow
 function lxOpen(o){o=o||{};try{const t5=$("tour5");if(t5)t5.remove()}catch(e){}if(o.tid)UI.lxTask={tid:o.tid,pid:o.pid};
   if(!o.inFrame&&core().cfg.lxWin!==false&&lxPopup(o)){if(o.tid&&o.pid){const tk=findTask(o.tid);lxArtPage(pdf(o.pid),tk&&tk.t).then(ap=>{if(ap&&ap!==o.pa){const go=()=>{try{const W=LXW;if(W&&!W.closed&&W.JXL&&W.JXL.ready){W.JXL.open(o.pid,ap);return true}}catch(e){}return false};let n=0;const t=setInterval(()=>{if(go()||++n>60)clearInterval(t)},300)}})}return}
   let w=$("lxWrap");
-  if(!w){w=document.createElement("div");w.id="lxWrap";w.className="lx-wrap";w.innerHTML=`<iframe id="lxFrame" title="Scribax" src="lexis/index.html?v=20261217155500" allow="autoplay; clipboard-write"></iframe>`;document.body.appendChild(w);LXF=$("lxFrame")}
+  if(!w){w=document.createElement("div");w.id="lxWrap";w.className="lx-wrap";w.innerHTML=`<iframe id="lxFrame" title="Scribax" src="lexis/index.html?v=20261217161500" allow="autoplay; clipboard-write"></iframe>`;document.body.appendChild(w);LXF=$("lxFrame")}
   w.hidden=false;document.documentElement.classList.add("lx-on");
   const go=()=>{try{const W=LXF.contentWindow;if(W&&W.JXL&&W.JXL.ready){if(o.pid)W.JXL.open(o.pid,o.pa||1);else W.JXL.home();return true}}catch(e){}return false};
   if(!go()){let n=0;const t=setInterval(()=>{if(go()||++n>80)clearInterval(t)},250)}}
@@ -13991,7 +13998,7 @@ let LXW=null;
 function lxArtPage(p,t){return(async()=>{try{const g=(t&&t.gx&&t.gx.assuntos||[]).join(" ")+" "+(t&&t.topic?topicName(t.topic):"");const m=g.match(/arts?\.?\s*(\d{1,4})/i);if(!m||!p||!p.pages)return 0;
   const a=Math.max(1,(t&&t.pa)||1),b=Math.min(p.pages,Math.max(a,(t&&t.pb)||p.pages));const re=new RegExp("Art\\.?\\s*"+m[1]+"\\s*[º°o]?\\b","i");
   for(let i=a;i<=b;i++){const x=await pagesText(p,i,i,6000).catch(()=>"");if(re.test(x))return i}}catch(e){}return 0})()}
-function lxPopup(o){if(TIER()==="basico"&&!premOk("popup",true))return false;const u="lexis/index.html?v=20261217155500&win=1"+(o.pid?"&pid="+encodeURIComponent(o.pid)+"&pa="+(o.pa||1):"")+(o.tid?"&tid="+encodeURIComponent(o.tid):"");
+function lxPopup(o){if(TIER()==="basico"&&!premOk("popup",true))return false;const u="lexis/index.html?v=20261217161500&win=1"+(o.pid?"&pid="+encodeURIComponent(o.pid)+"&pa="+(o.pa||1):"")+(o.tid?"&tid="+encodeURIComponent(o.tid):"");
   const W=Math.min(1280,screen.availWidth||1280),H=Math.min(900,screen.availHeight||900);
   try{LXW=window.open(u,"scribax","popup=yes,width="+W+",height="+H+",left="+Math.max(0,((screen.availWidth||W)-W)/2)+",top=20")}catch(e){LXW=null}
   if(!LXW)return false;try{LXW.focus()}catch(e){}
