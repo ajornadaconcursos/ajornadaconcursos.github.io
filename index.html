@@ -13920,7 +13920,7 @@ function pfDone(){PF.n++;const C=pfCfg();PF.ph=PF.n%C.k===0?"longa":"curta";PF.p
    rfx(arquivo, efeitos, opções) devolve o HTML da cena. Os efeitos são calculados pela hora do relógio, sem guardar estado:
    se a tela for redesenhada, a cena continua do mesmo ponto em vez de recomeçar. Um único laço cuida de todas as cenas visíveis. */
 /* modo claro (lavanda): as cenas pintadas trocam para a versão de dia, com céu azul; estrelas e fogo saem, a sombra do texto fica clara */
-const DIA_SET=new Set(["faixa-assinatura","faixa-discursiva","faixa-esquemas","faixa-leiseca","cena-foco","faixa-fundo","faixa-mapas","faixa-mural","faixa-provas","faixa-resumos","faixa-roteiro","cena-camp","cena-tutorial"]);
+const DIA_SET=new Set(["faixa-assinatura","faixa-discursiva","faixa-esquemas","faixa-leiseca","cena-foco","faixa-fundo","faixa-mapas","faixa-mural","faixa-provas","faixa-resumos","faixa-roteiro","cena-camp","cena-tutorial","cena-pausa"]);
 const isDia=()=>document.documentElement.dataset.lav==="1";
 function DIA(src){if(!isDia())return src;const m=String(src).match(/img\/([a-z-]+)\.webp/);return m&&DIA_SET.has(m[1])?`img/${m[1]}-dia.webp?v=2`:src}
 function rfx(src,fx,o){o=o||{};const d0=DIA(src);if(d0!==src){src=d0;fx=String(fx||"").replace(/\b(stars|fire|sea|snow)\b/g,"").trim()||"motes";o=Object.assign({},o,{p:Object.assign({},o.p||{},{mn:16,warm:1})});if(o.shade)o.shade=String(o.shade).replace(/rgba\((11,8,32|14,9,36),/g,"rgba(246,242,255,")}const kb=o.kb||28,now=Date.now()/1000,dl=v=>(-(now%v)).toFixed(2);
@@ -13986,7 +13986,7 @@ function pfVolcano(ph){const W=1600,H=1000;let g=`<defs>${jwHeroDefs()}<linearGr
   g+=`</g><path d="M0 ${H} V900 Q800 850 1600 910 V${H}Z" fill="#160604"/>`;
   if(ph!=="foco")g+=`<g transform="translate(240 905) scale(2.2)">${jwHero(jwSit)}</g>`;
   return`<svg class="pf-bg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${g}</svg>`}
-function pfScene(ph){if(POS())return pfVolcano(ph);
+function pfScene(ph){if(POS())return ph==="foco"?pfVolcano(ph):rfx("img/cena-pausa-vulcao.webp?v=1","motes",{cls:"pf-bg",w:1600,h:900,pos:"14% 60%",org:"25% 75%",kb:36,p:{mn:22,warm:1},shade:"radial-gradient(60% 55% at 50% 46%,rgba(20,4,2,.5),rgba(20,4,2,0) 75%)"});
   /* foco: cordilheira sob o céu estrelado; pausa: descanso ao lado da fogueira */
   return ph==="foco"?rfx("img/cena-foco.webp?v=3","stars",{cls:"pf-bg",w:1600,h:900,org:"35% 70%",fog:true,fogTop:"58%",fogOp:.22,kb:36,p:{sky:.6,n:110},shade:"radial-gradient(60% 55% at 50% 46%,rgba(8,6,28,.5),rgba(8,6,28,0) 75%)"})
     :rfx("img/cena-pausa.webp?v=3","stars fire",{cls:"pf-bg",w:1600,h:900,pos:"14% 60%",org:"25% 75%",kb:36,p:{sky:.5,n:70,fire:PF_FOGO,fr:300,sparks:18},shade:"radial-gradient(60% 55% at 50% 46%,rgba(8,6,28,.5),rgba(8,6,28,0) 75%)"})}
