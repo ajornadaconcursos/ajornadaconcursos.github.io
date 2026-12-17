@@ -2508,9 +2508,9 @@ html body .alist .arow .tpc{font-size:14.5px;padding:3px 10px;border-radius:999p
 .rserr{border:1px solid color-mix(in srgb,var(--bad,#e5484d) 40%,transparent);border-radius:12px;padding:10px 12px;display:grid;gap:8px;margin-bottom:10px}.rserr h3{margin:0;font-size:15px}.rse{display:flex;gap:8px;justify-content:space-between;align-items:flex-start;border-top:1px dashed var(--line);padding-top:8px}.rse p{margin:2px 0}
 .tbg{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1px dashed var(--line);border-radius:10px}
 .dvq{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:grid;gap:6px}
-.mot-hero h1{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.mot-seal{font-size:26px;animation:motPulse 3s ease-in-out infinite}
+.mot-seal{font-size:26px;animation:motPulse 3s ease-in-out infinite}
 @keyframes motPulse{50%{transform:scale(1.12)}}
-.mot-leg{font-size:17px;font-style:italic;color:var(--gold,#f2b441);transition:opacity .45s,transform .45s}.mot-leg.out{opacity:0;transform:translateY(-6px)}
+.mot-leg{transition:opacity .45s,transform .45s}.mot-leg.out{opacity:0;transform:translateY(-6px)}
 .mot-intro p{margin:0;line-height:1.65;font-size:15.5px}
 .mot-grid{columns:3 220px;column-gap:12px;margin:12px 0}.mot-ph{break-inside:avoid;margin:0 0 12px;position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);animation:motIn .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0ms)}
 .mot-ph img{width:100%;display:block;min-height:80px;background:var(--panel2,#16204a)}.mot-ph figcaption{padding:6px 10px;font-size:13px}.mot-ph .ibtn,.mot-fr .ibtn{position:absolute;top:6px;right:6px;opacity:0;transition:opacity .2s;background:rgba(0,0,0,.45)}.mot-ph:hover .ibtn,.mot-fr blockquote:hover .ibtn{opacity:1}
@@ -8134,7 +8134,7 @@ const TUT=[
 
  {id:"motivacao",t:"Cantinho da Motivação",ic:"motivacao",go:"motivacao",
   p:"Um espaço para guardar o que te motiva: fotos de quem você ama, frases que te levantam e músicas que te dão força. Independentes, mas nunca sozinhos. É também um momento para parar, agradecer, pedir e voltar mais forte.",
-  s:`<div class="tu-card"><div class="tu-row"><b>Cantinho da Motivação 🙏🏻🙌🏻</b></div>
+  s:`<div class="tu-card"><div class="tu-row"><b>Cantinho da Motivação</b></div>
      <div class="tu-ref" data-k="lg">“Para que o objetivo final nunca saia de vista.”</div>
      <div class="tu-task" data-k="f1"><i class="tu-ck" data-k="c1"></i>Foto da família</div>
      <div class="tu-task" data-k="f2"><i class="tu-ck" data-k="c2"></i>Frase: “Eu vou tomar posse.”</div>
@@ -13825,7 +13825,7 @@ function motEmbed(u){u=String(u||"").trim();let m=u.match(/(?:youtube\.com\/(?:w
 async function motImg(x){if(MOT_URL[x.id])return MOT_URL[x.id];let b=null;try{b=await idbGet("mot-"+x.id)}catch(e){}if(!b&&x.asset){const r=await fetch("/_blob/"+x.asset).catch(()=>null);if(r&&r.ok)b=await r.blob()}if(!b)return"";return MOT_URL[x.id]=URL.createObjectURL(b)}
 function vMotivacao(){const M=MOT(),L=M.items,fotos=L.filter(x=>x.k==="foto"),frases=L.filter(x=>x.k==="frase"),mus=L.filter(x=>x.k==="musica");
   setTimeout(()=>{document.querySelectorAll("img[data-mot]").forEach(async im=>{const x=L.find(y=>y.id===im.dataset.mot);if(x){const u=await motImg(x);if(u)im.src=u}})},30);
-  return`<div class="hello mot-hero"><h1>Cantinho da Motivação <span class="mot-seal" title="Selo do espaço">🙏🏻🙌🏻</span></h1><p class="mot-leg" id="motLeg">${esc(MOT_LEG[(M.leg||0)%MOT_LEG.length])}</p></div>
+  return`<div class="hello mot-hero"><h1>Cantinho da Motivação</h1><p class="mot-leg" id="motLeg">${esc(MOT_LEG[(M.leg||0)%MOT_LEG.length])}</p></div>
    ${frases.length?`<blockquote class="mot-main">“${esc(frases[0].tx)}”<button class="ibtn" data-a="motDel" data-id="${frases[0].id}" aria-label="Remover">${ic("trash")}</button></blockquote>`:""}
   ${motPhotosHTML(fotos)}
    ${motPillsHTML(frases.slice(1))}
