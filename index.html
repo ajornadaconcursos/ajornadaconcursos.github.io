@@ -6,6 +6,9 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/claude-shim.js?v=202612180200"></script>
 <meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+/* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
+html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
+html[data-boot],html:has(body>#jx-gate),html:has(#jx-splash:not([style*="none"])){overflow:hidden!important}
 .jw-s.jw-fade{animation:jwFade 1s ease}@keyframes jwFade{from{opacity:.35}}@media (prefers-reduced-motion:reduce){.jw-s.jw-fade{animation:none}}
 
 .hj-org{padding:0;overflow:hidden}.hj-org>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 18px}.hj-org>summary::-webkit-details-marker{display:none}
@@ -16813,6 +16816,14 @@ img{max-width:100%}
 
 /* troca de aba sem animação de entrada: a tela fica estável (pedido do presidente, 30/11) */
 #view,#view>*,#view.tabin>*,#view:not(.noanim)>*,#view.vw-r,#view.vw-l,#view.vw-sub,#view.vw-r>*,#view.vw-l>*{animation:none!important}
+/* barra de rolagem (18/12): some durante a abertura, o login e a passagem para o painel; depois fica fina e discreta, no tom do app */
+@supports (-moz-appearance:none){html,#jx-gate,.modal .box{scrollbar-width:thin;scrollbar-color:rgba(160,107,255,.28) transparent}:root[data-lav="1"]{scrollbar-color:rgba(90,60,180,.25) transparent}}
+::-webkit-scrollbar{width:8px;height:8px;background:transparent}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(160,107,255,.28);border-radius:8px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:rgba(160,107,255,.55);background-clip:padding-box}
+::-webkit-scrollbar-button{display:none;width:0;height:0}
+:root[data-lav="1"] ::-webkit-scrollbar-thumb{background:rgba(90,60,180,.25);background-clip:padding-box}:root[data-lav="1"] ::-webkit-scrollbar-thumb:hover{background:rgba(90,60,180,.45);background-clip:padding-box}
 /* plataforma estável (17/12): a troca de aba no celular também não some nem sobe mais; a tela nova aparece parada */
 html #view.jx-sl>*{animation:none!important}
 /* plataforma estável (17/12): pintura que já apareceu volta na hora; a primeira entrada é curta e sem desfoque */
