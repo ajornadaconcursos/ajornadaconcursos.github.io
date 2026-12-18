@@ -17623,6 +17623,13 @@ window.tdApi={TDN,TDD,tdStreak,coachHTML};
 .tdh-day small{display:block;font:700 10.5px var(--f-body,system-ui);letter-spacing:.12em;color:#a9d9c3}
 .tdh-day b{font:800 24px var(--f-display,system-ui);color:#eafff5}
 .tdh-pts{margin:12px 0 0;font-size:13px;color:#a9d9c3;line-height:1.5}
+.tdh-mt{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#eafff5;font-size:16px}.tdh-mt span{color:#a9d9c3;font-size:14px}
+.tdh-bar{height:10px;margin:10px 0 4px;border-radius:999px;background:rgba(61,220,151,.14);overflow:hidden}.tdh-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--td3,#16b97c),var(--td2,#3ddc97))}
+.tdh-ls{margin-top:10px}.tdh-ls summary{cursor:pointer;color:#a9d9c3;font:600 14px var(--f-body,system-ui);padding:4px 0}
+.tdh-ls ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.tdh-ls li{display:flex;gap:10px;align-items:flex-start;padding:9px 11px;border-radius:12px;background:rgba(61,220,151,.05)}
+.tdh-ls li>span{flex:none;width:20px;color:#a9d9c3}.tdh-ls li div{display:grid;gap:2px;min-width:0}.tdh-ls li b{color:#eafff5;font-size:14px;font-weight:600;overflow-wrap:anywhere}.tdh-ls li small{color:#a9d9c3;font-size:12.5px}
+.tdh-ls li.ok b{text-decoration:line-through;opacity:.6}.tdh-ls li.ok>span{color:var(--td2,#3ddc97)}.tdh-ls li.nx{border:1px solid rgba(61,220,151,.45)}.tdh-ls li.nx>span{color:var(--td2,#3ddc97)}
 .tdh-foot{display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
 .tdh-foot button{background:none;border:0;padding:0;color:#a9d9c3;cursor:pointer;font:600 14px var(--f-body,system-ui);text-decoration:underline}
 .tdh-done h2{margin:0 0 6px;font:700 24px var(--f-display,system-ui);color:#fff}
@@ -17703,7 +17710,12 @@ function vTd(){const d=day(),nm=NM(),hr=new Date().getHours(),oi=hr<12?"Bom dia"
    <div class="tdh-acts"><button class="td-go" data-a="tdhGo">${ic("play")||""} Começar agora</button><button class="tdh-trav" data-a="tdhTrav">Travei</button></div>
    <p class="tdh-note">${esc(a.why)} <button class="td-lnk" data-a="tdhEnX">mudar energia</button></p></section>`;
   return h+dayCard(S)+foot()+"</div>"}
-function dayCard(S){return`<section class="tdh-card" aria-label="Seu dia"><p class="tdh-k">SEU DIA</p><div class="tdh-day"><div><small>DOSES</small><b>${S.doses}</b></div><div><small>TRECHOS</small><b>${S.sp}</b></div><div><small>ATIVIDADES</small><b>${S.at}</b></div></div><p class="tdh-pts">Pontos por esforço: dose +1 · trecho +1 · atividade concluída +2. Nesta semana: <b>${weekPts()}</b>. Conta o que você fez, não quanto acertou.</p></section>`}
+/* a meta continua visível, compacta: quanto falta hoje e na meta, com a lista do dia fechada (abre com um toque) */
+function metaCard(){try{const r=curMeta();if(!r)return"";const td=today(),ts=tasksOf(r.n),hj=ts.filter(t=>t.day===td||t.done===td),dh=hj.filter(t=>t.done).length,dm=ts.filter(t=>t.done).length,nx=fmNext();
+  const pct=ts.length?Math.round(dm/ts.length*100):0;
+  const li=hj.map(t=>{let tt="";try{tt=taskTitle(t)}catch(e){}let sb="";try{sb=SUB(t.sid).c+" · "+PHN[t.ph]}catch(e){}return`<li class="${t.done?"ok":""}${nx&&nx.id===t.id?" nx":""}"><span aria-hidden="true">${t.done?"✓":nx&&nx.id===t.id?"▶":"○"}</span><div><b>${esc(tt)}</b><small>${esc(sb)}</small></div></li>`}).join("");
+  return`<section class="tdh-card" aria-label="Sua meta"><p class="tdh-k">META ${pad(r.n)}</p><div class="tdh-mt"><b>Hoje: ${dh} de ${hj.length} atividade${hj.length===1?"":"s"}</b><span>Meta inteira: ${dm} de ${ts.length}</span></div><div class="tdh-bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>${hj.length?`<details class="tdh-ls"><summary>Ver as atividades de hoje</summary><ul>${li}</ul></details>`:""}</section>`}catch(e){return""}}
+function dayCard(S){return metaCard()+`<section class="tdh-card" aria-label="Seu dia"><p class="tdh-k">SEU DIA</p><div class="tdh-day"><div><small>DOSES</small><b>${S.doses}</b></div><div><small>TRECHOS</small><b>${S.sp}</b></div><div><small>ATIVIDADES</small><b>${S.at}</b></div></div><p class="tdh-pts">Pontos por esforço: dose +1 · trecho +1 · atividade concluída +2. Nesta semana: <b>${weekPts()}</b>. Conta o que você fez, não quanto acertou.</p></section>`}
 function foot(){return`<div class="tdh-foot"><button data-a="tdhFull">Ver o Hoje completo</button><button data-a="tdhMore">${document.documentElement.dataset.tdmore?"Esconder ferramentas":"Mais ferramentas"}</button></div>`}
 
 /* o Hoje troca de tela só no Método TDAH */
