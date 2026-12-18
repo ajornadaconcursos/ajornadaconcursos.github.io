@@ -17421,6 +17421,11 @@ window.TDON=TDON;
 const TDOK=()=>{try{if(TDON())return true;const u=PLANS.ui||{};return u.tdah!=null||!!u.tdBeta||localStorage.getItem("jx-tdbeta")==="1"}catch(e){return false}};
 window.TDOK=TDOK;
 try{if(/[?&]tdah=1(&|$)/.test(location.search))localStorage.setItem("jx-tdbeta","1")}catch(e){}
+/* contas do presidente (usuário 01 do teste): liberadas direto, comparando o resumo SHA-256 do e-mail, sem expor o endereço */
+(async()=>{try{const OWN=["16e9f700a45dd8579262c3a04419c44499b038b7216ca84dd6704eb83dd0b9ca","12415faaed00c8f3361670c5eaa350843a8ba749f85bd5fd13bfec9aa6ab947f"];
+  const u=window.claude&&await window.claude.use("user");if(!u||!u.email)return;const e=String(await u.email()||"").trim().toLowerCase();if(!e)return;
+  const h=[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(e)))].map(b=>b.toString(16).padStart(2,"0")).join("");
+  if(OWN.includes(h)&&localStorage.getItem("jx-tdbeta")!=="1"){localStorage.setItem("jx-tdbeta","1");try{render()}catch(e){}}}catch(e){}})();
 function tdBetaSync(){try{if(localStorage.getItem("jx-tdbeta")==="1"&&PLANS&&!(PLANS.ui||{}).tdBeta&&typeof DB!=="undefined"&&DB){PLANS.ui=Object.assign({},PLANS.ui,{tdBeta:1});savePlans()}}catch(e){}}
 const TDN=()=>{const n=+((PLANS.ui||{}).tdDose||0);return[5,8,12].includes(n)?n:8};
 const TDMIN=5;
