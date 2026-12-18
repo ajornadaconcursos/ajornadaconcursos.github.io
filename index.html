@@ -17384,7 +17384,7 @@ let THEME_N=-1;
 function buildTheme(){let css="",n=0;for(const sh of document.styleSheets){if(sh.ownerNode&&(sh.ownerNode.id==="td-theme"||sh.ownerNode.id==="tdah-css"))continue;let rs;try{rs=sh.cssRules}catch(e){continue}n+=rs.length;for(const r of rs)css+=ruleCss(r)}return{css,n}}
 function applyTheme(){const on=TDON(),r=document.documentElement;let el=document.getElementById("td-theme");
   if(!on){delete r.dataset.tdah;if(el)el.remove();THEME_N=-1;inlineRestore();const m=document.querySelector('meta[name="theme-color"]');if(m&&!r.dataset.lav)m.setAttribute("content","#0b0820");return}
-  r.dataset.tdah="1";const{css,n}=buildTheme();if(n!==THEME_N||!el){THEME_N=n;if(!el){el=document.createElement("style");el.id="td-theme"}el.textContent=css}if(document.body&&document.body.lastElementChild!==el)document.body.appendChild(el)
+  r.dataset.tdah="1";let n=0;for(const sh of document.styleSheets){if(sh.ownerNode&&(sh.ownerNode.id==="td-theme"||sh.ownerNode.id==="tdah-css"))continue;try{n+=sh.cssRules.length}catch(e){}}if(n!==THEME_N||!el){THEME_N=n;if(!el){el=document.createElement("style");el.id="td-theme"}el.textContent=buildTheme().css}if(document.body&&document.body.lastElementChild!==el)document.body.appendChild(el)
   const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",tdColor(r.dataset.lav?"#f6f2ff":"#0b0820"));inlineScan()}
 /* cores escritas direto nos elementos (style="…", fill, stroke, stop-color) */
 const ATTRS=["fill","stroke","stop-color"];
