@@ -33,14 +33,26 @@ async function blob(req, id) {
   }
 }
 
-/* Abertura rápida: o app (a página e os arquivos dela) fica guardado no aparelho e abre na hora;
-   em segundo plano a versão nova é baixada, e a própria página avisa "Há uma versão nova" para atualizar. */
-const SHELL = "jx-shell-v4";
+/* A página e os scripts vêm sempre da rede primeiro, para ninguém abrir uma versão antiga depois de uma atualização.
+   A cópia guardada no aparelho só é usada sem internet ou se a rede demorar mais de 6 s (aí a nova termina de baixar
+   em segundo plano e a página avisa "Há uma versão nova"). Imagens e fontes continuam abrindo da cópia guardada. */
+const SHELL = "jx-shell-v5";
+const NET_MS = 6000;
 const SHELL_OK = p => p === "/" || p === "/index.html" || /^\/(claude-shim|config|est-jornada|fzstd|jszip\.min|tec-cadernos)\.js$/.test(p) || /\.(png|svg|webp|woff2?)$/.test(p);
 async function swr(e) {
   const c = await caches.open(SHELL), req = e.request, key = new URL(req.url).pathname === "/" ? "/index.html" : req;
   const hit = await c.match(key, { ignoreSearch: key === "/index.html" || new URL(req.url).pathname === "/index.html" });
   const net = fetch(req).then(r => { if (r && r.ok && r.type === "basic") c.put(key, r.clone()); return r; }).catch(() => null);
+  if (hit) { e.waitUntil(net); return hit; }
+  return (await net) || new Response("Sem conexão.", { status: 503 });
+}
+async function nf(e) {
+  const c = await caches.open(SHELL), req = e.request, idx = new URL(req.url).pathname === "/" || new URL(req.url).pathname === "/index.html", key = idx ? "/index.html" : req;
+  const net = fetch(req, { cache: "no-cache" }).then(r => { if (r && r.ok && r.type === "basic") c.put(key, r.clone()); return r; }).catch(() => null);
+  const slow = new Promise(ok => setTimeout(() => ok("slow"), NET_MS));
+  const r = await Promise.race([net, slow]);
+  if (r && r !== "slow") return r;
+  const hit = await c.match(key, { ignoreSearch: idx });
   if (hit) { e.waitUntil(net); return hit; }
   return (await net) || new Response("Sem conexão.", { status: 503 });
 }
@@ -51,7 +63,8 @@ self.addEventListener("fetch", e => {
   if (m) { e.respondWith(blob(e.request, m[1].toLowerCase())); return; }
   if (e.request.method !== "GET" || u.search.includes("v=") && u.pathname === "/index.html") return;
   const nav = e.request.mode === "navigate" && (u.pathname === "/" || u.pathname === "/index.html");
-  if (nav || SHELL_OK(u.pathname)) e.respondWith(swr(e));
+  if (nav || /\.js$/.test(u.pathname) && SHELL_OK(u.pathname)) e.respondWith(nf(e));
+  else if (SHELL_OK(u.pathname)) e.respondWith(swr(e));
 });
 /* Lembretes: um toque na notificação abre (ou traz para frente) o app na tela certa */
 self.addEventListener("notificationclick", e => {
