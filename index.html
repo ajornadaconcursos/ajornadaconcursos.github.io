@@ -4481,7 +4481,7 @@ const PE_COND=[["ampla","Ampla concorrência","Disputa todas as vagas gerais"],[
 const PE_COTAS=["PcD","Sociais e raciais"];
 const PE_AREA=[["fiscal","Fiscal","Receitas, SEFAZ, ISS, auditoria tributária","ar_fiscal"],["controle","Controle","TCU, TCEs, CGU, controladorias","ar_controle"],["tribunais","Tribunais","TJs, TRFs, TRTs, TREs, MP","ar_trib"],["policial","Policial","PF, PRF, PC, PM, penal","ar_pol"],["bancaria","Bancária","BB, Caixa, BNB, BNDES","ar_banc"],["legislativa","Legislativa","Câmaras, Assembleias, Senado","ar_leg"],["administrativa","Administrativa","Prefeituras, agências, ministérios","ar_adm"],["outra","Outra","Saúde, educação, tecnologia…","ar_out"]];
 const PE_PREP=[["pre","Pré-edital","Base do básico ao avançado, para quem ainda não tem edital publicado e quer chegar pronto, com tempo."],["pos","Pós-edital","Reta final: edital publicado e prova marcada. Plano até a prova com revisões, questões e lei seca."]];
-const PE_FORM=["Ensino médio","Superior em andamento","Direito","Contabilidade","Economia","Administração","Engenharia","Tecnologia da Informação","Outros"];
+const PE_FORM=["Ensino médio","Tecnólogo","Superior em andamento","Direito","Contabilidade","Economia","Administração","Engenharia","Tecnologia da Informação","Outros"];
 const PE_CONH=[["0","Nada"],["1","Básico"],["2","Intermediário"],["3","Avançado"]];
 const peBRL=v=>{const n=+String(v||"").replace(/\D/g,"")/100;return n?n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"}):""};
 const peNum=v=>+String(v||"").replace(/\D/g,"")/100||0;
@@ -17207,6 +17207,55 @@ document.addEventListener("load",e=>{const t=e.target;if(t&&t.matches&&t.matches
 document.addEventListener("error",e=>{const t=e.target;if(t&&t.matches&&t.matches(SEL))ok(t)},true);
 const scan=()=>{document.querySelectorAll(SEL).forEach(i=>{if(i.classList.contains("ld"))return;if(i.tagName==="IMG"&&i.complete&&i.naturalWidth)ok(i);else if(!i._ldT)i._ldT=setTimeout(()=>ok(i),2500)})};
 new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true});scan()})();</script>
+<style id="xq-novo">/* Caixa "Sair da Jornada?": serra em camadas, trilha pontilhada e botão de sair discreto */
+.xq-m .box.xq{width:min(420px,calc(100vw - 32px))!important;max-width:420px!important;min-width:0!important}
+.xq-sc2{padding:0!important;width:100%!important;max-width:340px;height:auto!important;aspect-ratio:240/132;border-radius:20px!important;overflow:hidden;background:none!important;box-shadow:0 0 0 1px rgba(160,107,255,.35),0 14px 34px -12px rgba(123,60,255,.55)!important;margin-bottom:4px}
+.xq-sc2 svg{display:block;width:100%!important;height:100%!important;max-width:none!important}
+.xq-s0{stop-color:#140a33}.xq-s1{stop-color:#3a1f86}.xq-s2{stop-color:#6b3fd9}
+.xq-far{fill:#2c1a6b}.xq-mid{fill:url(#xqMid)}.xq-mid0{stop-color:#8a5cff}.xq-mid1{stop-color:#4b2aa8}
+.xq-sh{fill:#2a1670;opacity:.55}.xq-near{fill:#120a2e}.xq-snow{fill:#f4efff}
+.xq-moon{fill:#fff3d6}.xq-halo{fill:#ffe2a8;opacity:.18}.xq-st{fill:#fff}
+.xq-tr{fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-dasharray:.1 5;opacity:.85}
+.xq-fl{fill:#ffd166}.xq-pole{stroke:#ffd166}
+.xq-st{animation:xqTw 3.2s ease-in-out infinite}.xq-st:nth-child(2n){animation-delay:1.1s}.xq-st:nth-child(3n){animation-delay:2s}
+@keyframes xqTw{0%,100%{opacity:.85}50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.xq-st{animation:none}}
+/* botão de sair: discreto, legível no escuro e no claro */
+.xq-m .xq-out{color:#cfc6f0!important;border:1px solid rgba(207,198,240,.28)!important;background:transparent!important}
+.xq-m .xq-out:hover{color:#fff!important;border-color:rgba(255,95,143,.6)!important;background:rgba(255,95,143,.1)!important}
+/* tema claro */
+[data-lav="1"] .xq-sc2{box-shadow:0 0 0 1px #e4dafb,0 14px 30px -14px rgba(123,60,255,.45)!important}
+[data-lav="1"] .xq-s0{stop-color:#c9b8ff}[data-lav="1"] .xq-s1{stop-color:#e9defd}[data-lav="1"] .xq-s2{stop-color:#fde7f0}
+[data-lav="1"] .xq-far{fill:#b9a5f2}[data-lav="1"] .xq-mid0{stop-color:#7b4ff0}[data-lav="1"] .xq-mid1{stop-color:#5a33c9}
+[data-lav="1"] .xq-sh{fill:#3d2296;opacity:.35}[data-lav="1"] .xq-near{fill:#3b2475}[data-lav="1"] .xq-st{fill:#7b5cd6}
+[data-lav="1"] .xq-moon{fill:#fff}[data-lav="1"] .xq-halo{fill:#fff;opacity:.6}
+[data-lav="1"] .xq-m .xq-out{color:#4a3a78!important;border-color:#d9cdf7!important;background:#fff!important}
+[data-lav="1"] .xq-m .xq-out:hover{color:#c0265e!important;border-color:#ff9ab9!important;background:#fff4f8!important}
+</style>
+<script>
+(function(){
+  if(typeof exitAsk!=="function")return;
+  window.exitAsk=exitAsk=function(){const L=$("layer3");if(!L)return;
+    const hero=(()=>{try{return `<g transform="translate(132 51) scale(.5)">${jwHero({lt:48,lk:84,rt:28,rk:70,la:168,le:12,ra:150,re:18,lean:-2})}</g>`}catch(e){return""}})();
+    const defs=(()=>{try{return jwHeroDefs()}catch(e){return""}})();
+    L.innerHTML=`<div class="modal xq-m" role="dialog" aria-modal="true" aria-label="Sair da Jornada?"><div class="box xq"><div class="xq-sc2"><svg viewBox="0 0 240 132" aria-hidden="true"><defs>${defs}
+<linearGradient id="xqSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="xq-s0"/><stop offset=".7" class="xq-s1"/><stop offset="1" class="xq-s2"/></linearGradient>
+<linearGradient id="xqMid" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" class="xq-mid0"/><stop offset="1" class="xq-mid1"/></linearGradient></defs>
+<rect width="240" height="132" fill="url(#xqSky)"/>
+<g><circle class="xq-st" cx="28" cy="20" r="1.2"/><circle class="xq-st" cx="62" cy="36" r=".9"/><circle class="xq-st" cx="96" cy="14" r="1"/><circle class="xq-st" cx="168" cy="44" r=".9"/><circle class="xq-st" cx="214" cy="58" r="1.1"/><circle class="xq-st" cx="226" cy="16" r=".8"/></g>
+<circle class="xq-halo" cx="194" cy="28" r="17"/><circle class="xq-moon" cx="194" cy="28" r="8.5"/>
+<path class="xq-far" d="M0 98 L26 76 L44 86 L74 60 L98 78 L118 70 L150 84 L176 62 L204 80 L240 66 V132 H0Z"/>
+<path class="xq-mid" d="M10 132 L58 92 L76 100 L104 74 L132 50 L162 82 L178 76 L230 132Z"/>
+<path class="xq-sh" d="M132 50 L162 82 L178 76 L230 132 L150 132 L140 92Z"/>
+<path class="xq-snow" d="M132 50 L141 62 L136 60.5 L131.5 66 L126.5 60 L122 62.5Z"/>
+<path class="xq-snow" d="M104 74 L109 80 L105 79 L101 82 L99 79Z" opacity=".75"/>
+<path class="xq-tr" d="M70 132 C88 122 76 112 96 106 C116 100 104 90 118 82 C128 76 122 66 131 58"/>
+<g transform="translate(122 55)"><path class="xq-pole" d="M0 0 V-20" stroke-width="1.6" stroke-linecap="round"/><path class="xq-fl xq-fl2" d="M-.5 -20 L-13 -16 L-.5 -12Z"/></g>
+${hero}
+<path class="xq-near" d="M0 132 V114 L22 108 L46 116 L70 110 L96 120 L128 114 L160 122 L196 112 L222 118 L240 112 V132Z"/>
+</svg></div><h3>Sair da Jornada?</h3><p class="muted">O seu progresso está salvo. Você pode continuar a subida agora ou sair da sua conta.</p><div class="xq-b"><button class="btn pri" data-a="xqStay">${ic("play")} Continuar estudando</button><button class="btn xq-out" data-a="xqOut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg> Sair da conta</button></div></div></div>`};
+})();
+</script>
 <style id="tdah-css">/* ================= Método TDAH: verde brilhante, revisão em doses ================= */
 :root{--td1:#a8f7d0;--td2:#3ddc97;--td3:#16b97c;--tdink:#04281b;--tdglow:rgba(61,220,151,.45)}
 .td-go{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;cursor:pointer;border-radius:999px;padding:15px 30px;font:700 17px/1.1 var(--f-body,system-ui);color:var(--tdink);background:linear-gradient(90deg,var(--td1),var(--td2) 62%,var(--td3));box-shadow:0 0 0 1px rgba(168,247,208,.55),0 10px 30px var(--tdglow),0 0 46px rgba(61,220,151,.28);transition:transform .16s,box-shadow .2s}
