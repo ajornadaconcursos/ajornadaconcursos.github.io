@@ -194,11 +194,10 @@
       if (e.data && e.data.t === "need-auth" && e.ports && e.ports[0]) e.ports[0].postMessage({ token: TOKEN, url: SB_URL, key: SB_KEY, uid: UID });
     });
     try {
-      const reg = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
-      if (!navigator.serviceWorker.controller) {
-        await Promise.race([new Promise(r => navigator.serviceWorker.addEventListener("controllerchange", r, { once: true })), new Promise(r => setTimeout(r, 3000))]);
-      }
-      swPost(); if (reg.active) swPost(reg.active);
+      /* o painel não espera mais o service worker (antes segurava a abertura até 3 s na primeira visita);
+         quando ele assumir a página, recebe o login na hora */
+      navigator.serviceWorker.addEventListener("controllerchange", () => swPost());
+      navigator.serviceWorker.register("/sw.js", { scope: "/" }).then(reg => { swPost(); if (reg.active) swPost(reg.active); }).catch(e => console.warn("service worker", e));
     } catch (e) { console.warn("service worker", e); }
   }
 
@@ -920,7 +919,7 @@
   window.jxRelatorio = async () => { const { data, error } = await sb.rpc("relatorio_semanal"); if (error) throw error; return data || {}; };
   window.jxAceitar = async v => { const { error } = await sb.rpc("aceitar_termos", { versao: v }); if (error) throw error; if (window.JX_ACESSO) window.JX_ACESSO.aceite = v; };
   async function trialCheck(u) {
-    await loadVenda(); const A = await loadAcesso(u);
+    const [, A] = await Promise.all([loadVenda(), loadAcesso(u)]);
     if (A.st === "dono" || A.st === "ativo") { TRIAL = { txt: "", left: 99 }; return termsCheck(); }
     if (A.st === "teste") {
       const left = A.left;

@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="A Jornada">
 <script src="/config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="/claude-shim.js?v=202612171630"></script>
+<script src="/claude-shim.js?v=202612180100"></script>
 <meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 .jw-s.jw-fade{animation:jwFade 1s ease}@keyframes jwFade{from{opacity:.35}}@media (prefers-reduced-motion:reduce){.jw-s.jw-fade{animation:none}}
 
@@ -4291,9 +4291,11 @@ async function pull(first){
     if(got){saveLocal();simCache.key="";try{gjLinkKey="";alignKey=""}catch(e){}render();if(UI.openT)try{renderDrawer()}catch(e){}if(!first&&!fst)toast("Dados atualizados com o outro aparelho")}
     /* partes que antes ficaram fora da nuvem por tamanho: envia de novo, agora em pedaços */
     Object.keys(D).forEach(k=>{if(!SKIPK.has(k)&&D[k]&&typeof D[k]==="object"&&!(IDXC[k]>=(D[k]._u||0))&&JSON.stringify(D[k]).length>240000)dirty.add(k)});
-    if(dirty.size)await flush();
+    /* na abertura, o envio do que ficou pendente e a importação externa seguem por trás: o painel não espera por eles */
+    if(first){const bg=async()=>{try{if(dirty.size)await flush();setSync("ok","Salvo na sua conta");await pullImport()}catch(e){}};setTimeout(bg,0)}
+    else{if(dirty.size)await flush();
     setSync("ok","Salvo na sua conta");
-    await pullImport();
+    await pullImport()}
     autoCross();
     uploadPending().then(()=>setTimeout(ppMigrate,4000));
   }catch(e){setSync("err","Sem conexão com a nuvem")}
@@ -4318,8 +4320,10 @@ async function pullImport(){if(!DB)return;try{const sn=await DB.doc(BASE+"imp").
     if(!db||!user)return;
     const id=await user.id();if(!id)return;
     DB=db;UID=id;BASE=IS_TJ?"data/users/"+id+"/":"data/users/"+id+"/plans/"+ACTIVE+"/";
+    /* a rotina chega junto com os planos (antes um esperava o outro) */
+    const rotP=syncRot().catch(()=>{});
     for(let i=0;i<3;i++){if(await syncPlans())break;await new Promise(r=>setTimeout(r,1200*(i+1)))}
-    await syncRot();
+    await rotP;
     await pull(true);
     for(let i=0;i<3&&!PULLED;i++){await new Promise(r=>setTimeout(r,1500*(i+1)));await pull(true)}
     window.claude.use("assets").then(a=>{ASSETS=a;uploadPending().then(()=>setTimeout(ppMigrate,4000))}).catch(()=>{});
@@ -4348,7 +4352,8 @@ addEventListener("resize",()=>{clearTimeout(skinDock.t);skinDock.t=setTimeout(sk
 const RMO=()=>matchMedia("(prefers-reduced-motion: reduce)").matches,EZ="cubic-bezier(.16,1,.3,1)";
 function jxAn(el,fr,o){try{return el.animate(fr,Object.assign({easing:EZ,fill:"backwards"},o))}catch(e){return null}}
 /* troca de tela: a nova desliza na direção do toque; começa só depois de a tela estar desenhada (sem travar) */
-function vwSlide(dir){const vw=$("view");if(RMO())return;const kids=[...vw.children].filter(k=>!k.classList.contains("gnav"));if(!kids.length)return;vw.classList.add("vw-pre");const tok=vwSlide.t=(vwSlide.t||0)+1;
+/* desligado: a tela nova aparece inteira e parada, sem sumir nem deslizar (pedido do presidente, 30/11 e 17/12) */
+function vwSlide(dir){return;const vw=$("view");if(RMO())return;const kids=[...vw.children].filter(k=>!k.classList.contains("gnav"));if(!kids.length)return;vw.classList.add("vw-pre");const tok=vwSlide.t=(vwSlide.t||0)+1;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{if(tok!==vwSlide.t)return;const dx=dir==="l"?-72:72;kids.forEach((k,i)=>{if(k.isConnected)jxAn(k,[{opacity:0,transform:`translateX(${dx}px)`},{opacity:1,transform:"translateX(0)"}],{duration:460,delay:Math.min(i,5)*45})});vw.classList.remove("vw-pre")}))}
 /* entrada na plataforma: o painel fica pronto por baixo da abertura e a abertura some por cima dele (antes os blocos sumiam e voltavam um a um, e a tela piscava) */
 function bootDone(){const h=document.documentElement;if(!h.hasAttribute("data-boot")||bootDone.on)return;bootDone.on=1;
@@ -16720,6 +16725,28 @@ try{const _ft=finishTask;finishTask=function(){const r=_ft.apply(this,arguments)
 try{const _rd=render;render=function(){const ch=TAB!==window.__jxLT;window.__jxLT=TAB;const r=_rd.apply(this,arguments);if(ch){const v=document.getElementById("view");if(v){v.classList.remove("vt");void v.offsetWidth;v.classList.add("vt")}}return r}}catch(e){}
 </script>
 
+<script>/* pinturas sem piscar (17/12): marca as carregadas (ld) antes do script antigo logo abaixo; reserva de 1,2 s se o evento falhar.
+   Pintura que já apareceu uma vez nesta visita volta na hora, sem apagar e acender de novo a cada clique (antes piscava) */
+(function(){const SEL=".rfx-img,.jb-pt,image.jb-im",SEEN=new Set();
+const url=i=>i.tagName==="IMG"?(i.currentSrc||i.src||""):(i.getAttribute("href")||i.getAttribute("xlink:href")||"");
+const now=i=>{i.classList.add("ld0","ld")};
+const ok=i=>{const u=url(i);if(u)SEEN.add(u);if(!i.classList.contains("ld"))requestAnimationFrame(()=>i.classList.add("ld"))};
+document.addEventListener("load",e=>{const t=e.target;if(t&&t.matches&&t.matches(SEL))ok(t)},true);
+document.addEventListener("error",e=>{const t=e.target;if(t&&t.matches&&t.matches(SEL))ok(t)},true);
+const scan=()=>{document.querySelectorAll(SEL).forEach(i=>{if(i.classList.contains("ld"))return;const u=url(i);
+  if(u&&SEEN.has(u)){now(i);return}
+  if(i.tagName==="IMG"&&i.complete&&i.naturalWidth){SEEN.add(u);now(i);return}
+  if(!i._ldT)i._ldT=setTimeout(()=>ok(i),1200)})};
+new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["src","href"]});scan();
+/* depois que o painel abre, as pinturas das outras abas são baixadas com calma, uma de cada vez,
+   para a aba já abrir com o desenho pronto. Não baixa nada com economia de dados ligada ou internet lenta */
+window.addEventListener("jornada-shown",()=>setTimeout(()=>{try{const c=navigator.connection||{};if(c.saveData||/(^|-)(2g|3g)$/.test(c.effectiveType||""))return;
+  const L=["img/cena-memoria.webp?v=4","img/cena-camp.webp?v=3","img/cena-foco.webp?v=3","img/cena-pausa.webp?v=3","img/faixa-fundo.webp?v=1"].concat(["resumos","provas","leiseca","mapas","esquemas","roteiro","discursiva","mural","assinatura"].map(n=>`img/faixa-${n}.webp?v=1`));
+  const fix=u=>{try{return typeof DIA==="function"?DIA(u):u}catch(e){return u}};let i=0;
+  const next=()=>{if(i>=L.length||document.hidden)return;const u=fix(L[i++]),im=new Image();im.decoding="async";
+    im.onload=()=>{SEEN.add(im.src);(window.requestIdleCallback||setTimeout)(next)};im.onerror=()=>setTimeout(next,0);im.src=u};
+  next()}catch(e){}},2500),{once:true});
+})();</script>
 <script>/* Teste da IA: abra o app com ?testeia no endereço. Faz um pedido curtinho em cada modelo e mostra a resposta ou o erro exato do servidor. */
 (function(){if(!/[?&]testeia\b/.test(location.search))return;const box=document.createElement("div");box.style.cssText="position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:99999;max-width:min(640px,94vw);background:#16112e;color:#f1ecff;border:1px solid #7b3cff;border-radius:14px;padding:16px 18px;font:14px/1.5 system-ui,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.5)";
   const out=[];const draw=()=>{box.innerHTML="<b>Teste da IA da A Jornada</b><br>"+out.map(x=>x).join("<br>")+'<br><button style="margin-top:10px;padding:6px 14px;border-radius:999px;border:0;background:#7b3cff;color:#fff;cursor:pointer">Fechar</button>';box.querySelector("button").onclick=()=>box.remove()};
@@ -16786,6 +16813,18 @@ img{max-width:100%}
 
 /* troca de aba sem animação de entrada: a tela fica estável (pedido do presidente, 30/11) */
 #view,#view>*,#view.tabin>*,#view:not(.noanim)>*,#view.vw-r,#view.vw-l,#view.vw-sub,#view.vw-r>*,#view.vw-l>*{animation:none!important}
+/* plataforma estável (17/12): a troca de aba no celular também não some nem sobe mais; a tela nova aparece parada */
+html #view.jx-sl>*{animation:none!important}
+/* plataforma estável (17/12): pintura que já apareceu volta na hora; a primeira entrada é curta e sem desfoque */
+html .rfx-img,html .jb-pt,html image.jb-im{filter:none!important;transition:opacity .3s ease}
+html .rfx-img.ld0,html .jb-pt.ld0,html image.jb-im.ld0{transition:none!important}
+/* nada fica mais largo que a tela: as colunas encolhem junto com o celular em vez de empurrar o conteúdo para fora */
+#view{grid-template-columns:minmax(0,1fr)}
+#view>*{min-width:0}
+.pj{grid-template-columns:minmax(0,1fr)}
+.pj>*{min-width:0}
+@media (max-width:1100px){.pj-mid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){.pjm-g{grid-template-columns:repeat(2,minmax(0,1fr))}.pjm-g>*{min-width:0}html,body{overflow-x:clip}}
 </style>
 <script>
 (function(){
