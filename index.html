@@ -17230,27 +17230,53 @@ new MutationObserver(scan).observe(document.documentElement,{childList:true,subt
 })();
 </script>
 <style id="od-novo">
-.ob-dep.od2{background:#140f2e;overflow:hidden}
-.od2 .od-img{position:absolute;inset:-2%;background:#140f2e url(img/ob-1.webp) 50% 45%/cover no-repeat;animation:od2Z 14s ease-out both}
-@keyframes od2Z{from{transform:scale(1.08)}to{transform:scale(1)}}
-.od2 .od-scr{position:absolute;inset:0;background:linear-gradient(100deg,rgba(14,10,34,.82) 0%,rgba(14,10,34,.55) 38%,rgba(14,10,34,0) 66%)}
-.od2 .od-t{top:auto;bottom:11%;left:7%;text-shadow:0 2px 16px rgba(10,6,30,.6)}
-.od2 .od-t>*{animation:od2T .8s ease both}.od2 .od-t>:nth-child(2){animation-delay:.15s}.od2 .od-t>:nth-child(3){animation-delay:.3s}.od2 .od-t>:nth-child(4){animation-delay:.45s}
-@keyframes od2T{from{opacity:0;transform:translateY(12px)}}
-@media (max-width:760px){.od2 .od-img{background-image:url(img/login-inicio.webp);background-position:68% 50%}.od2 .od-scr{background:linear-gradient(180deg,rgba(14,10,34,.88) 0%,rgba(14,10,34,.55) 34%,rgba(14,10,34,0) 58%)}.od2 .od-t{left:50%;top:7%;bottom:auto;transform:translateX(-50%)}}
-@media (prefers-reduced-motion:reduce){.od2 .od-img,.od2 .od-t>*{animation:none!important}}
+.ob-dep.od4{background:#140f2e;overflow:hidden}
+.od4 svg{position:absolute;inset:0;width:100%;height:100%}
+.od4 .o4-kb{transform-box:view-box;transform-origin:968px 120px;animation:o4Kb 16s ease-out both}
+@keyframes o4Kb{from{transform:scale(1.07)}to{transform:scale(1)}}
+.od4 .o4-fog{animation:o4Fog 26s linear infinite alternate}.od4 .o4-fog.b{animation-duration:34s;animation-direction:alternate-reverse}
+@keyframes o4Fog{from{transform:translateX(-90px)}to{transform:translateX(120px)}}
+.od4 .o4-st{animation:o4Tw 3.2s ease-in-out infinite}
+@keyframes o4Tw{50%{opacity:.15}}
+.od4 .o4-fg{transform-box:fill-box;transform-origin:0 50%;animation:o4Fg 1.4s ease-in-out infinite}
+@keyframes o4Fg{50%{transform:scaleX(.8) skewY(5deg)}}
+.od4 .o4-wp{opacity:.35;transition:opacity .5s,r .5s}.od4 .o4-wp.on{opacity:1}
+.od4 .o4-scr{position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,rgba(14,10,34,.78) 0%,rgba(14,10,34,.45) 34%,rgba(14,10,34,0) 58%)}
+.od4 .od-t>*{animation:o4T .8s ease both}.od4 .od-t>:nth-child(2){animation-delay:.15s}.od4 .od-t>:nth-child(3){animation-delay:.3s}.od4 .od-t>:nth-child(4){animation-delay:.45s}
+@keyframes o4T{from{opacity:0;transform:translateY(12px)}}
+@media (max-width:760px){.od4 .o4-scr{background:linear-gradient(0deg,rgba(14,10,34,.92) 0%,rgba(14,10,34,.6) 34%,rgba(14,10,34,0) 58%)}.od4 .od-t{top:auto;bottom:6%;left:50%;transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.od4 *{animation:none!important}}
 </style>
 <script>
-/* fim da entrevista: cena pintada (padrão novo) no lugar do desenho antigo da casa até a montanha */
+/* fim da entrevista: cena pintada animada (padrão novo): a trilha se desenha do vale até o cume, a luz do alpinista sobe por ela, névoa passando e bandeira no topo */
 (function(){
+  const TR="M830 792 C880 760 905 730 900 700 S850 640 868 612 S945 560 950 522 S885 455 902 420 S985 370 990 330 S925 262 940 228 S992 172 985 140 S965 80 968 48";
   window.obDepart=obDepart=function(){if(document.getElementById("obDep"))return;
-    const nick=(()=>{try{return ME().nick||""}catch(e){return""}})(),d=document.createElement("div");
-    d.id="obDep";d.className="ob-dep od2";d.setAttribute("role","dialog");d.setAttribute("aria-label","A sua jornada começa");
-    d.innerHTML=`<div class="od-img" role="img" aria-label="Alpinista na trilha, de frente para a montanha"></div><div class="od-scr"></div><div class="od-t"><small>A JORNADA</small><b>${nick?esc(nick)+", a sua jornada <br>começa agora":"A sua jornada <br>começa agora"}</b><span>Roupa escolhida, equipamento na mochila <br>e o mapa na mão. Rumo ao cume.</span><button class="btn pri" id="odGo">Começar a subir</button></div>`;
+    const nick=(()=>{try{return ME().nick||""}catch(e){return""}})(),d=document.createElement("div"),mob=innerWidth<=760;
+    d.id="obDep";d.className="ob-dep od4";d.setAttribute("role","dialog");d.setAttribute("aria-label","A sua jornada começa");
+    let st="";for(let i=0;i<26;i++){const x=(i*233)%1600,y=8+((i*71)%150);if(x>830&&x<1110&&y<120)continue;st+=`<circle class="o4-st" style="animation-delay:-${(i%7)*.45}s" cx="${x}" cy="${y}" r="${[1.1,1.6,2.1][i%3]}" fill="#fff" opacity=".8"/>`}
+    const WP=[.22,.47,.72];
+    d.innerHTML=`<svg viewBox="${mob?"618 0 700 800":"0 0 1600 800"}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><radialGradient id="o4Fg"><stop offset="0" stop-color="#efe6ff" stop-opacity=".42"/><stop offset="1" stop-color="#efe6ff" stop-opacity="0"/></radialGradient>
+        <radialGradient id="o4Gl"><stop offset="0" stop-color="#ffd27a" stop-opacity=".95"/><stop offset=".4" stop-color="#ff9f4a" stop-opacity=".45"/><stop offset="1" stop-color="#ff9f4a" stop-opacity="0"/></radialGradient>
+        <mask id="o4Mk"><path id="o4Rv" d="${TR}" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round"/></mask></defs>
+      <g class="o4-kb"><image href="img/cena-caminho.webp" width="1600" height="800" preserveAspectRatio="xMidYMid slice"/>${st}
+        <path d="${TR}" fill="none" stroke="#120b30" stroke-width="7" stroke-linecap="round" opacity=".35" mask="url(#o4Mk)"/>
+        <path id="o4Tr" d="${TR}" fill="none" stroke="#fff" stroke-width="3.2" stroke-dasharray="9 10" stroke-linecap="round" opacity=".92" mask="url(#o4Mk)"/>
+        <g id="o4Wps"></g>
+        <path d="M968 48 V6" stroke="#f6f0ff" stroke-width="2.6"/><path class="o4-fg" d="M969 7 l30 9 -30 10z" fill="#ff5f8f"/>
+        <g id="o4Hr"><circle r="26" fill="url(#o4Gl)"/><circle r="4.2" fill="#fff6d8"/></g></g>
+      <ellipse class="o4-fog" cx="700" cy="560" rx="520" ry="70" fill="url(#o4Fg)"/><ellipse class="o4-fog b" cx="1150" cy="640" rx="460" ry="60" fill="url(#o4Fg)"/><ellipse class="o4-fog" cx="300" cy="700" rx="420" ry="54" fill="url(#o4Fg)" opacity=".8"/>
+    </svg><div class="o4-scr"></div><div class="od-t"><small>A JORNADA</small><b>${nick?esc(nick)+", a sua jornada <br>começa agora":"A sua jornada <br>começa agora"}</b><span>Roupa escolhida, equipamento na mochila <br>e o mapa na mão. Rumo ao cume.</span><button class="btn pri" id="odGo">Começar a subir</button></div>`;
     document.body.appendChild(d);
-    const close=()=>{d.classList.add("out");setTimeout(()=>d.remove(),500)};
-    d.querySelector("#odGo").onclick=close;setTimeout(()=>{if(document.body.contains(d))close()},11000)};
-  const pre=()=>{const i=new Image();i.src=innerWidth<=760?"img/login-inicio.webp":"img/ob-1.webp"};
+    const tr=d.querySelector("#o4Tr"),rv=d.querySelector("#o4Rv"),hr=d.querySelector("#o4Hr"),L=tr.getTotalLength(),red=matchMedia("(prefers-reduced-motion: reduce)").matches;
+    d.querySelector("#o4Wps").innerHTML=WP.map((f,i)=>{const p=tr.getPointAtLength(L*f);return`<g class="o4-wp" data-f="${f}"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="11" fill="#1c1338" stroke="#c9b6ff" stroke-width="2.4"/><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#ffd166"/></g>`}).join("");
+    const wps=[...d.querySelectorAll(".o4-wp")];rv.style.strokeDasharray=L;
+    let t0=performance.now(),raf=0;const dur=7500,ease=x=>1-Math.pow(1-x,2.2);
+    const step=now=>{const f=red?1:ease(Math.min(1,(now-t0)/dur)),p=tr.getPointAtLength(L*f);rv.style.strokeDashoffset=(L*(1-f)).toFixed(1);hr.setAttribute("transform",`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`);wps.forEach(w=>w.classList.toggle("on",f>=+w.dataset.f));if(f<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step);
+    const close=()=>{cancelAnimationFrame(raf);d.classList.add("out");setTimeout(()=>d.remove(),500)};
+    d.querySelector("#odGo").onclick=close;setTimeout(()=>{if(document.body.contains(d))close()},14000)};
+  const pre=()=>{const i=new Image();i.src="img/cena-caminho.webp"};
   if(document.readyState==="complete")setTimeout(pre,2000);else addEventListener("load",()=>setTimeout(pre,2000));
 })();
 </script>
