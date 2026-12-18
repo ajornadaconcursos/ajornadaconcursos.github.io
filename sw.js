@@ -35,7 +35,7 @@ async function blob(req, id) {
 
 /* Abertura rápida: o app (a página e os arquivos dela) fica guardado no aparelho e abre na hora;
    em segundo plano a versão nova é baixada, e a própria página avisa "Há uma versão nova" para atualizar. */
-const SHELL = "jx-shell-v4";
+const SHELL = "jx-shell-v5";
 const SHELL_OK = p => p === "/" || p === "/index.html" || /^\/(claude-shim|config|est-jornada|fzstd|jszip\.min|tec-cadernos)\.js$/.test(p) || /\.(png|svg|webp|woff2?)$/.test(p);
 async function swr(e) {
   const c = await caches.open(SHELL), req = e.request, key = new URL(req.url).pathname === "/" ? "/index.html" : req;
@@ -44,14 +44,29 @@ async function swr(e) {
   if (hit) { e.waitUntil(net); return hit; }
   return (await net) || new Response("Sem conexão.", { status: 503 });
 }
+/* HTML é network-first: publicar um index.html novo aparece na próxima abertura, sem depender
+   de recarregar duas vezes nem do aviso de versão. Sem rede (ou rede lenta demais), cai no cache.
+   Os dados do aluno não ficam neste cache (ficam na conta/localStorage), então nada se perde. */
+async function htmlFirst(e) {
+  const c = await caches.open(SHELL), req = e.request;
+  const net = fetch(req, { cache: "no-cache" }).then(r => { if (r && r.ok && r.type === "basic") c.put("/index.html", r.clone()); return r; }).catch(() => null);
+  const slow = new Promise(ok => setTimeout(() => ok(null), 3500));
+  const r = await Promise.race([net, slow]);
+  if (r) return r;
+  const hit = await c.match("/index.html", { ignoreSearch: true });
+  if (hit) { e.waitUntil(net); return hit; }
+  return (await net) || new Response("Sem conexão.", { status: 503 });
+}
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
   if (u.origin !== self.location.origin) return;
   const m = u.pathname.match(/^\/_blob\/([0-9a-f]{32})/i);
   if (m) { e.respondWith(blob(e.request, m[1].toLowerCase())); return; }
-  if (e.request.method !== "GET" || u.search.includes("v=") && u.pathname === "/index.html") return;
+  if (e.request.method !== "GET") return;
+  if (u.search.includes("v=")) return; /* ?v=... é pedido explícito da versão nova: rede direta */
   const nav = e.request.mode === "navigate" && (u.pathname === "/" || u.pathname === "/index.html");
-  if (nav || SHELL_OK(u.pathname)) e.respondWith(swr(e));
+  if (nav || u.pathname === "/index.html") { e.respondWith(htmlFirst(e)); return; }
+  if (SHELL_OK(u.pathname)) e.respondWith(swr(e));
 });
 /* Lembretes: um toque na notificação abre (ou traz para frente) o app na tela certa */
 self.addEventListener("notificationclick", e => {

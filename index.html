@@ -5411,19 +5411,20 @@ const stOk=p=>!!(p&&p.st&&p.st.v>=3&&p.st.hd);
 const stNeeds=p=>!(p&&p.st&&p.st.v>=5); /* v5: relê PDFs antigos com a divisão 10–16 e a validação anti-sumário */
 /* estrutura antiga inválida: teoria de poucas páginas (só capa/sumário) num PDF grande com questões bem depois.
    Ex. ao vivo: 244 págs, teoria p. 2–3, questões p. 49 — buraco de 45 páginas. */
-const pdfStructBad=p=>{if(!p||p.raw||!(p.pages>=40)||!(p.qc>10))return false;const ts=p.st?p.st.ts:(p.ts||1),te=p.st?p.st.te:p.qc-1;return te-ts<10&&p.qc-te>5};
-const pdfNeedsFix=p=>!!p&&!p.raw&&p.pages>0&&(pdfStructBad(p)||stNeeds(p)||!p.disp||!p.title||!!p.pend||!!(p.warn&&p.warn.length));
+const pdfQc=p=>+((p&&p.qc)||(p&&p.st&&p.st.qc)||0);
+const pdfStructBad=p=>{if(!p||!(p.pages>=40))return false;const qc=pdfQc(p);if(!(qc>10))return false;const ts=p.st?p.st.ts:(p.ts||1),te=p.st?p.st.te:qc-1;return te-ts<10&&qc-te>5};
+const pdfNeedsFix=p=>!!p&&p.pages>0&&(pdfStructBad(p)||stNeeds(p)||!p.disp||!p.title||!!p.pend||!!(p.warn&&p.warn.length));
 /* Correção imediata ao abrir, sem depender de baixar o PDF de novo: estende a teoria até o início das questões,
    começa no primeiro título de conteúdo depois do trecho antigo (ou logo após ele) e nomeia pelo título.
    A releitura completa (retryRaw) refina depois, quando os bytes estiverem disponíveis. */
 function fixStalePdfs(){let ch=false;
-  PDFS().forEach(p=>{if(!p||p.raw)return;
-    if(pdfStructBad(p)&&!p.fix2){const oldTe=p.st?p.st.te:p.qc-1;
-      const sec=(p.secs||[]).filter(x=>x.p>oldTe&&x.p<p.qc&&!/sum[aá]rio|[ií]ndice|apresenta|quest|gabarito/i.test(x.t||"")).sort((a,b)=>a.p-b.p)[0];
-      const ts2=sec?sec.p:oldTe+1,te2=p.qc-1;
+  PDFS().forEach(p=>{if(!p||!(p.pages>0))return;
+    if(pdfStructBad(p)){const qc=pdfQc(p),oldTe=p.st?p.st.te:qc-1;
+      const sec=(p.secs||[]).filter(x=>x.p>oldTe&&x.p<qc&&!/sum[aá]rio|[ií]ndice|apresenta|quest|gabarito/i.test(x.t||"")).sort((a,b)=>a.p-b.p)[0];
+      const ts2=sec?sec.p:oldTe+1,te2=qc-1;
       const hd=[...((p.st&&p.st.hd)||[]).filter(h=>h.p>=ts2&&h.p<te2),...(p.secs||[]).filter(x=>x.p>=ts2&&x.p<te2).map(x=>({p:x.p,y:0,t:String(x.t).slice(0,70),l:1}))].sort((a,b)=>a.p-b.p);
-      p.st=Object.assign({},p.st||{},{v:5,ts:ts2,tsy:0,te:te2,tey:1,qc:p.qc,hd:hd.slice(0,400)});p.ts=ts2;p.fix2=1;PLC.clear();ch=true}
-    if(!p.title){const t=pdfTitleFrom([],p.secs||[],p.ts||1,p.qc||0);if(t){p.title=t;ch=true}}
+      p.st=Object.assign({},p.st||{},{v:5,ts:ts2,tsy:0,te:te2,tey:1,qc:qc,hd:hd.slice(0,400)});p.ts=ts2;p.qc=qc;p.fix2=1;PLC.clear();ch=true}
+    if(!p.title||norm(p.title)===norm(String(p.name||"").replace(/\.pdf$/i,""))){const t=pdfTitleFrom([],p.secs||[],p.ts||1,pdfQc(p));if(t&&t!==p.title){p.title=t;ch=true}}
     if(p.title&&!p.nameManual&&(!p.disp||norm(p.disp)===norm(String(p.name||"").replace(/\.pdf$/i,"")))){namePdf(p,p.sid,p.pend?"":p.aula,p.title);ch=true}
     /* PDF já ligado mas com assunto divergente: vira conferência visível (certeza média), sem desligar em silêncio */
     if(p.warn&&p.warn.length&&!p.pend&&!p.fitOk){const w=p.warn[0];
@@ -5703,10 +5704,10 @@ function planMeta(ctx,sim){
         mkT(Object.assign({ph:"T",sid,aula:au.c,pdf:loc.p.id,pa:r.a,pb:r.b,min:r5(r.n*MINPG*(fast?.5:1))},r.ya?{ya:r.ya}:{},r.yb!=null?{yb:r.yb}:{},fast?{fast:1}:{}));n++;
         pr.pg=loc.off+r.next;if(!vAt(V,pr.pg))done(au);
       }else{
-        if(sim&&pr.pg>EST_PG){done(au);continue}
-        const fst=m85Fast(sid,au.c),a=pr.pg,sp=fst?16:13,b=sim?Math.min(a+sp-1,EST_PG):a+sp-1; /* sem PDF: parte de 10–16 págs, sem assumir onde o conteúdo começa */
+        if(pr.pg>EST_PG){done(au);continue}
+        const fst=m85Fast(sid,au.c),a=pr.pg,sp=fst?16:13,b=Math.min(a+sp-1,EST_PG); /* sem PDF: parte de 10–16 págs, sem assumir onde o conteúdo começa */
         mkT({ph:"T",sid,aula:au.c,pa:a,pb:b,open:1,min:r5((b-a+1)*MINPG)});n++;
-        pr.pg=b+1;if(sim&&pr.pg>EST_PG)done(au);
+        pr.pg=b+1;if(pr.pg>EST_PG)done(au);
       }
     }
     cnt[sid]=(cnt[sid]||0)+Math.max(n,1);return n;
@@ -5724,6 +5725,8 @@ function planMeta(ctx,sim){
     if(!takeT(sid,PSE?1:Math.min(2,NT()-out.length))&&!left(sid))continue;
   }
   flushCycles();
+  if(!out.some(t=>t.ph!=="T")&&out.length+3<=NT()){const t0=out.find(t=>t.ph==="T"&&t.aula&&auOf(t.sid,t.aula)&&auOf(t.sid,t.aula).tp.length);
+    if(t0)["R","M","Q"].forEach(st=>cyclePlan(t0.sid,[t0.aula],st).forEach(mk))}
   completed.forEach(({sid,au})=>pushPend(pOut,sid,au,ctx.xq));
   if(!out.length)return null;
   ctx.pend=pOut;ctx.day=addDays(ctx.day||today(),Math.max(1,core().cfg.dias));
@@ -8987,9 +8990,9 @@ function checkinHTML(){const c=core(),td=today(),last=c.ck||"",due=!last||dbet(l
    <ul class="ck-l">${tips.map(t=>`<li>${t}</li>`).join("")}</ul>
    <div class="row" style="gap:8px"><button class="btn sm pri" data-a="ckMentor">${ic("bulb")} Ajustar a próxima semana</button></div></section>`}
 /* ---------- aviso de versão nova da plataforma ---------- */
-const JX_BUILD="20261215213000";
+const JX_BUILD="20261218192000";
 async function jxUpdCheck(){try{if(document.getElementById("jxUpd")||!/^https?:/.test(location.protocol))return;const t=await (await fetch("/index.html?v="+Date.now(),{cache:"no-store"})).text();const m=t.match(/const JX_BUILD="(\d{8,})"/);
-  if(m&&/^\d+$/.test(JX_BUILD)&&m[1]>JX_BUILD){const b=document.createElement("div");b.id="jxUpd";b.innerHTML=`<span>Há uma versão nova da plataforma.</span><button class="btn sm pri">Atualizar</button>`;b.querySelector("button").onclick=()=>{try{flush()}catch(e){}setTimeout(()=>location.reload(),500)};document.body.appendChild(b)}}catch(e){}}
+  if(m&&/^\d+$/.test(JX_BUILD)&&m[1]>JX_BUILD){const b=document.createElement("div");b.id="jxUpd";b.innerHTML=`<span>Há uma versão nova da plataforma.</span><button class="btn sm pri">Atualizar</button>`;b.querySelector("button").onclick=()=>{try{flush()}catch(e){}setTimeout(()=>{try{const u=new URL(location.href);u.searchParams.set("v",Date.now());location.replace(u.toString())}catch(e){location.reload()}},500)};document.body.appendChild(b)}}catch(e){}}
 setTimeout(jxUpdCheck,6000);setInterval(jxUpdCheck,15*60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)jxUpdCheck()});
 /* ================= Lei seca =================
    O texto vem do site oficial do Planalto (só planalto.gov.br, sem os trechos revogados). A IA marca o que mais cai
