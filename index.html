@@ -17407,9 +17407,10 @@ html[data-tdah] #view,html[data-tdah] .pj{grid-template-columns:minmax(0,1fr)}
 const TDON=()=>{try{return localStorage.getItem("jx-tdah")==="1"}catch(e){return false}};
 window.TDON=TDON;
 /* em teste: o método só aparece para quem já usou ou recebeu o link de acesso (?tdah=1); para abrir a todos, trocar por ()=>true */
-const TDOK=()=>{try{if(TDON())return true;const u=PLANS.ui||{};return u.tdah!=null||!!u.tdBeta}catch(e){return false}};
+const TDOK=()=>{try{if(TDON())return true;const u=PLANS.ui||{};return u.tdah!=null||!!u.tdBeta||localStorage.getItem("jx-tdbeta")==="1"}catch(e){return false}};
 window.TDOK=TDOK;
-try{if(/[?&]tdah=1\b/.test(location.search)){const go=()=>{PLANS.ui=Object.assign({},PLANS.ui,{tdBeta:1});try{savePlans()}catch(e){}try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}try{navFoot();render()}catch(e){}};setTimeout(go,1500)}}catch(e){}
+try{if(/[?&]tdah=1(&|$)/.test(location.search))localStorage.setItem("jx-tdbeta","1")}catch(e){}
+function tdBetaSync(){try{if(localStorage.getItem("jx-tdbeta")==="1"&&PLANS&&!(PLANS.ui||{}).tdBeta&&typeof DB!=="undefined"&&DB){PLANS.ui=Object.assign({},PLANS.ui,{tdBeta:1});savePlans()}}catch(e){}}
 const TDN=()=>{const n=+((PLANS.ui||{}).tdDose||0);return[5,8,12].includes(n)?n:8};
 const TDMIN=5;
 const TDD=()=>{const a=ARC();return a.tdD||(a.tdD={})};
@@ -17553,7 +17554,7 @@ const _arCfgV=arCfgV;arCfgV=function(){const h=_arCfgV.apply(this,arguments);if(
 const TAGS={meta:["Hoje","comece pela próxima dose ou pela primeira atividade. Uma coisa por vez."],materiais:["Estudar","um trecho de cada vez. Terminou, marque e só então siga."],revisoes:["Revisar","doses de 5 minutos. Fez uma, já valeu."],arena:["Trilha","doses de 5 minutos, com aquecimento no começo."],rotina:["Meu plano","olhe só o dia de hoje. O resto o plano cuida."],desempenho:["Desempenho","compare você com você mesmo, semana a semana."],motivacao:["Motivação","cada dose conta. Recomeçar também é treino."]};
 [["materiais","resumos","mapas","leiseca","discursiva","esquemas"],["revisoes","erradas","reforcos","simulados","provas","mural"],["desempenho","pontos","comparativo"],["rotina","edital","concurso","arquivo","prova"]].forEach(g=>g.slice(1).forEach(k=>{TAGS[k]=TAGS[g[0]]}));
 function tdTag(){try{if(!TDON())return;const v=document.getElementById("view");if(!v||v.querySelector(":scope>.td-tag"))return;const t=TAGS[TAB]||["","Uma coisa por vez."];const d=document.createElement("div");d.className="td-tag";d.innerHTML=`<span class="td-tag-p">${ic("brain")}Método TDAH</span><span class="td-tag-t">${t[0]?"<b>"+t[0]+":</b> ":""}${t[1]}</span>`;let a=null;for(const c of v.children){if(/\bgnav\b/.test(c.className))a=c;else break}if(a)a.after(d);else v.prepend(d)}catch(e){}}
-const _render=render;render=function(){const r=_render.apply(this,arguments);tdTag();try{const el=document.getElementById("navFoot"),b=el&&el.querySelector(".td-tg");if(el&&!b&&TDOK())navFoot();else if(b&&!TDOK())b.remove()}catch(e){}return r};
+const _render=render;render=function(){const r=_render.apply(this,arguments);tdTag();tdBetaSync();try{const el=document.getElementById("navFoot"),b=el&&el.querySelector(".td-tg");if(el&&!b&&TDOK())navFoot();else if(b&&!TDOK())b.remove()}catch(e){}try{const mt=document.getElementById("mtabs");if(mt){let m=mt.querySelector('[data-a="tdTg"]');if(TDOK()){if(!m){m=document.createElement("button");m.dataset.a="tdTg";const pt=mt.querySelector('[data-a="posTg"]');if(pt)pt.after(m);else mt.appendChild(m)}m.setAttribute("aria-pressed",TDON());m.textContent=TDON()?"Método TDAH ligado":"Método TDAH"}else if(m)m.remove()}}catch(e){}return r};
 const _navFoot=navFoot;navFoot=function(){const r=_navFoot.apply(this,arguments);try{const el=document.getElementById("navFoot");if(el&&TDOK()&&!el.querySelector(".td-tg")){const b=document.createElement("button");b.className="td-tg";b.dataset.a="tdTg";b.setAttribute("aria-pressed",TDON());b.innerHTML=ic("brain")+`<span>${TDON()?"Método TDAH ligado":"Método TDAH"}</span>`;el.appendChild(b)}}catch(e){}return r};
 
 /* ---------- ações ---------- */
