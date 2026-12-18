@@ -5644,7 +5644,7 @@ function planMeta(ctx,sim){
   /* 2) teoria nas vagas restantes */
   const tgt0=clamp(Math.round(B/NT()/MINPG),3,15),tgt=PSE?clamp(Math.round(tgt0*.6),3,10):tgt0,wmin=clamp(r5((PSE?.7:1)*tgt0*MINPG),15,60);
   /* pós-edital: pouca teoria e muita questão. Blocos de teoria menores e, logo depois de cada um, as questões do mesmo assunto, na mesma meta (desde a Meta 01) */
-  const pq=t=>{if(!(PSE||TDQ())||sim||out.length>=NT()||out.some(x=>x.pq&&x.sid===t.sid&&x.aula===t.aula))return;const au=auOf(t.sid,t.aula)||{},z=rmqSize(EDI[t.sid]),nq=IS_TJ?QNQ(Math.round(z.nq*.8)):Math.max(8,Math.round(z.nq*.6));
+  const pq=t=>{if(!(PSE||TDQ())||sim||out.length>=NT()||out.some(x=>x.pq&&x.sid===t.sid&&x.aula===t.aula))return;const au=auOf(t.sid,t.aula)||{},z=rmqSize(EDI[t.sid]),nq=TDQ()&&!PSE?10:IS_TJ?QNQ(Math.round(z.nq*.8)):Math.max(8,Math.round(z.nq*.6));
     mk({ph:"Q",sid:t.sid,aula:t.aula,aulas:[t.aula],nq,min:nq*MINQ,quiz:au.q||"",pq:t.id})};
   const mkT=o=>{const t=mk(o);pq(t);return t};
   const cnt=ctx.cnt,used=new Set();
@@ -10459,6 +10459,7 @@ function asChrono(rows){const c=core(),out=rows.map(()=>"");if(c.gj)return out;c
   rows.forEach((t,i)=>{try{
     if(!t.done&&t.sid&&t.aula&&!t.acc&&!t.xo&&!String(t.aula).startsWith("x:")){const L=AU(t.sid),k=L.findIndex(a=>a.c===t.aula),pr=ctx.prog[t.sid]||{i:0};
       if(t.ph==="T"){if(k>pr.i&&L[pr.i])out[i]="pula a ordem: antes vem a teoria "+daLabel(t.sid,L[pr.i].c);else if(k>=0&&k<pr.i&&(core().adone||{})[t.sid+":"+t.aula])out[i]="a teoria desta aula já foi concluída"}
+      else if(t.ph==="Q"&&(t.pq||POS()||TDQ())&&rows.some((x,j)=>j<i&&x.ph==="T"&&x.sid===t.sid&&x.aula===t.aula)){}
       else{const P=ctx.pend||[],has=P.some(x=>x.sid===t.sid&&x.c===t.aula&&(x.st||"R")===t.ph);
         if(!has){const prev=P.find(x=>x.sid===t.sid&&x.c===t.aula);const need=prev?{R:"a revisão",M:"o mapeamento",Q:"as questões"}[prev.st||"R"]:(k>=pr.i?"a teoria completa":"");
           if(need)out[i]="fora da ordem: antes vem "+need+" "+daLabel(t.sid,t.aula)}}}
@@ -17765,6 +17766,7 @@ function spDone(auto){const S=spGet();if(!S||S.k!=="foco")return;const ok=auto||
   spStart(5,"","","pausa");toast(ok?"Trecho feito: +1 ponto. Agora 5 minutos de pé, longe da tela.":"Tudo bem. Pausa de 5 minutos e recomeça.");try{render()}catch(e){}}
 
 /* ---------- ações ---------- */
+const _tab=A.tab;
 function goTask(t,min,lab){spStart(min,lab,t.id,"foco");
   /* liga o cronômetro do app na mesma atividade, para o tempo entrar no Desempenho */
   try{if(!TM.run){renderTimerSel();const s=$("tAct");if(s&&[...s.options].some(o=>o.value===t.id)){s.value=t.id;A.tgo()}}}catch(e){}
@@ -17782,6 +17784,7 @@ Object.assign(A,{
   tdhNext(){spSet(null);spDraw();UI.tdFull=0;if(TAB!=="meta"){TAB="meta"}$("layer").innerHTML="";UI.openT=null;render();scrollTo(0,0)},
   tdhFull(){UI.tdFull=1;render();scrollTo(0,0)},
   tdhBack(){UI.tdFull=0;render();scrollTo(0,0)},
+  tab(el){if(el&&el.dataset&&el.dataset.t==="meta")UI.tdFull=0;return _tab?_tab.apply(this,arguments):undefined},
   tdhMore(){const r=document.documentElement,on=!r.dataset.tdmore;if(on)r.dataset.tdmore="1";else delete r.dataset.tdmore;try{localStorage.setItem("jx-tdmore",on?"1":"0")}catch(e){}render()}
 });
 ["tdStop","tdQuit"].forEach(k=>{const f=A[k];A[k]=function(){const from=UI.tdhFrom,r=f.apply(this,arguments);try{if(from&&ON()&&!UI.ar){UI.tdhFrom=0;TAB="meta";render();scrollTo(0,0)}}catch(e){}return r}});
