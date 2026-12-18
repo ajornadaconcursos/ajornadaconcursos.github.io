@@ -489,6 +489,11 @@
 #jx-gate.jx-v2 .jxv-pill{background:linear-gradient(90deg,#7b3cff,#e0398f)}
 #jx-gate.jx-v2 .jxv-foot a{color:#b48cff}
 @media (prefers-reduced-motion:reduce){#jx-gate.jx-v2 .jxv-wrap,#jx-gate.jx-v2 .jxv-form{animation:none}}
+
+/* entrada parada (18/12): o cartão de login não sobe nem encolhe mais ao abrir, só aparece (antes trepidava e se deslocava) */
+#jx-gate.jx-v2 .jxv-wrap,#jx-gate.jx-v2 .jxv-form{animation:jxvFade .25s ease both!important;transform:none!important}
+@keyframes jxvFade{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){#jx-gate.jx-v2 .jxv-wrap,#jx-gate.jx-v2 .jxv-form{animation:none!important}}
 `;
   function addCSS() { if ($("#jx-css")) return; const s = document.createElement("style"); s.id = "jx-css"; s.textContent = CSS + CSS2 + CSS3; document.head.appendChild(s); }
 
