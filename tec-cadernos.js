@@ -1,4 +1,5 @@
-/* A Jornada · cria no TEC Concursos, na conta do próprio aluno, um caderno de 22 a 30 questões por aula.
+/* A Jornada · cria no TEC Concursos, na conta do próprio aluno, um caderno de 22 a 30 questões por aula
+   (e, no fluxo por assunto do Estudar, um caderno flexível de 20 questões só daquele assunto, sem repetir as já resolvidas quando o TEC permite excluir).
    Roda dentro do site do TEC (aberto pelo botão "➜ A Jornada" dos favoritos), usa a sessão do aluno e devolve
    à plataforma os números dos cadernos, que ficam gravados nas tarefas de questões de cada aula. */
 (function(){
@@ -29,8 +30,25 @@
   async function tf(u,o){var w=[4000,12000,30000,60000];for(var k=0;;k++){var r=await fetch(u,o);if(r.status===403||r.status===405){BLOCK=1;STOP=1}if(r.status!==429||k>=w.length)return r;var b=D.getElementById("jxWait");if(b)b.textContent="O TEC pediu uma pausa, continuando em "+Math.round(w[k]/1000)+" s…";await sleep(w[k]);if(b)b.textContent=""}}
   function getJSON(u){return tf(u,{credentials:"include"}).then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.json()})}
   function form(F,extra){var p=new URLSearchParams();p.append("universo","");p.append("formato","OBJETIVA");Object.keys(extra||{}).forEach(function(k){p.append(k,extra[k])});F.forEach(function(f,i){p.append("filtros["+i+"].tipo",f[0]);p.append("filtros["+i+"].id",String(f[1]))});return p}
-  function count(F){var p=form(F,{gerarEmSerie:"false",caderno:""});return sleep(150).then(function(){return tf("/api/questoes/contagem/filtros",{method:"POST",body:p,credentials:"include",headers:{"Content-Type":"application/x-www-form-urlencoded"}})}).then(function(r){return r.json()}).then(function(j){return+(j&&j.int)||0}).catch(function(){return 0})}
-  function create(F,name,n){var p=new URLSearchParams();p.append("caderno","");p.append("universo","");p.append("formato","OBJETIVA");p.append("formaEscolherQuestoes","ALEATORIA");F.forEach(function(f,i){p.append("filtros["+i+"].tipo",f[0]);p.append("filtros["+i+"].id",String(f[1]))});p.append("nomeCaderno",name);p.append("pastaDestino","0");p.append("abrirEmModoCurso","false");p.append("totalQuestoes",String(n));
+  /* "remover as que já resolvi": o TEC tem esse filtro na tela, mas o nome do campo não é documentado.
+     Procura no formulário da página um controle cujo rótulo/nome diga remover/excluir resolvidas (nunca o inverso,
+     "remover as que não resolvi") e devolve {campo:valor} para ir junto no POST. Sem achar, devolve null e a
+     plataforma avisa que pode repetir — não inventa parâmetro. */
+  var RESF=undefined;
+  function resFilter(){if(RESF!==undefined)return RESF;RESF=null;
+    try{var els=D.querySelectorAll("input,select,button");for(var i=0;i<els.length;i++){var e=els[i],lab="";
+      var id=e.id,forLab=id?D.querySelector('label[for="'+id+'"]'):null;
+      lab=((forLab?forLab.textContent:"")+" "+(e.closest&&e.closest("label")?e.closest("label").textContent:"")+" "+(e.getAttribute&&e.getAttribute("aria-label")||"")+" "+(e.name||"")+" "+(e.id||"")+" "+(e.value||"")).replace(/\s+/g," ");
+      var n=norm(lab);
+      if(/nao resolv|nao respond|sem resolv/.test(n)&&!/remover|excluir|ocultar/.test(n.split(/nao resolv|nao respond/)[0]))continue;
+      if(!/(remover|excluir|ocultar|tirar)[^]{0,40}(resolv|respond)/.test(n)&&!/resolvidas|resolvidos/.test(String(e.name||"")+" "+String(e.id||"")))continue;
+      if(/remover[^]{0,20}nao resolv|excluir[^]{0,20}nao resolv/.test(n))continue;
+      if(e.tagName==="SELECT"){for(var o=0;o<e.options.length;o++){var on=norm(e.options[o].textContent);if(/(remover|excluir|ocultar)[^]{0,40}(resolv|respond)/.test(on)&&!/nao resolv/.test(on)){RESF={};RESF[e.name||e.id]=e.options[o].value;return RESF}}continue}
+      if(e.name||e.id){RESF={};RESF[e.name||e.id]=(e.type==="checkbox"||e.type==="radio")?(e.value&&e.value!=="on"?e.value:"true"):String(e.value||"true");return RESF}
+    }}catch(x){}
+    return RESF}
+  function count(F,extra){var p=form(F,Object.assign({gerarEmSerie:"false",caderno:""},extra||{}));return sleep(150).then(function(){return tf("/api/questoes/contagem/filtros",{method:"POST",body:p,credentials:"include",headers:{"Content-Type":"application/x-www-form-urlencoded"}})}).then(function(r){return r.json()}).then(function(j){return+(j&&j.int)||0}).catch(function(){return 0})}
+  function create(F,name,n,extra){var p=new URLSearchParams();p.append("caderno","");p.append("universo","");p.append("formato","OBJETIVA");p.append("formaEscolherQuestoes","ALEATORIA");Object.keys(extra||{}).forEach(function(k){p.append(k,extra[k])});F.forEach(function(f,i){p.append("filtros["+i+"].tipo",f[0]);p.append("filtros["+i+"].id",String(f[1]))});p.append("nomeCaderno",name);p.append("pastaDestino","0");p.append("abrirEmModoCurso","false");p.append("totalQuestoes",String(n));
     return fetch("/questoes/filtrar",{method:"POST",body:p,credentials:"include",headers:{"Content-Type":"application/x-www-form-urlencoded"}}).then(function(r){return+((r.url.match(/cadernos\/(\d+)/)||[])[1]||0)})}
   var SC={};function search(term){var k=norm(term);if(SC[k])return SC[k];SC[k]=getJSON("/api/assuntos?formato=OBJETIVA&hierarquico=false&nome="+encodeURIComponent(k)+"&universo=").then(function(j){return(j&&j.assuntos)||[]}).catch(function(){return[]});return SC[k]}
   function prog(i,tot,cur){var pc=Math.round(i/tot*100);show('<p style="margin:0 0 8px">Criando na sua conta do TEC um caderno de '+N+' questões para cada aula do seu edital. Deixe esta aba aberta.</p><div style="height:8px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden"><i style="display:block;height:100%;width:'+pc+'%;background:linear-gradient(90deg,#7b3cff,#ff5f8f)"></i></div><p style="margin:8px 0 0;font-size:13px;color:#c2b6df">'+i+' de '+tot+' aulas · '+RES.length+' cadernos prontos'+(FAIL.length?' · '+FAIL.length+' sem questões no TEC':'')+'</p><p style="margin:6px 0 0;font-size:13px">'+esc(cur||"")+'</p><button id="jxcS" style="'+BTN+';background:#2a2350">Parar</button>');var s=D.getElementById("jxcS");if(s)s.onclick=function(){STOP=1}}
@@ -263,13 +281,16 @@
         /* sempre a banca do concurso do aluno: basta ter 5 questões dela no assunto; só sem isso usa as outras bancas (e a plataforma avisa) */
         /* banca do concurso sempre primeiro, até esgotar: qualquer questão dela no assunto já vale; outras bancas só quando ela não tem nenhuma
            ou quando o aluno pede "completar com outras bancas" (it.ob) depois de esgotar as da banca */
-        var nb=banca&&!it.ob?await count(F.concat([["BANCA",banca.id]])):0,useB=nb>=1,n=useB?nb:await count(F);var ob=banca&&!useB&&!it.ob?1:0,poucas=useB&&nb<Math.min(+it.n||N,100)?nb:0;
+        var extra=it.nova?resFilter():null,semRep=extra?1:0;
+        var nb=banca&&!it.ob?await count(F.concat([["BANCA",banca.id]]),extra):0,useB=nb>=1,n=useB?nb:await count(F,extra);var ob=banca&&!useB&&!it.ob?1:0,poucas=useB&&nb<Math.min(+it.n||N,100)?nb:0;
+        /* filtro de resolvidas achado mas zerou a contagem: pode ser campo errado ou assunto esgotado; tenta sem ele e marca que pode repetir */
+        if(extra&&n<1){var nSem=useB?await count(F.concat([["BANCA",banca.id]])):await count(F);if(nSem>=1){n=nSem;extra=null;semRep=0}}
         /* poucas questões da banca nesse assunto: completa com o MESMO assunto em outras bancas (nunca com outra matéria) */
         if(n<1){FAIL.push(it.k);continue}
-        var want=whole?Math.min(+it.n||60,100):Math.max(22,Math.min(30,+it.n||N)),q=Math.min(want,n),FF=useB?F.concat([["BANCA",banca.id]]):F; /* aula: 22–30; matéria inteira: até 60 */
+        var want=whole?Math.min(+it.n||60,100):it.flex?Math.max(5,Math.min(30,+it.n||20)):Math.max(22,Math.min(30,+it.n||N)),q=Math.min(want,n),FF=useB?F.concat([["BANCA",banca.id]]):F; /* aula: 22–30; assunto (flex): 20; matéria inteira: até 60 */
         var nome=((whole?"A Jornada · "+it.m+" · Matéria inteira":"A Jornada · "+it.m+" › "+names.slice(0,3).join(" / "))+(useB?" · "+(banca.sigla||banca.nome):it.ob?" · outras bancas":"")).replace(/\s+/g," ").slice(0,140);
-        var cid=await create(FF,nome,q);
-        if(cid){var r={v:5,k:it.k,t:String(it.t||"").slice(0,160),ids:lpd?ids.slice(0,10):[],id:cid,n:q,ob:ob,pb:poucas,xb:it.ob?1:0,b:useB?banca.sigla:"",as:names.slice(0,8).join("; ").slice(0,300),g:geral};RES.push(r);try{sessionStorage.setItem("jxcad-res",JSON.stringify(RES))}catch(e){}}else FAIL.push(it.k);
+        var cid=await create(FF,nome,q,extra);
+        if(cid){var r={v:5,k:it.k,t:String(it.t||"").slice(0,160),ids:lpd?ids.slice(0,10):[],id:cid,n:q,ob:ob,pb:poucas,xb:it.ob?1:0,b:useB?banca.sigla:"",as:names.slice(0,8).join("; ").slice(0,300),g:geral,flex:it.flex?1:0,nova:it.nova?1:0,semRep:semRep};RES.push(r);try{sessionStorage.setItem("jxcad-res",JSON.stringify(RES))}catch(e){}}else FAIL.push(it.k);
       }catch(e){FAIL.push(it.k)}
       if(BLOCK){FAIL=FAIL.filter(function(x){return x!==it.k});break}
       /* devagar de propósito: muitas consultas seguidas fazem o TEC pedir a verificação de "humano" */
