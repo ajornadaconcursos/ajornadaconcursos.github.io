@@ -17229,6 +17229,31 @@ new MutationObserver(scan).observe(document.documentElement,{childList:true,subt
     L.innerHTML=`<div class="modal xq-m" role="dialog" aria-modal="true" aria-label="Sair da Jornada?"><div class="box xq"><div class="xq-sc2 xq-art" role="img" aria-label="Acampamento montado: hora de parar e se organizar"></div><h3>Sair da Jornada?</h3><p class="muted">O seu progresso está salvo. Você pode continuar a subida agora ou sair da sua conta.</p><div class="xq-b"><button class="btn pri" data-a="xqStay">${ic("play")} Continuar estudando</button><button class="btn xq-out" data-a="xqOut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg> Sair da conta</button></div></div></div>`};
 })();
 </script>
+<style id="od-novo">
+.ob-dep.od2{background:#140f2e;overflow:hidden}
+.od2 .od-img{position:absolute;inset:-2%;background:#140f2e url(img/ob-1.webp) 50% 45%/cover no-repeat;animation:od2Z 14s ease-out both}
+@keyframes od2Z{from{transform:scale(1.08)}to{transform:scale(1)}}
+.od2 .od-scr{position:absolute;inset:0;background:linear-gradient(100deg,rgba(14,10,34,.82) 0%,rgba(14,10,34,.55) 38%,rgba(14,10,34,0) 66%)}
+.od2 .od-t{top:auto;bottom:11%;left:7%;text-shadow:0 2px 16px rgba(10,6,30,.6)}
+.od2 .od-t>*{animation:od2T .8s ease both}.od2 .od-t>:nth-child(2){animation-delay:.15s}.od2 .od-t>:nth-child(3){animation-delay:.3s}.od2 .od-t>:nth-child(4){animation-delay:.45s}
+@keyframes od2T{from{opacity:0;transform:translateY(12px)}}
+@media (max-width:760px){.od2 .od-img{background-image:url(img/login-inicio.webp);background-position:68% 50%}.od2 .od-scr{background:linear-gradient(180deg,rgba(14,10,34,.88) 0%,rgba(14,10,34,.55) 34%,rgba(14,10,34,0) 58%)}.od2 .od-t{left:50%;top:7%;bottom:auto;transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.od2 .od-img,.od2 .od-t>*{animation:none!important}}
+</style>
+<script>
+/* fim da entrevista: cena pintada (padrão novo) no lugar do desenho antigo da casa até a montanha */
+(function(){
+  window.obDepart=obDepart=function(){if(document.getElementById("obDep"))return;
+    const nick=(()=>{try{return ME().nick||""}catch(e){return""}})(),d=document.createElement("div");
+    d.id="obDep";d.className="ob-dep od2";d.setAttribute("role","dialog");d.setAttribute("aria-label","A sua jornada começa");
+    d.innerHTML=`<div class="od-img" role="img" aria-label="Alpinista na trilha, de frente para a montanha"></div><div class="od-scr"></div><div class="od-t"><small>A JORNADA</small><b>${nick?esc(nick)+", a sua jornada <br>começa agora":"A sua jornada <br>começa agora"}</b><span>Roupa escolhida, equipamento na mochila <br>e o mapa na mão. Rumo ao cume.</span><button class="btn pri" id="odGo">Começar a subir</button></div>`;
+    document.body.appendChild(d);
+    const close=()=>{d.classList.add("out");setTimeout(()=>d.remove(),500)};
+    d.querySelector("#odGo").onclick=close;setTimeout(()=>{if(document.body.contains(d))close()},11000)};
+  const pre=()=>{const i=new Image();i.src=innerWidth<=760?"img/login-inicio.webp":"img/ob-1.webp"};
+  if(document.readyState==="complete")setTimeout(pre,2000);else addEventListener("load",()=>setTimeout(pre,2000));
+})();
+</script>
 <style id="tdah-css">/* ================= Método TDAH: verde brilhante, revisão em doses ================= */
 :root{--td1:#a8f7d0;--td2:#3ddc97;--td3:#16b97c;--tdink:#04281b;--tdglow:rgba(61,220,151,.45)}
 .td-go{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;cursor:pointer;border-radius:999px;padding:15px 30px;font:700 17px/1.1 var(--f-body,system-ui);color:var(--tdink);background:linear-gradient(90deg,var(--td1),var(--td2) 62%,var(--td3));box-shadow:0 0 0 1px rgba(168,247,208,.55),0 10px 30px var(--tdglow),0 0 46px rgba(61,220,151,.28);transition:transform .16s,box-shadow .2s}
