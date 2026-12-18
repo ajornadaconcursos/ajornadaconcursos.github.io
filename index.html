@@ -17319,7 +17319,8 @@ new MutationObserver(scan).observe(document.documentElement,{childList:true,subt
   if(document.readyState==="complete")setTimeout(pre,2000);else addEventListener("load",()=>setTimeout(pre,2000));
 })();
 </script>
-<style id="tdah-css">/* ================= Método TDAH: verde brilhante, revisão em doses ================= */
+<style id="tdah-css">html.td-nt *,html.td-nt *::before,html.td-nt *::after{transition:none!important}
+/* ================= Método TDAH: verde brilhante, revisão em doses ================= */
 :root{--td1:#a8f7d0;--td2:#3ddc97;--td3:#16b97c;--tdink:#04281b;--tdglow:rgba(61,220,151,.45)}
 .td-go{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;cursor:pointer;border-radius:999px;padding:15px 30px;font:700 17px/1.1 var(--f-body,system-ui);color:var(--tdink);background:linear-gradient(90deg,var(--td1),var(--td2) 62%,var(--td3));box-shadow:0 0 0 1px rgba(168,247,208,.55),0 10px 30px var(--tdglow),0 0 46px rgba(61,220,151,.28);transition:transform .16s,box-shadow .2s}
 .td-go:hover{transform:translateY(-1px);box-shadow:0 0 0 1px rgba(168,247,208,.8),0 14px 38px rgba(61,220,151,.6),0 0 60px rgba(61,220,151,.4)}
@@ -17447,24 +17448,31 @@ function rawBlocks(rule){const sh=rule.parentStyleSheet,node=sh&&sh.ownerNode,ra
   for(const k of [sel+"{",sel+" {"]){let i=-1;while((i=raw.indexOf(k,i+1))>=0){let j=i-1;while(j>=0&&/\s/.test(raw[j]))j--;if(j>=0&&"{};/".indexOf(raw[j])<0)continue;const a=i+k.length,b=raw.indexOf("}",a);if(b>a)out.push(raw.slice(a,b))}}return out}
 function decls(t){const o=[];let d=0,c="";for(const ch of t){if(ch==="(")d++;else if(ch===")")d--;if(ch===";"&&!d){if(c.trim())o.push(c.trim());c=""}else c+=ch}if(c.trim())o.push(c.trim());return o.filter(x=>/:\s*\S/.test(x))}
 function ruleCss(rule){
-  if(rule.type===1){const st=rule.style,out=[];for(let i=0;i<st.length;i++){const p=st[i];let v=st.getPropertyValue(p);if(!v)continue;if(p==="background-image")v=v.replace(/,\s*initial\b/g,", none");const w=tdColor(v);if(w!==v)out.push(p+":"+w+(st.getPropertyPriority(p)?" !important":""))}
+  if(rule.type===1){if(TDSKIP.test(rule.selectorText||""))return"";const st=rule.style,out=[];for(let i=0;i<st.length;i++){const p=st[i];let v=st.getPropertyValue(p);if(!v)continue;if(p==="background-image")v=v.replace(/,\s*initial\b/g,", none");const w=tdColor(v);if(w!==v)out.push(p+":"+w+(st.getPropertyPriority(p)?" !important":""))}
     const ct=st.cssText;if(/var\(/.test(ct)||/:\s*;/.test(ct)){decls(ct).forEach(d=>{const w=tdColor(d);if(w!==d&&out.indexOf(w)<0)out.push(w)});if(/:\s*;/.test(ct))rawBlocks(rule).forEach(b=>{const w=tdColor(b);if(w!==b)out.push(w)})}return out.length?rule.selectorText+"{"+out.join(";")+"}":""}
   if(rule.type===4||rule.type===12){const inner=[...rule.cssRules].map(ruleCss).join("");return inner?(rule.type===4?"@media "+rule.conditionText:"@supports "+rule.conditionText)+"{"+inner+"}":""}
   if(rule.cssRules&&rule.type!==7){const inner=[...rule.cssRules].map(ruleCss).join("");const ct=rule.cssText,k=ct.indexOf("{");return inner&&k>0?ct.slice(0,k)+"{"+inner+"}":""}
   if(rule.type===7){const t=rule.cssText,w=tdColor(t);return w!==t?w:""}
   return""}
+const TDSKIP=/#jx-gate|#jx-splash|\.jxv-|#obDep|\.ob-dep|\.od[0-9]?\b|\.o[34]-/;
 let THEME_N=-1;
 function buildTheme(){let css="",n=0;for(const sh of document.styleSheets){if(sh.ownerNode&&(sh.ownerNode.id==="td-theme"||sh.ownerNode.id==="tdah-css"))continue;let rs;try{rs=sh.cssRules}catch(e){continue}n+=rs.length;for(const r of rs)css+=ruleCss(r)}return{css,n}}
-function applyTheme(){const on=TDON(),r=document.documentElement;let el=document.getElementById("td-theme");
+/* o verde vale só para o painel depois do login (como claro, escuro e pós-edital): abertura, login e boas-vindas ficam no visual normal */
+const TDIN=()=>{try{const r=document.documentElement;if(r.hasAttribute("data-boot")||document.getElementById("jx-gate"))return false;const sp=document.getElementById("jx-splash");return!(sp&&getComputedStyle(sp).display!=="none")}catch(e){return true}};
+let TD_LAST=null;
+function tdNoTrans(){const r=document.documentElement;r.classList.add("td-nt");requestAnimationFrame(()=>requestAnimationFrame(()=>r.classList.remove("td-nt")))}
+function applyTheme(){const on=TDON()&&TDIN(),r=document.documentElement;let el=document.getElementById("td-theme");
+  if(TD_LAST!==on){if(TD_LAST!==null)tdNoTrans();TD_LAST=on}
   if(!on){delete r.dataset.tdah;if(el)el.remove();THEME_N=-1;inlineRestore();const m=document.querySelector('meta[name="theme-color"]');if(m&&!r.dataset.lav)m.setAttribute("content","#0b0820");return}
   r.dataset.tdah="1";let n=0;for(const sh of document.styleSheets){if(sh.ownerNode&&(sh.ownerNode.id==="td-theme"||sh.ownerNode.id==="tdah-css"))continue;try{n+=sh.cssRules.length}catch(e){}}if(n!==THEME_N||!el){THEME_N=n;if(!el){el=document.createElement("style");el.id="td-theme"}el.textContent=buildTheme().css}if(document.body&&document.body.lastElementChild!==el)document.body.appendChild(el)
   const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",tdColor(r.dataset.lav?"#f6f2ff":"#0b0820"));inlineScan()}
 /* cores escritas direto nos elementos (style="…", fill, stroke, stop-color) */
 const ATTRS=["fill","stroke","stop-color"];
-function inlineScan(root){if(!TDON())return;(root||document.body).querySelectorAll('[style*="#"],[style*="rgb"],[fill],[stroke],[stop-color]').forEach(e=>{if(e.dataset.tdo!==undefined)return;let ch=0;const o={};const s=e.getAttribute("style");if(s){const w=tdColor(s);if(w!==s){o.style=s;e.setAttribute("style",w);ch=1}}
+function inlineScan(root){if(!TDON())return;(root||document.body).querySelectorAll('[style*="#"],[style*="rgb"],[fill],[stroke],[stop-color]').forEach(e=>{if(e.dataset.tdo!==undefined||e.closest("#jx-gate,#jx-splash,#obDep"))return;let ch=0;const o={};const s=e.getAttribute("style");if(s){const w=tdColor(s);if(w!==s){o.style=s;e.setAttribute("style",w);ch=1}}
   ATTRS.forEach(a=>{const v=e.getAttribute(a);if(v){const w=tdColor(v);if(w!==v){o[a]=v;e.setAttribute(a,w);ch=1}}});e.dataset.tdo=ch?JSON.stringify(o):""})}
 function inlineRestore(){document.querySelectorAll("[data-tdo]").forEach(e=>{const t=e.dataset.tdo;delete e.dataset.tdo;if(!t)return;try{const o=JSON.parse(t);Object.keys(o).forEach(k=>e.setAttribute(k,o[k]))}catch(x){}})}
-let scanT=0;new MutationObserver(()=>{if(!TDON()||scanT)return;scanT=requestAnimationFrame(()=>{scanT=0;inlineScan();tdTag()})}).observe(document.documentElement,{childList:true,subtree:true});
+let scanT=0;new MutationObserver(()=>{if(TDON()&&TDIN()!==TD_LAST)applyTheme();if(!TDON()||scanT)return;scanT=requestAnimationFrame(()=>{scanT=0;inlineScan();tdTag()})}).observe(document.documentElement,{childList:true,subtree:true});
+new MutationObserver(()=>{if(TDON()&&TDIN()!==TD_LAST)applyTheme()}).observe(document.documentElement,{attributes:true,attributeFilter:["data-boot"]});
 /* aplica cedo (antes dos dados) para não piscar roxo, e de novo quando a conta carrega */
 if(TDON())applyTheme();
 document.addEventListener("DOMContentLoaded",()=>{if(TDON())applyTheme()});
