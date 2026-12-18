@@ -11,7 +11,52 @@
  var head='<div class="hd"><div class="lg">J</div><div class="tt"><b>A Jornada</b><small>'+(/estrategiaconcursos/.test(location.hostname)?'Ligar os seus cursos do Estratégia':/tecconcursos/.test(location.hostname)?'Ligar o TEC à sua meta':'Ler a página do seu curso')+'</small></div><button data-x class="x" aria-label="Fechar">&times;</button></div>';
  var show=function(h,f){b.innerHTML=head+'<div class="bd">'+h+'</div>'+(f?'<div class="ft">'+f+'</div>':'');b.querySelector('[data-x]').onclick=function(){host.remove()}};
  var btn='display:inline-block;margin-top:12px;background:linear-gradient(90deg,#7b3cff,#d6388f);color:#ffffff;border:0;border-radius:999px;padding:10px 18px;font-weight:700;cursor:pointer;text-decoration:none;font-size:15px';
- if(/(^|\.)tecconcursos\.com\.br$/.test(location.hostname)){var its=[].slice.call(D.querySelectorAll('.cadernos-item'));if(!its.length||typeof angular==='undefined'){if(/\/guias\b/.test(location.pathname)){show('<p>Espere a página do guia carregar e toque no favorito de novo.</p>');return}var ttx=String(D.body.innerText||'').replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n').slice(0,40000);var ids={};[].slice.call(D.querySelectorAll('a[href]')).forEach(function(a){var m=String(a.getAttribute('href')||'').match(/\/questoes\/(\d{5,})/);if(m)ids[m[1]]=1});var turl=O+'/#jxestr='+encodeURIComponent(JSON.stringify({v:1,src:'tecres',t:String(D.title||'').slice(0,140),u:location.pathname,ids:Object.keys(ids).slice(0,300),tx:ttx}));show('<p><b>Mandar o resultado deste caderno para a A Jornada?</b></p><p class="mu">Use na tela de <b>resultado</b> ou de <b>estatísticas</b> do caderno que você terminou. A Jornada conta acertos e erros, lança na sua tarefa de questões e manda cada questão errada para Erradas.</p>','<a class="go" href="'+esc(turl)+'" target="_blank" rel="noopener">Mandar resultado para a A Jornada</a><a href="/guias/" style="display:block;text-align:center;margin-top:8px;color:#c9b8ff;font-size:13px">Quero ligar os cadernos do guia do meu concurso</a>');return}
+ if(/(^|\.)tecconcursos\.com\.br$/.test(location.hostname)){var its=[].slice.call(D.querySelectorAll('.cadernos-item'));if(!its.length||typeof angular==='undefined'){if(/\/guias\b/.test(location.pathname)){show('<p>Espere a página do guia carregar e toque no favorito de novo.</p>');return}
+  /* ===== sincronização do resultado: lê cada questão resolvida da página (número, assunto, acertou/errou/branco,
+     gabarito e alternativa marcada, quando a página mostra). O que a página não mostrar não é inventado:
+     vai o texto da página e a plataforma degrada para leitura assistida/manual. ===== */
+  var nm2=function(x){return String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()};
+  var clean=function(x){return String(x||'').replace(/\s+/g,' ').trim()};
+  var resOf=function(tx,cls){var t=nm2(tx),c=nm2(cls||'');
+    if(/em branco|nao respond|sem resposta/.test(t))return'branco';
+    if(/voce errou|resposta incorreta|questao incorreta|alternativa incorreta/.test(t)||/(^|[-_ ])(erro|errada|wrong|incorrect|danger|vermelho)/.test(c))return'erro';
+    if(/voce acertou|resposta esta correta|sua resposta.*correta|questao correta|parabens/.test(t)||/(^|[-_ ])(acerto|acertou|correct|success|verde)/.test(c))return'acerto';
+    return''};
+  var gabOf=function(tx){var m=String(tx).match(/gabarito\s*[:\-]?\s*(?:letra\s*)?([A-Ea-e]|certo|errado)\b/i)||String(tx).match(/resposta correta\s*[:\-]\s*(?:letra\s*)?([A-Ea-e]|certo|errado)\b/i);return m?m[1].toUpperCase():''};
+  var meOf=function(tx){var m=String(tx).match(/(?:sua resposta|voce marcou|resposta marcada|marcou)\s*[:\-]?\s*(?:letra\s*)?([A-Ea-e]|certo|errado)\b/i);return m?m[1].toUpperCase():''};
+  var asOf=function(tx){var m=String(tx).match(/assunto\s*[:\-]\s*([^\n|·]{3,90})/i)||String(tx).match(/materia\s*[:\-]\s*([^\n|·]{3,60})/i);return m?clean(m[1]).replace(/\s*(gabarito|sua resposta).*$/i,'').slice(0,80):''};
+  var QMAP={},QORD=[];
+  var qAdd=function(n,blk){n=String(n||'').replace(/\D/g,'');if(n.length<5||!blk)return;var tx=clean(blk.innerText||blk.textContent||'');if(tx.length>6000)tx=tx.slice(0,6000);
+    var cls='';try{cls=(blk.className||'')+' '+[].slice.call(blk.querySelectorAll('[class]')).slice(0,40).map(function(e){return e.className}).join(' ')}catch(e){}
+    var q={n:n,res:resOf(tx,cls),as:asOf(tx),gab:gabOf(tx),me:meOf(tx)};
+    if(!q.res&&q.gab&&q.me)q.res=q.gab===q.me?'acerto':'erro';
+    var old=QMAP[n];if(!old){QMAP[n]=q;QORD.push(n)}else{if(!old.res&&q.res)old.res=q.res;if(!old.as&&q.as)old.as=q.as;if(!old.gab&&q.gab)old.gab=q.gab;if(!old.me&&q.me)old.me=q.me}};
+  /* cada link de questão: sobe até o bloco que mostra o resultado dela (o menor bloco com sinal de acerto/erro) */
+  [].slice.call(D.querySelectorAll('a[href]')).forEach(function(a){var m=String(a.getAttribute('href')||'').match(/\/questoes\/(\d{5,})/);if(!m)return;
+    var el=a,best=null;for(var up=0;up<8&&el;up++){var tx=clean(el.innerText||el.textContent||'');
+      if(tx.length>60&&tx.length<6000&&(resOf(tx,el.className)||gabOf(tx))){best=el;break}
+      el=el.parentElement}
+    qAdd(m[1],best||a.parentElement||a)});
+  /* linhas de lista/índice do caderno: "Questão 1234567 ... errou" sem link */
+  [].slice.call(D.querySelectorAll('tr,li')).forEach(function(el){var tx=clean(el.innerText||el.textContent||'');if(tx.length<10||tx.length>1200)return;
+    var m=tx.match(/quest[aã]o\s*(?:n[ºo.]?\s*)?(\d{5,})/i);if(m&&resOf(tx,el.className))qAdd(m[1],el)});
+  var QS=QORD.map(function(n){return QMAP[n]}).filter(function(q){return q.res}).slice(0,120);
+  var bodyTx=String(D.body.innerText||'').replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n');
+  var num=function(re){var m=bodyTx.match(re);return m?+m[1]:0};
+  var tot=num(/(\d{1,3})\s*(?:questoes|questões)\s*(?:resolvidas|respondidas|no total)/i)||num(/total\s*(?:de questoes|de questões)?\s*[:\-]?\s*(\d{1,3})/i);
+  var ac=num(/(\d{1,3})\s*acertos?/i),er=num(/(\d{1,3})\s*erros?/i),br=num(/(\d{1,3})\s*(?:em branco|brancos?)/i);
+  if(QS.length){var qa=QS.filter(function(q){return q.res==='acerto'}).length,qe=QS.filter(function(q){return q.res==='erro'}).length,qb=QS.filter(function(q){return q.res==='branco'}).length;
+    if(!tot||tot<QS.length)tot=Math.max(tot,QS.length);if(!ac&&qa)ac=qa;if(!er&&qe)er=qe;if(!br&&qb)br=qb}
+  if(tot&&ac&&!er)er=Math.max(0,tot-ac-br);if(!tot&&ac+er+br)tot=ac+er+br;
+  var min=0,mt=bodyTx.match(/tempo[^0-9]{0,20}(?:(\d{1,2})\s*h(?:oras?)?\s*)?(\d{1,3})\s*min/i);if(mt)min=(+mt[1]||0)*60+(+mt[2]||0);
+  var cadId=(location.pathname.match(/cadernos\/(\d+)/)||[])[1]||'';
+  var ids={};[].slice.call(D.querySelectorAll('a[href]')).forEach(function(a){var m=String(a.getAttribute('href')||'').match(/\/questoes\/(\d{5,})/);if(m)ids[m[1]]=1});
+  var payload={v:2,src:'tecres',t:String(D.title||'').slice(0,140),u:location.pathname,cadId:cadId,tot:tot,ac:ac,er:er,br:br,min:min,
+    qs:QS,ids:Object.keys(ids).slice(0,300),tx:QS.length?bodyTx.slice(0,12000):bodyTx.slice(0,40000)};
+  var turl=O+'/#jxestr='+encodeURIComponent(JSON.stringify(payload));
+  var prev=QS.length?('<p>Identifiquei <b>'+QS.length+' questões resolvidas</b> nesta página: <b>'+QS.filter(function(q){return q.res==='acerto'}).length+' acertos</b> e <b>'+QS.filter(function(q){return q.res==='erro'||q.res==='branco'}).length+' erros/brancos</b>, cada um com o número'+(QS.some(function(q){return q.as})?' e o assunto':'')+'. Ao voltar, a Jornada abre a janela de acertos, erros e por que errou já preenchida.</p>')
+    :'<p class="mu">Nesta tela eu não vi a lista de questões com acerto/erro de cada uma. Vou mandar o texto da página: a Jornada lê os números e, se faltar alguma questão, ela avisa e mantém o lançamento manual/print. Para vir cada erro identificado, use a tela de <b>resultado</b> ou a lista de questões do caderno.</p>';
+  show('<p><b>Sincronizar o resultado deste caderno com a A Jornada?</b></p>'+prev+'<p class="mu">Use ao terminar o caderno, na tela de <b>resultado</b> ou de <b>estatísticas</b>. As erradas vão para Erradas, revisão e resumo do assunto, sem repetir as que já estão lá.</p>','<a class="go" href="'+esc(turl)+'" target="_blank" rel="noopener">Sincronizar resultado para a A Jornada</a><a href="/guias/" style="display:block;text-align:center;margin-top:8px;color:#c9b8ff;font-size:13px">Quero ligar os cadernos do guia do meu concurso</a>');return}
   var C=[];its.forEach(function(it){try{var c=angular.element(it).scope().cadernoGuia;C.push({n:String(c.disciplina||''),cid:c.usuarioPossuiCadernoSalvo&&c.cadernoQuestaoRecenteId?c.cadernoQuestaoRecenteId:0,u:location.pathname.replace(/\/$/,'')+'/'+c.url+'/id',q:c.totalQuestoes||0})}catch(e){}});
   if(!C.length){show('<p>Não consegui ler os cadernos. Espere a página do guia carregar e toque de novo.</p>');return}
   var ok=C.filter(function(c){return c.cid}).length;var url=O+'/#jxestr='+encodeURIComponent(JSON.stringify({v:1,src:'tec',guia:{t:String(D.title||'').slice(0,140),u:location.pathname},cads:C}));
