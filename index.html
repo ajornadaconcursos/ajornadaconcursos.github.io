@@ -17639,6 +17639,8 @@ window.tdApi={TDN,TDD,tdStreak,coachHTML};
 html[data-tdah]:not([data-tdmore]) #nav>button[data-a="tab"]:not([data-t="meta"]):not([data-t="revisoes"]):not([data-t="desempenho"]),
 html[data-tdah]:not([data-tdmore]) #nav>:not(button):not(.nav-sub):not(.tdh-more),
 html[data-tdah]:not([data-tdmore]) #mtabs>button[data-a="tab"]:not([data-t="meta"]):not([data-t="revisoes"]):not([data-t="desempenho"]){display:none!important}
+/* no Método TDAH, sem "Mais ferramentas": some o que repete a próxima ação (registro do estudo, botão Continuar) e os atalhos do rodapé do menu, menos o próprio Método TDAH */
+html[data-tdah]:not([data-tdmore]) #tReg,html[data-tdah]:not([data-tdmore]) #fmGo,html[data-tdah]:not([data-tdmore]) #navFoot>:not(.td-tg){display:none!important}
 .tdh-more{display:flex;align-items:center;gap:10px;width:100%;margin-top:6px;padding:10px 12px;border-radius:12px;border:1px dashed rgba(61,220,151,.4);background:none;color:#a9d9c3;cursor:pointer;font:600 13.5px var(--f-body,system-ui);text-align:left}
 .tdh-more:hover{color:#eafff5;border-style:solid}
 /* cronômetro visual: o anel esvazia conforme o tempo passa */
@@ -17699,7 +17701,7 @@ function title(a){if(a.k==="dose"){const N=T.TDN();let n=0;try{n=arCounts().now}
   const t=a.t;let h="",s="";try{h=taskTitle(t)}catch(e){h="Próxima atividade"}try{s=(SUB(t.sid).n||"")+" · "+(PHN[t.ph]||"")}catch(e){}return{h,s:(s?s+" · ":"")+a.min+" min"}}
 
 function vTd(){const d=day(),nm=NM(),hr=new Date().getHours(),oi=hr<12?"Bom dia":hr<18?"Boa tarde":"Boa noite",st=T.tdStreak(),S=score();
-  let h=`<div class="tdh"><div class="tdh-hi"><h1>${oi}${nm?", "+esc(nm):""}</h1><div class="tdh-chips"><span class="tdh-chip">${ic("flame")||""}<b>${st.n}</b> dia${st.n===1?"":"s"} seguidos</span><span class="tdh-chip">${ic("target")||""}<b>${S.pts}</b> ponto${S.pts===1?"":"s"} hoje</span></div></div>`;
+  let h=`<div class="tdh"><div class="tdh-hi"><h1>${oi}${nm?", "+esc(nm):""}</h1><div class="tdh-chips"><span class="tdh-chip">${ic("flame")||""}${st.n?`<b>${st.n}</b> dia${st.n===1?"":"s"} seguido${st.n===1?"":"s"}`:"Sequência começa hoje"}</span><span class="tdh-chip">${ic("target")||""}<b>${S.pts}</b> ponto${S.pts===1?"":"s"} hoje</span></div></div>`;
   try{h+=T.coachHTML()}catch(e){}
   if(!d.e){h+=`<section class="tdh-card" aria-label="Check-in de energia"><p class="tdh-k">CHECK-IN · 5 SEGUNDOS</p><p class="tdh-q">Como está a sua energia agora?</p><div class="tdh-en">${ENS.map(([k,l,i,s])=>`<button data-a="tdhEn" data-v="${k}"><i aria-hidden="true">${i}</i>${l}<small>${s}</small></button>`).join("")}</div><button class="tdh-skip" data-a="tdhEn" data-v="media">pular</button></section>`;return h+foot()+"</div>"}
   const a=nextAction();
