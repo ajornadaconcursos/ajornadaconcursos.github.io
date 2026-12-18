@@ -4120,6 +4120,8 @@ setTimeout(()=>{try{if(true||IS_TJ||!PLAN||PLAN.afv>=2||!isAfPre())return;let ad
 const allPlans=()=>[...(PLANS.tjOff&&!IS_TJ?[]:[TJ_INFO]),...PLANS.list.filter(p=>p.ed&&p.ed.length)];
 const planInfo=id=>id==="tjsp"?TJ_INFO:PLANS.list.find(p=>p.id===id);
 const curPlan=()=>IS_TJ?TJ_INFO:PLAN;
+/* banca do edital ativo (nunca fixa no código): TJ=VUNESP, demais planos a banca cadastrada/lida do edital */
+const bancaAtual=()=>{const p=curPlan()||{};if(p.banca)return p.banca;try{const E=core().edital;if(E&&E.info&&E.info.banca)return String(E.info.banca).slice(0,40)}catch(e){}try{const c=p.cat&&CAT.find(x=>x.id===p.cat);if(c&&c.b)return c.b}catch(e){}return IS_TJ?"VUNESP":""};
 const prot=x=>String(x).replace(/Oficial de Justiça/g,"Oficial de\u2060 Justiça").replace(/TJ([ -]?)SP/g,"TJ\u2060$1SP").replace(/VUNESP/g,"VUN\u2060ESP");
 const pName=p=>p.id==="tjsp"?prot("Oficial de Justiça TJSP"):fixName(p.name);
 /* O Auditor e o TJ ficam em aplicativos separados (cada um com o seu espaço de arquivos). APP_LINK leva ao outro. */
@@ -5157,7 +5159,7 @@ const daLabel=(sid,c)=>{const a=auOf(sid,c);return(a&&a.f==="t"?"do ":"da ")+auL
 const teoEnd=p=>p.st&&p.st.v>=3?p.st.te:(p.qc&&p.qc>3?p.qc-1:p.pages);
 /* ================= Divisão da teoria pelos títulos reais do PDF =================
    O painel lê o tamanho e a fonte de cada linha, acha os títulos e subtítulos dentro das páginas (não só no índice),
-   pula capa, índice e apresentação, para antes das questões e divide a teoria em partes de 15 a 18 páginas,
+   pula capa, índice e apresentação, para antes das questões e divide a teoria em partes de 10 a 16 páginas,
    sempre parando antes de um novo tópico. Sem tópico por perto, divide em partes iguais (nunca mais de 18). */
 // MESMA lógica que vai para o painel: agrupa itens do pdf.js em linhas com tamanho e fonte
 function richLines(tc,H){const rows=[];let cur=null;
@@ -5252,7 +5254,9 @@ function pdfStruct(pages,ol,oq){const n=pages.length;if(!n)return null;const st=
   if(oq&&oq>3&&(!q||oq<q.p)){const mk=p=>(pages[p-1]&&pages[p-1].L||[]).some(l=>/^(gabarito|coment[aá]rios?\b|resposta|\(?\s*(vunesp|fcc|fgv|cespe|cebraspe|cesgranrio|ibfc|idecan|quadrix|aocp|consulplan|iades|fundatec|in[eé]dita)\b|\d{1,3}\s*[.)–-]\s*\(?\s*(vunesp|fcc|fgv|cespe|cebraspe|cesgranrio|ibfc|idecan|quadrix|aocp|consulplan|iades|fundatec|in[eé]dita|\d{4}))/i.test(l.t));
     if(mk(oq)||mk(oq+1))q={p:oq,y:0,t:"Questões"}}
   /* começo da teoria: pula capa, índice e apresentação (do curso, do professor) */
-  let p0=1;for(const pg of pages){if(pg.p>12)break;if((pg.p===1&&txtLen(pg)<900)||isTocPg(pg)){p0=pg.p+1;continue}break}
+  /* capa, sumário/índice e apresentação podem vir em qualquer ordem nas primeiras páginas: pula todas, nunca assume pág. 2 */
+  const isPresPg=pg=>pg.p<=12&&txtLen(pg)<3000&&pg.L.slice(0,8).some(l=>PS_PRES.test(l.t));
+  let p0=1;for(const pg of pages){if(pg.p>12)break;if((pg.p===1&&txtLen(pg)<900)||isTocPg(pg)||isPresPg(pg)){p0=pg.p+1;continue}if(pg.p>=p0)break}
   let start=null,presLv=0,presH=0,presP=0;
   for(const h of H){if(h.p<p0)continue;if(q&&(h.p>q.p||h.p===q.p&&h.y>=q.y))break;const nt=PS_NORM(h.t);
     if(/^(\d+[.)-]?\s*)?(sum[aá]rio|[ií]ndice)\b/.test(nt))continue;
@@ -5266,12 +5270,18 @@ function pdfStruct(pages,ol,oq){const n=pages.length;if(!n)return null;const st=
   let end=q?{p:q.p,y:q.y}:{p:n,y:1};
   /* fecho da aula ("E por hoje, é isso!", "Considerações finais") perto do fim: a teoria acaba ali */
   {const tot=psPos(end.p,end.y)-psPos(start.p,start.y);const z=H.find(h=>PS_END.test(PS_NORM(h.t))&&psPos(h.p,h.y)>psPos(start.p,start.y)+tot*.6&&psPos(h.p,h.y)<psPos(end.p,end.y));
-   const more=z&&psPos(end.p,end.y)-psPos(z.p,z.y)>=3&&H.some(h=>h.l<=Math.max(1,z.l)&&psPos(h.p,h.y)>psPos(z.p,z.y)+.01&&psPos(h.p,h.y)<psPos(end.p,end.y)-.01&&!PS_END.test(PS_NORM(h.t)));if(z&&!more)end={p:z.p,y:z.y}}
+   const more=z&&(tot<10||psPos(end.p,end.y)-psPos(z.p,z.y)>=3)&&H.some(h=>h.l<=Math.max(1,z.l)&&psPos(h.p,h.y)>psPos(z.p,z.y)+.01&&psPos(h.p,h.y)<psPos(end.p,end.y)-.01&&!PS_END.test(PS_NORM(h.t)));if(z&&!more)end={p:z.p,y:z.y}}
+  /* validação antes de salvar: teoria de poucas páginas num PDF grande (ex.: só o sumário) não é aceita;
+     nesse caso a teoria vai até o início das questões (ou o fim do PDF), sem buraco */
+  if(n>=40&&psPos(end.p,end.y)-psPos(start.p,start.y)<10){const qEnd=q?{p:q.p,y:q.y}:{p:n,y:1};
+    if(psPos(qEnd.p,qEnd.y)-psPos(start.p,start.y)>=10)end=qEnd;
+    else if(p0>start.p&&psPos(end.p,end.y)-p0>=10)start={p:p0,y:0,t:""}}
   const hd=H.filter(h=>(h.p>start.p||h.p===start.p&&h.y>=start.y-.001)&&(h.p<end.p||h.p===end.p&&h.y<end.y-.001)&&!PS_PRES.test(PS_NORM(h.t))&&!PS_END.test(PS_NORM(h.t))).map(h=>({p:h.p,y:+h.y.toFixed(3),t:h.t,l:h.l}));
   let hl=[];try{hl=psHigh(pages,st,junk,psPos(start.p,start.y||0),psPos(end.p,end.y))}catch(e){}
-  return{v:4,hl,ts:start.p,tsy:+(start.y||0).toFixed(3),te:end.y<=.08?end.p-1:end.p,tey:end.y<=.08?1:+end.y.toFixed(3),qc:q?q.p:0,hd:hd.slice(0,500),bh:st.bh}}
-/* ===== Divisão em partes: 15 a 18 páginas, cortando antes de um título; sem título por perto, partes iguais (nunca mais de 18) ===== */
-var PG_LO=15,PG_HI=18;
+  return{v:5,hl,ts:start.p,tsy:+(start.y||0).toFixed(3),te:end.y<=.08?end.p-1:end.p,tey:end.y<=.08?1:+end.y.toFixed(3),qc:q?q.p:0,hd:hd.slice(0,500),bh:st.bh}}
+/* ===== Divisão em partes: 10 a 16 páginas (pode esticar 1–2, até 18, para não cortar no meio do assunto),
+   cortando antes de um título; sem título por perto, partes iguais. Sequenciais, sem buracos. ===== */
+var PG_LO=10,PG_HI=16,PG_STRETCH=18;
 function psPos(p,y){return p+(y||0)}
 function partPlan(S,from,cuts){if(!S)return[];const A=from!=null?from:psPos(S.ts,S.tsy),E=psPos(S.te,S.tey>=1?1:S.tey);if(!(E>A+.05))return[];
   /* cortes que o aluno escolheu: cada trecho entre eles é dividido sozinho */
@@ -5283,10 +5293,10 @@ function psSeg(S,A,E,man){
   const P=[];(S.hd||[]).forEach(h=>{const x=psPos(h.p,h.y);if(x>A+.5&&x<E-.3)P.push({x,c:Math.max(0,(h.l===1?0:h.l===2?.6:1.4)-(h.y===0?1:0)),h})});
   for(let k=Math.ceil(A);k<E;k++){if(k>A+.5&&k<E-.3&&!P.some(o=>Math.abs(o.x-k)<.12))P.push({x:k,c:4.5,pe:1})}
   P.sort((a,b)=>a.x-b.x);P.push({x:E,c:0,end:1,man,h:man?psHeadAt(S,E):null});
-  const len=L=>L>=PG_LO&&L<=PG_HI?0:L>PG_HI?(L>PG_HI+.6?1e4:20):L>=10?(PG_LO-L)*.9:L>=6?4.5+(10-L)*1.6:40;
+  const len=L=>L>=PG_LO&&L<=PG_HI?0:L>PG_HI&&L<=PG_STRETCH+.6?1+(L-PG_HI)*1.5:L>PG_STRETCH+.6?1e4:L>=6?4.5+(PG_LO-L)*1.6:40;
   const N=P.length,best=new Array(N).fill(Infinity),prev=new Array(N).fill(-1);
-  for(let j=0;j<N;j++){const Lj=P[j].x-A;best[j]=(P[j].end&&Lj<=PG_HI+.6?0:len(Lj))+P[j].c;
-    for(let i=0;i<j;i++){if(!isFinite(best[i]))continue;const L=P[j].x-P[i].x;if(L<3||L>PG_HI+.6)continue;const c=best[i]+len(L)+P[j].c+.2;if(c<best[j]){best[j]=c;prev[j]=i}}}
+  for(let j=0;j<N;j++){const Lj=P[j].x-A;best[j]=(P[j].end&&Lj<=PG_STRETCH+.6?0:len(Lj))+P[j].c; /* última parte pode ser menor: o PDF acabou */
+    for(let i=0;i<j;i++){if(!isFinite(best[i]))continue;const L=P[j].x-P[i].x;if(L<3||L>PG_STRETCH+.6)continue;const c=best[i]+len(L)+P[j].c+.2;if(c<best[j]){best[j]=c;prev[j]=i}}}
   const seq=[];let j=N-1;while(j>=0){seq.unshift(j);j=prev[j]}
   const out=[];let a=A;seq.forEach(k=>{const o=P[k];out.push(psPart(S,a,o.x,o));a=o.x});return out}
 function psHeadAt(S,x){return(S.hd||[]).find(h=>Math.abs(psPos(h.p,h.y)-x)<.02)||null}
@@ -5398,7 +5408,7 @@ Responda só com JSON: {"abordados":["..."],"atencao":["..."]}`;
 
 const tNextPos=t=>t.yb!=null&&t.yb>0?t.pb+t.yb:t.pb+1;
 const stOk=p=>!!(p&&p.st&&p.st.v>=3&&p.st.hd);
-const stNeeds=p=>!(p&&p.st&&p.st.v>=4);
+const stNeeds=p=>!(p&&p.st&&p.st.v>=5); /* v5: relê PDFs antigos com a divisão 10–16 e a validação anti-sumário */
 const PLC=new Map();
 function stPlan(p,from){const S=p.st,k=p.id+"|"+(from==null?"":(+from).toFixed(3))+"|"+JSON.stringify(p.cuts||[])+"|"+S.hd.length+"|"+S.te+"|"+S.ts;let v=PLC.get(k);if(!v){v=partPlan(S,from,p.cuts);if(PLC.size>400)PLC.clear();PLC.set(k,v)}return v}
 function stChunk(p,a){const S=p.st,A0=psPos(S.ts,S.tsy);let A=Math.max(+a||0,A0);
@@ -5427,7 +5437,7 @@ async function stScan(p){const buf=await pdfBytes(p);if(!buf||!(await ensurePdfj
 function stTrim(S){if(!S)return S;S.hd=(S.hd||[]).slice(0,400).map(h=>({p:h.p,y:h.y,t:String(h.t).slice(0,70),l:h.l}));S.hl=(S.hl||[]).slice(0,300).map(h=>({p:h.p,y:h.y,t:String(h.t).slice(0,200),s:h.s}));return S}
 function stSave(p,S){p.st=stTrim(S);p.ts=S.ts;PLC.clear();touch("pdf-"+p.id);alignKey="";simCache.key="";
   {const r1=curMeta(),md1=r1&&metaDoc(r1.n);if(md1&&md1.std)md1.std=0}
-  const r=curMeta();if(r&&!r.done&&!core().gj&&!started(r.n))replanCurrent();if(UI.pdMap===p.id)pdMapModal();if(TAB==="meta"||TAB==="materiais"||UI.openT)render()}
+  const r=curMeta();if(r&&!r.done&&!core().gj&&tasksOf(r.n).some(t=>t.pdf===p.id||(t.sid===p.sid&&aSet(t).includes(p.aula))))replanCurrent();if(UI.pdMap===p.id)pdMapModal();if(TAB==="meta"||TAB==="materiais"||UI.openT)render()}
 /* Divisão da aula: as partes automáticas e, se o aluno quiser, outro ponto de corte */
 function pdMapModal(){const p=pdf(UI.pdMap);if(!p){$("layer3").innerHTML="";return}
   const head=`<div class="ash"><h3 style="margin:0">${ic("list")} Divisão da teoria</h3><button class="ibtn" data-a="pdMapClose" aria-label="Fechar">${ic("close")}</button></div><p class="muted small" style="margin:0">${esc(auLabel(p.sid,p.aula))} · ${esc(p.name)}</p>`;
@@ -5442,7 +5452,7 @@ function pdMapModal(){const p=pdf(UI.pdMap);if(!p){$("layer3").innerHTML="";retu
       sel=`<label class="small muted" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">Corte desta parte <select class="inp" style="max-width:100%;flex:1 1 260px" data-c="pdCut" data-i="${k}">${C.map(x=>`<option value="${x.toFixed(3)}" ${Math.abs(x-o.b)<.001?"selected":""}>${esc(optLab(x))}</option>`).join("")}</select><span>ou digite a página:</span><input class="inp pdm-pg" type="number" inputmode="numeric" min="${Math.ceil(lo)}" max="${Math.floor(hi)}" placeholder="${Math.floor(o.b+1e-6)}" data-c="pdCutPg" data-i="${k}" data-lo="${lo}" data-hi="${hi}" aria-label="Página em que a parte ${k+2} começa" title="A parte ${k+1} termina antes desta página (de ${Math.ceil(lo)} a ${Math.floor(hi)})"></label>`}
     return`<div class="pdm-r"><div>${d}</div>${sel}</div>`}).join("");
   $("layer3").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Divisão da teoria"><div class="box" style="width:min(680px,100%);max-height:calc(100vh - 40px);overflow:auto">${head}
-    <p class="small" style="margin:0">A divisão é automática: partes de 15 a 18 páginas, começando onde o conteúdo começa (sem capa, índice e apresentação) e sempre parando antes de um novo tópico. Quando o próximo tópico está longe, a parte é dividida ao meio para não ficar cansativa. Só mude se quiser outro ponto de parada.</p>
+    <p class="small" style="margin:0">A divisão é automática: partes de 10 a 16 páginas (esticando 1–2 para não cortar no meio do assunto), começando onde o conteúdo começa (sem capa, índice e apresentação) e sempre parando antes de um novo tópico. Só mude se quiser outro ponto de parada.</p>
     <div style="display:grid;gap:10px">${rows}</div>
     <div class="row" style="justify-content:flex-end;gap:8px">${p.cuts&&p.cuts.length?`<button class="btn" data-a="pdAuto">Voltar ao automático</button>`:""}<button class="btn pri" data-a="pdMapClose">Pronto</button></div></div></div>`}
 function pdCutSet(k,x){const p=pdf(UI.pdMap);if(!stOk(p))return;const L=stPlan(p,null);const cuts=L.slice(0,k).map(o=>o.b);cuts.push(+x);p.cuts=cuts;PLC.clear();touch("pdf-"+p.id);
@@ -5492,7 +5502,7 @@ document.addEventListener("keydown",e=>{const el=e.target;if(el&&el.dataset&&el.
 const pdfsOf=sid=>PDFS().filter(p=>p.sid===sid).sort((a,b)=>natcmp(a.name,b.name));
 /* Aula fracionada (Domine TI, Jhoni Zini e outros cursos que dividem uma aula em vários PDFs): cada PDF é uma "parte"
    da mesma aula. As partes são lidas em sequência (Parte 1, depois Parte 2…) como se fossem um só material: a teoria de
-   cada parte vira atividades de 15 a 18 páginas e o mapeamento usa a lista de questões de cada parte. */
+   cada parte vira atividades de 10 a 16 páginas e o mapeamento usa a lista de questões de cada parte. */
 const partNo=name=>{const m=String(name||"").match(/(?:parte|part|pt|bloco|m[oó]dulo|fra[cç][aã]o)\s*[-_.:#]?\s*0?(\d{1,2})(?!\d)/i);return m?+m[1]:0};
 const partCmp=(a,b)=>(a.part||1)-(b.part||1)||String(a.added||"").localeCompare(String(b.added||""))||natcmp(a.name,b.name);
 /* PDFs antigos (de antes das partes) sem número de parte: só o primeiro conta como a aula, como sempre foi; um segundo PDF
@@ -5529,26 +5539,26 @@ function makeCtx(prevN){
 /* Corte da teoria: alvo pelas horas do dia (até 15), mas aceita de 1 até 18 páginas para terminar no fim de um assunto,
    nunca entra nas listas de questões do fim do PDF e não deixa sobra pequena para a próxima atividade */
 const MAXPG=18,MINLEFT=4;
-/* Padrão da plataforma (vale para todo concurso): cada parte da teoria tem de 15 a 18 páginas, de preferência 16 ou 17,
-   terminando onde começa o próximo assunto e nunca dentro da lista de questões. Sobra de até 18 páginas vira uma parte só;
-   sobra de 19 a 30 é dividida ao meio (no fim de um assunto), para não deixar uma parte minúscula no final. */
-const PG_MIN=15,PG_MAX=18,PG_ONE=22;
+/* Padrão da plataforma (vale para todo concurso): cada parte da teoria tem de 10 a 16 páginas, podendo esticar
+   1–2 páginas (até 18) para terminar no fim de um assunto, nunca dentro da lista de questões. Sobra de até 18
+   páginas vira uma parte só; sobra maior é dividida em partes de 10–16, sem deixar parte minúscula no meio. */
+const PG_MIN=10,PG_MAX=16,PG_ONE=18;
 function chunk15(p,a,tgt){if(stOk(p)){try{const r=stChunk(p,a);if(r)return r}catch(e){console.error(e)}}
   const r=chunkPg(p,Math.floor(+a||1),tgt);return{a:r.a,b:r.b,ya:0,yb:null,n:r.b-r.a+1,next:r.b+1}}
 function chunkPg(p,a,tgt){
   const st0=p.ts||1;if(a<st0)a=st0;const end=teoEnd(p),rem=end-a+1;
-  /* quantas partes ainda cabem: o número que deixa cada parte mais perto de 15 a 18 páginas */
+  /* quantas partes ainda cabem: o número que deixa cada parte mais perto de 10 a 16 páginas */
   if(rem<=PG_ONE)return{a,b:end};
-  const dev=k=>{const m=rem/k;return m<PG_MIN?(PG_MIN-m)*1.3:m>PG_MAX?m-PG_MAX:0};let k=2;for(let x=3;x<=Math.ceil(rem/8);x++)if(dev(x)<dev(k)-.01)k=x;
+  const dev=k=>{const m=rem/k;return m<PG_MIN?(PG_MIN-m)*1.3:m>PG_MAX?m-PG_MAX:Math.abs(m-13)*.1};let k=2;for(let x=3;x<=Math.ceil(rem/8);x++)if(dev(x)<dev(k)-.01)k=x;
   const tgtN=Math.round(rem/k),st=new Set((p.secs||[]).map(s=>s.p)),qo=new Set(p.qo||[]);
   const lo=Math.max(Math.min(PG_MIN,tgtN-2),8),hi=Math.min(Math.max(PG_MAX,tgtN+2),rem-8);let best=null;
-  for(let n=lo;n<=hi;n++){const b=a+n-1;const sc=(st.has(b+1)?0:6)+(qo.has(b)&&!st.has(b+1)?4:0)+Math.abs(n-tgtN)+(n<PG_MIN||n>PG_MAX?3:0);if(!best||sc<best.sc)best={n,sc}}
+  for(let n=lo;n<=hi;n++){const b=a+n-1;const sc=(st.has(b+1)?0:6)+(qo.has(b)&&!st.has(b+1)?4:0)+Math.abs(n-tgtN)+(n<PG_MIN?3+(PG_MIN-n)*2:n>PG_MAX?2+(n-PG_MAX)*3:0);if(!best||sc<best.sc)best={n,sc}}
   return{a,b:a+(best?best.n:tgtN)-1};
 }
 
-/* TJ: cada atividade de questões tem de 22 a 30 questões (como pedido, no padrão do Guruja) */
+/* Todo concurso: cada atividade de questões do TEC tem de 22 a 30 questões (padrão do Guruja) */
 const QNQ=n=>clamp(n,22,30);
-function rmqSize(i){const s=clamp(core().cfg.hrs/4,.5,1.5),lv=LVS[lvl(i)],k85=m85On()?1.25:1;const nq=IS_TJ?QNQ(Math.round((22+Math.round((lv.Q-.25)/.13*8))*k85)):Math.max(8,Math.round(20*s*lv.Q/.30*k85));return{R:clamp(r5(35*s*lv.R/.15),20,90),M:clamp(r5(45*s),25,90),nq,Q:nq*MINQ}}
+function rmqSize(i){const s=clamp(core().cfg.hrs/4,.5,1.5),lv=LVS[lvl(i)],k85=m85On()?1.25:1;const nq=QNQ(Math.round((22+Math.round((lv.Q-.25)/.13*8))*k85));return{R:clamp(r5(35*s*lv.R/.15),20,90),M:clamp(r5(45*s),25,90),nq,Q:nq*MINQ}}
 
 /* Revisão e questões agrupadas por matéria ("Revisão das Aulas 00 e 01"); mapeamento por aula */
 
@@ -5622,13 +5632,13 @@ function planMeta(ctx,sim){
     else if(g.st==="R")plan.push({ph:"R",sid:g.sid,aula:cs[0],aulas:cs,min:clamp(r5(z.R*k),20,120)});
     else if(g.st==="M"){const sem=[];aus.forEach(a=>{const p=pdfOfAula(g.sid,a.c);if(!p){sem.push(a.c);return}const ms=partsOf(g.sid,a.c).filter(q=>q.qc);(ms.length?ms:[p]).forEach(q=>plan.push({ph:"M",sid:g.sid,aula:a.c,pdf:q.id,pa:q.qc||0,pb:q.qc?q.pages:0,min:z.M}))});
       if(sem.length)plan.push({ph:"M",sid:g.sid,aula:sem[0],aulas:sem,pdf:"",pa:0,pb:0,min:clamp(r5(z.M*k),25,120)})}
-    else{const nq=IS_TJ?QNQ(Math.round(z.nq*k)):Math.min(60,Math.round(z.nq*k));plan.push({ph:"Q",sid:g.sid,aula:cs[0],aulas:cs,nq,min:nq*MINQ,quiz:aus.map(a=>a.q).filter(Boolean).join(", ")})}
+    else{const nq=QNQ(Math.round(z.nq*k));plan.push({ph:"Q",sid:g.sid,aula:cs[0],aulas:cs,nq,min:nq*MINQ,quiz:aus.map(a=>a.q).filter(Boolean).join(", ")})}
     const need=ED.filter(x=>x.id!==g.sid&&left(x.id)&&!out.some(t=>t.sid===x.id)).length;
     if(out.length&&(out.length+plan.length>cap||out.length+plan.length+need>NT())){g.items.forEach(x=>pOut.push(x));return}
     plan.forEach(mk);
     g.items.forEach(x=>{const a=auOf(g.sid,x.c);
       if(x.st==="X")return;
-      if(x.st==="R")pOut.push({sid:x.sid,c:x.c,st:PSE||(a&&a.f==="v")||m85Fast(x.sid,x.c)?"Q":"M"});/* no pós-edital, depois da revisão vêm direto as questões (o mapeamento é feito pelas questões, marcação em laranja) *//* leitura rápida: o mapeamento é feito sozinho pelas questões (marcação em laranja) */
+      if(x.st==="R")pOut.push({sid:x.sid,c:x.c,st:"M"});/* depois da revisão vem sempre o mapeamento das questões do PDF; só então as questões do TEC */
       else if(x.st==="M")pOut.push({sid:x.sid,c:x.c,st:"Q"})});
   });
   /* 1b) revisões acumuladas das aulas anteriores */
@@ -5640,8 +5650,9 @@ function planMeta(ctx,sim){
   /* 2) teoria nas vagas restantes */
   const tgt0=clamp(Math.round(B/NT()/MINPG),3,15),tgt=PSE?clamp(Math.round(tgt0*.6),3,10):tgt0,wmin=clamp(r5((PSE?.7:1)*tgt0*MINPG),15,60);
   /* pós-edital: pouca teoria e muita questão. Blocos de teoria menores e, logo depois de cada um, as questões do mesmo assunto, na mesma meta (desde a Meta 01) */
-  const pq=t=>{if(!PSE||sim||out.length>=NT()||out.some(x=>x.pq&&x.sid===t.sid&&x.aula===t.aula))return;const au=auOf(t.sid,t.aula)||{},z=rmqSize(EDI[t.sid]),nq=IS_TJ?QNQ(Math.round(z.nq*.8)):Math.max(8,Math.round(z.nq*.6));
-    mk({ph:"Q",sid:t.sid,aula:t.aula,aulas:[t.aula],nq,min:nq*MINQ,quiz:au.q||"",pq:t.id})};
+  /* ordem obrigatória do ciclo (todo concurso, inclusive pós-edital): leitura → revisão → mapeamento → questões.
+     Nada de questões logo depois da teoria: elas entram pela fila de pendências, depois de R e M. */
+  const pq=t=>{};
   const mkT=o=>{const t=mk(o);pq(t);return t};
   const cnt=ctx.cnt,used=new Set();
   /* peso da teoria: incidência × nível × relevância da aula; o que o aluno diz que sabe (Meu Perfil › Conhecimentos) e, no pós-edital, os erros dele na matéria */
@@ -5659,12 +5670,12 @@ function planMeta(ctx,sim){
         const V=vParts(sid,au.c),loc=vAt(V,pr.pg);
         if(!loc){done(au);continue}
         let r=chunk15(loc.p,loc.a,tgt);const fast=m85Fast(sid,au.c);
-        if(fast){const l2=vAt(V,loc.off+r.next);if(l2&&l2.p.id===loc.p.id){const r2=chunk15(loc.p,l2.a,tgt);if(r2&&r2.b>r.b&&r.n+r2.n<=38)r={a:r.a,b:r2.b,ya:r.ya,yb:r2.yb,n:r.n+r2.n,next:r2.next}}}
+        if(fast){const l2=vAt(V,loc.off+r.next);if(l2&&l2.p.id===loc.p.id){const r2=chunk15(loc.p,l2.a,tgt);if(r2&&r2.b>r.b&&r.n+r2.n<=18)r={a:r.a,b:r2.b,ya:r.ya,yb:r2.yb,n:r.n+r2.n,next:r2.next}}}
         mkT(Object.assign({ph:"T",sid,aula:au.c,pdf:loc.p.id,pa:r.a,pb:r.b,min:r5(r.n*MINPG*(fast?.5:1))},r.ya?{ya:r.ya}:{},r.yb!=null?{yb:r.yb}:{},fast?{fast:1}:{}));n++;
         pr.pg=loc.off+r.next;if(!vAt(V,pr.pg))done(au);
       }else{
         if(sim&&pr.pg>EST_PG){done(au);continue}
-        const fst=m85Fast(sid,au.c),a=pr.pg===1?3:pr.pg,sp=fst?30:PSE?9:15,b=sim?Math.min(a+sp,EST_PG):a+sp;
+        const fst=m85Fast(sid,au.c),a=pr.pg,sp=fst?16:13,b=sim?Math.min(a+sp-1,EST_PG):a+sp-1; /* sem PDF: parte de 10–16 págs, sem assumir onde o conteúdo começa */
         mkT({ph:"T",sid,aula:au.c,pa:a,pb:b,open:1,min:r5((b-a+1)*MINPG)});n++;
         pr.pg=b+1;if(sim&&pr.pg>EST_PG)done(au);
       }
@@ -5711,7 +5722,7 @@ function applyPick(ctx,t){
   }
   if(t.gen)return;
   aSet(t).forEach(c=>{const j=pend.findIndex(x=>x.sid===sid&&x.c===c&&(x.st||"R")===t.ph);if(j<0)return;pend.splice(j,1);
-    const a=auOf(sid,c);if(t.ph==="R")pend.push({sid,c,st:a&&a.f==="v"?"Q":"M"});else if(t.ph==="M")pend.push({sid,c,st:"Q"})});
+    const a=auOf(sid,c);if(t.ph==="R")pend.push({sid,c,st:"M"});else if(t.ph==="M")pend.push({sid,c,st:"Q"})});
 }
 function addMore(k,day,only){
   const c=core(),r=curMeta();if(!r)return 0;
@@ -5785,9 +5796,9 @@ const snapOf=ctx=>({rq:Object.assign({},ctx.rq||{}),cnt:Object.assign({},ctx.cnt
 /* Intercala as disciplinas (como no Guruja): cada rodada traz uma atividade de cada matéria */
 function interleave(ts){
   const pqs=ts.filter(t=>t.pq&&ts.some(x=>x.id===t.pq));ts=ts.filter(t=>!pqs.includes(t));
-  const by=ED.map(s=>{const g=ts.filter(t=>t.sid===s.id);return["R","T","M","Q"].flatMap(p=>g.filter(t=>t.ph===p))});
+  const by=ED.map(s=>ts.filter(t=>t.sid===s.id)); /* preserva a ordem do ciclo por matéria: pendências R→M→Q e partes T em sequência */
   const out=[];for(let k=0;;k++){let more=false;by.forEach(g=>{if(g[k]){out.push(g[k]);more=true}});if(!more)break}
-  pqs.forEach(q=>{const i=out.findIndex(t=>t.id===q.pq);out.splice(i<0?out.length:i+1,0,q)});/* pós-edital: as questões ficam logo depois da teoria do mesmo assunto */
+  pqs.forEach(q=>{const i=out.findIndex(t=>t.id===q.pq);out.splice(i<0?out.length:i+1,0,q)});
   return out;
 }
 function createMeta(){
@@ -5810,14 +5821,23 @@ function createMeta(){
 const started=n=>{const ts=tasksOf(n),ids=new Set(ts.map(t=>t.id));return ts.some(t=>t.done)||LOGS().some(l=>ids.has(l.t))};
 function replanCurrent(){
   if(core().gj)return false;
-  const c=core(),r=curMeta();if(!r||r.done||started(r.n))return false;
+  const c=core(),r=curMeta();if(!r||r.done)return false;
   const md=metaDoc(r.n);
+  /* meta já iniciada: tarefas concluídas ou com tempo registrado ficam exatamente como estão;
+     o restante é replanejado com as regras atuais, sem duplicar o que já foi feito */
+  const logged0=new Set(LOGS().map(l=>l.t));
+  const keep=(md.tasks||[]).filter(t=>t.done||logged0.has(t.id));
+  const dupOf=t=>keep.some(k=>k.sid===t.sid&&k.ph===t.ph&&aSet(k).some(a=>aSet(t).includes(a))&&(t.ph!=="T"||k.whole||t.whole||!k.pa||!t.pa||(k.pdf&&t.pdf&&k.pdf===t.pdf&&k.pa<=t.pb&&t.pa<=k.pb)));
   c.rq=md.snap&&md.snap.rq?Object.assign({},md.snap.rq):(c.rq||{});c.prog=md.snap&&md.snap.prog?JSON.parse(JSON.stringify(md.snap.prog)):{};c.pend=md.snap&&md.snap.pend?JSON.parse(JSON.stringify(md.snap.pend)):[];c.tcnt=md.snap&&md.snap.cnt?Object.assign({},md.snap.cnt):{};c.xq=md.snap&&md.snap.xq?Object.assign({},md.snap.xq):(c.xq||{});
   const fu=(md.tasks||[]).filter(t=>t.fu);md.tasks=[];
   const prevN=Math.max(0,...c.metas.filter(m=>m.n<r.n).map(m=>m.n));
   const ctx=makeCtx(prevN),snap=snapOf(ctx),tasks=planMeta(ctx,false)||[];
   if(md.carry&&md.carry.length){tasks.unshift(...JSON.parse(JSON.stringify(md.carry)));tasks.forEach((x,i)=>{x.k=i+1})}
-  commitCtx(ctx);fu.forEach(t=>{t.k=tasks.length+1;tasks.push(t)});md.tasks=tasks;md.snap=snap;distribute(r.n,true);touch("m-"+r.n);
+  commitCtx(ctx);
+  const fresh=keep.length?tasks.filter(t=>!dupOf(t)):tasks;
+  const all=[...keep,...fresh.filter(t=>!keep.includes(t))];
+  fu.filter(t=>!keep.includes(t)).forEach(t=>all.push(t));
+  all.forEach((t,i)=>{t.k=i+1});md.tasks=all;md.snap=snap;distribute(r.n,true);touch("m-"+r.n);
   r.end=addDays(r.start,c.cfg.dias+(r.adi||0));c.v=6;touch("core");simCache.key="";
   return true;
 }
@@ -5840,15 +5860,16 @@ function aulaDone(sid,c){
 /* ================= Ciclo das metas ================= */
 /* Bloqueios por aula: partes da teoria em sequência; revisão → mapeamento → questões da mesma aula */
 function phaseLocks(ts){
-  return {};/* todas as atividades da meta atual ficam liberadas; só a próxima meta é bloqueada */
+  /* ordem obrigatória por aula dentro da meta: partes T em sequência → R → M → Q */
   const lk={};
   ts.forEach(t=>{
     if(t.gen||!t.aula||t.done)return;
     const ts0=aSet(t),same=x=>x!==t&&!x.gen&&x.sid===t.sid&&aSet(x).some(c=>ts0.includes(c));
     let pre=null,why="";
     if(t.ph==="T"){pre=ts.filter(x=>same(x)&&x.ph==="T"&&x.aula===t.aula&&(x.pa||0)<(t.pa||0)).find(x=>!x.done);why="a parte anterior desta aula"}
-    else if(t.ph==="M"){pre=ts.find(x=>same(x)&&x.ph==="R"&&!x.done);why="a revisão desta aula"}
-    else if(t.ph==="Q"){pre=ts.find(x=>same(x)&&x.ph==="M"&&!x.done);why="o mapeamento "+(ts0.length>1?"destas aulas":"desta aula");if(!pre&&!ts.some(x=>same(x)&&x.ph==="M")){pre=ts.find(x=>same(x)&&x.ph==="R"&&!x.done);why="a revisão desta aula"}}
+    else if(t.ph==="R"){pre=ts.find(x=>same(x)&&x.ph==="T"&&!x.done);why="a leitura desta aula"}
+    else if(t.ph==="M"){pre=ts.find(x=>same(x)&&x.ph==="R"&&!x.done)||ts.find(x=>same(x)&&x.ph==="T"&&!x.done);why=pre&&pre.ph==="R"?"a revisão desta aula":"a leitura desta aula"}
+    else if(t.ph==="Q"){pre=ts.find(x=>same(x)&&x.ph==="M"&&!x.done)||ts.find(x=>same(x)&&x.ph==="R"&&!x.done)||ts.find(x=>same(x)&&x.ph==="T"&&!x.done);why=pre&&pre.ph==="M"?"o mapeamento "+(ts0.length>1?"destas aulas":"desta aula"):pre&&pre.ph==="R"?"a revisão desta aula":"a leitura desta aula"}
     if(pre)lk[t.id]=why;
   });
   return lk;
@@ -5888,11 +5909,12 @@ function taskTitle(t){
   if(t.rv)return t.rvLab+" "+daLabel(t.sid,t.aula)+(d?" · "+d:"");
   if(t.ph==="R"&&t.acc)return"Revisão acumulada "+(aSet(t).length>1?grpDa(t):daLabel(t.sid,t.aula))+(aSet(t).length>1?"":" · "+d);
   if(t.ph==="R")return t.gen?"Revisão geral de "+s.n:aSet(t).length>1?"Revisão "+grpDa(t):t.aula?"Revisão "+daLabel(t.sid,t.aula)+" · "+d:"Revisão ativa: "+refTitle(t);
-  if(t.ph==="M")return aSet(t).length>1?"Mapeamento "+grpDa(t):t.aula?"Mapeamento "+daLabel(t.sid,t.aula)+" · "+d+(t.pa?" (págs. "+t.pa+" a "+t.pb+")":""):t.pdf?"Questões comentadas de "+pdfName(t.pdf)+" (págs. "+t.pa+" a "+t.pb+")":"Como a VUNESP cobra: "+refTitle(t);
-  if(t.gen)return t.nq+" questões VUNESP de "+s.n;
-  if(t.ref)return"Reforço · "+t.nq+" questões VUNESP · "+(t.aula?(aSet(t).length>1?grpLabel(t.sid,aSet(t)):auLabel(t.sid,t.aula)+" · "+(auOf(t.sid,t.aula)||{d:""}).d):TECN[t.sid]||SUB(t.sid).n);
-  if(t.aula)return(t.quiz?"Quiz "+t.quiz+" + ":"")+t.nq+" questões VUNESP · "+(aSet(t).length>1?grpLabel(t.sid,aSet(t)):lab+" · "+d);
-  return t.nq+" questões VUNESP de "+s.n;
+  const bk=bancaAtual(),nq=QNQ(t.nq||25),qLab=nq+" questões"+(bk?" "+bk:" do TEC");
+  if(t.ph==="M")return aSet(t).length>1?"Mapeamento "+grpDa(t):t.aula?"Mapeamento "+daLabel(t.sid,t.aula)+" · "+d+(t.pa?" (págs. "+t.pa+" a "+t.pb+")":""):t.pdf?"Questões comentadas de "+pdfName(t.pdf)+" (págs. "+t.pa+" a "+t.pb+")":"Como a "+(bk||"banca")+" cobra: "+refTitle(t);
+  if(t.gen)return qLab+" de "+s.n;
+  if(t.ref)return"Reforço · "+qLab+" · "+(t.aula?(aSet(t).length>1?grpLabel(t.sid,aSet(t)):auLabel(t.sid,t.aula)+" · "+(auOf(t.sid,t.aula)||{d:""}).d):TECN[t.sid]||SUB(t.sid).n);
+  if(t.aula)return(t.quiz?"Quiz "+t.quiz+" + ":"")+qLab+" · "+(aSet(t).length>1?grpLabel(t.sid,aSet(t)):lab+" · "+d);
+  return qLab+" de "+s.n;
 }
 const taskMeta=t=>{for(const k of metaKeys())if((D[k].tasks||[]).includes(t))return D[k].n;return 0};
 /* Código da atividade, no mesmo formato do Guruja: SIGLA.PROGRAMA.ATIVIDADE
@@ -6110,7 +6132,7 @@ function tecUrl(sid){
   return tecMatPage(sid)||tecSearch(tecMatTerm(sid),false);
 }
 /* ================= Cadernos prontos do TEC por aula (compartilhados, como o Guruja) =================
-   Cada caderno foi gerado no TEC com 20 a 30 questões dos assuntos da aula e compartilhado: o aluno abre o link,
+   Cada caderno foi gerado no TEC com 22 a 30 questões dos assuntos da aula e compartilhado: o aluno abre o link,
    salva o caderno na conta dele e resolve. Depois registra o desempenho aqui, ligado à matéria e aos assuntos da aula.
    m: palavras da matéria · a: assuntos ou títulos da aula que usam o caderno · s: código do link de compartilhamento */
 const TECCAT=[
@@ -6158,7 +6180,7 @@ function tecMobNote(){if(!isTouchDev())return"";return`<div class="tec-mob"><b>�
 function tecMobModal(href){$("layer3").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Caderno do assunto no TEC"><div class="box cs" style="max-width:520px"><div class="vh"><h3>Este assunto ainda não tem caderno</h3><button class="ibtn" data-a="volClose" aria-label="Fechar">${ic("close")}</button></div>${tecMobNote()}<div class="row" style="justify-content:flex-end;gap:8px;flex-wrap:wrap"><a class="btn sm ghost" href="${esc(href)}" target="_blank" rel="noopener">Tentar mesmo assim no celular</a><button class="btn sm pri" data-a="volClose">Entendi, faço no computador</button></div></div></div>`}
 function tcaModal(){const items=tecJob(),done=Object.keys(tecAutoMap()).length,b=tecBanca(),GU=core().tecGuia;
   $("layer3").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Criar os cadernos do TEC"><div class="box cs" style="max-width:640px"><div class="vh"><h3>Cadernos do TEC das suas matérias e aulas</h3><button class="ibtn" data-a="volClose" aria-label="Fechar">${ic("close")}</button></div>
-   <p class="muted" style="margin:0">${items.length?`A plataforma cria <b>na sua conta do TEC</b> um caderno de cada matéria (até 60 questões da banca) e um de 25 questões para cada aula do seu edital (<b>${items.length} cadernos</b>), com os assuntos de cada aula${b?`, da banca <b>${esc(b)}</b> (se a banca não tiver 20 questões do assunto, completa com outras)`:""}. Cada caderno fica gravado na tarefa de questões da aula.${done?` ${done} aula${done>1?"s já têm":" já tem"} caderno.`:""}`:`Todas as aulas do seu edital já têm caderno no TEC (${done}).`}</p>${items.length?tecMobNote():""}
+   <p class="muted" style="margin:0">${items.length?`A plataforma cria <b>na sua conta do TEC</b> um caderno de cada matéria (até 60 questões da banca) e um de 25 questões para cada aula do seu edital (<b>${items.length} cadernos</b>), com os assuntos de cada aula${b?`, da banca <b>${esc(b)}</b> (se a banca não tiver 22 questões do assunto, completa com outras)`:""}. Cada caderno fica gravado na tarefa de questões da aula.${done?` ${done} aula${done>1?"s já têm":" já tem"} caderno.`:""}`:`Todas as aulas do seu edital já têm caderno no TEC (${done}).`}</p>${items.length?tecMobNote():""}
    <div class="tca-g"><b>${ic("target")} ${GU&&GU.t?"Guia ligado: "+esc(GU.t):"Puxar o guia do seu concurso no TEC"}</b><p class="muted small" style="margin:4px 0 8px">O favorito acha o guia do TEC do seu concurso, lê as matérias e os assuntos que mais caem e cria <b>na sua conta</b> um caderno por matéria e um por assunto. Se o concurso não tiver guia, a plataforma cria pelos assuntos do edital.</p><a class="btn pri sm" href="${esc(tecGuiaUrl())}" target="_blank" rel="noopener">${ic("ext")} ${GU&&GU.t?"Atualizar o guia":"Abrir o TEC e puxar o guia"}</a> <span class="muted small">Depois toque no favorito ➜ A Jornada (passo 1 abaixo).</span></div>
    ${items.length?`<div class="lks"><div class="lkst"><b>1</b><div><b>Tenha o botão ➜ A Jornada nos favoritos</b><p class="muted small" style="margin:4px 0 8px">Se ele já estava lá antes de hoje, arraste de novo para atualizar:</p><a class="lkbm" href="${esc(estBm())}" draggable="true" onclick="event.preventDefault()">➜ A Jornada</a></div></div>
    <div class="lkst"><b>2</b><div><b>Abra o TEC já logado na sua conta</b><p class="muted small" style="margin:4px 0 8px">Escolha: só um caderno por matéria (rápido) ou também um por aula.</p>${(()=>{const MJ=tecJobMat();return MJ.length?`<a class="btn pri sm" href="${esc(tecJobUrl(MJ))}" target="_blank" rel="noopener">${ic("ext")} Criar cadernos de todas as matérias (${MJ.length})</a> `:`<span class="chip ok">${ic("check")} Todas as matérias já têm caderno</span> `})()}<a class="btn sm" href="${esc(tecJobUrl(items))}" target="_blank" rel="noopener">${ic("ext")} Matérias e aulas (${tecLoteTxt(items.length)})</a>${items.length>TEC_LOTE?`<p class="muted small" style="margin:6px 0 0">Vão ${TEC_LOTE} por vez, para o TEC não pedir verificação. Ao voltar para a plataforma, este botão já traz o próximo lote.</p>`:""}</div></div>
@@ -6277,8 +6299,8 @@ function taskEdTopics(t){
   return out.length?out:(t.topic?[topicName(t.topic)]:[]);
 }
 /* o TEC não aceita link com o filtro pronto: o botão abre o filtro do TEC e já deixa copiados matéria, assuntos, banca e quantidade */
-function tecFtxt(sid,tps){const p=curPlan()||{};return["Matéria: "+(TECN[sid]||SUB(sid).n),tps&&tps.length?"Assuntos: "+tps.map(tShort).join("; "):"",p.banca?"Banca: "+p.banca:"",(p.orgao||p.cargo)?"Órgão e cargo: "+[p.orgao,p.cargo].filter(Boolean).join(" · "):"","Quantidade: 25 questões (de 20 a 30), as mais recentes primeiro"].filter(Boolean).join("\n")}
-document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[data-tecf]");if(!a)return;const t=a.dataset.tecf;try{navigator.clipboard.writeText(t)}catch(x){}toast("Filtro copiado. No TEC, em Matéria e assunto, marque esses itens e gere o caderno com 20 a 30 questões. Depois guarde o link do caderno aqui")},true);
+function tecFtxt(sid,tps){const p=curPlan()||{};return["Matéria: "+(TECN[sid]||SUB(sid).n),tps&&tps.length?"Assuntos: "+tps.map(tShort).join("; "):"",p.banca?"Banca: "+p.banca:"",(p.orgao||p.cargo)?"Órgão e cargo: "+[p.orgao,p.cargo].filter(Boolean).join(" · "):"","Quantidade: 25 questões (de 22 a 30), as mais recentes primeiro"].filter(Boolean).join("\n")}
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[data-tecf]");if(!a)return;const t=a.dataset.tecf;try{navigator.clipboard.writeText(t)}catch(x){}toast("Filtro copiado. No TEC, em Matéria e assunto, marque esses itens e gere o caderno com 22 a 30 questões. Depois guarde o link do caderno aqui")},true);
 /* Índice do Guia TEC "Oficial de Justiça (TJ SP) 2024": para cada aula, os assuntos do Índice do caderno da matéria e quantas
    questões cada um tem (só o nome e a quantidade; nenhuma questão é copiada). Levantado em 09/11/2026. */
 const TECGXT={"1": "civil", "2": "empresar|comercial", "3": "informat|tecnolog|dados|\\bti\\b", "4": "econom", "5": "afo|orcament|financ", "6": "contab", "7": "tribut|reforma", "8": "logic|raciocinio|matem", "9": "financ|matem", "10": "estat", "11": "constitu", "12": "administra", "13": "tribut", "14": "contab", "15": "auditor"};
@@ -6289,13 +6311,13 @@ const TECGC_X={pcd:107295697};
 function tecGA(t){if(!IS_TJ||!t||!t.sid)return[];const out=[],seen=new Set();(aSet(t).length?aSet(t):[t.aula]).forEach(c=>{(TECGA[t.sid+"|"+c]||[]).forEach(([n,q,cs])=>{const k=(cs||t.sid)+"|"+n;if(seen.has(k))return;seen.add(k);const cid=cs?(TECGC[cs]||TECGC_X[cs]):TECGC[t.sid];out.push({n,q,cad:cid?TB+"/questoes/cadernos/"+cid:tecUrl(t.sid),mat:cs==="pcd"?"Estatuto da Pessoa com Deficiência":TECN[cs||t.sid]||SUB(cs||t.sid).n})})});return out}
 function tecGuiaHTML(t,o){o=o||{};const G=tecGA(t);if(!G.length)return"";const nq=t.nq||25,tot=G.reduce((a,x)=>a+x.q,0),cads=[...new Map(G.map(x=>[x.cad,x])).values()];
   const dist=G.length>1&&tot>0?G.map(x=>Math.max(1,Math.round(nq*x.q/tot))):[nq];
-  return`<div class="tecga"><div class="tecb-h">${ic("target")} <b>${o.title||"No Guia do TEC (Oficial de Justiça TJ SP)"}</b><span class="muted small">${tot} questões da VUNESP nesses assuntos</span></div>
+  return`<div class="tecga"><div class="tecb-h">${ic("target")} <b>${o.title||"No Guia do TEC (Oficial de Justiça TJ SP)"}</b><span class="muted small">${tot} questões da ${esc(bancaAtual()||"banca")} nesses assuntos</span></div>
    <ol class="tecga-l">${G.map((x,i)=>`<li><b>${esc(x.n)}</b> <span class="muted small">· ${x.q} ${x.q>1?"questões":"questão"}${G.length>1&&!o.short?" · faça ~"+dist[i]:""}</span></li>`).join("")}</ol>
    ${o.short?"":`<p class="muted small" style="margin:0">Abra o caderno, toque em <b>Índice</b> e vá até o assunto. Resolva ${nq} questões no total${tot<20?" (este assunto tem poucas: complete com as do assunto vizinho no Índice)":""}, das mais recentes para as mais antigas.</p>`}
    <div class="row">${cads.map(x=>`<a class="btn sm ghost" href="${esc(x.cad)}" target="_blank" rel="noopener" data-tas="${esc(G.filter(y=>y.cad===x.cad).map(y=>y.n).join(" / "))}">${ic("ext")} ${esc(x.mat)} inteira no Guia (use o Índice)</a>`).join("")}</div></div>`}
 function tecCadMini(t){const ck=t.sid+"|"+aSet(t).join(","),cad=(core().tecCad||{})[ck];const g=tecGuiaHTML(t,{short:1,title:"Questões desta aula no Guia do TEC"});if(!cad&&!g)return"";
   return`<div class="tecb">${g}${cad?`<div class="row"><a class="btn sm" href="${esc(cad)}" target="_blank" rel="noopener">${ic("ext")} O seu caderno do TEC desta aula</a></div>`:""}</div>`}
-function tecNextHTML(t){const G=tecGA(t);if(!G.length)return"";return`<div class="dica tec-next"><b>${ic("target")} No fim do ciclo</b><span>Depois da Teoria, Revisão e Mapeamento, a tarefa de Questões traz ${t.nq||25} questões VUNESP de ${G.slice(0,3).map(x=>esc(x.n)).join(", ")}${G.length>3?"…":""}, no caderno do Guia do TEC.</span></div>`}
+function tecNextHTML(t){const G=tecGA(t);if(!G.length)return"";return`<div class="dica tec-next"><b>${ic("target")} No fim do ciclo</b><span>Depois da Teoria, Revisão e Mapeamento, a tarefa de Questões traz ${QNQ(t.nq||25)} questões ${esc(bancaAtual()||"do TEC")} de ${G.slice(0,3).map(x=>esc(x.n)).join(", ")}${G.length>3?"…":""}, no caderno do Guia do TEC.</span></div>`}
 /* lê "X acertos" / "X de Y" do que o aluno colou do TEC, sem precisar da IA */
 function tecParseRes(tx){tx=String(tx||"");let a=null,e=null,f=null,m;
   if((m=tx.match(/(\d{1,3})\s*acertos?/i)))a=+m[1];if((m=tx.match(/(\d{1,3})\s*erros?/i)))e=+m[1];
@@ -6312,7 +6334,7 @@ function refErrHTML(t){const L=refErrQs(t);if(!L.length)return"";const num=r=>(S
    <div class="row" style="gap:6px;margin-top:6px">${ns.length?`<button class="btn sm" data-a="refErrCopy" data-n="${esc(ns.join(" "))}">Copiar os números</button>`:""}<button class="btn sm ghost" data-a="gtab" data-t="erradas">Marcar em Erradas</button></div></div>`}
 function tecBlock(t){
   const tps=taskEdTopics(t),mat=TECN[t.sid]||SUB(t.sid).n;
-  return`<div class="tecb">${refErrHTML(t)}<div class="tecb-h">${ic("target")} <b>Questões no TEC Concursos</b><span class="muted small">Filtro: banca VUNESP · cargo Oficial de Justiça TJ SP · ${esc(mat)}${tps.length?" › "+tps.map(x=>esc(tShort(x))).join(" / "):""}</span></div>
+  return`<div class="tecb">${refErrHTML(t)}<div class="tecb-h">${ic("target")} <b>Questões no TEC Concursos</b><span class="muted small">Filtro: banca ${esc(bancaAtual()||"do edital")} · ${esc([curPlan().cargo,curPlan().orgao].filter(Boolean).join(" · "))} · ${esc(mat)}${tps.length?" › "+tps.map(x=>esc(tShort(x))).join(" / "):""}</span></div>
     ${tecGuiaHTML(t)}
     <div class="row">${t.aula?tecAulaBtn(t.sid,t.aula,"pri"):""}${t.aula?`<button class="btn sm" data-a="goRes" data-s="${t.sid}" data-c="${t.aula}">${ic("resumos")} Resumo desta aula</button>`:""}<a class="btn sm ghost" href="${esc(tecUrl(t.sid))}" target="_blank" rel="noopener" ${IS_TJ||tecKind(t.sid)==="seu"?"":`data-tecf="${esc(tecFtxt(t.sid,tps))}"`}>${ic("ext")} ${IS_TJ||tecKind(t.sid)==="seu"?"":"Filtro do TEC · "}${esc(mat)} inteira</a></div>
     ${t.ph==="Q"&&t.aula?tecFiltroHTML(t):""}
@@ -7892,7 +7914,7 @@ const HOW={
   jornada:"Aqui você vê o caminho das metas até a prova e o registro do seu ritmo. Não há nada para preencher: tudo vem das metas que você cumpre.",
   edital:"Aqui está o edital em tópicos. Você envia os PDFs das aulas em Materiais e conclui a teoria; o painel risca os tópicos abordados e marca os estudados. Também dá para marcar à mão.",
   incidencia:"Aqui você informa quanto cai de cada assunto: cole a estatística de um site de questões (TEC, QConcursos), use “Estimar com IA” ou ajuste as porcentagens. Com esses números o painel prioriza as metas, os resumos, os simulados e as questões.",
-  materiais:"Aqui você envia o PDF de cada aula. O painel lê o arquivo, acha onde a teoria começa e termina, divide em partes de 15 a 18 páginas e cria as atividades das metas, os resumos e o mapeamento das questões.",
+  materiais:"Aqui você envia o PDF de cada aula. O painel lê o arquivo, acha onde a teoria começa e termina, divide em partes de 10 a 16 páginas e cria as atividades das metas, os resumos e o mapeamento das questões.",
   resumos:"Aqui ficam os resumos de cada aula. Eles nascem do PDF enviado em Materiais e crescem a cada atividade concluída. Você pode editar, completar com questões do TEC, gerar um mapa mental, resolver as questões só desta aula, tirar dúvida com o professor (🎓) e baixar em PDF. Ligue “Marcações no resumo” para incluir o que você marcou com o marca-texto no PDF; os trechos em laranja vêm das questões que você resolveu.",
   mapas:"Aqui ficam os mapas mentais. Envie os mapas dos seus cursos (imagem, PDF ou link) ou gere com a IA a partir dos seus resumos. “Gerar esquema” junta os seus resumos e esquemas num esquema novo. Eles ficam separados por matéria e por assunto do edital para a revisão. Os mapas e esquemas da IA abrem interativos: toque na seta para abrir os ramos e toque num tópico para a IA explicar com base só no seu material, mostrando o trecho de onde tirou.",
   revisoes:"Aqui fica a Fila de hoje: os cards da Trilha que voltaram, as revisões das aulas e das questões, as Erradas e os reforços perto do prazo. Siga de cima para baixo. O ciclo de 1, 7, 14, 30 e 60 dias se ajusta sozinho conforme você acerta ou erra.",
@@ -8051,18 +8073,18 @@ const TUT=[
   d:["Use a estatística real do TEC filtrada pela sua banca: é o dado mais confiável.","Assuntos vermelhos merecem os seus melhores horários e as questões extras.","Atualize a incidência quando sair edital novo ou mudar a banca."]},
 
  {id:"pdfs",t:"Aulas e PDFs",ic:"materiais",go:"materiais",
-  p:"Envie o PDF de cada aula do seu curso. O painel acha onde a teoria começa e termina, pula capa, apresentação e índice, divide a teoria em partes de 15 a 18 páginas (uma atividade cada) e separa as questões do PDF, ligando cada questão ao trecho da teoria que ela cobra.",
+  p:"Envie o PDF de cada aula do seu curso. O painel acha onde a teoria começa e termina, pula capa, apresentação e índice, divide a teoria em partes de 10 a 16 páginas (uma atividade cada) e separa as questões do PDF, ligando cada questão ao trecho da teoria que ela cobra.",
   s:`<div class="tu-card"><div class="tu-drop" data-k="drop">⬆ Enviar PDF da aula</div><div class="tu-file" data-k="file">📄 Aula 10 – Exclusão do Crédito Tributário.pdf <small>79 págs.</small></div>
      <div class="tu-parts" data-k="parts"><span>págs. 3–18</span><span>19–35</span><span>36–52</span></div>
      <div class="tu-row"><span class="tu-chip ok" data-k="qs">✓ <b data-k="nq">0</b> questões separadas e ligadas à teoria</span></div></div>`,
   st:[{k:"drop",c:"Toque em Enviar e escolha o PDF da aula (funciona no celular e no computador)."},
       {k:"file",on:["file"],c:"O arquivo entra na matéria e na aula certas."},
-      {k:"parts",on:["parts"],c:"A teoria vira atividades de 15 a 18 páginas, que entram nas metas."},
+      {k:"parts",on:["parts"],c:"A teoria vira atividades de 10 a 16 páginas, que entram nas metas."},
       {k:"qs",on:["qs"],n:[["nq",38]],c:"As questões do PDF são separadas e cada uma é ligada à página da teoria que cobra."}],
   d:["Envie os PDFs das próximas aulas com antecedência: assim a meta nunca fica sem material.","Use sempre a versão completa da aula (com questões comentadas): é dela que nascem o resumo e os cards.","PDFs ficam na sua conta: abra no celular, no tablet ou no computador."]},
 
  {id:"hoje",t:"Hoje: a meta do dia",ic:"meta",go:"meta",
-  p:"É a tela do dia a dia. A meta tem as atividades que cabem na sua rotina. Toque numa atividade e abre a janela da tarefa, sempre na mesma ordem: Assuntos abordados (os tópicos do trecho, com os artigos de lei), Material (o PDF nas páginas certas, de 15 a 18 páginas, e os seus esquemas da aula), Comando (mensagem, orientações, tópicos de maior atenção e fixação ativa), Questões e Bizu (o esquema para revisar). Ao terminar, toque em Finalizar. A plataforma sempre abre aqui: no alto ficam a contagem até a prova e o card do concurso (datas, vagas e remuneração). Abaixo da meta fica Sua jornada da semana: o alpinista caminha pelos dias em que você estuda pelo menos 60 min, a folga da rotina não quebra a sequência e, se você parar, ele senta ao lado da bandeirinha. O céu da cena acompanha o horário: dia das 4h às 14h59, pôr do sol das 15h às 17h59 e noite das 18h às 3h59. Toque em 🎨 para escolher a paisagem (Montanha, Floresta ou Mapa). Atrasou? Toque em Recalcular plano. Aos domingos e segundas aparece o Check-in da semana com o seu balanço.",
+  p:"É a tela do dia a dia. A meta tem as atividades que cabem na sua rotina. Toque numa atividade e abre a janela da tarefa, sempre na mesma ordem: Assuntos abordados (os tópicos do trecho, com os artigos de lei), Material (o PDF nas páginas certas, de 10 a 16 páginas, e os seus esquemas da aula), Comando (mensagem, orientações, tópicos de maior atenção e fixação ativa), Questões e Bizu (o esquema para revisar). Ao terminar, toque em Finalizar. A plataforma sempre abre aqui: no alto ficam a contagem até a prova e o card do concurso (datas, vagas e remuneração). Abaixo da meta fica Sua jornada da semana: o alpinista caminha pelos dias em que você estuda pelo menos 60 min, a folga da rotina não quebra a sequência e, se você parar, ele senta ao lado da bandeirinha. O céu da cena acompanha o horário: dia das 4h às 14h59, pôr do sol das 15h às 17h59 e noite das 18h às 3h59. Toque em 🎨 para escolher a paisagem (Montanha, Floresta ou Mapa). Atrasou? Toque em Recalcular plano. Aos domingos e segundas aparece o Check-in da semana com o seu balanço.",
   s:`<div class="tu-card"><div class="tu-row"><b>Meta 03</b><span class="tu-prog"><i data-k="mp"></i></span><small data-k="mt">0 de 3</small></div>
      <div class="tu-task" data-k="t1"><i class="tu-ck" data-k="c1"></i>Teoria · Tributário · págs. 3 a 18</div>
      <div class="tu-steps" data-k="sp"><span data-k="p1">Assuntos</span><span data-k="p2">Material · Comando</span><span data-k="p3">Questões · Bizu</span></div>
@@ -8359,7 +8381,7 @@ const TUT=[
 ];
 const TUT_MIN_STEP=3400;
 let TUTP={i:0,s:0,play:1,t:0};
-const TUT_FAQ=[["Para que serve a aba Esquemas resumidos?", "Fica em Estudar › Esquemas resumidos. Guarde ali os seus esquemas, por matéria e aula: cole o texto ou envie PDF e fotos (a plataforma transcreve). Eles viram base do resumo da aula, do bizu e da orientação das tarefas da aula correspondente, e aparecem em Material dentro da tarefa."],["Um card não tem nada a ver com a matéria. O que faço?", "Na Trilha da Jornada, abra Cards e filtre pela disciplina: o botão Conferir com a IA arquiva os cards que são de outra matéria (filtrando por Arquivado dá para restaurar). Os cards novos só são criados se o material da atividade for mesmo daquela matéria."],["Como marco o PDF pelo celular?", "No leitor, toque numa cor do marca-texto. Depois toque no começo do trecho e, em seguida, no fim: tudo entre os dois toques fica marcado. Para marcar uma linha só, toque duas vezes nela. A borracha apaga com um toque na marcação."],["Para que serve o Mural de lembretes?", "Fica em Revisar › Mural de lembretes. Escreva o que quiser lembrar, escolha a matéria e a cor e toque em Colar no mural. Dá para filtrar por matéria, fixar no topo e tirar do mural."],["Onde vejo as questões das metas, as avulsas e os simulados?", "Na aba Desempenho. A tabela Questões por origem separa as questões das metas (blocos e reforços), as avulsas (estudo extra, cadernos dos PDFs, lei seca e provas anteriores) e as dos simulados, e mostra tudo junto. O quadro Simulados das metas mostra o simuladinho de cada meta (todas as matérias) e o simulado a cada 3 metas."],["Como funciona o resumo de cada aula?", "Cada aula tem um resumo só, que cresce sozinho em 3 etapas. Na revisão sai a etapa 1 (Teoria): a teoria organizada, com o que você marcou no PDF ou no Scribax (marcado com ★). No mapeamento sai a etapa 2 (Já caiu): a IA cruza as questões com a teoria e mostra onde cada uma está. Depois das questões sai a etapa 3 (Reta final): o que mais cai e onde você errou, em ordem de prioridade. Use os filtros Tudo, Só o que cai e Só o que errei, e acrescente questões, cadernos do TEC, anotações e esquemas pelo botão Adicionar ao resumo. Fica em Estudar › Resumos."],["Como trago o meu curso (Estratégia, Gran ou outro)?", "Em Estudar › Aulas e PDFs › Meus cursos e assinaturas, toque em Adicionar curso e cole o link do curso. A plataforma lê a página, identifica o concurso, as matérias e as aulas, liga cada aula aos assuntos do edital e mostra a comparação: quando os nomes são parecidos, aparece o nome do curso e, entre parênteses, o do edital; quando são iguais, um só; quando não batem, aparece como divergência. Se o link pedir login, use o botão ➜ A Jornada: arraste para a barra de favoritos, abra o curso já logado e clique nele. No Estratégia ele traz também o link de cada aula, que abre direto no vídeo."],["Como uso o TEC nas questões da aula?", "O botão Filtro do TEC abre o filtro do próprio TEC e já deixa copiados a matéria, os assuntos da aula, a banca e a quantidade (de 20 a 30 questões). Marque esses itens no TEC, gere o caderno e guarde o link dele na tarefa: daí em diante, aquela aula abre direto no caderno. Ao terminar, envie o print do resultado do TEC: a plataforma lê quantas questões, os acertos, os minutos e onde você errou."],["O que é o Scribax?", "É o leitor que lê os seus PDFs em voz alta, com o texto acompanhando palavra por palavra. Fica no menu, logo abaixo de Estudar. Os PDFs das suas aulas aparecem lá sozinhos, numa pasta por matéria; o que você marca no Scribax aparece no marca-texto do PDF aqui (e o contrário também), e o tempo lendo ou ouvindo conta nas suas metas. Na tarefa de teoria, use “🎧 Ouvir no Scribax” para abrir direto nas páginas do dia."], ["Posso tirar dúvida com um professor?", "Pode. Na janela de cada tarefa e na aba Resumos tem o botão “Tirar dúvida com o professor”. A resposta é técnica, no nível do seu cargo, e usa o seu material, a lei oficial (se você baixou na Lei seca) e a jurisprudência que está no seu material, sempre dizendo de onde veio. São 10 dúvidas por dia."], ["O que é “Dissecar a lei”?", "Na Lei seca, a IA separa todos os prazos, as competências de cada órgão e as sanções da lei, cada item com o artigo e o trecho que prova. Depois, “Questões destes pontos” monta uma bateria só com eles. Também dá para enviar o PDF de uma resolução ou regimento que não está no Planalto."], ["O meu edital tem muitas matérias. Preciso estudar todas de uma vez?","Não. Quando o edital tem mais de 12 matérias (como na área fiscal), a plataforma A Jornada sugere começar com 8 a 10, as de maior peso. Quando uma matéria termina, a próxima entra sozinha no planejamento, e as revisões das já estudadas continuam. Para aumentar ou trocar, vá em Meu plano › Matérias em estudo › Ajustar."], ["Os links do TEC abrem onde?","Direto no TEC, na busca de matérias e assuntos do próprio site, já com o assunto da sua atividade. Escolha o assunto na lista e toque em Questões (precisa estar logado no TEC). Nada passa pelo Google."], ["O que são questões gerais da matéria?","São questões que cobram a matéria inteira. Ao lançar a bateria do TEC, marque “questões gerais da matéria”: elas vão para os resumos e o mapeamento, sem baixar o seu desempenho nos assuntos que você ainda não estudou."], ["A plataforma aprende com os meus materiais?","Sim. Cada esquema, resumo e PDF de aula que você adiciona é lido pela IA em segundo plano: ela separa conceitos, pegadinhas e dispositivos de lei e guarda na Base de conhecimento, dentro da aba Esquemas, ligado ao tópico do edital. Essa base entra nos resumos, nos bizus e na orientação das tarefas. Você pode ver tudo e apagar o que quiser."], ["Dá para juntar os meus esquemas num esquema novo?", "Dá. Em Estudar › Mapas mentais, envie os esquemas em PDF ou imagem e toque em “Gerar esquema”. A IA junta os seus resumos e esquemas num quadro de revisão novo, só com o que está no seu material, e você baixa em PDF. Os esquemas também entram no resumo direcionado da aula."], ["As questões da lei seca são de provas reais?", "Tem dos dois tipos, e cada questão diz de onde veio. “Já caiu” são questões que você mesmo trouxe (listas dos PDFs e TEC colado nos resumos) e que citam o artigo. As outras são escritas pela IA no estilo da sua banca, só com o texto do artigo. Achou uma com problema? Toque em “Questão com problema” e ela some."], ["Posso mudar de curso depois?", "Pode. Em Estudar › Aulas e PDFs › Meus cursos e assinaturas, troque o curso de qualquer matéria ou vincule um curso completo. As metas se ajustam."], ["Não tenho curso. Consigo estudar?", "Consegue. Escolha Pelo edital: as metas seguem os tópicos do edital, priorizados pelo peso de cada matéria na prova."], ["O edital ainda não saiu. E agora?", "Comece pelo último edital ou por um pré-edital. A contagem fica em ∞ até a data sair, e o que você estudou continua contando."], ["Atrasei a meta. Perdi o plano?", "Não. Em Hoje, toque em Recalcular plano: a Jornada refaz as próximas metas para caber até a prova."], ["Quando o dia conta na jornada da semana?", "Com pelo menos 60 minutos de estudo no dia. Dia de folga na sua rotina não quebra a sequência. Toque em 🎨 no card para trocar a paisagem."], ["Meus dados ficam salvos se eu trocar de aparelho?", "Ficam. Tudo é salvo na sua conta: entre com o mesmo e-mail no celular, no tablet ou no computador."], ["Preciso enviar o PDF de todas as aulas?", "Não. É opcional. Com o PDF, a aula ganha leitura com marca-texto, resumo e as questões daquele trecho."], ["A IA acabou por hoje. O que faço?", "Continue estudando normalmente: só os recursos de IA esperam. O limite (80 por dia na assinatura, 60 no teste) zera no dia seguinte."], ["Dá para estudar para dois concursos?", "Dá. Adicione o segundo em Meu plano › Concurso › Trocar de concurso. A compatibilidade mostra o quanto o estudo se aproveita."], ["Posso guardar provas que já fiz?", "Pode, quantas quiser, em Revisar › Minhas provas. A Jornada corrige, resume os erros e manda as erradas para a revisão."], ["O que acontece quando o teste grátis acaba?", "Escolha um plano em Assinatura, no menu principal, para continuar. Seus dados ficam guardados."], ["Errei muito numa matéria. Como recupero?", "Faça as Erradas marcando o motivo do erro, siga a Trilha da Jornada todo dia e pergunte à Jornada o que focar."]];
+const TUT_FAQ=[["Para que serve a aba Esquemas resumidos?", "Fica em Estudar › Esquemas resumidos. Guarde ali os seus esquemas, por matéria e aula: cole o texto ou envie PDF e fotos (a plataforma transcreve). Eles viram base do resumo da aula, do bizu e da orientação das tarefas da aula correspondente, e aparecem em Material dentro da tarefa."],["Um card não tem nada a ver com a matéria. O que faço?", "Na Trilha da Jornada, abra Cards e filtre pela disciplina: o botão Conferir com a IA arquiva os cards que são de outra matéria (filtrando por Arquivado dá para restaurar). Os cards novos só são criados se o material da atividade for mesmo daquela matéria."],["Como marco o PDF pelo celular?", "No leitor, toque numa cor do marca-texto. Depois toque no começo do trecho e, em seguida, no fim: tudo entre os dois toques fica marcado. Para marcar uma linha só, toque duas vezes nela. A borracha apaga com um toque na marcação."],["Para que serve o Mural de lembretes?", "Fica em Revisar › Mural de lembretes. Escreva o que quiser lembrar, escolha a matéria e a cor e toque em Colar no mural. Dá para filtrar por matéria, fixar no topo e tirar do mural."],["Onde vejo as questões das metas, as avulsas e os simulados?", "Na aba Desempenho. A tabela Questões por origem separa as questões das metas (blocos e reforços), as avulsas (estudo extra, cadernos dos PDFs, lei seca e provas anteriores) e as dos simulados, e mostra tudo junto. O quadro Simulados das metas mostra o simuladinho de cada meta (todas as matérias) e o simulado a cada 3 metas."],["Como funciona o resumo de cada aula?", "Cada aula tem um resumo só, que cresce sozinho em 3 etapas. Na revisão sai a etapa 1 (Teoria): a teoria organizada, com o que você marcou no PDF ou no Scribax (marcado com ★). No mapeamento sai a etapa 2 (Já caiu): a IA cruza as questões com a teoria e mostra onde cada uma está. Depois das questões sai a etapa 3 (Reta final): o que mais cai e onde você errou, em ordem de prioridade. Use os filtros Tudo, Só o que cai e Só o que errei, e acrescente questões, cadernos do TEC, anotações e esquemas pelo botão Adicionar ao resumo. Fica em Estudar › Resumos."],["Como trago o meu curso (Estratégia, Gran ou outro)?", "Em Estudar › Aulas e PDFs › Meus cursos e assinaturas, toque em Adicionar curso e cole o link do curso. A plataforma lê a página, identifica o concurso, as matérias e as aulas, liga cada aula aos assuntos do edital e mostra a comparação: quando os nomes são parecidos, aparece o nome do curso e, entre parênteses, o do edital; quando são iguais, um só; quando não batem, aparece como divergência. Se o link pedir login, use o botão ➜ A Jornada: arraste para a barra de favoritos, abra o curso já logado e clique nele. No Estratégia ele traz também o link de cada aula, que abre direto no vídeo."],["Como uso o TEC nas questões da aula?", "O botão Filtro do TEC abre o filtro do próprio TEC e já deixa copiados a matéria, os assuntos da aula, a banca e a quantidade (de 22 a 30 questões). Marque esses itens no TEC, gere o caderno e guarde o link dele na tarefa: daí em diante, aquela aula abre direto no caderno. Ao terminar, envie o print do resultado do TEC: a plataforma lê quantas questões, os acertos, os minutos e onde você errou."],["O que é o Scribax?", "É o leitor que lê os seus PDFs em voz alta, com o texto acompanhando palavra por palavra. Fica no menu, logo abaixo de Estudar. Os PDFs das suas aulas aparecem lá sozinhos, numa pasta por matéria; o que você marca no Scribax aparece no marca-texto do PDF aqui (e o contrário também), e o tempo lendo ou ouvindo conta nas suas metas. Na tarefa de teoria, use “🎧 Ouvir no Scribax” para abrir direto nas páginas do dia."], ["Posso tirar dúvida com um professor?", "Pode. Na janela de cada tarefa e na aba Resumos tem o botão “Tirar dúvida com o professor”. A resposta é técnica, no nível do seu cargo, e usa o seu material, a lei oficial (se você baixou na Lei seca) e a jurisprudência que está no seu material, sempre dizendo de onde veio. São 10 dúvidas por dia."], ["O que é “Dissecar a lei”?", "Na Lei seca, a IA separa todos os prazos, as competências de cada órgão e as sanções da lei, cada item com o artigo e o trecho que prova. Depois, “Questões destes pontos” monta uma bateria só com eles. Também dá para enviar o PDF de uma resolução ou regimento que não está no Planalto."], ["O meu edital tem muitas matérias. Preciso estudar todas de uma vez?","Não. Quando o edital tem mais de 12 matérias (como na área fiscal), a plataforma A Jornada sugere começar com 8 a 10, as de maior peso. Quando uma matéria termina, a próxima entra sozinha no planejamento, e as revisões das já estudadas continuam. Para aumentar ou trocar, vá em Meu plano › Matérias em estudo › Ajustar."], ["Os links do TEC abrem onde?","Direto no TEC, na busca de matérias e assuntos do próprio site, já com o assunto da sua atividade. Escolha o assunto na lista e toque em Questões (precisa estar logado no TEC). Nada passa pelo Google."], ["O que são questões gerais da matéria?","São questões que cobram a matéria inteira. Ao lançar a bateria do TEC, marque “questões gerais da matéria”: elas vão para os resumos e o mapeamento, sem baixar o seu desempenho nos assuntos que você ainda não estudou."], ["A plataforma aprende com os meus materiais?","Sim. Cada esquema, resumo e PDF de aula que você adiciona é lido pela IA em segundo plano: ela separa conceitos, pegadinhas e dispositivos de lei e guarda na Base de conhecimento, dentro da aba Esquemas, ligado ao tópico do edital. Essa base entra nos resumos, nos bizus e na orientação das tarefas. Você pode ver tudo e apagar o que quiser."], ["Dá para juntar os meus esquemas num esquema novo?", "Dá. Em Estudar › Mapas mentais, envie os esquemas em PDF ou imagem e toque em “Gerar esquema”. A IA junta os seus resumos e esquemas num quadro de revisão novo, só com o que está no seu material, e você baixa em PDF. Os esquemas também entram no resumo direcionado da aula."], ["As questões da lei seca são de provas reais?", "Tem dos dois tipos, e cada questão diz de onde veio. “Já caiu” são questões que você mesmo trouxe (listas dos PDFs e TEC colado nos resumos) e que citam o artigo. As outras são escritas pela IA no estilo da sua banca, só com o texto do artigo. Achou uma com problema? Toque em “Questão com problema” e ela some."], ["Posso mudar de curso depois?", "Pode. Em Estudar › Aulas e PDFs › Meus cursos e assinaturas, troque o curso de qualquer matéria ou vincule um curso completo. As metas se ajustam."], ["Não tenho curso. Consigo estudar?", "Consegue. Escolha Pelo edital: as metas seguem os tópicos do edital, priorizados pelo peso de cada matéria na prova."], ["O edital ainda não saiu. E agora?", "Comece pelo último edital ou por um pré-edital. A contagem fica em ∞ até a data sair, e o que você estudou continua contando."], ["Atrasei a meta. Perdi o plano?", "Não. Em Hoje, toque em Recalcular plano: a Jornada refaz as próximas metas para caber até a prova."], ["Quando o dia conta na jornada da semana?", "Com pelo menos 60 minutos de estudo no dia. Dia de folga na sua rotina não quebra a sequência. Toque em 🎨 no card para trocar a paisagem."], ["Meus dados ficam salvos se eu trocar de aparelho?", "Ficam. Tudo é salvo na sua conta: entre com o mesmo e-mail no celular, no tablet ou no computador."], ["Preciso enviar o PDF de todas as aulas?", "Não. É opcional. Com o PDF, a aula ganha leitura com marca-texto, resumo e as questões daquele trecho."], ["A IA acabou por hoje. O que faço?", "Continue estudando normalmente: só os recursos de IA esperam. O limite (80 por dia na assinatura, 60 no teste) zera no dia seguinte."], ["Dá para estudar para dois concursos?", "Dá. Adicione o segundo em Meu plano › Concurso › Trocar de concurso. A compatibilidade mostra o quanto o estudo se aproveita."], ["Posso guardar provas que já fiz?", "Pode, quantas quiser, em Revisar › Minhas provas. A Jornada corrige, resume os erros e manda as erradas para a revisão."], ["O que acontece quando o teste grátis acaba?", "Escolha um plano em Assinatura, no menu principal, para continuar. Seus dados ficam guardados."], ["Errei muito numa matéria. Como recupero?", "Faça as Erradas marcando o motivo do erro, siga a Trilha da Jornada todo dia e pergunte à Jornada o que focar."]];
 function vTutorial(){const id=UI.tut||TUT[0].id,ch=TUT.find(x=>x.id===id)||TUT[0];
   return`<div class="hello"><h1>Tutorial</h1><p>Cada função da Jornada em uma animação curta, com o passo a passo e dicas para você usar a plataforma do jeito que mais aproxima a aprovação. Escolha um tema ou siga na ordem.</p><button class="btn sm" data-a="tourAgain" style="margin-top:10px">${ic("play")} Ver o tour rápido (5 telas)</button></div>
   <div class="tu-wrap"><nav class="tu-menu" aria-label="Temas do tutorial">${TUT.map((x,i)=>`<button data-a="tutGo" data-id="${x.id}" aria-current="${x.id===ch.id}">${ic(x.ic)}<span><small>${i+1}</small>${esc(x.t)}</span></button>`).join("")}</nav>
@@ -10056,11 +10078,11 @@ function guide(t){
       const p=t.pdf?pdf(t.pdf):null,s0=p?secAt(t.pdf,t.pa):"",nx=p?secNext(t.pdf,t.pb):null;
       const dd=String(d).replace(/[\s.;:,]+$/,"");G.intro.push((!t.pa||t.pa<=((p&&p.ts)||3))?`Hoje vamos iniciar a <b>${E(lab)}</b> – <b>${E(dd)}</b>. Fique atento, pois esse conteúdo ajuda a entender bastante assunto que veremos lá na frente.`:`Hoje vamos continuar o estudo da <b>${E(lab)}</b> (${E(dd)})${s0?", a partir de <b>"+E(s0)+"</b>":""}.`,"Vamos lá!");
       if(p)G.steps.push({h:"1) TEORIA – estude os assuntos indicados a seguir:",items:[stDesc(p,t,lab)||`<b>${E(lab)}</b> – Estude da pág. ${t.pa}${s0?" (tópico <b>"+E(s0)+"</b>)":""} até a pág. ${t.pb}${nx?" (pare antes do tópico <b>"+E(nx.t)+"</b>)":""}.`]});
-      else if(!t.pa)G.steps.push({h:"1) TEORIA – estude os assuntos indicados a seguir:",items:[`<b>${E(lab)}</b> – ${E(dd)}. Estude a teoria desta aula no material do seu curso até o início da lista de questões. Envie o PDF da aula em Materiais para o painel indicar as páginas exatas (partes de 15 a 18 páginas).`]});
+      else if(!t.pa)G.steps.push({h:"1) TEORIA – estude os assuntos indicados a seguir:",items:[`<b>${E(lab)}</b> – ${E(dd)}. Estude a teoria desta aula no material do seu curso até o início da lista de questões. Envie o PDF da aula em Materiais para o painel indicar as páginas exatas (partes de 10 a 16 páginas).`]});
       else G.steps.push({h:"1) TEORIA – estude os assuntos indicados a seguir:",items:[`<b>${E(lab)}</b> – Estude da pág. ${t.pa} até a pág. ${t.pb} do PDF da aula. Não pare no meio de um assunto nem de uma questão: se for preciso, avance até o fim dele. Se a teoria acabar antes (quando começarem as questões comentadas), pare ali.`]});
       G.steps.push(att(d));
       {const X=pdfQsFor(t);if(X&&X.L&&X.L.length)G.steps.push({h:"3) Questões do PDF sobre este trecho:",items:["Logo depois da leitura, resolva na caixa de questões abaixo: ela traz só as questões do próprio PDF que cobram estas páginas."]})}
-      if(t.open)G.steps.push({h:"3) Ao finalizar, informe a página em que parou e se a teoria da aula terminou.",items:["Quando a teoria da aula termina, a revisão, o mapeamento das questões e as questões da aula entram na meta seguinte.","Envie o PDF desta aula em Materiais para as metas cortarem a teoria por assunto, em partes de 15 a 18 páginas."]});
+      if(t.open)G.steps.push({h:"3) Ao finalizar, informe a página em que parou e se a teoria da aula terminou.",items:["Quando a teoria da aula termina, a revisão, o mapeamento das questões e as questões da aula entram na meta seguinte.","Envie o PDF desta aula em Materiais para as metas cortarem a teoria por assunto, em partes de 10 a 16 páginas."]});
       else G.steps.push({h:'3) <span class="opt">(OPCIONAL)</span> Monte cards de revisão com os pontos que marcou.',items:["O desempenho na resolução dos cards não precisa ser registrado."]});
     }else{
       G.intro.push(t.pdf?`Hoje vamos estudar <b>${E(pdfName(t.pdf))}</b>.`:`Hoje vamos estudar <b>${E(topicName(t.topic))}</b>.`);
@@ -10079,11 +10101,11 @@ function guide(t){
     G.steps.push({h:`MAPEAMENTO – analise as questões comentadas da aula${t.pa?" (págs. "+t.pa+" a "+t.pb+")":", ao final do PDF "+E(grpDa(t))}, buscando identificar como as bancas cobram os pontos abaixo, tendo como limite o tempo de ${fmtM(t.min)}:`,items:tp.length?li(tp):[E(d||s.n)]});
     G.steps.push({h:"Registre o que mais cai, as pegadinhas recorrentes e os artigos citados nos enunciados."});
   }else{
-    G.intro.push("Olá, futuro servidor! Tudo tranquilo?",`Agora que já tivemos o nosso primeiro momento com ${gjVidLab(t)?"o conteúdo":"as questões do PDF"}${au?" <b>"+E(grpDa(t))+"</b>":""}, vamos resolver questões da VUNESP e ver como está o nosso entendimento do assunto que acabamos de ver.`,"Para isso, use a plataforma de questões do <b>TEC Concursos</b>. Além dos comentários de professores, boa parte das questões tem comentários de outros concurseiros, que mostram a visão deles sobre a questão.","Mantenha-se atento aos detalhes e às formas de cobrança. Vamos começar?");
+    G.intro.push("Olá, futuro servidor! Tudo tranquilo?",`Agora que já tivemos o nosso primeiro momento com ${gjVidLab(t)?"o conteúdo":"as questões do PDF"}${au?" <b>"+E(grpDa(t))+"</b>":""}, vamos resolver questões da ${bancaAtual()||"banca"} e ver como está o nosso entendimento do assunto que acabamos de ver.`,"Para isso, use a plataforma de questões do <b>TEC Concursos</b>. Além dos comentários de professores, boa parte das questões tem comentários de outros concurseiros, que mostram a visão deles sobre a questão.","Mantenha-se atento aos detalhes e às formas de cobrança. Vamos começar?");
     G.steps.push({h:'1) <span class="opt">(OPCIONAL)</span> Faça uma revisão rápida dos assuntos abordados nesta atividade.'});
     const etp=taskEdTopics(t);let n=2;
     /* Oficial de Justiça TJ SP: as questões da atividade vêm de duas fontes, sempre nesta ordem:
-       1º as questões da lista do PDF da(s) aula(s) da atividade, respondidas aqui no painel; 2º a bateria VUNESP no TEC,
+       1º as questões da lista do PDF da(s) aula(s) da atividade, respondidas aqui no painel; 2º a bateria ${bancaAtual()||"da banca"} no TEC,
        no caderno do guia do cargo, filtrando pelos assuntos da aula. */
     if(IS_TJ){const ps=[...new Set(aSet(t).flatMap(c=>partsOf(t.sid,c)))];const nq=ps.reduce((a,p)=>{const Z=qzDoc(p.id);return a+(Z&&Z.L?Z.L.length:(p.qs||[]).length)},0);
       G.steps.push({h:ps.length?`${n++}) NO PAINEL – resolva aqui ${nq?"as "+nq+" questões":"as questões"} da lista do PDF ${E(grpDa(t))}, na seção “Resolver as questões aqui” logo abaixo: marque a alternativa e veja na hora se acertou (verde) ou errou (vermelho).`:`${n++}) NO PAINEL – envie o PDF ${E(grpDa(t))} em Materiais para as questões da aula aparecerem aqui para resolver.`})}
@@ -10091,8 +10113,8 @@ function guide(t){
     const cadG=tecGuiaCad(t.sid),GA0=tecGA(t),CDA=tecCadFor(t);
     if(CDA)G.steps.push({h:`${n++}) QUESTÕES – resolva no TEC o caderno desta aula: ${CDA.n} questões de ${E(TECN[t.sid]||s.n)} sobre ${E(CDA.l||tShort(etp[0]||""))}.`,html:tecCadCard(CDA,t)});
     else if(!IS_TJ&&aSet(t).length)G.steps.push({h:`${n++}) QUESTÕES – crie no TEC os cadernos das suas aulas (25 questões por aula, com os assuntos do edital):`,html:`<div class="row" style="margin:8px 0"><button class="btn pri sm" data-a="tcaOpen">${ic("target")} Criar os cadernos de todas as aulas no TEC</button></div>`});
-    if(CDA||(!IS_TJ&&aSet(t).length)){}else if(GA0.length)G.steps.push({h:`${n++}) NO TEC – resolva uma bateria de ${t.nq} questões da VUNESP no <a href="${E(GA0[0].cad)}" target="_blank" rel="noopener">caderno do Guia Oficial de Justiça (TJ SP)</a>: toque em Índice e vá até ${GA0.length>1?"estes assuntos":"este assunto"}:`,items:GA0.map(x=>`<b>${E(x.n)}</b> (${x.q} ${x.q>1?"questões":"questão"}${x.cad!==GA0[0].cad?", no caderno de "+E(x.mat):""})`)});
-    else G.steps.push({h:`${n++}) ${IS_TJ?"NO TEC – resolva uma bateria":"QUESTÕES – resolva no TEC uma bateria"} de ${t.nq} questões da VUNESP de ${E(TECN[t.sid]||s.n)}${cadG?`, no <a href="${E(cadG)}" target="_blank" rel="noopener">caderno do Guia Oficial de Justiça (TJ SP)</a>`:""}, filtrando pelos assuntos da aula:`,items:etp.length?etp.map(x=>`<a href="${E(tecTopicUrl(t.sid,x))}" target="_blank" rel="noopener">${E(tShort(x))}</a>`):(tp.length?li(tp):null)});
+    if(CDA||(!IS_TJ&&aSet(t).length)){}else if(GA0.length)G.steps.push({h:`${n++}) NO TEC – resolva uma bateria de ${QNQ(t.nq||25)} questões da ${E(bancaAtual()||"banca")} no <a href="${E(GA0[0].cad)}" target="_blank" rel="noopener">caderno do Guia Oficial de Justiça (TJ SP)</a>: toque em Índice e vá até ${GA0.length>1?"estes assuntos":"este assunto"}:`,items:GA0.map(x=>`<b>${E(x.n)}</b> (${x.q} ${x.q>1?"questões":"questão"}${x.cad!==GA0[0].cad?", no caderno de "+E(x.mat):""})`)});
+    else G.steps.push({h:`${n++}) ${IS_TJ?"NO TEC – resolva uma bateria":"QUESTÕES – resolva no TEC uma bateria"} de ${QNQ(t.nq||25)} questões da ${E(bancaAtual()||"banca")} de ${E(TECN[t.sid]||s.n)}${cadG?`, no <a href="${E(cadG)}" target="_blank" rel="noopener">caderno do Guia Oficial de Justiça (TJ SP)</a>`:""}, filtrando pelos assuntos da aula:`,items:etp.length?etp.map(x=>`<a href="${E(tecTopicUrl(t.sid,x))}" target="_blank" rel="noopener">${E(tShort(x))}</a>`):(tp.length?li(tp):null)});
     G.steps.push({h:`${n++}) Confira o comentário das questões que errou e, se necessário, aprimore seu material de revisão.`});
     G.steps.push({h:`${n++}) Ao finalizar, ${CDA?"toque em Registrar desempenho e informe":"registre"} quantas questões fez, quantas acertou e os assuntos que errou: eles entram nas revisões de 1, 7, 14, 30 e 60 dias.`});
   }
@@ -10353,7 +10375,7 @@ async function autoCross(quiet){if(autoCross.busy||Date.now()-(autoCross.t||0)<3
 
 
 /* ================= Assistente de planejamento =================
-   Monta a meta no padrão da plataforma (o mesmo do Guruja: atividades de teoria de 15 a 18 páginas, revisão, mapeamento
+   Monta a meta no padrão da plataforma (o mesmo do Guruja: atividades de teoria de 10 a 16 páginas, revisão, mapeamento
    e questões de cada aula, matérias intercaladas) e deixa tudo aberto para edição: tipo, matéria, aula, páginas, questões,
    tempo e dia de cada atividade; adicionar, remover e mudar a ordem; e pedir mudanças em texto livre. Vale para a meta
    atual e para a próxima (rascunho usado quando ela for criada). Nada muda até você tocar em "Aplicar". */
@@ -10381,7 +10403,7 @@ function asOpen(target){const c=core(),r=curMeta();if(!r&&!c.gj){toast("Ainda n�
 function asSig(t){return[t.ph,t.sid,t.aula||"",t.pdf||"",t.pa||0,t.pb||0,t.nq||0].join("|")}
 function asWarn(t){const W=[];const p=t.pdf?pdf(t.pdf):null;
   if((t.ph==="T"||t.ph==="M")&&t.pa&&t.pb){if(t.pb<t.pa)W.push("página final antes da inicial");if(p&&t.pb>p.pages)W.push("o PDF tem "+p.pages+" páginas");
-    if(t.ph==="T"&&p&&!t.open){const n=t.pb-t.pa+1;if(n>19)W.push(n+" páginas: o padrão é de 15 a 18");if(t.pb>teoEnd(p))W.push("entra na lista de questões (p. "+(teoEnd(p)+1)+")")}}
+    if(t.ph==="T"&&p&&!t.open){const n=t.pb-t.pa+1;if(n>19)W.push(n+" páginas: o padrão é de 10 a 16");if(t.pb>teoEnd(p))W.push("entra na lista de questões (p. "+(teoEnd(p)+1)+")")}}
   if(!(t.min>0))W.push("sem tempo");return W}
 function asModal(){const S=UI.as;if(!S){$("layer3").innerHTML="";return}const c=core(),r=curMeta(),cfg=c.cfg,gj=!!c.gj;
   const days=S.tg==="cur"&&r?metaDays(r):[];const B=cfg.hrs*cfg.dias*60,tot=sum(S.rows.filter(t=>!t.skip).map(t=>+t.min||0));
@@ -10404,7 +10426,7 @@ function asModal(){const S=UI.as;if(!S){$("layer3").innerHTML="";return}const c=
   $("layer3").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Assistente de planejamento"><div class="box asbox">
     <div class="ash"><h3 style="margin:0">${ic("bulb")} Assistente de planejamento</h3><button class="ibtn" data-a="asClose" aria-label="Fechar">${ic("close")}</button></div>
     <div class="tabs2" role="group" aria-label="Meta"><button data-a="asTg" data-v="cur" aria-pressed="${S.tg==="cur"}" ${r&&!r.done?"":"disabled"}>Meta atual${r?" · "+pad(r.n):""}</button><button data-a="asTg" data-v="next" aria-pressed="${S.tg==="next"}" ${gj?"disabled":""}>Próxima meta${gj?" (vem do Guruja)":""}</button></div>
-    <p class="muted small" style="margin:0">${S.tg==="cur"?"Edite as atividades da meta em andamento. As concluídas ficam como estão.":"Rascunho da próxima meta, montado no padrão da plataforma"+(S.src?" ("+esc(S.src)+")":"")+". Ele é usado quando a meta atual terminar."} Padrão: teoria de 15 a 18 páginas, revisão, mapeamento e questões de cada aula, matérias intercaladas.</p>
+    <p class="muted small" style="margin:0">${S.tg==="cur"?"Edite as atividades da meta em andamento. As concluídas ficam como estão.":"Rascunho da próxima meta, montado no padrão da plataforma"+(S.src?" ("+esc(S.src)+")":"")+". Ele é usado quando a meta atual terminar."} Padrão: teoria de 10 a 16 páginas, revisão, mapeamento e questões de cada aula, matérias intercaladas.</p>
     <details class="asset"><summary>Padrão das metas: ${NT()} atividades · ${cfg.dias} dias · ${cfg.hrs} h por dia</summary><div class="row" style="gap:10px;margin-top:8px">
       <label class="small">Atividades por meta <input class="inp" type="number" min="8" max="40" data-c="asCfg" data-f="ntask" value="${NT()}" style="width:80px"></label>
       <label class="small">Dias por meta <input class="inp" type="number" min="3" max="21" data-c="asCfg" data-f="dias" value="${cfg.dias}" style="width:80px"></label>
@@ -10522,7 +10544,7 @@ async function asAI(){const S=UI.as;if(!S||!SAMPLE)return;const q=($("asAsk")||{
   const subj=ED.map(x=>{const L=AU(x.id),i=progOf(x.id).i;return{sid:x.id,codigo:x.c,nome:x.n,proximas_aulas:L.slice(Math.max(0,i-2),i+6).map(a=>({aula:a.c,assunto:a.d.slice(0,70)}))}});
   const cur=S.rows.map(t=>({id:t.id||"",tipo:t.ph,sid:t.sid,aula:t.aula||"",pa:t.pa||0,pb:t.pb||0,questoes:t.nq||0,min:t.min||0,dia:t.day||"",concluida:!!t.done}));
   const prompt=`Você é o assistente de planejamento de estudos de um painel para concursos. Ajuste a lista de atividades da meta conforme o pedido do aluno.
-Regras do padrão: tipos T (teoria: leitura de 15 a 18 páginas do PDF da aula), R (revisão da aula), M (mapeamento das questões comentadas), Q (questões). Numa mesma aula a ordem é T, depois R, M e Q. Intercale as matérias. Use somente os sid e as aulas da lista de matérias. Atividades com "concluida": true não podem ser alteradas nem removidas. Mantenha o "id" das atividades que continuarem; atividades novas ficam com "id" vazio. Para atividade nova de teoria ou mapeamento, deixe pa e pb como 0 (o painel calcula as páginas). Tempo em minutos.
+Regras do padrão: tipos T (teoria: leitura de 10 a 16 páginas do PDF da aula), R (revisão da aula), M (mapeamento das questões comentadas), Q (questões). Numa mesma aula a ordem é T, depois R, M e Q. Intercale as matérias. Use somente os sid e as aulas da lista de matérias. Atividades com "concluida": true não podem ser alteradas nem removidas. Mantenha o "id" das atividades que continuarem; atividades novas ficam com "id" vazio. Para atividade nova de teoria ou mapeamento, deixe pa e pb como 0 (o painel calcula as páginas). Tempo em minutos.
 Matérias: ${JSON.stringify(subj)}
 Atividades atuais: ${JSON.stringify(cur)}
 Pedido do aluno: ${q}
@@ -10751,7 +10773,7 @@ function gjLink(t,grp){if(!t.gcode||t.gman)return false;const sid=t.sid,L=AU(sid
   let cs=(gjVid(t.sid)?[]:gjAulaNums(t.gt)).filter(c=>L.some(a=>a.c===c));if(!cs.length){const g=gjGuessAula(sid,gjVid(sid)?String(t.gt).replace(GJV_RX,""):t.gt);if(g)cs=[g]}if(!cs.length){if(gjVid(sid)&&t.gauto&&t.aula){t.aula="";delete t.aulas;t.pdf="";delete t.pa;delete t.pb;t.gsig="v";return true}return false}
   const P=aulaPlan(sid,cs[0]);if(!P)return false;const pm=String(t.gt).match(/parte\s*0?(\d+)/i),part=pm?+pm[1]:0,isQ=/quest|exerc/i.test(t.gt);
   const o={aula:cs[0],aulas:cs.length>1?cs:undefined,pdf:P.p?P.p.id:"",pa:0,pb:0};
-  if(t.ph==="T"&&P.p){if(isQ&&P.M&&P.M.pa){o.pa=P.M.pa;o.pb=P.M.pb}else{let a0=0,b0=P.T.length-1;if(part){a0=b0=Math.min(part,P.T.length)-1}else if(grp){a0=b0=Math.min(grp.i,P.T.length-1)}/* cada atividade de teoria do Guruja = uma parte do padrão (15 a 18 págs.), em sequência */
+  if(t.ph==="T"&&P.p){if(isQ&&P.M&&P.M.pa){o.pa=P.M.pa;o.pb=P.M.pb}else{let a0=0,b0=P.T.length-1;if(part){a0=b0=Math.min(part,P.T.length)-1}else if(grp){a0=b0=Math.min(grp.i,P.T.length-1)}/* cada atividade de teoria do Guruja = uma parte do padrão (10 a 16 págs.), em sequência */
       if(P.T[a0]&&P.T[a0].pa){while(b0>a0&&P.T[b0].pdf!==P.T[a0].pdf)b0--;o.pdf=P.T[a0].pdf||o.pdf;o.pa=P.T[a0].pa;o.pb=P.T[b0].pb}}}
   if(t.ph==="M"&&P.p&&P.M&&P.M.pa){const MM=P.MS&&P.MS.length>1&&part?P.MS[Math.min(part,P.MS.length)-1]:P.M;if(MM!==P.M){o.pdf=MM.pdf;o.pa=MM.pa;o.pb=MM.pb}else{o.pdf=P.M.pdf||o.pdf;const a=P.M.pa,b=P.M.pb;if(part){const h=Math.ceil((b-a+1)/2);o.pa=part===1?a:a+h;o.pb=part===1?a+h-1:b}else{o.pa=a;o.pb=b}}}
   if(t.ph==="Q"&&!t.nq)o.nq=P.Q.nq;
@@ -10760,20 +10782,21 @@ function gjLink(t,grp){if(!t.gcode||t.gman)return false;const sid=t.sid,L=AU(sid
 
 /* Quando o PDF de uma aula chega, as atividades em aberto dessa aula na meta atual ganham o PDF e as páginas
    (teoria pelas partes do plano, mapeamento pelas páginas de questões). Assim o resumo, o bizu, a fixação e o reforço já usam o material. */
-/* Metas já em andamento: as partes de teoria ainda não começadas (sem tempo registrado) passam para o padrão de 15 a 18 páginas,
+/* Metas já em andamento: as partes de teoria ainda não começadas (sem tempo registrado) passam para o padrão de 10 a 16 páginas,
    em sequência, e o ponto de onde a próxima meta continua acompanha a mudança. Roda uma vez por meta. */
-/* TJ: atividades de questões ainda não feitas passam para 22 a 30 questões. Roda uma vez. */
-function nqMig(){const c=core();if(!IS_TJ||c.nqMig)return;const logged=new Set(LOGS().map(l=>l.t));
-  metaKeys().forEach(k=>{let ch=false;(D[k].tasks||[]).forEach(t=>{if(t.ph!=="Q"||t.done||t.q||t.ref||t.rv||logged.has(t.id))return;const n=QNQ(t.nq||0);if(n!==t.nq){t.nq=n;t.min=n*MINQ;ch=true}});if(ch)touch(k)});
-  c.nqMig=1;touch("core")}
-function restdMeta(){const c=core();if(c.gj)return;const r=curMeta();if(!r||r.done)return;const md=metaDoc(r.n);if(!md||md.std>=1)return;
+/* Todo concurso: atividades de questões ainda não feitas passam para 22 a 30 questões. Roda uma vez por versão. */
+function nqMig(){const c=core();if((c.nqMig||0)>=2)return;const logged=new Set(LOGS().map(l=>l.t));
+  metaKeys().forEach(k=>{let ch=false;(D[k].tasks||[]).forEach(t=>{if(t.ph!=="Q"||t.done||t.rv||logged.has(t.id))return;const n=QNQ(t.nq||25);if(n!==t.nq){t.nq=n;t.min=n*MINQ;ch=true}});if(ch)touch(k)});
+  REFS().forEach(t=>{if(!t.done&&!logged.has(t.id)){const n=QNQ(t.nq||25);if(n!==t.nq){t.nq=n;t.min=n*MINQ}}});
+  c.nqMig=2;touch("core");touch("ref")}
+function restdMeta(){const c=core();if(c.gj)return;const r=curMeta();if(!r||r.done)return;const md=metaDoc(r.n);if(!md||md.std>=2)return;
   const logged=new Set(LOGS().map(l=>l.t));const G={};let ch=false;
   (md.tasks||[]).forEach(t=>{if(t.ph!=="T"||t.done||!t.pdf||!t.pa||t.xo||logged.has(t.id))return;(G[t.sid+"|"+t.aula+"|"+t.pdf]=G[t.sid+"|"+t.aula+"|"+t.pdf]||[]).push(t)});
   Object.values(G).forEach(L=>{L.sort((a,b)=>a.pa-b.pa);const p=pdf(L[0].pdf);if(!p||p.raw)return;const oldNext=tNextPos(L[L.length-1]);let a=L[0].pa+(L[0].ya||0);
     L.forEach(t=>{if(a>teoEnd(p)){return}const x=chunk15(p,a);if(x.a!==t.pa||x.b!==t.pb||(x.ya||0)!==(t.ya||0)||(x.yb==null?null:x.yb)!==(t.yb==null?null:t.yb)){t.pa=x.a;t.pb=x.b;if(x.ya)t.ya=x.ya;else delete t.ya;if(x.yb!=null)t.yb=x.yb;else delete t.yb;t.min=r5(x.n*MINPG);ch=true}a=x.next});
     const pr=(c.prog||{})[L[0].sid],off=vOff(L[0].sid,L[0].aula,p.id);if(pr&&Math.abs(pr.pg-(off+oldNext))<.002&&AU(L[0].sid)[pr.i]&&AU(L[0].sid)[pr.i].c===L[0].aula){pr.pg=off+a;ch=true}
     if(a>teoEnd(p)&&pr&&AU(L[0].sid)[pr.i]&&AU(L[0].sid)[pr.i].c===L[0].aula&&pr.pg<=off+teoEnd(p)){pr.pg=off+a;ch=true}});
-  md.std=1;touch("m-"+r.n);if(ch){touch("core");simCache.key=""}}
+  md.std=2;touch("m-"+r.n);if(ch){touch("core");simCache.key=""}}
 let alignKey="";
 function alignTasks(){const c=core();if(c.gj)return;const r=curMeta();if(!r||r.done)return;const key=r.n+"|"+PDFS().map(p=>p.id+p.aula+p.qc+p.pages).join(",")+"|"+tasksOf(r.n).length;if(key===alignKey)return;alignKey=key;
   let ch=false;const ts=tasksOf(r.n).filter(t=>!t.done&&!t.ref&&t.aula&&!String(t.aula).startsWith("x:"));const G={};
@@ -10785,7 +10808,7 @@ function alignTasks(){const c=core();if(c.gj)return;const r=curMeta();if(!r||r.d
   if(ch){touch("m-"+r.n);toast("Atividades da meta ligadas ao PDF que você enviou")}}
 
 /* Revisão dos PDFs já enviados (uma vez por PDF): acha o início real da lista de questões pelo título da página e
-   usa o índice/sumário do próprio PDF como divisão dos assuntos, para o corte de 15 a 18 páginas terminar no fim de um assunto. */
+   usa o índice/sumário do próprio PDF como divisão dos assuntos, para o corte de 10 a 16 páginas terminar no fim de um assunto. */
 function tocFromPages(pages,n){const out=[];
   pages.slice(0,8).forEach(pg=>{const L=pg.L,isT=/indice|sumario/.test(norm(L.slice(0,5).join(" ")))||L.filter(l=>/^\.{5,}\s*\d{1,3}$|^\d{1,3}$/.test(l)).length>=5;if(!isT)return;
     for(let i=0;i<L.length;i++){const raw=L[i],dotted=/\.{3,}/.test(raw),l=raw.replace(/\.{3,}/g," ").replace(/\s+/g," ").trim();if(!l)continue;let m=dotted?l.match(/^(.{4,140}?)\s+(\d{1,3})$/):null;let t=m?m[1]:"",pn=m?+m[2]:0;
@@ -10810,7 +10833,7 @@ async function rescanPdfs(){if(SCAN_BUSY||!PULLED&&DB)return;const W=scanWanted(
     const toc=T0.filter(x=>x.p>=(p.ts||1)&&(!p.qc||x.p<p.qc));
     if(toc.length>=2){const old=(p.secs||[]).filter(x=>!(x.p>=(p.ts||1)&&(!p.qc||x.p<p.qc)));p.secs=[...toc,...old].sort((a,b)=>a.p-b.p).slice(0,300)}
     p.scan=2;touch("pdf-"+p.id);gjLinkKey="";alignKey="";{const r1=curMeta(),md1=r1&&metaDoc(r1.n);if(md1&&md1.std){md1.std=0}}
-    const r=curMeta();if(r&&!r.done&&!core().gj&&!started(r.n))replanCurrent();
+    const r=curMeta();if(r&&!r.done&&!core().gj)replanCurrent();
     render()}
   catch(e){if(e&&e.message==="pdf")SCAN_NO.add(p.id);else{p.scan=2;touch("pdf-"+p.id)}}
   finally{SCAN_BUSY=false;setTimeout(()=>rescanPdfs(),1500)}}
@@ -13037,7 +13060,7 @@ function vMateriais(){
       ${rows}${qrows}${compCourses(s.id).map(c=>`<div class="qzh">Outro olhar · ${esc(cName(c))}${c.url?` · <a href="${esc(c.url)}" target="_blank" rel="noopener">abrir curso</a>`:""}</div>`+rowsToAu(c.aulas||[]).map(a=>{const x="x:"+c.id+":"+a.c,p=anyPdfOfAula(s.id,x);
         return`<div class="pdfrow"><div class="pdfic" style="${p?"":"color:var(--mute)"}">${p?"PDF":"—"}</div><div style="min-width:0"><div class="nm">Aula ${esc(a.c)} · <span style="font-weight:500">${esc(a.d)}</span></div><div class="row" style="margin-top:6px;gap:6px">${a.tp.map(j=>`<span class="chip">${esc(tShort(ED[EDI[s.id]].t[j][0]))}</span>`).join("")||'<span class="chip">sem tópico do edital</span>'}${p?`<span class="chip ok">${ic("check")} PDF enviado</span>`:""}</div></div>
         <div class="row" style="justify-content:flex-end">${p&&allPartsOf(s.id,x).length<2?`<button class="btn sm" data-a="read" data-id="${p.id}" data-pa="1" data-pb="${p.pages||1}">${ic("book")} Abrir</button><button class="btn sm ghost" data-a="delPdf" data-id="${p.id}" aria-label="Remover PDF">${ic("trash")}</button>`:""}${p?upBtn(ic("plus")+" Adicionar parte","btn sm",s.id,x):upBtn(ic("plus")+" Enviar PDF","btn sm",s.id,x)}</div></div>${allPartsOf(s.id,x).length>1?`<div style="padding:0 14px 10px">${partsHTML(s.id,x,allPartsOf(s.id,x))}</div>`:""}`}).join("")).join("")}${ex}${VIS()?"</details>":""}</details>`});
-  return`${""}<div class="hello"><h1>Materiais</h1><p>${VIS()?"Cada matéria abaixo é uma trilha: as aulas em ordem, com o quanto cada uma vale na matéria. Envie o PDF de cada aula e as metas indicam as páginas exatas.":"As metas seguem o índice de aulas do Estratégia. Envie o PDF de cada aula: a teoria é dividida em partes de 15 a 18 páginas (sem capa, índice e apresentação), sempre parando antes de um novo tópico e antes da lista de questões. Só depois de acabar todas as páginas de teoria da aula entram a revisão, o mapeamento das questões e as questões."}</p></div>
+  return`${""}<div class="hello"><h1>Materiais</h1><p>${VIS()?"Cada matéria abaixo é uma trilha: as aulas em ordem, com o quanto cada uma vale na matéria. Envie o PDF de cada aula e as metas indicam as páginas exatas.":"As metas seguem o índice de aulas do Estratégia. Envie o PDF de cada aula: a teoria é dividida em partes de 10 a 16 páginas (sem capa, índice e apresentação), sempre parando antes de um novo tópico e antes da lista de questões. Só depois de acabar todas as páginas de teoria da aula entram a revisão, o mapeamento das questões e as questões."}</p></div>
   ${cursosHTML()}${tcaMatHTML()}
   <section class="card"><div class="card-b"><div class="drop" id="drop">
     <div class="row" style="width:100%"><div class="field" style="flex:1 1 220px"><label for="pSub">Matéria</label><select class="inp" id="pSub" data-c="psub">${opts}</select></div>
@@ -13072,8 +13095,8 @@ const GRAU={1:"75% ou mais",2:"50% a 74%",3:"abaixo de 50%"};
 const grauBars=g=>`<span class="grau g${g||0}" title="${g?"Grau: "+GRAU[g]:"Sem registro"}" aria-label="${g?"Grau "+GRAU[g]:"Sem registro"}"><i></i><i></i><i></i></span>`;
 function makeRef(t,grau,pct){
   const ex=allRefs().find(r=>r.src===t.id&&!r.done);
-  if(ex){ex.grau=grau;ex.nq=grau>=3?20:10;ex.min=ex.nq*MINQ;touch("ref");return ex}
-  const cs=aSet(t).length?aSet(t):[];const nq=grau>=3?20:10;
+  if(ex){ex.grau=grau;ex.nq=grau>=3?30:22;ex.min=ex.nq*MINQ;touch("ref");return ex}
+  const cs=aSet(t).length?aSet(t):[];const nq=grau>=3?30:22;
   const r={id:uid(),ref:1,ph:"Q",sid:t.sid,aula:cs[0]||"",aulas:cs,src:t.id,grau,pct,from:taskTitle(t).slice(0,90),nq,min:nq*MINQ,created:today(),due:addDays(today(),30),done:null,k:0};
   REFS().push(r);REFS().forEach((x,i)=>{x.k=i+1});touch("ref");return r;
 }

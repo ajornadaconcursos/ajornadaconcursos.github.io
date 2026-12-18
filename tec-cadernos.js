@@ -1,4 +1,4 @@
-/* A Jornada · cria no TEC Concursos, na conta do próprio aluno, um caderno de 20 a 30 questões por aula.
+/* A Jornada · cria no TEC Concursos, na conta do próprio aluno, um caderno de 22 a 30 questões por aula.
    Roda dentro do site do TEC (aberto pelo botão "➜ A Jornada" dos favoritos), usa a sessão do aluno e devolve
    à plataforma os números dos cadernos, que ficam gravados nas tarefas de questões de cada aula. */
 (function(){
@@ -15,7 +15,7 @@
   function show(h){box.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><b style="font-size:17px">➜ A Jornada · '+(J&&J.mode==="inc"?"incidência no TEC":J&&J.mode==="guia"?"guia do seu concurso":"cadernos do TEC")+'</b><button id="jxcX" style="background:none;border:0;color:#c2b6df;font-size:20px;cursor:pointer" aria-label="Fechar">×</button></div>'+h+'<p id="jxWait" style="margin:6px 0 0;font-size:13px;color:#ffcf6b"></p>';var x=D.getElementById("jxcX");if(x)x.onclick=function(){STOP=1;box.remove()}}
   if(!J||!J.items||!J.items.length){show('<p style="margin:0">Não chegou a lista de aulas. Volte à plataforma e toque em <b>Abrir o TEC e criar os cadernos</b>; depois toque de novo no favorito ➜ A Jornada aqui.</p>');return}
   try{sessionStorage.setItem("jxcad",raw)}catch(e){}
-  var BLOCK=0,STOP=0,O=J.o||"",N=Math.max(20,Math.min(30,J.n||25)),DONE={},RES=[],FAIL=[];
+  var BLOCK=0,STOP=0,O=J.o||"",N=Math.max(22,Math.min(30,J.n||25)),DONE={},RES=[],FAIL=[];
   try{(JSON.parse(sessionStorage.getItem("jxcad-res")||"[]")||[]).forEach(function(r){if(r&&r.k){DONE[r.k]=1;RES.push(r)}})}catch(e){}
   var SW={};"a o e de da do das dos em na no nas nos por para com sem sua seu suas seus um uma ao aos as os que se lei leis art arts artigo artigos sobre entre ou como pela pelo pelas pelos nocoes basicas basicos conceito conceitos geral gerais parte aula aulas cf cc cp cpc cpp".split(" ").forEach(function(w){SW[w]=1});
   function norm(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"")}
@@ -109,7 +109,7 @@
         cp(m.n);if(m.mi.length){try{var c=await mk(m.mi.map(function(x){return["MATERIA",x]}),40,60,"A Jornada · "+tag+" · "+m.n);if(c){R.cad=c.cad;R.cq=c.qq;R.b=c.b}}catch(e){}}dn++;
         for(var k=0;k<m.sel.length;k++){if(STOP)break;var a=m.sel[k];cp(m.n+" › "+a.n);
           try{var cs=await search(a.n),T=toks(a.n),best=null,bs=0;cs.forEach(function(r){var v=norm(r.nome)===norm(a.n)?1:dice(T,toks(r.nome));if(m.mi.length&&r.materia&&m.mi.indexOf(r.materia.id)>=0)v+=.2;if(v>bs){bs=v;best=r}});
-            if(best&&bs>=.8){var c2=await mk([["ASSUNTO",best.id]],15,30,"A Jornada · "+tag+" · "+m.n+" · "+a.n);R.as.push({n:a.n,q:a.q,cad:c2?c2.cad:0,qq:c2?c2.qq:0,b:c2?c2.b:""})}else R.as.push({n:a.n,q:a.q,cad:0})}catch(e){R.as.push({n:a.n,q:a.q,cad:0})}
+            if(best&&bs>=.8){var c2=await mk([["ASSUNTO",best.id]],22,30,"A Jornada · "+tag+" · "+m.n+" · "+a.n);R.as.push({n:a.n,q:a.q,cad:c2?c2.cad:0,qq:c2?c2.qq:0,b:c2?c2.b:""})}else R.as.push({n:a.n,q:a.q,cad:0})}catch(e){R.as.push({n:a.n,q:a.q,cad:0})}
           dn++;await sleep(250)}
         OUT.push(R);try{sessionStorage.setItem("jxguia-res",JSON.stringify(OUT))}catch(e){}}
       var nc=0;OUT.forEach(function(r){if(r.cad)nc++;r.as.forEach(function(a){if(a.cad)nc++})});
@@ -266,7 +266,7 @@
         var nb=banca&&!it.ob?await count(F.concat([["BANCA",banca.id]])):0,useB=nb>=1,n=useB?nb:await count(F);var ob=banca&&!useB&&!it.ob?1:0,poucas=useB&&nb<Math.min(+it.n||N,100)?nb:0;
         /* poucas questões da banca nesse assunto: completa com o MESMO assunto em outras bancas (nunca com outra matéria) */
         if(n<1){FAIL.push(it.k);continue}
-        var q=Math.min(Math.min(+it.n||N,100),n),FF=useB?F.concat([["BANCA",banca.id]]):F;
+        var want=whole?Math.min(+it.n||60,100):Math.max(22,Math.min(30,+it.n||N)),q=Math.min(want,n),FF=useB?F.concat([["BANCA",banca.id]]):F; /* aula: 22–30; matéria inteira: até 60 */
         var nome=((whole?"A Jornada · "+it.m+" · Matéria inteira":"A Jornada · "+it.m+" › "+names.slice(0,3).join(" / "))+(useB?" · "+(banca.sigla||banca.nome):it.ob?" · outras bancas":"")).replace(/\s+/g," ").slice(0,140);
         var cid=await create(FF,nome,q);
         if(cid){var r={v:5,k:it.k,t:String(it.t||"").slice(0,160),ids:lpd?ids.slice(0,10):[],id:cid,n:q,ob:ob,pb:poucas,xb:it.ob?1:0,b:useB?banca.sigla:"",as:names.slice(0,8).join("; ").slice(0,300),g:geral};RES.push(r);try{sessionStorage.setItem("jxcad-res",JSON.stringify(RES))}catch(e){}}else FAIL.push(it.k);
