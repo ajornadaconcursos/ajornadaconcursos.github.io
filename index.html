@@ -17589,5 +17589,173 @@ Object.assign(A,{
   tdLater(){const n=document.getElementById("tdNudge");if(n)n.remove();toast("Combinado. Volto a te chamar daqui a 2 horas.")},
   tdCfg(){TAB="arena";UI.ar=null;UI.arV="cfg";render();scrollTo(0,0)}
 });
+/* usado pela tela Hoje do Método TDAH (bloco seguinte) */
+window.tdApi={TDN,TDD,tdStreak,coachHTML};
 })();</script>
+<style id="tdh-css">/* ================= Método TDAH · Hoje em uma tela =================
+   Só com o Método TDAH ligado. O modo normal não muda. */
+.tdh{display:grid;gap:16px;max-width:760px}
+.tdh-hi{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.tdh-hi h1{margin:0;font:700 26px/1.15 var(--f-display,system-ui);color:#eafff5}
+.tdh-chips{display:flex;gap:8px;flex-wrap:wrap}
+.tdh-chip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:rgba(61,220,151,.1);border:1px solid rgba(61,220,151,.32);color:#c9f9e2;font:600 13px var(--f-body,system-ui)}
+.tdh-chip b{color:#eafff5}
+.tdh-card{padding:20px 22px;border-radius:20px;background:linear-gradient(160deg,rgba(18,52,40,.92),rgba(8,24,17,.96));border:1px solid rgba(61,220,151,.3);box-shadow:0 18px 44px -24px rgba(0,0,0,.6)}
+.tdh-k{font:800 11px var(--f-body,system-ui);letter-spacing:.14em;color:var(--td2,#3ddc97);margin:0 0 8px}
+.tdh-q{margin:0 0 14px;font:700 20px/1.25 var(--f-display,system-ui);color:#eafff5}
+.tdh-en{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tdh-en button{display:grid;gap:4px;justify-items:center;padding:16px 8px;border-radius:16px;border:1px solid rgba(61,220,151,.35);background:rgba(61,220,151,.06);color:#eafff5;cursor:pointer;font:700 16px var(--f-body,system-ui)}
+.tdh-en button small{font-weight:500;font-size:12.5px;color:#a9d9c3}
+.tdh-en button:hover{background:rgba(61,220,151,.16)}
+.tdh-en i{font-style:normal;font-size:22px;letter-spacing:2px}
+.tdh-skip{margin-top:10px;background:none;border:0;color:#a9d9c3;cursor:pointer;font:600 13px var(--f-body,system-ui);text-decoration:underline;padding:4px 0}
+.tdh-main h2{margin:0 0 6px;font:700 24px/1.2 var(--f-display,system-ui);color:#fff}
+.tdh-sub{margin:0 0 14px;color:#a9d9c3;font-size:15px}
+.tdh-start{margin:0 0 18px;padding:12px 14px;border-radius:14px;background:rgba(61,220,151,.08);border-left:4px solid var(--td2,#3ddc97);color:#eafff5;font-size:15px;line-height:1.45}
+.tdh-start b{color:var(--td1,#a8f7d0)}
+.tdh-acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tdh-acts .td-go{flex:1 1 260px;font-size:18px;padding:17px 26px}
+.tdh-trav{flex:0 0 auto;padding:15px 20px;border-radius:999px;border:1px solid rgba(255,196,110,.55);background:rgba(255,196,110,.08);color:#ffd9a3;cursor:pointer;font:700 15px var(--f-body,system-ui)}
+.tdh-trav:hover{background:rgba(255,196,110,.18)}
+.tdh-note{margin:10px 0 0;font-size:13px;color:#a9d9c3}
+.tdh-day{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tdh-day div{padding:12px;border-radius:14px;background:rgba(61,220,151,.06);border:1px solid rgba(61,220,151,.2);text-align:center}
+.tdh-day small{display:block;font:700 10.5px var(--f-body,system-ui);letter-spacing:.12em;color:#a9d9c3}
+.tdh-day b{font:800 24px var(--f-display,system-ui);color:#eafff5}
+.tdh-pts{margin:12px 0 0;font-size:13px;color:#a9d9c3;line-height:1.5}
+.tdh-foot{display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+.tdh-foot button{background:none;border:0;padding:0;color:#a9d9c3;cursor:pointer;font:600 14px var(--f-body,system-ui);text-decoration:underline}
+.tdh-done h2{margin:0 0 6px;font:700 24px var(--f-display,system-ui);color:#fff}
+.tdh-back{margin:0 0 12px;display:flex;justify-content:flex-end}
+@media(max-width:560px){.tdh-hi h1{font-size:22px}.tdh-card{padding:16px}.tdh-en button{padding:13px 4px;font-size:15px}.tdh-main h2{font-size:21px}.tdh-acts .td-go{flex-basis:100%}.tdh-trav{flex:1 1 100%}}
+/* menu enxuto no Método TDAH: Hoje, Revisar e Desempenho; o resto fica em "Mais ferramentas" */
+html[data-tdah]:not([data-tdmore]) #nav>button[data-a="tab"]:not([data-t="meta"]):not([data-t="revisoes"]):not([data-t="desempenho"]),
+html[data-tdah]:not([data-tdmore]) #nav>:not(button):not(.nav-sub):not(.tdh-more),
+html[data-tdah]:not([data-tdmore]) #mtabs>button[data-a="tab"]:not([data-t="meta"]):not([data-t="revisoes"]):not([data-t="desempenho"]){display:none!important}
+.tdh-more{display:flex;align-items:center;gap:10px;width:100%;margin-top:6px;padding:10px 12px;border-radius:12px;border:1px dashed rgba(61,220,151,.4);background:none;color:#a9d9c3;cursor:pointer;font:600 13.5px var(--f-body,system-ui);text-align:left}
+.tdh-more:hover{color:#eafff5;border-style:solid}
+/* cronômetro visual: o anel esvazia conforme o tempo passa */
+#tdhSp{position:fixed;left:20px;bottom:20px;z-index:8999;display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;border-radius:20px;background:linear-gradient(160deg,#0f2f25,#08170f);border:1px solid rgba(61,220,151,.5);box-shadow:0 18px 44px rgba(0,0,0,.45);color:#eafff5;max-width:min(380px,calc(100vw - 24px))}
+#tdhSp svg{flex:none;width:62px;height:62px;transform:rotate(-90deg)}
+#tdhSp .bg{fill:none;stroke:rgba(61,220,151,.15);stroke-width:8}
+#tdhSp .fg{fill:none;stroke:var(--td2,#3ddc97);stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset .9s linear}
+#tdhSp.pausa .fg{stroke:#7cc7ff}#tdhSp.over .fg{stroke:#ffc46e}
+#tdhSp .tx{min-width:0;display:grid;gap:2px}
+#tdhSp .tx small{font:700 10.5px var(--f-body,system-ui);letter-spacing:.12em;color:#a9d9c3}
+#tdhSp .tx b{font:800 22px var(--f-display,system-ui);font-variant-numeric:tabular-nums}
+#tdhSp .tx em{font-style:normal;font-size:12.5px;color:#c9f9e2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tdhSp .bt{display:flex;flex-direction:column;gap:6px}
+#tdhSp .bt button{padding:6px 10px;border-radius:999px;border:1px solid rgba(61,220,151,.45);background:none;color:#c9f9e2;cursor:pointer;font:600 12px var(--f-body,system-ui);white-space:nowrap}
+#tdhSp .bt button.pri{background:var(--td2,#3ddc97);color:var(--tdink,#04281b);border-color:transparent}
+@media(max-width:620px){#tdhSp{left:12px;right:12px;bottom:84px;max-width:none}}
+</style>
+<script>/* ================= Método TDAH · Hoje em uma tela =================
+   Com o Método TDAH ligado, o Hoje vira uma tela só:
+   1. Check-in de energia (uma vez por dia): pouca, normal ou com gás.
+   2. Uma única próxima ação, já escolhida (dose de revisão ou um trecho da atividade), com o jeito de começar em 2 minutos.
+   3. Botão "Travei": troca na hora por uma versão de 5 minutos.
+   4. Cronômetro visual (anel que esvazia) e pausa de 5 min de pé depois de cada trecho.
+   5. Pontos por esforço: dose feita +1, trecho feito +1, atividade concluída +2. Conta o esforço, não o acerto.
+   O Hoje completo continua a um clique. O modo normal não muda em nada. */
+(function(){
+if(typeof vMeta!=="function"||!window.tdApi)return;
+const T=window.tdApi,ON=()=>{try{return TDON()}catch(e){return false}};
+const H=()=>{const a=ARC();return a.tdH||(a.tdH={})};
+const day=()=>{const h=H(),td=today();return h[td]||(h[td]={})};
+const save=()=>{try{const h=H(),td=today();Object.keys(h).forEach(k=>{if(dbet(k,td)>60)delete h[k]});touch("core")}catch(e){}};
+const NM=()=>{try{const M=ME();return String(M.nick||(core().cfg||{}).name||M.nome||"").trim().split(/\s+/)[0]||""}catch(e){return""}};
+const SPK="jx-tdh-sp";
+const spGet=()=>{try{return JSON.parse(localStorage.getItem(SPK)||"null")}catch(e){return null}};
+const spSet=v=>{try{v?localStorage.setItem(SPK,JSON.stringify(v)):localStorage.removeItem(SPK)}catch(e){}};
+const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const ENS=[["baixa","Pouca","●○○","só o básico"],["media","Normal","●●○","o dia normal"],["alta","Com gás","●●●","quero render"]];
+
+/* atividades concluídas hoje (meta atual e anterior, mais os reforços) */
+function doneToday(){const td=today();let n=0;try{const c=core(),cur=c.cur||0;(c.metas||[]).filter(m=>m.n>=cur-1).forEach(m=>{n+=tasksOf(m.n).filter(t=>t.done===td).length});n+=REFS().filter(x=>x.done===td).length}catch(e){}return n}
+function score(){const d=day(),doses=(T.TDD()[today()]||0),at=doneToday(),sp=d.sp||0;return{doses,at,sp,pts:doses+sp+at*2}}
+function weekPts(){let p=0;const h=H(),D=T.TDD(),td=today();for(let i=0;i<7;i++){const k=addDays(td,-i);p+=(D[k]||0)+((h[k]||{}).sp||0)+((h[k]||{}).at||0)*2}return p}
+
+/* a próxima ação: uma só, escolhida pelo app */
+function nextAction(){const d=day(),en=d.e||"",cards=(()=>{try{return arCounts().now}catch(e){return 0}})(),doses=T.TDD()[today()]||0;let t=null;try{t=fmNext()}catch(e){}
+  if(en==="baixa"){if(cards)return{k:"dose",why:"Energia baixa: só a dose de revisão já conta o dia."};if(t)return{k:"task",t,min:10,why:"Energia baixa: um trecho curto de 10 minutos."};return null}
+  if(cards&&!doses)return{k:"dose",why:"Aquecimento: a dose primeiro, começando pelo card mais fácil."};
+  if(t)return{k:"task",t,min:25,why:en==="alta"?"Com gás: faça um trecho de 25 min, pausa, e emende outro.":"Um trecho de 25 minutos. Depois, pausa de 5 de pé."};
+  if(cards)return{k:"dose",why:"A meta de hoje está feita. Se quiser, mais uma dose."};
+  return null}
+function microStart(a){if(a.k==="dose")return"Abra o primeiro card e tente lembrar a resposta. Ele é o mais fácil da fila.";const t=a.t;
+  if(t.ph==="T")return t.pa?`Abra o PDF na página ${t.pa} e leia só o primeiro parágrafo.`:"Abra a aula e leia só o primeiro parágrafo.";
+  if(t.ph==="Q")return"Faça só a primeira questão. Uma. Depois decida se segue.";
+  if(t.ph==="R")return"Abra o que você marcou e leia só o primeiro destaque.";
+  if(t.ph==="M")return"Escreva uma frase do que lembra dessa aula, sem olhar.";
+  return"Só abra a atividade. Abrir já é começar."}
+function title(a){if(a.k==="dose"){const N=T.TDN();let n=0;try{n=arCounts().now}catch(e){}return{h:`Dose de revisão · ${Math.min(N,n)} cards`,s:"5 minutos · um card por vez, matérias misturadas"}}
+  const t=a.t;let h="",s="";try{h=taskTitle(t)}catch(e){h="Próxima atividade"}try{s=(SUB(t.sid).n||"")+" · "+(PHN[t.ph]||"")}catch(e){}return{h,s:(s?s+" · ":"")+a.min+" min"}}
+
+function vTd(){const d=day(),nm=NM(),hr=new Date().getHours(),oi=hr<12?"Bom dia":hr<18?"Boa tarde":"Boa noite",st=T.tdStreak(),S=score();
+  let h=`<div class="tdh"><div class="tdh-hi"><h1>${oi}${nm?", "+esc(nm):""}</h1><div class="tdh-chips"><span class="tdh-chip">${ic("flame")||""}<b>${st.n}</b> dia${st.n===1?"":"s"} seguidos</span><span class="tdh-chip">${ic("target")||""}<b>${S.pts}</b> ponto${S.pts===1?"":"s"} hoje</span></div></div>`;
+  try{h+=T.coachHTML()}catch(e){}
+  if(!d.e){h+=`<section class="tdh-card" aria-label="Check-in de energia"><p class="tdh-k">CHECK-IN · 5 SEGUNDOS</p><p class="tdh-q">Como está a sua energia agora?</p><div class="tdh-en">${ENS.map(([k,l,i,s])=>`<button data-a="tdhEn" data-v="${k}"><i aria-hidden="true">${i}</i>${l}<small>${s}</small></button>`).join("")}</div><button class="tdh-skip" data-a="tdhEn" data-v="media">pular</button></section>`;return h+foot()+"</div>"}
+  const a=nextAction();
+  if(!a){h+=`<section class="tdh-card tdh-done"><p class="tdh-k">HOJE</p><h2>Dia cumprido.</h2><p class="tdh-sub">A meta de hoje está feita e não há revisão pendente. Descansar também faz parte do método.</p></section>`;return h+dayCard(S)+foot()+"</div>"}
+  const tt=title(a);
+  h+=`<section class="tdh-card tdh-main" aria-label="Sua próxima ação"><p class="tdh-k">SUA PRÓXIMA AÇÃO</p><h2>${esc(tt.h)}</h2><p class="tdh-sub">${esc(tt.s)}</p>
+   <div class="tdh-start"><b>Para começar (2 min):</b> ${esc(microStart(a))}</div>
+   <div class="tdh-acts"><button class="td-go" data-a="tdhGo">${ic("play")||""} Começar agora</button><button class="tdh-trav" data-a="tdhTrav">Travei</button></div>
+   <p class="tdh-note">${esc(a.why)} <button class="td-lnk" data-a="tdhEnX">mudar energia</button></p></section>`;
+  return h+dayCard(S)+foot()+"</div>"}
+function dayCard(S){return`<section class="tdh-card" aria-label="Seu dia"><p class="tdh-k">SEU DIA</p><div class="tdh-day"><div><small>DOSES</small><b>${S.doses}</b></div><div><small>TRECHOS</small><b>${S.sp}</b></div><div><small>ATIVIDADES</small><b>${S.at}</b></div></div><p class="tdh-pts">Pontos por esforço: dose +1 · trecho +1 · atividade concluída +2. Nesta semana: <b>${weekPts()}</b>. Conta o que você fez, não quanto acertou.</p></section>`}
+function foot(){return`<div class="tdh-foot"><button data-a="tdhFull">Ver o Hoje completo</button><button data-a="tdhMore">${document.documentElement.dataset.tdmore?"Esconder ferramentas":"Mais ferramentas"}</button></div>`}
+
+/* o Hoje troca de tela só no Método TDAH */
+const _vMeta=vMeta;
+vMeta=function(){if(!ON()||UI.tdFull)return(ON()&&UI.tdFull?`<div class="tdh-back"><button class="btn sm" data-a="tdhBack">${ic("play")||""} Voltar para a próxima ação</button></div>`:"")+_vMeta.apply(this,arguments);try{return vTd()}catch(e){console.error(e);return _vMeta.apply(this,arguments)}};
+
+/* menu enxuto + botão "Mais ferramentas" */
+function moreBtn(){try{const nav=document.getElementById("nav");if(!nav)return;let b=nav.querySelector(".tdh-more");if(!ON()){if(b)b.remove();delete document.documentElement.dataset.tdmore;return}
+  if(!b){b=document.createElement("button");b.className="tdh-more";b.dataset.a="tdhMore";nav.appendChild(b)}b.innerHTML=(ic("plus")||"")+`<span>${document.documentElement.dataset.tdmore?"Esconder ferramentas":"Mais ferramentas"}</span>`}catch(e){}}
+try{if(localStorage.getItem("jx-tdmore")==="1")document.documentElement.dataset.tdmore="1"}catch(e){}
+const _render=render;render=function(){const r=_render.apply(this,arguments);moreBtn();spDraw();return r};
+
+/* ---------- cronômetro visual do trecho ---------- */
+const C=2*Math.PI*26;
+function spDraw(){try{const S=spGet();let el=document.getElementById("tdhSp");if(!S||!ON()){if(el)el.remove();return}
+  const left=S.end-Date.now(),p=Math.max(0,Math.min(1,left/S.tot)),over=left<=0;
+  if(!el){el=document.createElement("div");el.id="tdhSp";el.setAttribute("role","timer");document.body.appendChild(el)}
+  el.className=(S.k==="pausa"?"pausa ":"")+(over?"over":"");
+  const lab=S.k==="pausa"?(over?"PAUSA ACABOU":"PAUSA DE PÉ"):(over?"TEMPO!":"TRECHO EM FOCO");
+  const sub=S.k==="pausa"?(over?"Hora do próximo trecho.":"Levante, beba água, longe da tela."):(over?"Feche a ideia e marque o trecho.":S.lab||"");
+  const btns=S.k==="pausa"?(over?`<button class="pri" data-a="tdhNext">Próximo</button><button data-a="tdhSpX">Fechar</button>`:`<button data-a="tdhNext">Pular pausa</button>`):`<button class="pri" data-a="tdhSpOk">Terminei</button><button data-a="tdhSpX">Parar</button>`;
+  el.innerHTML=`<svg viewBox="0 0 62 62" aria-hidden="true"><circle class="bg" cx="31" cy="31" r="26"/><circle class="fg" cx="31" cy="31" r="26" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-p)).toFixed(1)}"/></svg><div class="tx"><small>${lab}</small><b>${mmss(left)}</b><em>${esc(sub)}</em></div><div class="bt">${btns}</div>`;
+  if(over&&!S.beep){S.beep=1;spSet(S);try{pfBeep()}catch(e){}if(S.k==="foco")spDone(true)}}catch(e){}}
+setInterval(spDraw,1000);
+function spStart(min,lab,tid,k){spSet({k:k||"foco",end:Date.now()+min*60000,tot:min*60000,lab,tid:tid||"",t0:Date.now()});spDraw()}
+/* trecho feito: +1 ponto (só se passou da metade do tempo ou acabou o tempo), depois pausa de 5 min */
+function spDone(auto){const S=spGet();if(!S||S.k!=="foco")return;const ok=auto||Date.now()-S.t0>=S.tot*.5;if(ok&&!S.rec){const d=day();d.sp=(d.sp||0)+1;save()}
+  if(auto){S.rec=1;spSet(S);return}
+  spStart(5,"","","pausa");toast(ok?"Trecho feito: +1 ponto. Agora 5 minutos de pé, longe da tela.":"Tudo bem. Pausa de 5 minutos e recomeça.");try{render()}catch(e){}}
+
+/* ---------- ações ---------- */
+function goTask(t,min,lab){spStart(min,lab,t.id,"foco");
+  /* liga o cronômetro do app na mesma atividade, para o tempo entrar no Desempenho */
+  try{if(!TM.run){renderTimerSel();const s=$("tAct");if(s&&[...s.options].some(o=>o.value===t.id)){s.value=t.id;A.tgo()}}}catch(e){}
+  if(TAB!=="meta"){TAB="meta";render()}A.openT({dataset:{id:t.id}})}
+Object.assign(A,{
+  tdhEn(el){const d=day();d.e=el.dataset.v;save();render();scrollTo(0,0)},
+  tdhEnX(){const d=day();delete d.e;save();render();scrollTo(0,0)},
+  tdhGo(){const a=nextAction();if(!a){render();return}if(a.k==="dose"){tdStart();return}let lab="";try{lab=taskTitle(a.t)}catch(e){}goTask(a.t,a.min,lab)},
+  /* Travei: a mesma coisa, só que em 5 minutos (dose de 3 cards ou 1 página + 1 frase) */
+  tdhTrav(){const a=nextAction();if(!a)return;const d=day();d.tv=(d.tv||0)+1;save();
+    if(a.k==="dose"){tdStart();try{const S=UI.ar;if(S&&S.dose){S.q=S.q.slice(0,3);S.lim=3;render()}}catch(e){}toast("Versão curta: só 3 cards. Terminou, já conta.");return}
+    goTask(a.t,5,"Versão de 5 min: leia 1 página e escreva 1 frase");toast("Versão de 5 minutos: leia só 1 página e escreva 1 frase do que entendeu. Isso já conta.")},
+  tdhSpOk(){spDone(false)},
+  tdhSpX(){const S=spGet();spSet(null);spDraw();if(S&&S.k==="foco")toast("Parado. Recomeçar também é treino.")},
+  tdhNext(){spSet(null);spDraw();UI.tdFull=0;if(TAB!=="meta"){TAB="meta"}$("layer").innerHTML="";UI.openT=null;render();scrollTo(0,0)},
+  tdhFull(){UI.tdFull=1;render();scrollTo(0,0)},
+  tdhBack(){UI.tdFull=0;render();scrollTo(0,0)},
+  tdhMore(){const r=document.documentElement,on=!r.dataset.tdmore;if(on)r.dataset.tdmore="1";else delete r.dataset.tdmore;try{localStorage.setItem("jx-tdmore",on?"1":"0")}catch(e){}render()}
+});
+/* atividade concluída hoje também fica registrada no dia (para os pontos da semana) */
+const _fin=finishTask;finishTask=function(t){const r=_fin.apply(this,arguments);try{if(ON()){const d=day();d.at=(d.at||0)+1;save();const S=spGet();if(S&&S.k==="foco"&&S.tid===t.id)spDone(false)}}catch(e){}return r};
+})();</script>
+
 </body></html>
