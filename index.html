@@ -4481,7 +4481,7 @@ const PE_COND=[["ampla","Ampla concorrência","Disputa todas as vagas gerais"],[
 const PE_COTAS=["PcD","Sociais e raciais"];
 const PE_AREA=[["fiscal","Fiscal","Receitas, SEFAZ, ISS, auditoria tributária","ar_fiscal"],["controle","Controle","TCU, TCEs, CGU, controladorias","ar_controle"],["tribunais","Tribunais","TJs, TRFs, TRTs, TREs, MP","ar_trib"],["policial","Policial","PF, PRF, PC, PM, penal","ar_pol"],["bancaria","Bancária","BB, Caixa, BNB, BNDES","ar_banc"],["legislativa","Legislativa","Câmaras, Assembleias, Senado","ar_leg"],["administrativa","Administrativa","Prefeituras, agências, ministérios","ar_adm"],["outra","Outra","Saúde, educação, tecnologia…","ar_out"]];
 const PE_PREP=[["pre","Pré-edital","Base do básico ao avançado, para quem ainda não tem edital publicado e quer chegar pronto, com tempo."],["pos","Pós-edital","Reta final: edital publicado e prova marcada. Plano até a prova com revisões, questões e lei seca."]];
-const PE_FORM=["Ensino médio","Superior em andamento","Direito","Contabilidade","Economia","Administração","Engenharia","Tecnologia da Informação","Outros"];
+const PE_FORM=["Ensino médio","Tecnólogo","Superior em andamento","Direito","Contabilidade","Economia","Administração","Engenharia","Tecnologia da Informação","Outros"];
 const PE_CONH=[["0","Nada"],["1","Básico"],["2","Intermediário"],["3","Avançado"]];
 const peBRL=v=>{const n=+String(v||"").replace(/\D/g,"")/100;return n?n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"}):""};
 const peNum=v=>+String(v||"").replace(/\D/g,"")/100||0;
@@ -17207,4 +17207,327 @@ document.addEventListener("load",e=>{const t=e.target;if(t&&t.matches&&t.matches
 document.addEventListener("error",e=>{const t=e.target;if(t&&t.matches&&t.matches(SEL))ok(t)},true);
 const scan=()=>{document.querySelectorAll(SEL).forEach(i=>{if(i.classList.contains("ld"))return;if(i.tagName==="IMG"&&i.complete&&i.naturalWidth)ok(i);else if(!i._ldT)i._ldT=setTimeout(()=>ok(i),2500)})};
 new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true});scan()})();</script>
+<style id="xq-novo">/* Caixa "Sair da Jornada?": ilustração pintada no padrão das outras telas e botão de sair discreto */
+.xq-m .box.xq{width:min(420px,calc(100vw - 32px))!important;max-width:420px!important;min-width:0!important}
+.xq-sc2{padding:0!important;width:100%!important;max-width:340px;height:auto!important;border-radius:20px!important;overflow:hidden;box-shadow:0 0 0 1px rgba(160,107,255,.35),0 14px 34px -12px rgba(123,60,255,.55)!important;margin-bottom:4px}
+.xq-art{aspect-ratio:16/9;background:#1a1240 url(img/cena-camp.webp?v=2) 30% 70%/cover no-repeat}
+.xq-art.xq-dia{background-image:url(img/cena-camp-dia.webp?v=2)}
+/* botão de sair: discreto, legível no escuro e no claro */
+.xq-m .xq-out{color:#cfc6f0!important;border:1px solid rgba(207,198,240,.28)!important;background:transparent!important}
+.xq-m .xq-out:hover{color:#fff!important;border-color:rgba(255,95,143,.6)!important;background:rgba(255,95,143,.1)!important}
+/* tema claro */
+[data-lav="1"] .xq-sc2{box-shadow:0 0 0 1px #e4dafb,0 14px 30px -14px rgba(123,60,255,.45)!important}
+[data-lav="1"] .xq-m .xq-out{color:#4a3a78!important;border-color:#d9cdf7!important;background:#fff!important}
+[data-lav="1"] .xq-m .xq-out:hover{color:#c0265e!important;border-color:#ff9ab9!important;background:#fff4f8!important}
+</style>
+<script>
+(function(){
+  if(typeof exitAsk!=="function")return;
+  const pre=()=>[(h=>h>=6&&h<18)(new Date().getHours())?"img/cena-camp-dia.webp?v=2":"img/cena-camp.webp?v=2"].forEach(u=>{const i=new Image();i.decoding="async";i.src=u});
+  window.addEventListener("load",()=>{setTimeout(pre,1500)});
+  window.exitAsk=exitAsk=function(){const L=$("layer3");if(!L)return;
+    L.innerHTML=`<div class="modal xq-m" role="dialog" aria-modal="true" aria-label="Sair da Jornada?"><div class="box xq"><div class="xq-sc2 xq-art${(h=>h>=6&&h<18)(new Date().getHours())?" xq-dia":""}" role="img" aria-label="Acampamento montado: hora de parar e se organizar"></div><h3>Sair da Jornada?</h3><p class="muted">O seu progresso está salvo. Você pode continuar a subida agora ou sair da sua conta.</p><div class="xq-b"><button class="btn pri" data-a="xqStay">${ic("play")} Continuar estudando</button><button class="btn xq-out" data-a="xqOut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg> Sair da conta</button></div></div></div>`};
+})();
+</script>
+<style id="od-novo">
+.ob-dep.od4{background:#140f2e;overflow:hidden}
+.od4 svg{position:absolute;inset:0;width:100%;height:100%}
+.od4 .o4-kb{transform-box:view-box;animation:o4Kb 16s ease-out both}
+@keyframes o4Kb{from{transform:scale(1.08)}to{transform:scale(1)}}
+.od4 .o4-fog{animation:o4Fog 24s linear infinite alternate}.od4 .o4-fog.b{animation-duration:32s;animation-direction:alternate-reverse}
+@keyframes o4Fog{from{transform:translateX(-90px)}to{transform:translateX(120px)}}
+.od4 .o4-sun{transform-box:fill-box;transform-origin:50% 50%;animation:o4Sun 5s ease-in-out infinite}
+@keyframes o4Sun{50%{opacity:.55;transform:scale(1.12)}}
+.od4 .o4-dust{animation:o4Du 9s linear infinite}
+@keyframes o4Du{0%{transform:translate(0,0);opacity:0}15%{opacity:.9}100%{transform:translate(60px,-120px);opacity:0}}
+.od4 .o4-scr{position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,rgba(14,10,34,.8) 0%,rgba(14,10,34,.45) 34%,rgba(14,10,34,0) 56%)}
+.od4 .od-t>*{animation:o4T .8s ease both}.od4 .od-t>:nth-child(2){animation-delay:.15s}.od4 .od-t>:nth-child(3){animation-delay:.3s}.od4 .od-t>:nth-child(4){animation-delay:.45s}
+@keyframes o4T{from{opacity:0;transform:translateY(12px)}}
+@media (max-width:760px){.od4 svg{height:68%}.od4 .o4-scr{background:linear-gradient(180deg,rgba(20,15,46,0) 0%,rgba(20,15,46,0) 48%,#140f2e 68%,#140f2e 100%)}.od4 .od-t{top:auto;bottom:5%;left:50%;transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.od4 *{animation:none!important}}
+</style>
+<script>
+/* fim da entrevista: cena pintada animada com o alpinista diante da montanha (névoa passando, sol pulsando, poeira de luz, zoom lento) */
+(function(){
+  window.obDepart=obDepart=function(){if(document.getElementById("obDep"))return;
+    const nick=(()=>{try{return ME().nick||""}catch(e){return""}})(),d=document.createElement("div"),mob=innerWidth<=760;
+    /* computador: alpinista de costas na trilha (1280x582); celular: alpinista no pôr do sol (1200x1200, recorte em pé) */
+    const S={img:"img/ob-1.webp",w:1280,h:582,vb:mob?"547 0 436 582":"0 0 1280 582",or:"765px 300px",sun:[140,140],fog:[[520,300,480,46],[980,330,420,40],[300,360,380,36]],du:[[700,470],[820,500],[600,520],[900,450],[760,540]]};
+    d.id="obDep";d.className="ob-dep od4";d.setAttribute("role","dialog");d.setAttribute("aria-label","A sua jornada começa");
+    const fog=S.fog.map(([x,y,rx,ry],i)=>`<ellipse class="o4-fog${i%2?" b":""}" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#o4Fg)"/>`).join("");
+    const du=S.du.map(([x,y],i)=>`<circle class="o4-dust" style="animation-delay:-${i*1.7}s" cx="${x}" cy="${y}" r="${[2,2.6,1.6][i%3]}" fill="#ffe7b0"/>`).join("");
+    d.innerHTML=`<svg viewBox="${S.vb}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><radialGradient id="o4Fg"><stop offset="0" stop-color="#efe6ff" stop-opacity=".4"/><stop offset="1" stop-color="#efe6ff" stop-opacity="0"/></radialGradient>
+        <radialGradient id="o4Sg"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".7"/><stop offset="1" stop-color="#ffb36b" stop-opacity="0"/></radialGradient></defs>
+      <g class="o4-kb" style="transform-origin:${S.or}"><image href="${S.img}" width="${S.w}" height="${S.h}"/>
+        <circle class="o4-sun" cx="${S.sun[0]}" cy="${S.sun[1]}" r="90" fill="url(#o4Sg)"/>${fog}${du}</g>
+    </svg><div class="o4-scr"></div><div class="od-t"><small>A JORNADA</small><b>${nick?esc(nick)+", a sua jornada <br>começa agora":"A sua jornada <br>começa agora"}</b><span>Roupa escolhida, equipamento na mochila <br>e o mapa na mão. Rumo ao cume.</span><button class="btn pri" id="odGo">Começar a subir</button></div>`;
+    document.body.appendChild(d);
+    const close=()=>{d.classList.add("out");setTimeout(()=>d.remove(),500)};
+    d.querySelector("#odGo").onclick=close;setTimeout(()=>{if(document.body.contains(d))close()},14000)};
+  const pre=()=>{const i=new Image();i.src="img/ob-1.webp"};
+  if(document.readyState==="complete")setTimeout(pre,2000);else addEventListener("load",()=>setTimeout(pre,2000));
+})();
+</script>
+<style id="tdah-css">/* ================= Método TDAH: verde brilhante, revisão em doses ================= */
+:root{--td1:#a8f7d0;--td2:#3ddc97;--td3:#16b97c;--tdink:#04281b;--tdglow:rgba(61,220,151,.45)}
+.td-go{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;cursor:pointer;border-radius:999px;padding:15px 30px;font:700 17px/1.1 var(--f-body,system-ui);color:var(--tdink);background:linear-gradient(90deg,var(--td1),var(--td2) 62%,var(--td3));box-shadow:0 0 0 1px rgba(168,247,208,.55),0 10px 30px var(--tdglow),0 0 46px rgba(61,220,151,.28);transition:transform .16s,box-shadow .2s}
+.td-go:hover{transform:translateY(-1px);box-shadow:0 0 0 1px rgba(168,247,208,.8),0 14px 38px rgba(61,220,151,.6),0 0 60px rgba(61,220,151,.4)}
+.td-go:disabled{opacity:.45;cursor:default;transform:none}
+.td-go svg{width:20px;height:20px}
+.td-sec{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;padding:14px 26px;font:600 16px/1.1 var(--f-body,system-ui);cursor:pointer;color:#c9f9e2;background:rgba(61,220,151,.08);border:1px solid rgba(61,220,151,.45)}
+.td-sec:hover{background:rgba(61,220,151,.16)}
+.td-hero{position:relative;overflow:hidden;border-radius:22px;padding:26px 28px;margin:0 0 18px;background:radial-gradient(600px 260px at 100% 0%,rgba(61,220,151,.20),transparent 60%),linear-gradient(160deg,#0d2a21,#08170f);border:1px solid rgba(61,220,151,.35);box-shadow:0 0 0 1px rgba(61,220,151,.08),0 18px 50px rgba(0,0,0,.35),0 0 60px rgba(61,220,151,.10);color:#eafff5}
+.td-kick{font:700 12px/1 var(--f-body,system-ui);letter-spacing:.16em;color:var(--td2);text-transform:uppercase}
+.td-hero h2{margin:10px 0 6px;font:600 30px/1.15 var(--f-display,system-ui);color:#f2fff8}
+.td-hero p{margin:0;color:#a9d9c3;font-size:15px;max-width:640px}
+.td-row{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin-top:20px}
+.td-dots{display:flex;gap:8px;align-items:center}
+.td-dots i{width:14px;height:14px;border-radius:50%;border:2px solid rgba(61,220,151,.55)}
+.td-dots i.on{background:var(--td2);border-color:var(--td2);box-shadow:0 0 12px var(--tdglow)}
+.td-meta{display:flex;flex-wrap:wrap;gap:10px 24px;margin-top:18px;font-size:14px;color:#a9d9c3}
+.td-meta b{color:#eafff5}
+.td-note{margin-top:16px;padding:12px 14px;border-radius:14px;background:rgba(61,220,151,.08);border:1px dashed rgba(61,220,151,.4);color:#c9f9e2;font-size:14px}
+.td-lnk{background:none;border:0;color:var(--td2);font:600 14px var(--f-body,system-ui);cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px}
+.td-promo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-radius:16px;margin:0 0 16px;border:1px solid rgba(61,220,151,.35);background:rgba(61,220,151,.06)}
+.td-promo b{color:var(--td2)}
+.td-promo .td-go{padding:10px 20px;font-size:15px}
+/* sessão em dose */
+.td-top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:6px 0 14px}
+.td-top .td-dots i{width:16px;height:16px}
+.td-clock{margin-left:auto;display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;background:rgba(61,220,151,.10);border:1px solid rgba(61,220,151,.45);font:700 20px/1 var(--f-display,system-ui);color:#eafff5;font-variant-numeric:tabular-nums}
+.td-clock svg{width:18px;height:18px;color:var(--td2)}
+.td-clock.over{border-color:#f2b441;color:#ffe08a}
+.td-clock small{font:500 12px var(--f-body,system-ui);color:#a9d9c3}
+.td-ses .tj-ficha{box-shadow:0 0 0 1px rgba(61,220,151,.35),0 0 40px rgba(61,220,151,.12)!important}
+/* fim da dose */
+.td-end{max-width:620px;margin:10px auto;text-align:center}
+.td-stamp{display:inline-grid;place-items:center;width:150px;height:150px;border-radius:50%;margin:6px auto 14px;border:3px solid var(--td2);color:var(--td2);font:800 22px/1.05 var(--f-display,system-ui);letter-spacing:.04em;box-shadow:0 0 0 8px rgba(61,220,151,.08),0 0 50px var(--tdglow);transform:rotate(-6deg);animation:tdStamp .5s cubic-bezier(.34,1.5,.5,1) both}
+@keyframes tdStamp{from{transform:rotate(-6deg) scale(1.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){.td-stamp{animation:none}}
+.td-end h1{margin:6px 0 8px;font:600 30px/1.15 var(--f-display,system-ui)}
+.td-end .td-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.td-end .td-tiles div{text-align:center;padding:14px 8px;border-radius:14px;background:rgba(61,220,151,.07);border:1px solid rgba(61,220,151,.25)}
+.td-end .td-tiles small{display:block;font-size:12px;letter-spacing:.08em;color:#a9d9c3}
+.td-end .td-tiles b{font:700 28px/1.2 var(--f-display,system-ui);color:#eafff5}
+.td-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.td-two>*{width:100%}
+.td-ok{margin-top:12px;color:#a9d9c3;font-size:14px}
+/* ajustes */
+.td-cfg{border-radius:16px;padding:16px 18px;border:1px solid rgba(61,220,151,.35);background:rgba(61,220,151,.05)}
+.td-cfg h3{margin:0 0 6px;color:var(--td2)}
+.td-sw{display:inline-flex;align-items:center;gap:10px;border:0;background:none;color:inherit;cursor:pointer;font:600 15px var(--f-body,system-ui);padding:0}
+.td-sw i{width:46px;height:26px;border-radius:999px;background:rgba(255,255,255,.15);position:relative;transition:background .2s}
+.td-sw i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s}
+.td-sw[aria-pressed="true"] i{background:var(--td2);box-shadow:0 0 14px var(--tdglow)}
+.td-sw[aria-pressed="true"] i::after{left:23px}
+.td-sz{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.td-sz button{padding:8px 16px;border-radius:999px;border:1px solid rgba(61,220,151,.4);background:none;color:inherit;cursor:pointer;font:600 14px var(--f-body,system-ui)}
+.td-sz button[aria-pressed="true"]{background:var(--td2);color:var(--tdink);border-color:var(--td2)}
+.nav-foot .td-tg[aria-pressed="true"]{color:var(--td2)!important}
+.nav-foot .td-tg[aria-pressed="true"] svg{filter:drop-shadow(0 0 6px var(--tdglow))}
+html[data-tdah] .hj-rev.td-mini{border-color:rgba(61,220,151,.45)!important;box-shadow:0 0 30px rgba(61,220,151,.12)}
+@media (max-width:620px){.td-hero{padding:20px 18px}.td-hero h2{font-size:24px}.td-go{width:100%;padding:15px 18px}.td-two{grid-template-columns:1fr}.td-clock{margin-left:0}}
+/* treinador */
+.td-coach{display:flex;gap:14px;align-items:flex-start;margin:0 0 18px;padding:14px 16px;border-radius:16px;background:rgba(61,220,151,.07);border:1px solid rgba(61,220,151,.3)}
+.td-av{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:800 16px var(--f-display,system-ui);color:var(--tdink);background:linear-gradient(135deg,var(--td1),var(--td2));box-shadow:0 0 18px var(--tdglow)}
+.td-coach small{display:block;font:700 11px var(--f-body,system-ui);letter-spacing:.14em;color:var(--td2);margin-bottom:3px}
+.td-coach p{margin:0;color:#eafff5;font-size:16px;line-height:1.45;max-width:none}
+.td-hora{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.td-hora button{padding:7px 14px;border-radius:999px;border:1px solid rgba(61,220,151,.45);background:none;color:#c9f9e2;cursor:pointer;font:600 13px var(--f-body,system-ui)}
+.td-hora button[aria-pressed="true"]{background:var(--td2);color:var(--tdink)}
+#tdNudge{position:fixed;right:20px;bottom:20px;z-index:9000;max-width:360px;padding:16px 18px;border-radius:18px;background:linear-gradient(160deg,#0f2f25,#08170f);border:1px solid rgba(61,220,151,.5);box-shadow:0 18px 50px rgba(0,0,0,.45),0 0 40px rgba(61,220,151,.2);color:#eafff5;animation:tdIn .35s cubic-bezier(.22,1,.36,1) both}
+@keyframes tdIn{from{opacity:0;transform:translateY(16px)}}
+#tdNudge .td-coach{margin:0;padding:0;border:0;background:none}
+#tdNudge .row2{display:flex;gap:8px;margin-top:12px}
+#tdNudge .td-go{padding:10px 18px;font-size:15px}#tdNudge .td-sec{padding:10px 16px;font-size:14px}
+@media (max-width:620px){#tdNudge{left:12px;right:12px;bottom:84px;max-width:none}}
+
+/* Método TDAH: a coluna da página nunca passa da largura da tela */
+html[data-tdah] #view,html[data-tdah] .pj{grid-template-columns:minmax(0,1fr)}
+@media(max-width:1100px){html[data-tdah] .pj-mid{grid-template-columns:minmax(0,1fr)}}
+
+/* Método TDAH: selo no topo de todas as abas */
+.td-tag{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0;min-width:0}
+.td-tag-p{display:inline-flex;align-items:center;gap:6px;padding:6px 11px 6px 8px;border-radius:999px;font-weight:800;font-size:10.5px;line-height:1;letter-spacing:.12em;text-transform:uppercase;color:#062a1c;background:linear-gradient(135deg,#2df5a8,#19d48c);box-shadow:0 0 0 1px rgba(45,245,168,.35),0 6px 18px -8px rgba(45,245,168,.7);white-space:nowrap}
+.td-tag-p svg{width:14px;height:14px}
+.td-tag-t{font-size:12.5px;line-height:1.35;color:var(--mute,#9fc9b6);min-width:0}
+.td-tag-t b{color:var(--fg,#eafff5);font-weight:700}
+@media(max-width:560px){.td-tag{gap:8px}.td-tag-t{flex:1 1 100%;font-size:12px}}
+@media(max-width:560px){.td-hora{margin-left:-58px;gap:6px}.td-hora button{padding:7px 11px;font-size:12.5px}}
+@media(max-width:560px){html[data-tdah] .asn-pl2{grid-template-columns:minmax(0,1fr)!important}}
+</style>
+<script>/* ================= Método TDAH =================
+   Vale para a plataforma inteira: o visual fica verde e a revisão passa a vir em doses curtas.
+   - Dose: até 8 cards (5, 8 ou 12) ou 5 minutos, o que vier primeiro; um card por vez, matérias intercaladas, primeiro card fácil (aquecimento).
+   - Fim de dose: carimbo, acertos e dois botões iguais: "Mais uma dose" e "Parar por hoje".
+   - Recomeço sem culpa: com mais de 3 doses de atraso, ficam para hoje as 3 doses mais urgentes; o resto é espalhado nos próximos 5 dias e os cards novos pausam.
+   - Sequência com folga: 1 dia sem revisar por semana não quebra a sequência.
+   O motor da Trilha (intervalos de "Me perdi", "Quase lá" e "Dominei") não muda. */
+(function(){
+const TDON=()=>{try{return localStorage.getItem("jx-tdah")==="1"}catch(e){return false}};
+window.TDON=TDON;
+const TDN=()=>{const n=+((PLANS.ui||{}).tdDose||0);return[5,8,12].includes(n)?n:8};
+const TDMIN=5;
+const TDD=()=>{const a=ARC();return a.tdD||(a.tdD={})};
+const ddiff=(a,b)=>Math.round((pd(a)-pd(b))/864e5);
+
+/* ---------- tema verde: troca as cores roxas e rosas de todo o CSS por verdes ---------- */
+function hsl(r,g,b){r/=255;g/=255;b/=255;const M=Math.max(r,g,b),m=Math.min(r,g,b),l=(M+m)/2;let h=0,s=0;if(M!==m){const d=M-m;s=l>.5?d/(2-M-m):d/(M+m);h=M===r?(g-b)/d+(g<b?6:0):M===g?(b-r)/d+2:(r-g)/d+4;h*=60}return[h,s,l]}
+function rgb(h,s,l){const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1));return[f(0),f(8),f(4)].map(x=>Math.round(x*255))}
+function greenOf(r,g,b){const[h,s,l]=hsl(r,g,b);if(s<.14||h<232||h>346)return null;const pink=h>300;const h2=pink?150:158-(h-265)*.12,s2=Math.min(.8,s*.92),l2=l>.3&&l<.8?l*(pink?.8:.7):l;return rgb(h2,s2,l2)}
+const RX_HEX=/#([0-9a-f]{6}|[0-9a-f]{3})\b/gi,RX_RGB=/rgba?\(\s*(\d{1,3})\s*[,\s]\s*(\d{1,3})\s*[,\s]\s*(\d{1,3})\s*([,\/]\s*[\d.]+%?\s*)?\)/gi;
+function tdColor(v){if(!v||(v.indexOf("#")<0&&v.indexOf("rgb")<0))return v;
+  v=v.replace(RX_HEX,(m,x)=>{if(x.length===3)x=x.split("").map(c=>c+c).join("");const n=parseInt(x,16),c=greenOf(n>>16,(n>>8)&255,n&255);return c?"#"+c.map(z=>z.toString(16).padStart(2,"0")).join(""):m});
+  return v.replace(RX_RGB,(m,r,g,b,a)=>{const c=greenOf(+r,+g,+b);if(!c)return m;const al=a?a.replace(/^[,\/]\s*/,"").trim():"";return al?`rgba(${c.join(",")},${al})`:`rgb(${c.join(",")})`})}
+window.tdColor=tdColor;
+const SH=["background","border","border-top","border-right","border-bottom","border-left","border-color","outline","text-decoration","column-rule","border-block","border-inline","border-block-end","border-block-start","border-inline-start","border-inline-end"];
+/* propriedades com var() ficam vazias no CSSOM: lê o bloco no texto original do <style> */
+function rawBlocks(rule){const sh=rule.parentStyleSheet,node=sh&&sh.ownerNode,raw=node&&node.textContent;if(!raw)return[];const sel=rule.selectorText,out=[];
+  for(const k of [sel+"{",sel+" {"]){let i=-1;while((i=raw.indexOf(k,i+1))>=0){let j=i-1;while(j>=0&&/\s/.test(raw[j]))j--;if(j>=0&&"{};/".indexOf(raw[j])<0)continue;const a=i+k.length,b=raw.indexOf("}",a);if(b>a)out.push(raw.slice(a,b))}}return out}
+function decls(t){const o=[];let d=0,c="";for(const ch of t){if(ch==="(")d++;else if(ch===")")d--;if(ch===";"&&!d){if(c.trim())o.push(c.trim());c=""}else c+=ch}if(c.trim())o.push(c.trim());return o.filter(x=>/:\s*\S/.test(x))}
+function ruleCss(rule){
+  if(rule.type===1){const st=rule.style,out=[];for(let i=0;i<st.length;i++){const p=st[i];let v=st.getPropertyValue(p);if(!v)continue;if(p==="background-image")v=v.replace(/,\s*initial\b/g,", none");const w=tdColor(v);if(w!==v)out.push(p+":"+w+(st.getPropertyPriority(p)?" !important":""))}
+    const ct=st.cssText;if(/var\(/.test(ct)||/:\s*;/.test(ct)){decls(ct).forEach(d=>{const w=tdColor(d);if(w!==d&&out.indexOf(w)<0)out.push(w)});if(/:\s*;/.test(ct))rawBlocks(rule).forEach(b=>{const w=tdColor(b);if(w!==b)out.push(w)})}return out.length?rule.selectorText+"{"+out.join(";")+"}":""}
+  if(rule.type===4||rule.type===12){const inner=[...rule.cssRules].map(ruleCss).join("");return inner?(rule.type===4?"@media "+rule.conditionText:"@supports "+rule.conditionText)+"{"+inner+"}":""}
+  if(rule.cssRules&&rule.type!==7){const inner=[...rule.cssRules].map(ruleCss).join("");const ct=rule.cssText,k=ct.indexOf("{");return inner&&k>0?ct.slice(0,k)+"{"+inner+"}":""}
+  if(rule.type===7){const t=rule.cssText,w=tdColor(t);return w!==t?w:""}
+  return""}
+let THEME_N=-1;
+function buildTheme(){let css="",n=0;for(const sh of document.styleSheets){if(sh.ownerNode&&(sh.ownerNode.id==="td-theme"||sh.ownerNode.id==="tdah-css"))continue;let rs;try{rs=sh.cssRules}catch(e){continue}n+=rs.length;for(const r of rs)css+=ruleCss(r)}return{css,n}}
+function applyTheme(){const on=TDON(),r=document.documentElement;let el=document.getElementById("td-theme");
+  if(!on){delete r.dataset.tdah;if(el)el.remove();THEME_N=-1;inlineRestore();const m=document.querySelector('meta[name="theme-color"]');if(m&&!r.dataset.lav)m.setAttribute("content","#0b0820");return}
+  r.dataset.tdah="1";let n=0;for(const sh of document.styleSheets){if(sh.ownerNode&&(sh.ownerNode.id==="td-theme"||sh.ownerNode.id==="tdah-css"))continue;try{n+=sh.cssRules.length}catch(e){}}if(n!==THEME_N||!el){THEME_N=n;if(!el){el=document.createElement("style");el.id="td-theme"}el.textContent=buildTheme().css}if(document.body&&document.body.lastElementChild!==el)document.body.appendChild(el)
+  const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",tdColor(r.dataset.lav?"#f6f2ff":"#0b0820"));inlineScan()}
+/* cores escritas direto nos elementos (style="…", fill, stroke, stop-color) */
+const ATTRS=["fill","stroke","stop-color"];
+function inlineScan(root){if(!TDON())return;(root||document.body).querySelectorAll('[style*="#"],[style*="rgb"],[fill],[stroke],[stop-color]').forEach(e=>{if(e.dataset.tdo!==undefined)return;let ch=0;const o={};const s=e.getAttribute("style");if(s){const w=tdColor(s);if(w!==s){o.style=s;e.setAttribute("style",w);ch=1}}
+  ATTRS.forEach(a=>{const v=e.getAttribute(a);if(v){const w=tdColor(v);if(w!==v){o[a]=v;e.setAttribute(a,w);ch=1}}});e.dataset.tdo=ch?JSON.stringify(o):""})}
+function inlineRestore(){document.querySelectorAll("[data-tdo]").forEach(e=>{const t=e.dataset.tdo;delete e.dataset.tdo;if(!t)return;try{const o=JSON.parse(t);Object.keys(o).forEach(k=>e.setAttribute(k,o[k]))}catch(x){}})}
+let scanT=0;new MutationObserver(()=>{if(!TDON()||scanT)return;scanT=requestAnimationFrame(()=>{scanT=0;inlineScan();tdTag()})}).observe(document.documentElement,{childList:true,subtree:true});
+/* aplica cedo (antes dos dados) para não piscar roxo, e de novo quando a conta carrega */
+if(TDON())applyTheme();
+document.addEventListener("DOMContentLoaded",()=>{if(TDON())applyTheme()});
+window.addEventListener("load",()=>{if(TDON())applyTheme()});
+
+/* liga e desliga: guardado na conta (PLANS.ui) e no aparelho */
+function tdSetOn(on){try{localStorage.setItem("jx-tdah",on?"1":"0")}catch(e){}PLANS.ui=Object.assign({},PLANS.ui,{tdah:on?1:0});savePlans();applyTheme();try{navFoot()}catch(e){}render()}
+const _applyLav=applyLav;applyLav=function(){const r=_applyLav.apply(this,arguments);try{const u=PLANS.ui||{};if(u.tdah!=null){const want=u.tdah?"1":"0";if(localStorage.getItem("jx-tdah")!==want)localStorage.setItem("jx-tdah",want)}applyTheme()}catch(e){}return r};
+
+/* ---------- Recomeço sem culpa ---------- */
+function tdSpread(){if(!TDON())return;const A=ARC(),td=today();if(A.tdSpr===td)return;A.tdSpr=td;
+  const N=TDN(),max=3*N,P=arPool().filter(c=>c.st!=="new"&&(c.due||td)<=td);if(P.length<=max){touch("core");return}
+  const risk=c=>(c.st==="learn"?1e6:0)+ddiff(td,c.due||td)/Math.max(.5,c.s||1)+(c.lapses||0)*.5;
+  P.sort((a,b)=>risk(b)-risk(a));const mv=P.slice(max);mv.forEach((c,i)=>{c.due=addDays(td,1+(i%5))});
+  A.tdMv=mv.length;A.tdMvD=td;A.tdPause=addDays(td,5);touch("cards");touch("core")}
+const _arCounts=arCounts;arCounts=function(){const r=_arCounts.apply(this,arguments);try{if(TDON()&&(ARC().tdPause||"")>=today()){r.now=r.due.length;r.lim=0;r.paused=1}}catch(e){}return r};
+
+/* ---------- Sequência com folga: 1 dia por semana não quebra ---------- */
+const _arStreak=arStreak;
+function tdStreak(){const S=arDays(),td=today();let d=S.has(td)?td:addDays(td,-1),n=0,fol=null;
+  for(let k=0;k<800;k++){if(S.has(d)){n++}else if(n>0&&(fol===null||ddiff(fol,d)>=7)){fol=d}else break;d=addDays(d,-1)}
+  return{n,fol:fol&&ddiff(td,fol)<7?fol:null}}
+arStreak=function(){if(!TDON())return _arStreak.apply(this,arguments);return tdStreak().n};
+
+/* ---------- a dose ---------- */
+function tdQueue(){const N=TDN(),ids=arQueue("due"),C=CARDS(),by=id=>C.find(x=>x.id===id);let L=ids.map(by).filter(Boolean);if(!L.length)return[];
+  /* aquecimento: o card que o aluno mais costuma acertar vai primeiro */
+  const rv=L.filter(c=>c.st==="rev");if(rv.length){const w=rv.slice().sort((a,b)=>(a.dif||5)-(b.dif||5)||(b.s||0)-(a.s||0))[0];L=[w,...L.filter(c=>c!==w)]}
+  /* intercala as matérias: evita dois seguidos da mesma */
+  const out=[L.shift()];while(out.length<N&&L.length){const last=out[out.length-1].sid;let j=L.findIndex(c=>c.sid!==last);if(j<0||j>8)j=0;out.push(L.splice(j,1)[0])}
+  return out.map(c=>c.id)}
+function tdStart(){arMig();tdSpread();const q=tdQueue();if(!q.length){toast("Tudo em dia! Nenhuma dose para agora.");return}
+  TAB="arena";UI.arV="";UI.ar={mode:"due",dose:1,q,i:0,show:0,pick:null,n:{},done:0,req:0,t0:Date.now(),end:Date.now()+TDMIN*60000,lim:q.length};render();scrollTo(0,0)}
+window.tdStart=tdStart;
+const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+setInterval(()=>{const S=UI&&UI.ar,el=document.getElementById("tdClock");if(!S||!S.dose||!el)return;const r=S.end-Date.now();const b=el.querySelector("b");if(b)b.textContent=fmt(r);if(r<=0&&!el.classList.contains("over")){el.classList.add("over");const s=el.querySelector("small");if(s)s.textContent="tempo! termine este card"}},1000);
+const _arRate=arRate;arRate=function(id,g){const S=UI.ar;const r=_arRate.apply(this,arguments);try{if(S&&S.dose){if(S.q.length>S.lim+2)S.q.length=Math.max(S.i,S.lim+2);if(Date.now()>=S.end)S.i=S.q.length}}catch(e){}return r};
+const _arSession=arSession;arSession=function(){const S=UI.ar;if(!S||!S.dose||S.i>=S.q.length)return _arSession.apply(this,arguments);
+  let h=_arSession.apply(this,arguments);const tot=S.q.length,dots=[...Array(tot)].map((_,i)=>`<i class="${i<S.i?"on":""}"></i>`).join(""),r=S.end-Date.now();
+  const top=`<div class="td-top"><div class="td-dots" aria-label="Card ${S.i+1} de ${tot}">${dots}</div><div class="td-clock ${r<=0?"over":""}" id="tdClock">${ic("clock")}<b>${fmt(r)}</b><small>${r<=0?"tempo! termine este card":"desta dose"}</small></div><button class="btn sm" data-a="tdStop">Parar</button></div>`;
+  h=h.replace(/<div class="ar-top">[\s\S]*?data-a="arQuit">Encerrar<\/button><\/div>/,top).replace('<div class="ar-ses">','<div class="ar-ses td-ses">').replace(/FLASH JORNADA · NA TRILHA/,"MÉTODO TDAH · DOSE "+((TDD()[today()]||0)+1));return h};
+const _arEnd=arEnd;arEnd=function(){const S=UI.ar;if(!S||!S.dose)return _arEnd.apply(this,arguments);const td=today(),D=TDD();
+  if(!S.rec&&S.done){S.rec=1;D[td]=(D[td]||0)+1;Object.keys(D).forEach(k=>{if(ddiff(td,k)>60)delete D[k]});touch("core")}
+  const n=S.n,ok=(n[2]||0)+(n[3]||0),t=Math.max(1,Math.round((Date.now()-S.t0)/60000)),left=arCounts().now,st=tdStreak();
+  return`<div class="td-end"><div class="td-kick">MÉTODO TDAH</div><div class="td-stamp">DOSE<br>FEITA</div><h1>${S.done?"Mais uma dose vencida!":"Tudo bem, fica para depois."}</h1>${S.done?`<div class="td-coach" style="text-align:left;margin:14px 0 6px"><div class="td-av" aria-hidden="true">T</div><div><small>SEU TREINADOR</small><p>${esc(endPraise(S))}</p></div></div>`:""}<p class="muted">${D[td]||0} dose${(D[td]||0)===1?"":"s"} hoje · ${S.done} card${S.done===1?"":"s"} em ${t} min · ${st.n} dia${st.n===1?"":"s"} de sequência</p>
+   <div class="td-tiles"><div><small>ACERTEI</small><b>${ok}</b></div><div><small>ME PERDI</small><b>${n[1]||0}</b></div><div><small>FALTAM HOJE</small><b>${Math.ceil(left/TDN())}</b></div></div>
+   ${left?`<div class="td-two"><button class="td-go" data-a="tdMore">${ic("play")} Mais uma dose</button><button class="td-sec" data-a="tdQuit">Parar por hoje</button></div><p class="td-ok">Parar não é falha: o dia já conta na sua sequência.</p>`
+     :`<div class="td-two" style="grid-template-columns:1fr"><button class="td-go" data-a="tdQuit">${ic("check")} Fila de hoje zerada</button></div><p class="td-ok">Os cards em que você se perdeu voltam amanhã. O que dominou se espaça cada vez mais.</p>`}</div>`};
+
+
+/* ---------- Treinador: firme e caloroso; uma tarefa por vez, elogio na hora, nada de culpa ---------- */
+const NOME=()=>{try{const M=ME();return String(M.nick||(core().cfg||{}).name||M.nome||"").trim().split(/\s+/)[0]||""}catch(e){return""}};
+const HORAS=[["07:00","7h"],["12:30","Depois do almoço"],["19:00","19h"],["21:00","21h"]];
+const HORA=()=>(PLANS.ui||{}).tdHora||"";
+function lastDay(){const S=[...arDays()].filter(d=>d<today()).sort();return S[S.length-1]||null}
+function pick(arr){const d=today();let h=0;for(const c of d+NOME())h=(h*31+c.charCodeAt(0))|0;return arr[Math.abs(h)%arr.length]}
+function coachMsg(){const td=today(),N=TDN(),left=arCounts().now,done=TDD()[td]||0,need=Math.ceil(left/N),st=tdStreak(),nm=NOME(),v=nm?nm+", ":"",ld=lastDay(),gap=ld?ddiff(td,ld):0,hr=new Date().getHours(),k=Math.min(N,left);
+  if(!done&&gap>=2&&left)return pick([`${v}cair faz parte. O que conta é levantar. Sem culpa: já espalhei o atraso. Volta com 1 dose de ${TDMIN} minutos.`,`${v}a procrastinação ganhou alguns dias. Hoje começa a volta, uma dose de cada vez.`]);
+  if(!done&&left)return pick(hr<12?[`Bom dia, ${v}campeão treina quando ninguém está vendo. Primeira dose: ${TDMIN} minutos, agora.`,`${v}treino é todo dia, não só quando dá vontade. ${k} cards e você já saiu na frente.`]:hr<18?[`${v}a máquina não espera vontade. Aperta o botão verde: ${k} cards, ${TDMIN} minutos.`,`${v}cada card certo hoje é um ponto a mais no dia da prova. Uma dose, agora.`]:[`${v}o dia ainda não acabou. Uma dose antes de dormir e a sequência continua de pé.`,`${v}quem chega lá é quem treina cansado também. ${TDMIN} minutos e o dia conta.`]);
+  if(done&&left)return pick([`Boa, ${v}${done} dose${done>1?"s":""} no placar. Faltam ${need}. Mais ${TDMIN} minutos e o dia é seu.`,`${v}você já venceu o mais difícil, que é começar. Agora é ritmo: faltam ${need}.`]);
+  if(done&&!left)return st.n>=7?`${v}${st.n} dias seguidos. Isso é rotina de campeão. Amanhã, mesma hora.`:`Dia cumprido${nm?", "+nm:""}. Treino feito é treino que ninguém tira de você.`;
+  return`${v}fila em dia. Quando estudar uma aula nova, os cards dela aparecem aqui para o treino.`}
+function coachHTML(){const h=HORA();return`<div class="td-coach"><div class="td-av" aria-hidden="true">T</div><div><small>SEU TREINADOR</small><p>${esc(coachMsg())}</p>
+  ${h?`<p style="font-size:13px;color:#a9d9c3;margin-top:6px">Nosso combinado: sua dose todo dia às ${esc((HORAS.find(x=>x[0]===h)||[h,h])[1])}. <button class="td-lnk" data-a="tdHoraX">mudar</button></p>`:`<p style="font-size:14px;color:#a9d9c3;margin-top:8px">Vamos combinar um horário fixo para a sua dose?</p><div class="td-hora">${HORAS.map(([k,l])=>`<button data-a="tdHora" data-v="${k}">${l}</button>`).join("")}</div>`}</div></div>`}
+function endPraise(S){const n=S.n,ok=(n[2]||0)+(n[3]||0),tot=Math.max(1,S.done),p=ok/tot;
+  return p>=.9?"Precisão de prova. É assim que se chega aos 87%.":p>=.7?"Bom treino. Os erros de hoje viram acertos no dia da prova: eles voltam logo.":"Errar no treino é o que evita errar na prova. Esses cards voltam ainda hoje ou amanhã."}
+/* cobrança leve: no horário combinado (ou depois de 20 min no app sem dose), um lembrete uma vez a cada 2 horas */
+const T0=Date.now();
+function nudge(){try{if(!TDON()||UI.ar||document.getElementById("tdNudge")||$("layer3").innerHTML.trim())return;const td=today();if(TDD()[td])return;if(!arCounts().now)return;
+  const last=+(sessionStorage.getItem("td-ng")||0);if(Date.now()-last<2*3600e3)return;
+  const h=HORA(),now=new Date(),hm=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+  if(!(h&&hm>=h)&&Date.now()-T0<20*60e3)return;
+  sessionStorage.setItem("td-ng",Date.now());const nm=NOME();const d=document.createElement("div");d.id="tdNudge";d.setAttribute("role","status");
+  d.innerHTML=`<div class="td-coach"><div class="td-av" aria-hidden="true">T</div><div><small>SEU TREINADOR</small><p>${esc((nm?nm+", ":"")+(h&&hm>=h?"hora do treino, como combinamos.":"já fez sua dose de hoje?")+" São só "+TDMIN+" minutos.")}</p></div></div><div class="row2"><button class="td-go" data-a="tdGoN">${ic("play")} Fazer agora</button><button class="td-sec" data-a="tdLater">Daqui a pouco</button></div>`;document.body.appendChild(d)}catch(e){}}
+setInterval(nudge,60000);setTimeout(nudge,8000);
+
+/* ---------- cartão principal da aba Revisar ---------- */
+function tdHero(){arMig();tdSpread();const A=ARC(),td=today(),N=TDN(),C=arCounts(),left=C.now,done=TDD()[td]||0,need=Math.ceil(left/N),tot=done+need,st=tdStreak();
+  const dots=[...Array(Math.min(tot,8))].map((_,i)=>`<i class="${i<done?"on":""}"></i>`).join("");
+  const mv=A.tdMvD&&ddiff(td,A.tdMvD)<5&&A.tdMv?A.tdMv:0;
+  return coachHTML()+`<section class="td-hero" aria-label="Método TDAH"><div class="td-kick">MÉTODO TDAH · REVISÃO EM DOSES</div>
+   <h2>${left?`Uma dose agora: ${Math.min(N,left)} cards, ${TDMIN} minutos`:done?"Revisão de hoje feita":"Nada para revisar agora"}</h2>
+   <p>${left?"Um card por vez, matérias misturadas. No fim da dose você escolhe se faz mais uma ou para.":done?"Você pode parar com a consciência tranquila. Amanhã tem mais.":"Os cards aparecem aqui quando você estuda as aulas e erra questões."}</p>
+   <div class="td-row"><button class="td-go" data-a="tdGo" ${left?"":"disabled"}>${ic("play")} ${left?"Começar uma dose · "+TDMIN+" min":"Tudo em dia"}</button>${tot?`<div><div class="td-dots" aria-label="${done} de ${tot} doses hoje">${dots}</div><small style="color:#a9d9c3">Hoje: ${done} de ${tot} dose${tot===1?"":"s"}</small></div>`:""}</div>
+   <div class="td-meta"><span><b>${st.n} dia${st.n===1?"":"s"}</b> de sequência</span><span>Folga da semana: <b>${st.fol?"usada em "+dm(st.fol):"disponível"}</b></span><button class="td-lnk" data-a="tdCfg">Ajustes do Método TDAH</button></div>
+   ${mv?`<div class="td-note"><b>Recomeço sem culpa:</b> você tinha atraso, então ${mv} card${mv===1?"":"s"} fo${mv===1?"i espalhado":"ram espalhados"} nos próximos 5 dias. Os cards novos ficam em pausa até ${dm(A.tdPause)}.</div>`:C.paused?`<div class="td-note">Cards novos em pausa até ${dm(A.tdPause)}, para a fila não crescer.</div>`:""}
+  </section>`}
+const promo=()=>`<div class="td-promo"><span><b>Método TDAH:</b> revisão em doses de 5 minutos, um card por vez, sem montanha de atraso. A plataforma inteira fica verde.</span><button class="td-go" data-a="tdTg">Ligar o Método TDAH</button></div>`;
+const _jxRev=jxRev;jxRev=function(){if(!TDON())return promo()+_jxRev.apply(this,arguments);try{return tdHero()}catch(e){console.error(e);return _jxRev.apply(this,arguments)}};
+const _vRev=vRevisoes;vRevisoes=function(){const h=_vRev.apply(this,arguments);if(VIS())return h;let x="";try{x=TDON()?tdHero():promo()}catch(e){}const i=h.indexOf("</div>");return i<0?x+h:h.slice(0,i+6)+x+h.slice(i+6)};
+const _revMini=revMini;revMini=function(){if(!TDON())return _revMini.apply(this,arguments);let n=0;try{n=arCounts().now}catch(e){}const N=TDN(),d=TDD()[today()]||0;
+  return`<button class="card hj-rev td-mini" data-a="${n?"tdGo":"tab"}" data-t="revisoes"><small>Método TDAH · revisão</small><b>${n?"Uma dose · "+TDMIN+" min":"Tudo em dia"}${n?` <span>${Math.min(N,n)} cards</span>`:""}</b><em>${d} dose${d===1?"":"s"} feita${d===1?"":"s"} hoje · ${Math.ceil(n/N)} para fazer</em></button>`};
+
+/* ---------- ajustes ---------- */
+function tdCfgHTML(){const on=TDON(),N=TDN();return`<div class="td-cfg"><h3>Método TDAH</h3><p class="muted small" style="margin:0 0 12px">Vale para a plataforma inteira: o visual fica verde e a revisão vem em doses curtas, com atraso espalhado sem culpa e 1 dia de folga por semana na sequência.</p>
+  <button class="td-sw" data-a="tdTg" aria-pressed="${on}"><i></i>${on?"Ligado":"Desligado"}</button>
+  ${on?`<div style="margin-top:14px"><b>Tamanho da dose</b><div class="td-sz">${[5,8,12].map(n=>`<button data-a="tdSz" data-v="${n}" aria-pressed="${N===n}">${n} cards</button>`).join("")}</div></div>`:""}</div>`}
+const _arCfgV=arCfgV;arCfgV=function(){const h=_arCfgV.apply(this,arguments);const k='<div class="card-b" style="display:grid;gap:18px">';const i=h.indexOf(k);return i<0?h+tdCfgHTML():h.slice(0,i+k.length)+tdCfgHTML()+h.slice(i+k.length)};
+
+/* ---------- botão no rodapé do menu ---------- */
+
+/* selo "Método TDAH" no topo de cada aba */
+const TAGS={meta:["Hoje","comece pela próxima dose ou pela primeira atividade. Uma coisa por vez."],materiais:["Estudar","um trecho de cada vez. Terminou, marque e só então siga."],revisoes:["Revisar","doses de 5 minutos. Fez uma, já valeu."],arena:["Trilha","doses de 5 minutos, com aquecimento no começo."],rotina:["Meu plano","olhe só o dia de hoje. O resto o plano cuida."],desempenho:["Desempenho","compare você com você mesmo, semana a semana."],motivacao:["Motivação","cada dose conta. Recomeçar também é treino."]};
+[["materiais","resumos","mapas","leiseca","discursiva","esquemas"],["revisoes","erradas","reforcos","simulados","provas","mural"],["desempenho","pontos","comparativo"],["rotina","edital","concurso","arquivo","prova"]].forEach(g=>g.slice(1).forEach(k=>{TAGS[k]=TAGS[g[0]]}));
+function tdTag(){try{if(!TDON())return;const v=document.getElementById("view");if(!v||v.querySelector(":scope>.td-tag"))return;const t=TAGS[TAB]||["","Uma coisa por vez."];const d=document.createElement("div");d.className="td-tag";d.innerHTML=`<span class="td-tag-p">${ic("brain")}Método TDAH</span><span class="td-tag-t">${t[0]?"<b>"+t[0]+":</b> ":""}${t[1]}</span>`;let a=null;for(const c of v.children){if(/\bgnav\b/.test(c.className))a=c;else break}if(a)a.after(d);else v.prepend(d)}catch(e){}}
+const _render=render;render=function(){const r=_render.apply(this,arguments);tdTag();return r};
+const _navFoot=navFoot;navFoot=function(){const r=_navFoot.apply(this,arguments);try{const el=document.getElementById("navFoot");if(el&&!el.querySelector(".td-tg")){const b=document.createElement("button");b.className="td-tg";b.dataset.a="tdTg";b.setAttribute("aria-pressed",TDON());b.innerHTML=ic("brain")+`<span>${TDON()?"Método TDAH ligado":"Método TDAH"}</span>`;el.appendChild(b)}}catch(e){}return r};
+
+/* ---------- ações ---------- */
+const _arGo=A.arGo;
+Object.assign(A,{
+  arGo(el){if(TDON())return tdStart();return _arGo.call(this,el)},
+  tdGo(){tdStart()},
+  tdMore(){tdStart()},
+  tdQuit(){UI.ar=null;TAB="revisoes";render();scrollTo(0,0)},
+  tdStop(){const S=UI.ar;if(!S)return;if(S.done){S.i=S.q.length;render()}else{UI.ar=null;render()}scrollTo(0,0)},
+  tdTg(){const on=!TDON();tdSetOn(on);toast(on?"Método TDAH ligado: a revisão agora vem em doses de 5 minutos":"Método TDAH desligado")},
+  tdSz(el){PLANS.ui=Object.assign({},PLANS.ui,{tdDose:+el.dataset.v});savePlans();render()},
+  tdHora(el){PLANS.ui=Object.assign({},PLANS.ui,{tdHora:el.dataset.v});savePlans();toast("Combinado! Eu te chamo nesse horário quando o app estiver aberto.");render()},
+  tdHoraX(){const u=Object.assign({},PLANS.ui);delete u.tdHora;PLANS.ui=u;savePlans();render()},
+  tdGoN(){const n=document.getElementById("tdNudge");if(n)n.remove();tdStart()},
+  tdLater(){const n=document.getElementById("tdNudge");if(n)n.remove();toast("Combinado. Volto a te chamar daqui a 2 horas.")},
+  tdCfg(){TAB="arena";UI.ar=null;UI.arV="cfg";render();scrollTo(0,0)}
+});
+})();</script>
 </body></html>
