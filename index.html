@@ -17699,7 +17699,7 @@ function microStart(a){if(a.k==="dose")return"Abra o primeiro card e tente lembr
   if(t.ph==="M")return"Escreva uma frase do que lembra dessa aula, sem olhar.";
   return"Só abra a atividade. Abrir já é começar."}
 function title(a){if(a.k==="dose"){const N=T.TDN();let n=0;try{n=arCounts().now}catch(e){}return{h:`Dose de revisão · ${Math.min(N,n)} cards`,s:"5 minutos · um card por vez, matérias misturadas"}}
-  const t=a.t;let h="",s="";try{h=taskTitle(t)}catch(e){h="Próxima atividade"}try{s=(SUB(t.sid).n||"")+" · "+(PHN[t.ph]||"")}catch(e){}return{h,s:(s?s+" · ":"")+a.min+" min"}}
+  const t=a.t;let h="",s="";try{h=taskTitle(t)}catch(e){h="Próxima atividade"}try{s=(SUB(t.sid).n||"")+" · "+(PHN[t.ph]||"")}catch(e){}const tot=+t.min||0,n=tot>a.min?Math.ceil(tot/a.min):1;return{h,s:(s?s+" · ":"")+(n>1?`trecho de ${a.min} min · a atividade inteira leva ~${fmtM?fmtM(tot):tot+" min"} (${n} trechos)`:a.min+" min")}}
 
 function vTd(){const d=day(),nm=NM(),hr=new Date().getHours(),oi=hr<12?"Bom dia":hr<18?"Boa tarde":"Boa noite",st=T.tdStreak(),S=score();
   let h=`<div class="tdh"><div class="tdh-hi"><h1>${oi}${nm?", "+esc(nm):""}</h1><div class="tdh-chips"><span class="tdh-chip">${ic("flame")||""}${st.n?`<b>${st.n}</b> dia${st.n===1?"":"s"} seguido${st.n===1?"":"s"}`:"Sequência começa hoje"}</span><span class="tdh-chip">${ic("target")||""}<b>${S.pts}</b> ponto${S.pts===1?"":"s"} hoje</span></div></div>`;
@@ -17757,10 +17757,10 @@ function goTask(t,min,lab){spStart(min,lab,t.id,"foco");
 Object.assign(A,{
   tdhEn(el){const d=day();d.e=el.dataset.v;save();render();scrollTo(0,0)},
   tdhEnX(){const d=day();delete d.e;save();render();scrollTo(0,0)},
-  tdhGo(){const a=nextAction();if(!a){render();return}if(a.k==="dose"){tdStart();return}let lab="";try{lab=taskTitle(a.t)}catch(e){}goTask(a.t,a.min,lab)},
+  tdhGo(){const a=nextAction();if(!a){render();return}if(a.k==="dose"){UI.tdhFrom=1;tdStart();return}let lab="";try{lab=taskTitle(a.t)}catch(e){}goTask(a.t,a.min,lab)},
   /* Travei: a mesma coisa, só que em 5 minutos (dose de 3 cards ou 1 página + 1 frase) */
   tdhTrav(){const a=nextAction();if(!a)return;const d=day();d.tv=(d.tv||0)+1;save();
-    if(a.k==="dose"){tdStart();try{const S=UI.ar;if(S&&S.dose){S.q=S.q.slice(0,3);S.lim=3;render()}}catch(e){}toast("Versão curta: só 3 cards. Terminou, já conta.");return}
+    if(a.k==="dose"){UI.tdhFrom=1;tdStart();try{const S=UI.ar;if(S&&S.dose){S.q=S.q.slice(0,3);S.lim=3;render()}}catch(e){}toast("Versão curta: só 3 cards. Terminou, já conta.");return}
     goTask(a.t,5,"Versão de 5 min: leia 1 página e escreva 1 frase");toast("Versão de 5 minutos: leia só 1 página e escreva 1 frase do que entendeu. Isso já conta.")},
   tdhSpOk(){spDone(false)},
   tdhSpX(){const S=spGet();spSet(null);spDraw();if(S&&S.k==="foco")toast("Parado. Recomeçar também é treino.")},
@@ -17769,6 +17769,7 @@ Object.assign(A,{
   tdhBack(){UI.tdFull=0;render();scrollTo(0,0)},
   tdhMore(){const r=document.documentElement,on=!r.dataset.tdmore;if(on)r.dataset.tdmore="1";else delete r.dataset.tdmore;try{localStorage.setItem("jx-tdmore",on?"1":"0")}catch(e){}render()}
 });
+["tdStop","tdQuit"].forEach(k=>{const f=A[k];A[k]=function(){const from=UI.tdhFrom,r=f.apply(this,arguments);try{if(from&&ON()&&!UI.ar){UI.tdhFrom=0;TAB="meta";render();scrollTo(0,0)}}catch(e){}return r}});
 /* atividade concluída hoje também fica registrada no dia (para os pontos da semana) */
 const _fin=finishTask;finishTask=function(t){const r=_fin.apply(this,arguments);try{if(ON()){const d=day();d.at=(d.at||0)+1;save();const S=spGet();if(S&&S.k==="foco"&&S.tid===t.id)spDone(false)}}catch(e){}return r};
 })();</script>
