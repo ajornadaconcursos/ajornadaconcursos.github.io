@@ -17367,6 +17367,10 @@ html[data-tdah] #view,html[data-tdah] .pj{grid-template-columns:minmax(0,1fr)}
 (function(){
 const TDON=()=>{try{return localStorage.getItem("jx-tdah")==="1"}catch(e){return false}};
 window.TDON=TDON;
+/* em teste: o método só aparece para quem já usou ou recebeu o link de acesso (?tdah=1); para abrir a todos, trocar por ()=>true */
+const TDOK=()=>{try{if(TDON())return true;const u=PLANS.ui||{};return u.tdah!=null||!!u.tdBeta}catch(e){return false}};
+window.TDOK=TDOK;
+try{if(/[?&]tdah=1\b/.test(location.search)){const go=()=>{PLANS.ui=Object.assign({},PLANS.ui,{tdBeta:1});try{savePlans()}catch(e){}try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}try{navFoot();render()}catch(e){}};setTimeout(go,1500)}}catch(e){}
 const TDN=()=>{const n=+((PLANS.ui||{}).tdDose||0);return[5,8,12].includes(n)?n:8};
 const TDMIN=5;
 const TDD=()=>{const a=ARC();return a.tdD||(a.tdD={})};
@@ -17492,7 +17496,7 @@ function tdHero(){arMig();tdSpread();const A=ARC(),td=today(),N=TDN(),C=arCounts
    <div class="td-meta"><span><b>${st.n} dia${st.n===1?"":"s"}</b> de sequência</span><span>Folga da semana: <b>${st.fol?"usada em "+dm(st.fol):"disponível"}</b></span><button class="td-lnk" data-a="tdCfg">Ajustes do Método TDAH</button></div>
    ${mv?`<div class="td-note"><b>Recomeço sem culpa:</b> você tinha atraso, então ${mv} card${mv===1?"":"s"} fo${mv===1?"i espalhado":"ram espalhados"} nos próximos 5 dias. Os cards novos ficam em pausa até ${dm(A.tdPause)}.</div>`:C.paused?`<div class="td-note">Cards novos em pausa até ${dm(A.tdPause)}, para a fila não crescer.</div>`:""}
   </section>`}
-const promo=()=>`<div class="td-promo"><span><b>Método TDAH:</b> revisão em doses de 5 minutos, um card por vez, sem montanha de atraso. A plataforma inteira fica verde.</span><button class="td-go" data-a="tdTg">Ligar o Método TDAH</button></div>`;
+const promo=()=>!TDOK()?"":`<div class="td-promo"><span><b>Método TDAH:</b> revisão em doses de 5 minutos, um card por vez, sem montanha de atraso. A plataforma inteira fica verde.</span><button class="td-go" data-a="tdTg">Ligar o Método TDAH</button></div>`;
 const _jxRev=jxRev;jxRev=function(){if(!TDON())return promo()+_jxRev.apply(this,arguments);try{return tdHero()}catch(e){console.error(e);return _jxRev.apply(this,arguments)}};
 const _vRev=vRevisoes;vRevisoes=function(){const h=_vRev.apply(this,arguments);if(VIS())return h;let x="";try{x=TDON()?tdHero():promo()}catch(e){}const i=h.indexOf("</div>");return i<0?x+h:h.slice(0,i+6)+x+h.slice(i+6)};
 const _revMini=revMini;revMini=function(){if(!TDON())return _revMini.apply(this,arguments);let n=0;try{n=arCounts().now}catch(e){}const N=TDN(),d=TDD()[today()]||0;
@@ -17502,7 +17506,7 @@ const _revMini=revMini;revMini=function(){if(!TDON())return _revMini.apply(this,
 function tdCfgHTML(){const on=TDON(),N=TDN();return`<div class="td-cfg"><h3>Método TDAH</h3><p class="muted small" style="margin:0 0 12px">Vale para a plataforma inteira: o visual fica verde e a revisão vem em doses curtas, com atraso espalhado sem culpa e 1 dia de folga por semana na sequência.</p>
   <button class="td-sw" data-a="tdTg" aria-pressed="${on}"><i></i>${on?"Ligado":"Desligado"}</button>
   ${on?`<div style="margin-top:14px"><b>Tamanho da dose</b><div class="td-sz">${[5,8,12].map(n=>`<button data-a="tdSz" data-v="${n}" aria-pressed="${N===n}">${n} cards</button>`).join("")}</div></div>`:""}</div>`}
-const _arCfgV=arCfgV;arCfgV=function(){const h=_arCfgV.apply(this,arguments);const k='<div class="card-b" style="display:grid;gap:18px">';const i=h.indexOf(k);return i<0?h+tdCfgHTML():h.slice(0,i+k.length)+tdCfgHTML()+h.slice(i+k.length)};
+const _arCfgV=arCfgV;arCfgV=function(){const h=_arCfgV.apply(this,arguments);if(!TDOK())return h;const k='<div class="card-b" style="display:grid;gap:18px">';const i=h.indexOf(k);return i<0?h+tdCfgHTML():h.slice(0,i+k.length)+tdCfgHTML()+h.slice(i+k.length)};
 
 /* ---------- botão no rodapé do menu ---------- */
 
@@ -17510,8 +17514,8 @@ const _arCfgV=arCfgV;arCfgV=function(){const h=_arCfgV.apply(this,arguments);con
 const TAGS={meta:["Hoje","comece pela próxima dose ou pela primeira atividade. Uma coisa por vez."],materiais:["Estudar","um trecho de cada vez. Terminou, marque e só então siga."],revisoes:["Revisar","doses de 5 minutos. Fez uma, já valeu."],arena:["Trilha","doses de 5 minutos, com aquecimento no começo."],rotina:["Meu plano","olhe só o dia de hoje. O resto o plano cuida."],desempenho:["Desempenho","compare você com você mesmo, semana a semana."],motivacao:["Motivação","cada dose conta. Recomeçar também é treino."]};
 [["materiais","resumos","mapas","leiseca","discursiva","esquemas"],["revisoes","erradas","reforcos","simulados","provas","mural"],["desempenho","pontos","comparativo"],["rotina","edital","concurso","arquivo","prova"]].forEach(g=>g.slice(1).forEach(k=>{TAGS[k]=TAGS[g[0]]}));
 function tdTag(){try{if(!TDON())return;const v=document.getElementById("view");if(!v||v.querySelector(":scope>.td-tag"))return;const t=TAGS[TAB]||["","Uma coisa por vez."];const d=document.createElement("div");d.className="td-tag";d.innerHTML=`<span class="td-tag-p">${ic("brain")}Método TDAH</span><span class="td-tag-t">${t[0]?"<b>"+t[0]+":</b> ":""}${t[1]}</span>`;let a=null;for(const c of v.children){if(/\bgnav\b/.test(c.className))a=c;else break}if(a)a.after(d);else v.prepend(d)}catch(e){}}
-const _render=render;render=function(){const r=_render.apply(this,arguments);tdTag();return r};
-const _navFoot=navFoot;navFoot=function(){const r=_navFoot.apply(this,arguments);try{const el=document.getElementById("navFoot");if(el&&!el.querySelector(".td-tg")){const b=document.createElement("button");b.className="td-tg";b.dataset.a="tdTg";b.setAttribute("aria-pressed",TDON());b.innerHTML=ic("brain")+`<span>${TDON()?"Método TDAH ligado":"Método TDAH"}</span>`;el.appendChild(b)}}catch(e){}return r};
+const _render=render;render=function(){const r=_render.apply(this,arguments);tdTag();try{const el=document.getElementById("navFoot"),b=el&&el.querySelector(".td-tg");if(el&&!b&&TDOK())navFoot();else if(b&&!TDOK())b.remove()}catch(e){}return r};
+const _navFoot=navFoot;navFoot=function(){const r=_navFoot.apply(this,arguments);try{const el=document.getElementById("navFoot");if(el&&TDOK()&&!el.querySelector(".td-tg")){const b=document.createElement("button");b.className="td-tg";b.dataset.a="tdTg";b.setAttribute("aria-pressed",TDON());b.innerHTML=ic("brain")+`<span>${TDON()?"Método TDAH ligado":"Método TDAH"}</span>`;el.appendChild(b)}}catch(e){}return r};
 
 /* ---------- ações ---------- */
 const _arGo=A.arGo;
