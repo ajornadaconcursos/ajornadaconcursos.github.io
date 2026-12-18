@@ -17243,7 +17243,7 @@ new MutationObserver(scan).observe(document.documentElement,{childList:true,subt
 .od4 .o4-scr{position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,rgba(14,10,34,.8) 0%,rgba(14,10,34,.45) 34%,rgba(14,10,34,0) 56%)}
 .od4 .od-t>*{animation:o4T .8s ease both}.od4 .od-t>:nth-child(2){animation-delay:.15s}.od4 .od-t>:nth-child(3){animation-delay:.3s}.od4 .od-t>:nth-child(4){animation-delay:.45s}
 @keyframes o4T{from{opacity:0;transform:translateY(12px)}}
-@media (max-width:760px){.od4 .o4-scr{background:linear-gradient(180deg,rgba(14,10,34,.9) 0%,rgba(14,10,34,.55) 32%,rgba(14,10,34,0) 55%)}.od4 .od-t{top:6%;left:50%;transform:translateX(-50%)}}
+@media (max-width:760px){.od4 svg{height:68%}.od4 .o4-scr{background:linear-gradient(180deg,rgba(20,15,46,0) 0%,rgba(20,15,46,0) 48%,#140f2e 68%,#140f2e 100%)}.od4 .od-t{top:auto;bottom:5%;left:50%;transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.od4 *{animation:none!important}}
 </style>
 <script>
@@ -17252,8 +17252,7 @@ new MutationObserver(scan).observe(document.documentElement,{childList:true,subt
   window.obDepart=obDepart=function(){if(document.getElementById("obDep"))return;
     const nick=(()=>{try{return ME().nick||""}catch(e){return""}})(),d=document.createElement("div"),mob=innerWidth<=760;
     /* computador: alpinista de costas na trilha (1280x582); celular: alpinista no pôr do sol (1200x1200, recorte em pé) */
-    const S=mob?{img:"img/login-inicio.webp",w:1200,h:1200,vb:"450 0 700 1200",or:"800px 900px",sun:[1160,400],fog:[[760,760,520,70],[980,880,460,60]],du:[[860,980],[700,900],[1000,1040],[780,1080]]}
-              :{img:"img/ob-1.webp",w:1280,h:582,vb:"0 0 1280 582",or:"765px 300px",sun:[140,140],fog:[[520,300,480,46],[980,330,420,40],[300,360,380,36]],du:[[700,470],[820,500],[600,520],[900,450],[760,540]]};
+    const S={img:"img/ob-1.webp",w:1280,h:582,vb:mob?"547 0 436 582":"0 0 1280 582",or:"765px 300px",sun:[140,140],fog:[[520,300,480,46],[980,330,420,40],[300,360,380,36]],du:[[700,470],[820,500],[600,520],[900,450],[760,540]]};
     d.id="obDep";d.className="ob-dep od4";d.setAttribute("role","dialog");d.setAttribute("aria-label","A sua jornada começa");
     const fog=S.fog.map(([x,y,rx,ry],i)=>`<ellipse class="o4-fog${i%2?" b":""}" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#o4Fg)"/>`).join("");
     const du=S.du.map(([x,y],i)=>`<circle class="o4-dust" style="animation-delay:-${i*1.7}s" cx="${x}" cy="${y}" r="${[2,2.6,1.6][i%3]}" fill="#ffe7b0"/>`).join("");
@@ -17261,12 +17260,12 @@ new MutationObserver(scan).observe(document.documentElement,{childList:true,subt
       <defs><radialGradient id="o4Fg"><stop offset="0" stop-color="#efe6ff" stop-opacity=".4"/><stop offset="1" stop-color="#efe6ff" stop-opacity="0"/></radialGradient>
         <radialGradient id="o4Sg"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".7"/><stop offset="1" stop-color="#ffb36b" stop-opacity="0"/></radialGradient></defs>
       <g class="o4-kb" style="transform-origin:${S.or}"><image href="${S.img}" width="${S.w}" height="${S.h}"/>
-        <circle class="o4-sun" cx="${S.sun[0]}" cy="${S.sun[1]}" r="${mob?150:90}" fill="url(#o4Sg)"/>${fog}${du}</g>
+        <circle class="o4-sun" cx="${S.sun[0]}" cy="${S.sun[1]}" r="90" fill="url(#o4Sg)"/>${fog}${du}</g>
     </svg><div class="o4-scr"></div><div class="od-t"><small>A JORNADA</small><b>${nick?esc(nick)+", a sua jornada <br>começa agora":"A sua jornada <br>começa agora"}</b><span>Roupa escolhida, equipamento na mochila <br>e o mapa na mão. Rumo ao cume.</span><button class="btn pri" id="odGo">Começar a subir</button></div>`;
     document.body.appendChild(d);
     const close=()=>{d.classList.add("out");setTimeout(()=>d.remove(),500)};
     d.querySelector("#odGo").onclick=close;setTimeout(()=>{if(document.body.contains(d))close()},14000)};
-  const pre=()=>{const i=new Image();i.src=innerWidth<=760?"img/login-inicio.webp":"img/ob-1.webp"};
+  const pre=()=>{const i=new Image();i.src="img/ob-1.webp"};
   if(document.readyState==="complete")setTimeout(pre,2000);else addEventListener("load",()=>setTimeout(pre,2000));
 })();
 </script>
