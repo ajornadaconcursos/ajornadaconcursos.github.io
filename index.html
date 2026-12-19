@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612191600"></script>
-<script>const JX_BUILD="20261219210000";</script>
+<script>const JX_BUILD="20261219211500";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -6785,11 +6785,61 @@ function qbBoard(){const X=UI.qb;if(!X||!X.list.length)return"";
   <div class="qb-bar" aria-hidden="true"><i class="ok" style="width:${ok/N*100}%"></i><i class="bad" style="width:${er/N*100}%"></i></div>
   <div class="qb-cells">${cells}</div>
  </div>`}
+/* Embasamento do comentário: norma/artigo/doutrina/jurisprudência (ou fonte técnica)
+   + trecho/regra que corrobora a assertiva. Nunca inventa artigo: quando a fonte
+   cadastrada é genérica, usa só a citação que já está no comentário; sem citação,
+   rotula doutrina/gramática/método do assunto e mostra a regra do próprio comentário. */
+function qbBaseTxt(x){return String(x||"").replace(/\s+/g," ").trim()}
+function qbBaseFonteLimpa(x){let f=qbBaseTxt(x);f=f.replace(/\s*[—-]\s*quest[aã]o autoral.*$/i,"").replace(/\s*\(quest[aã]o autoral.*\)$/i,"").trim();return /quest[aã]o autoral|elaborada para a jornada/i.test(f)?"":f}
+function qbBaseCitacoes(tx){const t=qbBaseTxt(tx),out=[],seen=new Set();
+ const pats=[
+  /\bart(?:igo)?s?\.?\s*\d+[ºo°]?(?:\s*,\s*[^;:]{1,55}?)?\s+(?:da|do|de)\s+(?:CF(?:\/88)?|Constitui[cç][aã]o(?: Federal)?|CTN|C[oó]digo [A-Za-zÀ-ÿ]+(?: [A-Za-zÀ-ÿ]+)?|Lei(?: Complementar)?\s*(?:n[ºo.]?\s*)?\d[\d.]*(?:\/\d{2,4})?|LC\s*(?:n[ºo.]?\s*)?\d[\d.]*(?:\/\d{2,4})?)/gi,
+  /\b(?:CF(?:\/88)?|Constitui[cç][aã]o Federal|CTN|C[oó]digo Tribut[aá]rio Nacional|C[oó]digo Penal|C[oó]digo Civil|C[oó]digo de Processo Civil|C[oó]digo de Processo Penal|CLT|Regulamento Aduaneiro|RIR\/\d{4}|RIPI\/\d{4}|Acordo de Valora[cç][aã]o Aduaneira)(?:\s*,\s*art(?:igo)?s?\.?\s*[^;:()]{1,42})?/gi,
+  /\b(?:Lei Complementar|Lei|LC|Decreto-Lei|Decreto|Medida Provis[oó]ria|MP|Instru[cç][aã]o Normativa|IN\s+(?:SRF|RFB)|Resolu[cç][aã]o|Portaria)\s*(?:n[ºo.]?\s*)?\d[\d.]*(?:\s*[-/]\s*\d{2,4})?(?:\s*,\s*art(?:igo)?s?\.?\s*[^;:()]{1,42})?/gi,
+  /\bS[uú]mula(?: Vinculante)?\s*(?:n[ºo.]?\s*)?\d+(?:\s+do\s+(?:STF|STJ|TST))?/gi,
+  /\b(?:CPC|NBC(?:\s+[A-Z]{1,4})?|IFRS|IAS)\s*\d+(?:\s*\([^)]{1,12}\))?/gi,
+  /\bRGI\s*\d*(?:\s+do SH)?/gi];
+ pats.forEach(re=>{let m;while((m=re.exec(t))&&out.length<4){let c=qbBaseTxt(m[0]).replace(/[.,;:]$/,"").replace(/\s+(?:e|a|o|de|da|do)$/i,"");const k=c.toLowerCase();if(c.length>=3&&!seen.has(k)&&!out.some(x=>x.toLowerCase().includes(k))){for(let j=out.length-1;j>=0;j--)if(k.includes(out[j].toLowerCase())){seen.delete(out[j].toLowerCase());out.splice(j,1)}seen.add(k);out.push(c)}}});
+ return out.slice(0,3)}
+function qbBaseFallback(q){const m=qbBaseTxt(q&&q.materia),a=qbBaseTxt(q&&q.assunto),tema=a?" — "+a:"";
+ if(/constitucional/i.test(m))return /teoria geral do estado/i.test(a)?"Doutrina de Teoria Geral do Estado"+tema:"Doutrina de Direito Constitucional"+tema;
+ if(/administrativo/i.test(m))return "Doutrina de Direito Administrativo"+tema;
+ if(/tribut[aá]rio e previdenci[aá]rio/i.test(m))return "Doutrina e normas de Direito Tributário e Previdenciário"+tema;
+ if(/legisla[cç][aã]o tribut[aá]ria/i.test(m))return "Legislação tributária aplicável"+tema;
+ if(/aduaneira/i.test(m))return "Legislação aduaneira aplicável"+tema;
+ if(/contabilidade/i.test(m))return "Normas contábeis e doutrina de Contabilidade"+tema;
+ if(/portuguesa/i.test(m))return "Gramática normativa e leitura do texto-base"+tema;
+ if(/inglesa/i.test(m))return "Gramática e interpretação em língua inglesa"+tema;
+ if(/l[oó]gico|estat[ií]stica/i.test(m))return "Método matemático e estatístico"+tema;
+ if(/dados/i.test(m))return "Conceitos e sintaxe de dados/SQL"+tema;
+ if(/administra[cç][aã]o|finan[cç]as/i.test(m))return "Doutrina de Administração e Finanças Públicas"+tema;
+ return "Doutrina e conceitos de "+(m||"estudo")+tema}
+function qbBaseFrases(tx){let t=qbBaseTxt(tx);if(!t)return[];
+ t=t.replace(/^Gabarito\s+[A-E]\s*[.:-]?\s*/i,"").replace(/^Regra\s*\([^)]*\)\s*:\s*/i,"");
+ const prot=t.replace(/\b(art|arts|n|p|pp|fl|vol|cap|inc)\./gi,"$1\uE000").replace(/(\d)\.(\d)/g,"$1\uE000$2");
+ return (prot.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[]).map(x=>qbBaseTxt(x.replace(/\uE000/g,"."))).filter(Boolean)}
+function qbBaseRegra(q){const explicita=qbBaseTxt(q&&(q.base||q.fundamento||q.embasamento));if(explicita.length>=35)return explicita;
+ const fr=qbBaseFrases(q&&q.com).filter(f=>f.length>=35&&!/^pegadinha\b/i.test(f)&&!/^confira\b/i.test(f));
+ if(!fr.length){const ki="ABCDE".indexOf(q&&q.k),alt=ki>=0&&q.alts?q.alts[ki]:"";return alt?"A assertiva correta é: "+qbBaseTxt(alt).replace(/[.;:]$/,"")+".":"A regra cobrada é a da alternativa assinalada como gabarito."}
+ const cit=/\b(CF|CTN|Lei|LC|Decreto|S[uú]mula|art\.|CPC|NBC|IN\s+(?:SRF|RFB)|RIR|RIPI|Regulamento|Acordo)\b/i;
+ const scored=fr.map((f,i)=>{let sc=0;if(cit.test(f))sc+=6;if(/\b(regra|norma|doutrina|jurisprud[eê]ncia|princ[ií]pio|exige|depende|somente|apenas|n[aã]o pode|deve)\b/i.test(f))sc+=2;if(i<3)sc+=3-i;if(f.length>=60&&f.length<=340)sc+=2;if(f.length>520)sc-=3;if(/^[A-E]\s+(coloca|inverte|troca|restringe|mistura|usa|antecipa|ignora|supõe|trata|confunde)\b/i.test(f))sc-=5;if((f.match(/;\s*[A-E]\s/g)||[]).length>=2)sc-=5;return{f,i,sc}}).sort((x,y)=>y.sc-x.sc||x.i-y.i);
+ const best=scored[0];let regra=best.f;
+ if(best.i>0&&fr[0].length>=45&&fr[0].length+regra.length<=560&&!/^[A-E]\s/.test(fr[0]))regra=fr[0]+" "+regra;
+ else if(regra.length<150){const nx=fr[best.i+1];if(nx&&!/^pegadinha\b/i.test(nx)&&regra.length+nx.length<=560)regra+=" "+nx}
+ return regra}
+function qbBaseInfo(q){q=q||{};const explicita=qbBaseTxt(q.base||q.fundamento||q.embasamento);
+ let fonte=qbBaseFonteLimpa(q.fonte);
+ if(!fonte){const cit=qbBaseCitacoes((q.com||"")+" "+explicita);fonte=cit.length?cit.join("; "):qbBaseFallback(q)}
+ const regra=qbBaseRegra(q);
+ const juridico=/direito|legisla[cç][aã]o|tribut|aduaneir|constitucional|administrativo|previdenci|finan[cç]as p[uú]blicas/i.test((q.materia||"")+" "+fonte);
+ return{fonte,regra,titulo:juridico?"Embasamento jurídico":"Embasamento"}}
+function qbBaseHTML(q){const b=qbBaseInfo(q);return`<div class="qb-com-sec qb-com-base"><h4>${esc(b.titulo)}</h4><p class="qb-com-fonte"><span>Norma/fonte</span> ${esc(b.fonte)}</p><blockquote>${esc(b.regra)}</blockquote></div>`}
 function qbComHTML(q,A){const L="ABCDE",ki=L.indexOf(q.k),alt=ki>=0?q.alts[ki]:"";
  return`<section class="qb-com ${A.ok?"ok":"bad"}" aria-label="Comentário do professor">
   <div class="qb-com-h"><span class="qb-com-ic">${ic("bulb")}</span><span class="qb-com-t">Comentário do professor</span><span class="qb-com-v">${A.ok?"Você acertou":"Você errou"}</span></div>
-  <div class="qb-com-gab"><span class="g">${ic("check")} Gabarito · letra ${esc(q.k)}</span>${!A.ok&&A.k?`<span class="w">${ic("close")} Você marcou · letra ${esc(A.k)}</span>`:""}${q.fonte?`<span class="f">Fundamento · ${esc(q.fonte)}</span>`:""}</div>
+  <div class="qb-com-gab"><span class="g">${ic("check")} Gabarito · letra ${esc(q.k)}</span>${!A.ok&&A.k?`<span class="w">${ic("close")} Você marcou · letra ${esc(A.k)}</span>`:""}</div>
   ${alt?`<div class="qb-com-sec"><h4>Por que a letra ${esc(q.k)} é a certa</h4><p class="qb-com-alt"><span>${esc(q.k)})</span> ${esc(alt)}</p></div>`:""}
+  ${qbBaseHTML(q)}
   ${q.com?`<div class="qb-com-sec"><h4>Análise</h4><div class="qb-com-b">${qzComFmt(q.com,q.k,A&&!A.ok?A.k:"")}</div></div>`:`<div class="qb-com-sec"><p class="muted" style="margin:0">Esta questão ainda não tem comentário cadastrado.</p></div>`}
   ${!A.ok?`<p class="qb-com-note">Ela entrou em Erradas, na revisão e no resumo do assunto — refaça depois de rever a teoria.</p>`:""}
  </section>`}
@@ -6812,8 +6862,8 @@ function qbModal(){const X=UI.qb;if(!X)return;const S=SUB(X.sid)||{},st=qbStats(
   <div class="row qb-next"><button class="btn pri" data-qb="go">${X.i+1<X.list.length?"Próxima questão":"Ver resultado do lote"}</button></div>`
   :`<div class="row qz-solve"><button class="btn pri" data-qb="solve" ${X.sel?"":"disabled"}>${ic("check")} Resolver questão</button><span class="muted small">Um clique seleciona a alternativa · dois cliques riscam a errada (dois cliques de novo desriscam). O gabarito só aparece ao tocar em Resolver.</span></div>`}`}
  const imp=`<details class="qb-imp"><summary>Importar questões para o banco próprio (JSON ou CSV)</summary>
-  <p class="muted small">Cole uma lista JSON de objetos com <code>materia, assunto, banca, enunciado, alternativas, gabarito, comentario, fonte</code> — ou CSV com essas colunas (alternativas separadas por <code>|</code>). Só importe conteúdo que você tem direito de usar.</p>
-  <textarea class="inp" id="qbImp" rows="4" placeholder='[{"materia":"Direito Constitucional","assunto":"Organização político-administrativa","banca":"FGV","enunciado":"...","alternativas":["...","...","...","...","..."],"gabarito":"B","comentario":"...","fonte":"Prova oficial ..."}]'></textarea>
+  <p class="muted small">Cole uma lista JSON de objetos com <code>materia, assunto, banca, enunciado, alternativas, gabarito, comentario, fonte, embasamento</code> — ou CSV com essas colunas (alternativas separadas por <code>|</code>). Só importe conteúdo que você tem direito de usar.</p>
+  <textarea class="inp" id="qbImp" rows="4" placeholder='[{"materia":"Direito Constitucional","assunto":"Organização político-administrativa","banca":"FGV","enunciado":"...","alternativas":["...","...","...","...","..."],"gabarito":"B","comentario":"...","fonte":"CF/88, art. 18","embasamento":"Trecho ou regra da norma que corrobora a assertiva..."}]'></textarea>
   <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn sm" data-qb="import">Importar colado</button>
   <label class="btn sm ghost" style="cursor:pointer">Importar arquivo<input type="file" id="qbFile" accept=".json,.csv,.txt" hidden></label>
   <button class="btn sm ghost" data-qb="tpl">Copiar modelo JSON</button></div></details>`;
@@ -6827,7 +6877,7 @@ function qbRecord(q,ok){const X=UI.qb,R=qbReg(X.sid,X.topic,1);
  if(ex)return;
  const aula=tecAulaDoAssunto(X.sid,q.assunto||X.topic,"");
  const rid=uid();REV().push({id:rid,key,label:"Questão do banco próprio · "+(q.assunto||X.topic),sid:X.sid,d0:today(),step:0,done:false,tq:1,link:"",kind:"err",note:q.com||"",as:q.assunto||X.topic,aula,why:"",mass:1,qb:1});touch("rev");
- try{const ent={id:uid(),qk:key,tema:String(q.assunto||X.topic).slice(0,80),motivo:"",regra:("Gabarito: Letra "+q.k+". "+(q.com||"")).slice(0,800),base:q.fonte||"",q:String(q.q||"").slice(0,240),link:"",at:Date.now()};
+ try{const ent={id:uid(),qk:key,tema:String(q.assunto||X.topic).slice(0,80),motivo:"",regra:("Gabarito: Letra "+q.k+". "+(q.com||"")).slice(0,800),base:(qbBaseInfo(q).fonte+" — "+qbBaseInfo(q).regra).slice(0,800),q:String(q.q||"").slice(0,240),link:"",at:Date.now()};
   if(aula){const R0=resGet(X.sid,aula);R0.err=R0.err||[];if(!R0.err.some(e=>e.qk===key)){R0.err.push(ent);touch(resKey(X.sid,aula))}}
   else{const RM=resmGet(X.sid);RM.errTec=RM.errTec||[];if(!RM.errTec.some(e=>e.qk===key)){RM.errTec.push(ent);touch(resmKey(X.sid))}}}catch(e){}
 }
@@ -6838,7 +6888,7 @@ function qbImport(tx){let arr=null;tx=String(tx||"").trim();if(!tx)return 0;
  try{const j=JSON.parse(tx);arr=Array.isArray(j)?j:(j.questoes||j.questions||[])}catch(e){arr=qbParseCSV(tx)}
  const st=qbStore(),have=new Set(qbAll().map(q=>q.id));let n=0;
  (arr||[]).forEach((o,i)=>{const alts=Array.isArray(o.alternativas)?o.alternativas:String(o.alternativas||"").split("|").map(x=>x.trim()).filter(Boolean);
-  const q={id:String(o.id||("imp-"+Date.now()+"-"+i)),materia:String(o.materia||o.disciplina||""),assunto:String(o.assunto||o.topico||""),banca:String(o.banca||""),fonte:String(o.fonte||""),q:String(o.enunciado||o.q||o.questao||""),alts,k:String(o.gabarito||o.k||"").toUpperCase().slice(0,1),com:String(o.comentario||o.com||"")};
+  const q={id:String(o.id||("imp-"+Date.now()+"-"+i)),materia:String(o.materia||o.disciplina||""),assunto:String(o.assunto||o.topico||""),banca:String(o.banca||""),fonte:String(o.fonte||""),q:String(o.enunciado||o.q||o.questao||""),alts,k:String(o.gabarito||o.k||"").toUpperCase().slice(0,1),com:String(o.comentario||o.com||""),base:String(o.base||o.fundamento||o.embasamento||"")};
   if(q.q&&q.alts.length>=2&&"ABCDE".includes(q.k)&&!have.has(q.id)){st.imp.push(q);have.add(q.id);n++}});
  if(n)touch("core");return n}
 document.addEventListener("click",e=>{const el=e.target.closest&&e.target.closest("[data-qb]");if(!el)return;const a=el.dataset.qb,X=UI.qb;
@@ -6861,7 +6911,7 @@ document.addEventListener("click",e=>{const el=e.target.closest&&e.target.closes
  else if(a==="errs"){qbOpen(X.sid,X.topic,"err",X.n,!!X.cad)}
  else if(a==="reset"){const st=qbStore();Object.keys(st.done||{}).forEach(k=>{if(k.indexOf(X.sid+"|")===0)delete st.done[k]});if(X.cad){const c=cadEnsure(X.sid,X.topic,X.n);c.feitas=0;c.ok=0;c.err=0}touch("core");qbOpen(X.sid,X.topic,"",X.n,!!X.cad)}
  else if(a==="import"){const n=qbImport(($("qbImp")||{}).value);toast(n?n+" questão(ões) importada(s) para o banco próprio":"Nada importado: confira o formato JSON/CSV");if(n)qbOpen(X.sid,X.topic,"",X.n,!!X.cad)}
- else if(a==="tpl"){try{navigator.clipboard.writeText(JSON.stringify([{materia:"Direito Constitucional",assunto:"Organização político-administrativa",banca:"FGV",enunciado:"...",alternativas:["...","...","...","...","..."],gabarito:"B",comentario:"...",fonte:"Prova oficial ..."}],null,2))}catch(err){}toast("Modelo JSON copiado")}});
+ else if(a==="tpl"){try{navigator.clipboard.writeText(JSON.stringify([{materia:"Direito Constitucional",assunto:"Organização político-administrativa",banca:"FGV",enunciado:"...",alternativas:["...","...","...","...","..."],gabarito:"B",comentario:"...",fonte:"CF/88, art. 18",embasamento:"Trecho ou regra da norma que corrobora a assertiva..."}],null,2))}catch(err){}toast("Modelo JSON copiado")}});
 document.addEventListener("change",e=>{if(e.target&&e.target.id==="qbFile"&&e.target.files&&e.target.files[0]){const f=e.target.files[0];f.text().then(tx=>{const n=qbImport(tx);toast(n?n+" questão(ões) importada(s) para o banco próprio":"Nada importado: confira o formato JSON/CSV");if(n&&UI.qb)qbOpen(UI.qb.sid,UI.qb.topic,"",UI.qb.n,!!UI.qb.cad)})}});
 
 function tecCycleN(n){n=Math.round(+n||30);return Math.max(22,Math.min(30,n))}
@@ -19596,6 +19646,9 @@ details>summary,details>summary::after,.sec>summary::after{transition:none!impor
 .qb-com-sec h4{margin:0 0 7px;font:700 12px var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--qb-acc)}
 .qb-com-alt{margin:0;padding:11px 13px;border:1px solid color-mix(in srgb,var(--ok) 45%,transparent);border-radius:var(--r-m);background:color-mix(in srgb,var(--ok) 9%,transparent);font:400 14.5px/1.55 var(--f-body);color:var(--fg)}
 .qb-com-alt span{font:700 15px var(--f-display);color:var(--ok)}
+.qb-com-base blockquote{margin:0;padding:11px 13px;border-left:3px solid var(--qb-acc);border-radius:0 var(--r-m) var(--r-m) 0;background:color-mix(in srgb,var(--qb-acc) 8%,transparent);font:400 14.5px/1.6 var(--f-body);color:var(--fg)}
+.qb-com-fonte{margin:0 0 8px;font:600 13.5px/1.5 var(--f-body);color:var(--fg)}
+.qb-com-fonte span{display:inline-flex;margin-right:6px;padding:2px 8px;border:1px solid color-mix(in srgb,var(--qb-acc) 45%,transparent);border-radius:99px;font:700 11px var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--qb-acc)}
 .qb-com-b{font:400 14.5px/1.65 var(--f-body);color:var(--fg)}
 .qb-com-b p{margin:0 0 9px}.qb-com-b p:last-child{margin-bottom:4px}
 .qb-com-b .alt{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;padding:9px 10px;border-radius:var(--r-m);background:var(--sunk);margin:0 0 8px;border:1px solid var(--line)}
