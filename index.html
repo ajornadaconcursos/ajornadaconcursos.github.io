@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612180200"></script>
-<script>const JX_BUILD="20261219150000";</script>
+<script>const JX_BUILD="20261219151500";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -6345,12 +6345,12 @@ function tecAutoOk(sid,c,x){if(x&&x.id&&String(c)!=="*"&&!String(c).endsWith("|o
   const headOk=(n,t)=>{const a=sig(n),b=sig(t);if(!a.length||!b.length||a[0]!==b[0])return false;return a.length<2||b.length<2||a[1]===b[1]||b.includes(a[1])||a.includes(b[1])};
   const hit=n=>ctx.some(t=>{const A=nTok(n),B=nTok(t);return headOk(n,t)||cdice(A,B)>=.66||(A.size>=2&&[...A].every(w=>B.has(w)))||(B.size>=2&&[...B].every(w=>A.has(w)))});
   return L.length>0&&L.every(n=>!tecSigTok(n).size?false:hit(n))}
-function tecAulaDirect(sid,c){if(!sid||!c)return"";const x=(core().tecAuto||{})[sid+"|"+c];if(x&&x.id&&!x.g&&tecAutoOk(sid,c,x))return TB+"/questoes/cadernos/"+x.id;
+function tecAulaDirect(sid,c){if(!sid||!c)return"";const x=(core().tecAuto||{})[sid+"|"+c];if(x&&x.id&&!x.g&&(x.ob||tecBancaOk(x.b))&&tecAutoOk(sid,c,x))return TB+"/questoes/cadernos/"+x.id;
   const a=auOf(sid,c),S=SUB(sid),ga=tecGa(sid,c),
     /* o título da aula entra só pelo trecho específico (depois dos dois-pontos): "Classes de palavras: preposição" vale como "preposição", nunca como "Classes de palavras" */
     piece=x=>String(x||"").includes(":")?String(x).split(":").slice(1).join(":"):String(x||""),
     X=tecAulaCtx(sid,c),txt=a?[...ga,...(ga.length?[]:[...X.spec,...X.tp.map(piece)])].filter(Boolean):ga;
-  for(const t of txt){const k=tecAsCad(sid,t);if(k)return TB+"/questoes/cadernos/"+k.cad}return""}
+  for(const t of txt){const k=tecAsCad(sid,t);if(k&&tecBancaOk(k.b))return TB+"/questoes/cadernos/"+k.cad}return""}
 /* pedido para o favorito criar no TEC o caderno só do assunto desta aula (nomes do Índice do guia do cargo primeiro, depois os do edital) */
 /* contexto do assunto de uma aula para o TEC: nomes do guia (TJ) + o trecho específico do título + só os tópicos do edital que falam da mesma coisa
    (ex.: aula "Classes de palavras: verbos" nunca leva "Classes de palavras" nem o tópico "substantivo, adjetivo…") */
@@ -6377,13 +6377,13 @@ function tecAulaBtn(sid,c,cls,nq,tid){const n=tecCycleN(nq),u=tecAulaDirect(sid,
   /* banca até esgotar: quando ela tem poucas questões do assunto, o aluno faz todas e depois completa com outras bancas */
   const C2=(core().tecAuto||{})[sid+"|"+c+"|ob"],it2=X.pb&&!C2?tecAulaItem(sid,c):null;
   lb=lb.replace("</b>",`</b> · ${n} questões`);const comp=X.pb?`<small class="tec-ob">a ${esc(X.b||tecBanca()||"banca")} tem só ${X.pb} questões deste assunto: faça todas primeiro${C2?"":"; depois"}</small>${C2&&C2.id?`<a class="btn sm ghost" href="${TB}/questoes/cadernos/${C2.id}" target="_blank" rel="noopener">${ic("ext")} Outras bancas (${C2.n||""})</a>`:it2?`<a class="btn sm ghost" href="${esc(tecJobUrl([Object.assign({},it2,{k:sid+"|"+c+"|ob",ob:1})]))}" target="_blank" rel="noopener" data-tecjob="1">${ic("plus")} Completar com outras bancas</a>`:""}`:"";if(u)return`<a class="btn sm tecas ${cls||"pri"}" href="${esc(u)}" target="_blank" rel="noopener" data-tecgo="1" data-s="${sid}" data-topic="${esc(tShort(L.a[0]||L.m))}" data-tid="${esc(tid||"")}" data-n="${n}" title="Caderno na sua conta do TEC só com a matéria ${esc(L.m)} e o assunto ${esc(L.a.join("; "))}">${lb}</a>${comp}<button class="btn sm ghost" data-a="tecFix" data-s="${sid}" data-c="${esc(c)}" title="O caderno trouxe questões de outro assunto? Diga o assunto certo e o TEC cria outro">Assunto errado?</button>`;
-  const it=tecAulaItem(sid,c);if(!it)return"";const tp=(L.a[0]||it.a[0]||"");return`<a class="btn sm tecas ${cls||"pri"}" href="${esc(tecSearch(tecTerm(tp)))}" target="_blank" rel="noopener" data-tecgo="1" data-s="${sid}" data-topic="${esc(tShort(tp))}" data-tid="${esc(tid||"")}" data-n="${n}" data-f="${esc(tecFtxt(sid,[tp],n))}" title="Um clique: abre o TEC já na busca de ${esc(it.m)} › ${esc(it.a.join("; "))}${tecBanca()?", banca "+esc(tecBanca()):""}. Ao voltar, registre o resultado aqui.">${lb}</a>`}
+  const it=tecAulaItem(sid,c);if(!it)return"";const tp=(L.a[0]||it.a[0]||"");return`<a class="btn sm tecas ${cls||"pri"}" href="${esc(tecFilterUrl())}" target="_blank" rel="noopener" data-tecgo="1" data-s="${sid}" data-topic="${esc(tShort(tp))}" data-tid="${esc(tid||"")}" data-n="${n}" data-f="${esc(tecFtxt(sid,it.a,n))}" title="Um clique: abre só o TEC em Filtrar questões, com o filtro exato copiado — banca ${esc(tecBanca()||"do edital")}, matéria ${esc(it.m)}, assunto ${esc(it.a.join("; "))}, ${n} questões. Ao voltar, finalize aqui.">${lb}</a>`}
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[data-tecjob],a[data-tecgo]");if(!a)return;
   const now=Date.now(),n=tecCycleN(a.dataset.n);
   tecPendSet({sid:a.dataset.s||"",topic:a.dataset.topic||"",tid:a.dataset.tid||"",n,startedAt:now,offered:0});
   try{TM.mode="crono";TM.tid=a.dataset.tid||"";TM.acc=0;TM.t0=now;TM.run=true;saveTM();startTick();drawClock()}catch(x){}
   if(a.dataset.f){try{navigator.clipboard.writeText(a.dataset.f)}catch(x){}}
-  toast("TEC aberto · "+n+" questões · cronômetro rodando. Ao voltar, finalize aqui nesta tela.")},true);
+  toast((/\/questoes\/filtrar/.test(a.href)?"TEC em Filtrar questões · filtro exato copiado (banca, matéria, assunto, "+n+" questões) · cronômetro rodando":"TEC aberto · "+n+" questões · cronômetro rodando")+". Ao voltar, finalize aqui nesta tela.")},true);
 function tecJobModal(href){$("layer3").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Criar o caderno deste assunto no TEC"><div class="box cs" style="max-width:620px"><div class="vh"><h3>${ic("target")} Criar o caderno deste assunto</h3><button class="ibtn" data-a="volClose" aria-label="Fechar">${ic("close")}</button></div>
   <p>Este assunto ainda não tem caderno na sua conta do TEC. O TEC vai abrir na tela <b>Filtrar questões</b>; é lá que o favorito monta o caderno.</p>
   <ol class="trh-l">
@@ -6414,7 +6414,7 @@ function tecUrl(sid){
   if(!sid)return c.tec||TECL.guia;
   const m=tecMatCad(sid);if(m)return m.url;
   if(TECL.sub[sid])return TECL.sub[sid];
-  return tecMatPage(sid)||tecSearch(tecMatTerm(sid),false);
+  return tecMatPage(sid)||tecFilterUrl();
 }
 /* ================= Cadernos prontos do TEC por aula (compartilhados, como o Guruja) =================
    Cada caderno foi gerado no TEC com 22 a 30 questões dos assuntos da aula e compartilhado: o aluno abre o link,
@@ -6589,8 +6589,8 @@ const tecTopReg=(sid,topic,create)=>tecTopRegK(tecTopicKey(sid,topic),create);
 function tecTopicItem(sid,topic,nova){const S=SUB(sid),R=tecTopReg(sid,topic),k=tecTopicKey(sid,topic);
   return{k:nova?k+"|n"+((R.seq||0)+1):k,m:tecMatName(sid)||TECN[sid]||S.n,t:tShort(topic),a:[tShort(topic)],n:TEC_TOPIC_N,flex:1,nova:1,excl:[...(R.done||[])].slice(-1000)}}
 function tecTopicCad(sid,topic){const x=(core().tecAuto||{})[tecTopicKey(sid,topic)];return x&&x.id?x:null}
-function tecTopicUrl(sid,topic){const x=tecTopicCad(sid,topic);if(x)return TB+"/questoes/cadernos/"+x.id;const k=tecAsCad(sid,topic);if(k)return TB+"/questoes/cadernos/"+k.cad;return tecJobUrl([tecTopicItem(sid,topic,0)])}
-const tecTopicNewUrl=(sid,topic)=>tecJobUrl([tecTopicItem(sid,topic,1)]);
+function tecTopicUrl(sid,topic,nq){return tecGoUrl(sid,topic,nq)}
+const tecTopicNewUrl=(sid,topic,nq)=>tecGoUrl(sid,topic,nq);
 function tecTopicStats(sid,topic){const R=tecTopReg(sid,topic),done=(R.done||[]).length,err=(R.err||[]).length;
   const ok=(R.ok||[]).length||Math.max(0,done-err),na=norm(tShort(topic));
   let pend=0;try{const PM=jxMemo("tecPendMap",()=>{const m={};REV().forEach(r=>{if(r.tq&&!r.fixed&&r.kind==="err"){const k=r.sid+"|"+norm(tShort(r.as||""));m[k]=(m[k]||0)+1}});return m});
@@ -6726,10 +6726,22 @@ document.addEventListener("click",e=>{const el=e.target.closest&&e.target.closes
 document.addEventListener("change",e=>{if(e.target&&e.target.id==="qbFile"&&e.target.files&&e.target.files[0]){const f=e.target.files[0];f.text().then(tx=>{const n=qbImport(tx);toast(n?n+" questão(ões) importada(s) para o banco próprio":"Nada importado: confira o formato JSON/CSV");if(n&&UI.qb)qbOpen(UI.qb.sid,UI.qb.topic,"",UI.qb.n)})}});
 
 function tecCycleN(n){n=Math.round(+n||30);return Math.max(22,Math.min(30,n))}
-function tecGoUrl(sid,topic){const x=tecTopicCad(sid,topic);if(x)return TB+"/questoes/cadernos/"+x.id;const k=tecAsCad(sid,topic);if(k)return TB+"/questoes/cadernos/"+k.cad;return tecSearch(tecTerm(topic))}
+/* Abertura exata no TEC, para TODAS as matérias/assuntos do edital (nunca a janela genérica de Matérias):
+   - caderno já existente e conferido (banca + assunto) abre direto nas questões;
+   - sem caderno conferido, abre a tela oficial Filtrar questões do TEC e o clique copia a especificação
+     exata (banca + matéria no nome do TEC + assunto + quantidade) para marcar lá.
+   Não há URL pública do TEC que pré-preencha banca+matéria+assunto+quantidade (o filtro é montado
+   na tela, logado); inventar parâmetro ou automatizar dentro do TEC violaria os termos dele. */
+const tecFilterUrl=()=>TB+"/questoes/filtrar";
+function tecBancaNorm(b){let x=norm(b||"").replace(/[^a-z0-9]+/g," ").trim();if(/\bcespe\b/.test(x))x=x.replace(/\bcespe\b/g,"cebraspe");if(/\bconsulplan\b/.test(x))x="instituto consulplan";return x}
+function tecBancaOk(b){const w=tecBancaNorm(tecBanca()),x=tecBancaNorm(b);return !w||!x||x===w||x.includes(w)||w.includes(x)}
+function tecCadTopicOk(as,topic){if(!as||!topic)return true;const T=nTok(tShort(topic));return String(as).split(/;\s*/).some(n=>{const nn=norm(n).replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim(),nt=norm(tShort(topic)).replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();return nn===nt||cdice(nTok(n),T)>=.62})}
+function tecGoUrl(sid,topic,nq){const x=tecTopicCad(sid,topic);if(x&&(x.ob||tecBancaOk(x.b))&&tecCadTopicOk(x.as,topic))return TB+"/questoes/cadernos/"+x.id;
+  const k=tecAsCad(sid,topic);if(k&&tecBancaOk(k.b))return TB+"/questoes/cadernos/"+k.cad;
+  return tecFilterUrl()}
 function tecTopicBtn(sid,topic,cls,nq,tid){const n=tecCycleN(nq),x=tecTopicCad(sid,topic),b=tecBanca(),tp=tShort(topic),S=tecTopicStats(sid,topic);
   const f=tecFtxt(sid,[topic],n);
-  return`<a class="btn sm ${cls||"ghost"}" href="${esc(tecGoUrl(sid,topic))}" target="_blank" rel="noopener" data-tecgo="1" data-s="${sid}" data-topic="${esc(tp)}" data-tid="${esc(tid||"")}" data-n="${n}" data-f="${esc(f)}" title="Um clique: abre só o TEC, ${esc((SUB(sid)||{}).n||"")} › ${esc(tp)}${b?", banca "+esc(b):""}, ${n} questões. Cronômetro roda aqui; ao voltar, finalize nesta tela.">${ic("target")} TEC · ${n} questões${x?"":" do assunto"}</a>${tecStatsChip(sid,topic)}<button class="btn sm ghost" data-a="tecQuick" data-s="${sid}" data-topic="${esc(tp)}" data-tid="${esc(tid||"")}" data-n="${n}" title="Terminou no TEC? Finalize aqui: tempo, feitas, acertos e erradas">${ic("check")} Finalizar</button>${qbBtn(sid,topic)}`}
+  return`<a class="btn sm ${cls||"ghost"}" href="${esc(tecGoUrl(sid,topic,n))}" target="_blank" rel="noopener" data-tecgo="1" data-s="${sid}" data-topic="${esc(tp)}" data-tid="${esc(tid||"")}" data-n="${n}" data-f="${esc(f)}" title="Um clique: abre só o TEC ${x?"direto nas questões deste assunto":"em Filtrar questões, com o filtro exato copiado"} — banca ${esc(b||"do edital")}, matéria ${esc(tecMatName(sid)||(SUB(sid)||{}).n||"")}, assunto ${esc(tp)}, ${n} questões. Cronômetro roda aqui; ao voltar, finalize nesta tela.">${ic("target")} TEC · ${n} questões${x?"":" do assunto"}</a>${tecStatsChip(sid,topic)}<button class="btn sm ghost" data-a="tecQuick" data-s="${sid}" data-topic="${esc(tp)}" data-tid="${esc(tid||"")}" data-n="${n}" title="Terminou no TEC? Finalize aqui: tempo, feitas, acertos e erradas">${ic("check")} Finalizar</button>${qbBtn(sid,topic)}`}
 function taskEdTopics(t){
   const S=ED[EDI[t.sid]];if(!S)return[];
   if(t.gen)return S.t.map(x=>x[0]);
@@ -6737,8 +6749,8 @@ function taskEdTopics(t){
   return out.length?out:(t.topic?[topicName(t.topic)]:[]);
 }
 /* o TEC não aceita link com o filtro pronto: o botão abre o filtro do TEC e já deixa copiados matéria, assuntos, banca e quantidade */
-function tecFtxt(sid,tps,nq){const p=curPlan()||{};return["Matéria: "+(TECN[sid]||SUB(sid).n),tps&&tps.length?"Assuntos: "+tps.map(tShort).join("; "):"",p.banca?"Banca: "+p.banca:"",(p.orgao||p.cargo)?"Órgão e cargo: "+[p.orgao,p.cargo].filter(Boolean).join(" · "):"","Quantidade: "+tecCycleN(nq)+" questões, as mais recentes primeiro"].filter(Boolean).join("\n")}
-document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[data-tecf]");if(!a)return;const t=a.dataset.tecf;try{navigator.clipboard.writeText(t)}catch(x){}toast("Filtro copiado. No TEC, em Matéria e assunto, marque esses itens e gere o caderno com 22 a 30 questões. Depois guarde o link do caderno aqui")},true);
+function tecFtxt(sid,tps,nq){const p=curPlan()||{},b=tecBanca();return["Filtro exato no TEC — marque só isto, nada aleatório:",b?"Banca: "+b:"Banca: (defina a banca do edital)","Matéria: "+(tecMatName(sid)||TECN[sid]||(SUB(sid)||{}).n||""),tps&&tps.length?"Assunto: "+[...new Set(tps.map(tShort).filter(Boolean))].join("; "):"","Quantidade: "+tecCycleN(nq)+" questões","Ordem: mais recentes primeiro"].filter(Boolean).join("\n")}
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[data-tecf]");if(!a)return;const t=a.dataset.tecf;try{navigator.clipboard.writeText(t)}catch(x){}toast("Filtro exato copiado: banca, matéria, assunto e quantidade. No TEC, em Filtrar questões, marque só esses itens e gere.")},true);
 /* Índice do Guia TEC "Oficial de Justiça (TJ SP) 2024": para cada aula, os assuntos do Índice do caderno da matéria e quantas
    questões cada um tem (só o nome e a quantidade; nenhuma questão é copiada). Levantado em 09/11/2026. */
 const TECGXT={"1": "civil", "2": "empresar|comercial", "3": "informat|tecnolog|dados|\\bti\\b", "4": "econom", "5": "afo|orcament|financ", "6": "contab", "7": "tribut|reforma", "8": "logic|raciocinio|matem", "9": "financ|matem", "10": "estat", "11": "constitu", "12": "administra", "13": "tribut", "14": "contab", "15": "auditor"};
@@ -10777,10 +10789,10 @@ function leiDoTema(sid,txt){txt=String(txt||"");const S=SUB(sid).n||"";if(typeof
   if(m)return{n:m[0],u:"https://www.lexml.gov.br/busca/search?keyword="+encodeURIComponent(m[0])};
   return null}
 function semCursoBox(t,a,au){const tema=String((au&&au.d)||"").trim(),L=leiDoTema(t.sid,tema),curto=tema.split(/[:;,(]|\s[-–]\s/)[0].split(/\s+/).slice(0,5).join(" ");
-  const tq=curto?tecSearch(curto,true):tecUrl(t.sid);
+  const tq=tema?tecGoUrl(t.sid,tema,t.nq):tecUrl(t.sid);
   return`<div class="tsb" style="gap:6px"><b>${ic("materiais")} Sem curso nesta matéria? Estude assim</b>
    <span class="small">${L?`1. Leia a lei seca${tema?" de <b>"+esc(curto)+"</b>":""} no texto oficial (artigos citados no edital primeiro). 2. Logo depois, resolva questões do TEC do mesmo assunto e anote as erradas.`:`1. Estude o assunto${tema?" <b>"+esc(curto)+"</b>":""} pelo seu material. 2. Logo depois, resolva questões do TEC do mesmo assunto e anote as erradas.`}</span>
-   <div class="row" style="gap:8px;flex-wrap:wrap">${L?`<a class="btn sm" href="${esc(L.u)}" target="_blank" rel="noopener">${ic("ext")} Lei seca: ${esc(L.n.length>48?L.n.slice(0,46)+"…":L.n)}</a>`:""}<a class="btn sm" href="${esc(tq)}" target="_blank" rel="noopener">${ic("ext")} Questões do TEC${curto?": "+esc(curto):""}</a></div></div>`}
+   <div class="row" style="gap:8px;flex-wrap:wrap">${L?`<a class="btn sm" href="${esc(L.u)}" target="_blank" rel="noopener">${ic("ext")} Lei seca: ${esc(L.n.length>48?L.n.slice(0,46)+"…":L.n)}</a>`:""}<a class="btn sm" href="${esc(tq)}" target="_blank" rel="noopener" data-tecgo="1" data-s="${t.sid}" data-topic="${esc(curto)}" data-tid="${esc(t.id||"")}" data-n="${tecCycleN(t.nq)}" data-f="${esc(tecFtxt(t.sid,tema?[tema]:[],t.nq))}">${ic("ext")} Questões do TEC${curto?": "+esc(curto):""}</a></div></div>`}
 function platBox(t){const c=courseOfTask(t)||{},a=t.aula&&!t.ref?t.aula:(aSet(t)[0]||""),au=a?auOf(t.sid,a):null,p=t.pdf?pdf(t.pdf):(a?pdfOfAula(t.sid,a):null);
   const lk=a?aLink(t.sid,a):"",lab=a?auLabel(t.sid,a):"",srch=!lk&&!c.url&&(/estrat/i.test(c.plat||"")||(!c.plat&&usesEst()));
   if(srch){c.plat="Estratégia Concursos";c.nome="Minhas Matrículas · "+concQ()}
@@ -13050,7 +13062,7 @@ function tecFiltro(t){const R=qaiRanges(t),tit=[];R.forEach(r=>secsIn(r.pdf,r.a,
 function tecFiltroHTML(t){const F=tecFiltro(t);if(!F.tit.length&&!F.eds.length)return"";
   return`<div class="tecb"><div class="tecb-h">${ic("target")} <b>Filtro pronto para o TEC</b><span class="muted small">os assuntos das páginas que você estudou</span></div>
    <pre class="small" style="white-space:pre-wrap;margin:0;font-family:inherit" id="tf${t.id}">${esc(F.txt)}</pre>
-   <div class="row">${F.tit.slice(0,8).map(x=>`<a class="btn sm" href="${esc(tecTopicUrl(t.sid,x))}" target="_blank" rel="noopener" ${IS_TJ?"":`data-tecf="${esc(tecFtxt(t.sid,[x]))}"`}>${ic("ext")} ${esc(x.length>40?x.slice(0,38)+"…":x)}</a>`).join("")}<button class="btn sm ghost" data-a="tfCopy" data-id="${t.id}">Copiar o filtro</button></div>
+   <div class="row">${F.tit.slice(0,8).map(x=>`<a class="btn sm" href="${esc(tecTopicUrl(t.sid,x,t.nq))}" target="_blank" rel="noopener" data-tecf="${esc(tecFtxt(t.sid,[x],t.nq))}">${ic("ext")} ${esc(x.length>40?x.slice(0,38)+"…":x)}</a>`).join("")}<button class="btn sm ghost" data-a="tfCopy" data-id="${t.id}">Copiar o filtro</button></div>
    <span class="muted small">No TEC, monte o caderno com esses filtros (o app não entra na sua conta). Depois guarde o link do caderno abaixo.</span></div>`}
 /* ---------- Questões do TEC do bloco (acertos e erros) ----------
    O app não entra no TEC (exige o login do aluno). O aluno envia o PDF do caderno ou cola a página inteira;
