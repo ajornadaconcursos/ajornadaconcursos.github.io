@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612191600"></script>
-<script>const JX_BUILD="20261220004500";</script>
+<script>const JX_BUILD="20261220011500";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -9614,7 +9614,7 @@ function render0(){
    const left=render.lt!==TAB?(UI.navDir==="l"||(!UI.navDir&&a>-1&&b>-1&&b<a)):(subCh&&UI.navDir==="l");
    vw.classList.toggle("noanim",render.lt===TAB&&!subCh);vw.classList.toggle("vw-sub",subCh);vw.classList.toggle("vw-l",(render.lt!==TAB||subCh)&&left);vw.classList.toggle("vw-r",(render.lt!==TAB||subCh)&&!left);render.lsk=sk;UI.navDir=""}render.lt=TAB;let _vh;try{_vh=gnavHTML()+jxIns(V())}catch(e){console.error("render "+TAB,e);try{_vh=gnavHTML()}catch(x){_vh=""}_vh+=`<div class="hello"><h1>Algo travou nesta tela</h1><p>Não consegui montar esta parte agora, mas seus dados estão salvos. Toque em outra aba do menu ou recarregue a página.</p><div class="row" style="gap:8px"><button class="btn pri" onclick="location.reload()">Recarregar</button><button class="btn" data-a="gtab" data-t="meta">Ir para Hoje</button></div></div>`}const _vw=$("view"),_vch=_vw.__jxH!==_vh;jxSetHTML(_vw,_vh);{const vw=_vw;if(_vch&&!vw.classList.contains("noanim")&&(vw.classList.contains("vw-r")||vw.classList.contains("vw-l"))&&!document.documentElement.hasAttribute("data-boot")&&!document.documentElement.hasAttribute("data-in"))vwSlide(vw.classList.contains("vw-l")?"l":"r")}if(_vch){try{howAttach()}catch(e){}try{cntUp(_vw)}catch(e){}if(/VUNESP|TJ[ -]?SP|Oficial de Justiça/.test(_vh))brandDom(_vw);try{chartScroll(_vw)}catch(e){}}if(TAB==="rotina"){initWheels($("view"));if(PLANS.me&&PLANS.me.at&&!PLANS.me.rotSeen){PLANS.me.rotSeen=1;savePlans()}}if(TAB==="tutorial")try{tuStart()}catch(e){console.error(e)}else clearTimeout(TUTP.t);
   try{if(_vch)dCloseAll($("view"));if(render.lb!==TAB){render.lb=TAB;const v=$("view");requestAnimationFrame(()=>barAnim(v))}}catch(e){console.error(e)}
-  if(UI.openT)renderDrawer();
+  if(UI.openT||window.__jxOpenTask)renderDrawer();
   if(READY)posWantGo();
   if(TAB==="meta"&&READY){requestAnimationFrame(jwAnim);if(!PLANS.tour5)setTimeout(tourMaybe,1600)}
 }
@@ -11251,8 +11251,7 @@ function exitAsk(){const L=$("layer3");if(!L)return;L.innerHTML=`<div class="mod
   <g class="xq-pf"><ellipse cx="124" cy="59" rx="6" ry="2.6" fill="#e6dcff" opacity=".7"/><ellipse cx="137" cy="59" rx="5" ry="2.2" fill="#e6dcff" opacity=".6"/></g><g class="xq-j"><g transform="translate(130 57) scale(.86)">${jwHero({lt:48,lk:84,rt:28,rk:70,la:168,le:12,ra:150,re:18,lean:-2})}</g></g>
   <g class="xq-cf"><rect x="104" y="30" width="4" height="4" rx="1" fill="#ffd166"/><rect x="160" y="24" width="4" height="4" rx="1" fill="#ff8fb6"/><rect x="118" y="14" width="3.5" height="3.5" rx="1" fill="#8fe6b0"/><rect x="150" y="8" width="3.5" height="3.5" rx="1" fill="#b07cff"/></g></svg></div><h3>Sair da Jornada?</h3><p class="muted">O seu progresso está salvo. Você pode continuar a subida agora ou sair da sua conta.</p><div class="xq-b"><button class="btn pri" data-a="xqStay">${ic("play")} Continuar estudando</button><button class="btn xq-out" data-a="xqOut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg> Sair da conta</button></div></div></div>`}
 window.addEventListener("popstate",()=>{backGuard();const L=$("layer3");
-  if(jxModalOpen(L)){const x=L.querySelector(".xq-m");L.innerHTML="";if(x)return;return}
-  if(UI.openT){UI.openT=null;try{renderDrawer()}catch(e){}render();return}
+  if(jxModalOpen(L)||document.querySelector("#layer .av,#layer2 .reader"))return;
   const H=window.NAVH||[];if(H.length){UI.navBack=1;TAB=H.pop();render();try{scrollTo({top:0})}catch(e){}return}
   exitAsk()});
 setTimeout(backGuard,800);document.addEventListener("click",backGuard,{once:true,capture:true});
@@ -11428,6 +11427,25 @@ function nextCard(r,rem){
 
 /* ---------- Tela da atividade ---------- */
 function findTask(id){for(const k of metaKeys()){const t=(D[k].tasks||[]).find(x=>x.id===id);if(t)return{t,n:D[k].n}}const r=REFS().find(x=>x.id===id);if(r)return{t:r,n:0};return null}
+function jxTaskSig(t,n){return t?{id:t.id,n:n||0,sid:t.sid||"",ph:t.ph||"",aula:t.aula||"",pa:t.pa||0,pb:t.pb||0,pdf:t.pdf||"",ref:t.ref?1:0,from:t.from||"",title:(()=>{try{return taskTitle(t)}catch(e){return""}})()}:null}
+function jxRememberOpenTask(f){if(!f||!f.t)return null;const g={id:f.t.id,at:(window.__jxOpenTask&&window.__jxOpenTask.id===f.t.id?window.__jxOpenTask.at:Date.now()),sig:jxTaskSig(f.t,f.n)};window.__jxOpenTask=g;UI.openT=f.t.id;UI.openTAt=g.at;UI.openGuard=g;return f}
+function jxRecoverOpenTask(){
+  let f=UI.openT?findTask(UI.openT):null;if(f)return jxRememberOpenTask(f);
+  const g=window.__jxOpenTask||UI.openGuard;if(!g)return null;
+  if(g.id){f=findTask(g.id);if(f)return jxRememberOpenTask(f)}
+  const q=g.sig||{};let best=null,bs=0;
+  const consider=(t,n)=>{if(!t)return;let sc=0;
+    if(q.sid&&t.sid===q.sid)sc+=4;if(q.ph&&t.ph===q.ph)sc+=3;if(q.aula&&t.aula===q.aula)sc+=5;
+    if(q.pa&&t.pa===q.pa)sc+=3;if(q.pb&&t.pb===q.pb)sc+=3;if(q.pdf&&t.pdf===q.pdf)sc+=4;
+    if(!!q.ref===!!t.ref)sc+=1;if(q.from&&t.from===q.from)sc+=5;
+    if(q.title){try{if(taskTitle(t)===q.title)sc+=6}catch(e){}}
+    if(q.n&&n===q.n)sc+=1;
+    if(sc>bs){bs=sc;best={t,n}}};
+  metaKeys().forEach(k=>(D[k].tasks||[]).forEach(t=>consider(t,D[k].n)));
+  REFS().forEach(t=>consider(t,0));
+  if(best&&bs>=10)return jxRememberOpenTask(best);
+  return null}
+function jxForgetOpenTask(){window.__jxOpenTask=null;UI.openGuard=null;UI.openTAt=0;window.__jxTaskCloseAt=Date.now()}
 const LEI={dpen:"o Código Penal",dpp:"o Código de Processo Penal",dpc:"o Código de Processo Civil",dcon:"a Constituição Federal",dadm:"a Lei 10.261/68 e a Lei 8.429/92",dciv:"o Código Civil e a LINDB",lesp:"as leis do edital e as Normas da Corregedoria",atu:"a Lei 13.146/2015"};
 const secsIn=(id,a,b)=>{const p=pdf(id);return p?secsOf(p).filter(s=>s.p>=a&&s.p<=b):[]};
 const isQSec=t=>/^\s*\(?\d{1,3}\s*[.)\-–]\s*\(?\s*[A-ZÀ-Ú]{2,}[^a-z]{0,12}\//.test(t)||/\/\s*20\d\d\s*\)?\s*$/.test(t)||/^(\d+[.)]\s*)?(letra\s+[a-e]|correta|errada|gabarito)\b/i.test(t);
@@ -12772,8 +12790,42 @@ async function plRemove(){const R=UI.rm;if(!R||!R.ok||!R.info)return;const id=R.
    a animação de abertura não roda de novo e a rolagem interna fica onde estava. Na tela principal, as barras
    só animam quando você entra na aba, não a cada atualização. */
 (()=>{const D0=Object.getOwnPropertyDescriptor(Element.prototype,"innerHTML");const KEEP=".av-main,.box,.lkl,.qz-g,.drawer-b,.sb";
+  /* Guarda das janelas: fundo/sincronização/foco não fecha nem troca a janela aberta.
+     Só passa fechamento/troca depois de ação intencional do aluno (X, fora, Escape,
+     concluir, salvar, navegar) registrada no clique/tecla que a disparou. */
+  const WIN_ACT=/(close|fechar|cfyes|cfno|fin|save|salvar|done|skip|ignorar|del|excluir|remover|apply|confirm|ok$|go$|tab$|next|prev|open|stay|sair|later|depois|drop|clear|reset|undo|redo)/i;
+  const markIntent=e=>{
+    const t=e.target;if(!t||!t.closest)return;
+    const act=t.closest("[data-a],[data-qb],[data-gs]");
+    const name=act?String(act.dataset.a||act.dataset.qb||act.dataset.gs||""):"";
+    const x=t.closest('[aria-label^="Fechar"],[data-x="1"]');
+    const scrim=t.classList&&(t.classList.contains("av-scrim")||t.classList.contains("modal"));
+    if(x||scrim||(name&&WIN_ACT.test(name))){
+      window.__jxWinIntentAt=Date.now();
+      const until=Date.now()+(/close|fechar|fin|save|salvar|done|skip|del|cfyes/i.test(name)||x?20000:2500);
+      ["layer","layer3"].forEach(id=>{const el=document.getElementById(id);if(el)el._jxIntentUntil=until});
+    }
+  };
+  document.addEventListener("pointerdown",markIntent,true);
+  document.addEventListener("click",markIntent,true);
+  document.addEventListener("keydown",e=>{const t=e.target,inWin=t&&t.closest&&t.closest("#layer,#layer3");if(e.key==="Escape"||(inWin&&(e.key==="Enter"||e.key===" "))){window.__jxWinIntentAt=Date.now();["layer","layer3"].forEach(id=>{const el=document.getElementById(id);if(el)el._jxIntentUntil=Date.now()+2500})}},true);
+  const sigNorm=(aria,cls)=>aria||String(cls||"").split(/\s+/).filter(c=>c&&!/^(max|sw|bk|noanim|lv|out)$/.test(c)).join(" ");
+  const sigOfHtml=v=>{const root=String(v||"").match(/^\s*<[^>]*>/);const tag=root?root[0]:"";const m=tag.match(/aria-label="([^"]+)"/);const c=tag.match(/class="([^"]+)"/);return sigNorm(m?m[1]:"",c?c[1]:"")};
   ["layer","layer3"].forEach(id=>{const el=document.getElementById(id);if(!el)return;
-    Object.defineProperty(el,"innerHTML",{configurable:true,get(){return D0.get.call(this)},set(v){const had=!!this.firstElementChild&&!!v;
+    Object.defineProperty(el,"innerHTML",{configurable:true,get(){return D0.get.call(this)},set(v){
+      const cur=this.firstElementChild;
+      if(cur){
+        const curSig=sigNorm(cur.getAttribute("aria-label"),cur.className);
+        const nextSig=v?sigOfHtml(v):"";
+        const intent=Date.now()<(this._jxIntentUntil||0);
+        const busy=!!cur.querySelector('.spin,.upm-ic.busy,[aria-busy="true"]');
+        /* fechar (vazio) ou trocar por outra janela sem ação intencional: mantém a atual;
+           janela ocupada (análise/carregamento) pode virar o resultado dela */
+        if((!v||(nextSig&&nextSig!==curSig))&&!intent&&!busy)return;
+        if(!v&&id==="layer")window.__jxOpenTask=null;
+      }
+      const had=!!this.firstElementChild&&!!v;
+      const ae=document.activeElement,keepFocus=had&&ae&&this.contains(ae)&&ae.id?{id:ae.id,val:ae.value,checked:ae.checked,dirty:ae.value!==ae.defaultValue,ss:ae.selectionStart,se:ae.selectionEnd}:null;
       const sc=had?[...this.querySelectorAll(KEEP)].map(e=>e.scrollTop):[];const sig=had?(this.firstElementChild.getAttribute("aria-label")||this.firstElementChild.className):"";
       const old=this.firstElementChild;if(!v&&old){this._ls=(old.getAttribute("aria-label")||old.className)+"|"+((old.querySelector(".box[data-step]")||{dataset:{}}).dataset.n||"");this._lt=Date.now()}if(!v&&old&&!matchMedia("(prefers-reduced-motion: reduce)").matches){D0.set.call(this,"");old.classList.add("lv");old.querySelectorAll("[id]").forEach(e=>e.removeAttribute("id"));document.body.appendChild(old);setTimeout(()=>old.remove(),240);return}
       const pn=had?+((this.querySelector(".box[data-step]")||{dataset:{}}).dataset.n||0):0;D0.set.call(this,v);const f=this.firstElementChild;
@@ -12782,7 +12834,10 @@ async function plRemove(){const R=UI.rm;if(!R||!R.ok||!R.info)return;const id=R.
         if(had&&lb===sig&&nb&&nn!==pn){f.classList.remove("noanim");f.classList.add("sw");if(nn<pn)f.classList.add("bk")}
         else if(had&&lb!==sig&&!this.querySelector(".av"))f.classList.add("sw");
         else if(!had&&this._ls&&Date.now()-(this._lt||0)<600&&this._ls.split("|")[0]!==lb)f.classList.add("sw");}
-      if(had&&f&&!f.classList.contains("sw")){const same=(f.getAttribute("aria-label")||f.className)===sig||this.querySelector(".av")!==null;if(same){f.classList.add("noanim");const L=[...this.querySelectorAll(KEEP)];sc.forEach((t,i)=>{if(L[i])L[i].scrollTop=t})}}}})})})();
+      if(had&&f&&!f.classList.contains("sw")){const same=(f.getAttribute("aria-label")||f.className)===sig||this.querySelector(".av")!==null;if(same){f.classList.add("noanim");const L=[...this.querySelectorAll(KEEP)];sc.forEach((t,i)=>{if(L[i])L[i].scrollTop=t})}}
+      if(keepFocus){const n=document.getElementById(keepFocus.id);if(n&&this.contains(n)){if(keepFocus.dirty&&"value" in n)n.value=keepFocus.val;if("checked" in n&&keepFocus.checked!=null)n.checked=keepFocus.checked;try{n.focus({preventScroll:true});if(keepFocus.ss!=null&&n.setSelectionRange)n.setSelectionRange(keepFocus.ss,keepFocus.se)}catch(e){}}}
+      this._jxOpenedAt=Date.now();this._jxIntentUntil=0;
+      }})})})();
 /* curso-base da atividade (link, título, plataforma) */
 function courseOfTask(t){const sid=t.sid;if(String(t.aula||"").startsWith("x:")){const a=auOf(sid,t.aula);return a?{url:a.course.url,nome:cName(a.course),plat:a.course.plat,edit:"c:"+a.course.id}:null}
   const m=mainCourse(sid);if(m)return{url:m.url,nome:m.nome||cName(m),prof:cProfOf(m),plat:m.plat,edit:"c:"+m.id};
@@ -12855,8 +12910,8 @@ function fixHTML(t){
       ${q.v===null?`<p class="muted small">${esc(q.e)}</p>`:a==null?`<div class="fxb"><button class="btn" data-a="fxAns" data-v="1">Certo</button><button class="btn" data-a="fxAns" data-v="0">Errado</button></div>`:`<div class="fxr ${a?"ok":"bad"}"><b>${a?"Acertou!":"Não foi desta vez."}</b> O item está <b>${q.v?"CERTO":"ERRADO"}</b>. ${esc(q.e)}</div>`}</div>
     <div class="row" style="justify-content:space-between"><button class="btn sm ghost" data-a="fxNav" data-d="-1" ${i?"":"disabled"}>← Anterior</button><button class="btn sm ${a!=null||q.v===null?"pri":"ghost"}" data-a="fxNav" data-d="1">${a!=null||q.v===null?"Próximo →":"Pular →"}</button></div></div>`;
 }
-function renderDrawer(){try{const r=renderDrawer0();brandDom($("layer"));try{$("layer").querySelectorAll(".av-main>details.sec[data-k]").forEach(d=>{d.open=true})}catch(x){}try{const L=$("layer");mergeSecs(L,["avPq","avG"],"Questões destas páginas","list",["Do PDF","Criadas para você"],"msQ");mergeSecs(L,["avF","avK"],"Fixação e cards","brain",["Fixação ativa","Cards de revisão"],"msF")}catch(x){}try{const f=findTask(UI.openT);if(f&&SAMPLE&&!f.t.ref){const t=f.t;if(!t.gx&&!GX_TRY.has(t.id)){GX_TRY.add(t.id);setTimeout(()=>genGuia(t),60)}if(!t.bizu&&(t.ph==="T"||t.ph==="Q")&&!AUX_BUSY.has("b"+t.id)&&!GX_TRY.has("b"+t.id)){GX_TRY.add("b"+t.id);setTimeout(()=>genBizu(t),400)}}}catch(x){}return r}catch(e){
-  const f=findTask(UI.openT);if(!f){UI.openT=null;$("layer").innerHTML="";return}const t=f.t,I=readInfo(t);
+function renderDrawer(){try{if(!UI.openT&&window.__jxOpenTask)UI.openT=window.__jxOpenTask.id;const r=renderDrawer0();brandDom($("layer"));try{$("layer").querySelectorAll(".av-main>details.sec[data-k]").forEach(d=>{d.open=true})}catch(x){}try{const L=$("layer");mergeSecs(L,["avPq","avG"],"Questões destas páginas","list",["Do PDF","Criadas para você"],"msQ");mergeSecs(L,["avF","avK"],"Fixação e cards","brain",["Fixação ativa","Cards de revisão"],"msF")}catch(x){}try{const f=findTask(UI.openT);if(f&&SAMPLE&&!f.t.ref){const t=f.t;if(!t.gx&&!GX_TRY.has(t.id)){GX_TRY.add(t.id);setTimeout(()=>genGuia(t),60)}if(!t.bizu&&(t.ph==="T"||t.ph==="Q")&&!AUX_BUSY.has("b"+t.id)&&!GX_TRY.has("b"+t.id)){GX_TRY.add("b"+t.id);setTimeout(()=>genBizu(t),400)}}}catch(x){}return r}catch(e){
+  const f=jxRecoverOpenTask();if(!f){if(document.querySelector("#layer .av"))return;if(window.__jxOpenTask&&Date.now()-(window.__jxOpenTask.at||0)<15000)return;jxForgetOpenTask();UI.openT=null;$("layer").innerHTML="";return}const t=f.t,I=readInfo(t);
   $("layer").innerHTML=`<div class="av-scrim" data-a="closeT"><section class="av" role="dialog" aria-modal="true" data-stop="1"><header class="av-h"><div class="crumb"><span class="ph ${t.ph}">${PHN[t.ph]}</span><b>${esc(SUB(t.sid).n)}</b></div><button class="ibtn" data-a="closeT" data-x="1" aria-label="Fechar">${ic("close")}</button></header>
     <div class="av-main" style="padding:18px"><h3 style="margin:0 0 8px">${esc(I.lab)}${I.d?" · "+esc(I.d):""}</h3>${I.pg?`<p class="rdline"><b>${esc(I.pg)}</b></p>`:""}<p class="muted small">Não consegui montar a tela completa desta atividade (${esc(String(e&&e.message||e))}). Os dados dela estão salvos.</p></div>
     <footer class="av-f"><div class="finb"><button class="btn fin" data-a="${t.ph==="Q"?"finQ":t.open?"finT":"fin"}" data-id="${t.id}">${ic("check")} Finalizar</button></div></footer></section></div>`;
@@ -12927,7 +12982,7 @@ function tSteps(t,p,pa,pb,G,mat,tform){const st=Math.min(2,((UI.tStep||{})[t.id]
 const AV_SEC={A:["A","list","Assuntos abordados"],M:["M","book","Material"],C:["C","target","Comando"],Q:["Q","check","Questões"],B:["B","bulb","Bizu"],F:["F","brain","Fixação Ativa"]};
 const avKeys=t=>t.ref?["A","M","C","B","F"]:({T:["A","M","C","B","F"],R:["A","M","C","F"],M:["A","M","C"],Q:["A","M","C","Q","B"]})[t.ph]||["A","M","C","B","F"];
 function renderDrawer0(){
-  const f=findTask(UI.openT);if(!f){UI.openT=null;$("layer").innerHTML="";return}
+  const f=jxRecoverOpenTask();if(!f){if(document.querySelector("#layer .av"))return;if(window.__jxOpenTask&&Date.now()-(window.__jxOpenTask.at||0)<15000)return;jxForgetOpenTask();UI.openT=null;$("layer").innerHTML="";return}
   const {t,n}=f,s=SUB(t.sid),ts=tasksOf(n),lk=phaseLocks(ts)[t.id],isCur=n===core().cur||!!t.ref,i=ts.indexOf(t),G=guide(t);
   const prev=ts[i-1],next=ts[i+1],run=TM.run&&TM.tid===t.id,tsec=taskSecs(t.id),canTime=isCur&&!lk&&!t.done;
   const keepOpen={};document.querySelectorAll(".av details[id]").forEach(d=>{keepOpen[d.id]=d.open});const op=(id,def)=>(id in keepOpen?keepOpen[id]:def)?"open":"";
@@ -13048,7 +13103,7 @@ function finishTask(t){
   const ts=tasksOf(n),lk=phaseLocks(ts),g=ts.filter(x=>x.ph===t.ph);
   toast("Atividade cumprida");
   /* ao concluir pela janela da atividade: fecha a janela e volta para a tela inicial (não abre a seguinte) */
-  if(UI.openT===t.id){UI.openT=null;UI.tform=null;UI.qform=null;$("layer").innerHTML="";if(TAB!=="meta"){TAB="meta";try{history.replaceState(null,"","#meta")}catch(e){}}setTimeout(()=>window.scrollTo(0,0),0)}
+  if(UI.openT===t.id){jxForgetOpenTask();UI.openT=null;UI.tform=null;UI.qform=null;$("layer").innerHTML="";if(TAB!=="meta"){TAB="meta";try{history.replaceState(null,"","#meta")}catch(e){}}setTimeout(()=>window.scrollTo(0,0),0)}
 }
 
 /* ---------- Aba Jornada ---------- */
@@ -14319,7 +14374,7 @@ function doUndo(){if(!UND){toast("Nada para desfazer");return}if(UND.cur)undoCom
   finally{UND.busy=false}
   Object.keys(e.prev).forEach(snapKey);undoSave();undoBtn();simCache.key="";try{alignKey="";gjLinkKey=""}catch(x){}hideUndo();
   restored.forEach(p=>{if(PDF_DEL[p.id]){clearTimeout(PDF_DEL[p.id]);delete PDF_DEL[p.id]}});
-  if(UI.openT&&!findTask(UI.openT))UI.openT=null;UI.qform=null;UI.tform=null;UI.finAsk=null;
+  if(UI.openT||window.__jxOpenTask)jxRecoverOpenTask();UI.qform=null;UI.tform=null;UI.finAsk=null;
   toast("Desfeito: "+e.label);render();if(UI.openT)renderDrawer();else{const l=$("layer");if(l&&l.querySelector(".av"))renderDrawer()}}
 /* remover PDF: o arquivo só sai da conta e do aparelho 2 minutos depois, para o "Desfazer" trazê-lo de volta inteiro */
 const PDF_DEL={};
@@ -17410,13 +17465,22 @@ document.addEventListener("focusin",e=>{const el=e.target.closest&&e.target.clos
 window.addEventListener("scroll",()=>{TIP.hidden=true},true);
 /* ================= Eventos ================= */
 const A={
-  tab(el){const k=el.dataset.t;TAB=GROUPS[k]&&UI.gLast&&UI.gLast[k]&&(GP[TAB]!==k)?UI.gLast[k]:k;UI.openT=null;$("layer").innerHTML="";$("layer2").innerHTML="";try{history.replaceState(null,"","#"+TAB)}catch(e){}render();window.scrollTo(0,0);},
+  tab(el){const k=el.dataset.t;TAB=GROUPS[k]&&UI.gLast&&UI.gLast[k]&&(GP[TAB]!==k)?UI.gLast[k]:k;try{history.replaceState(null,"","#"+TAB)}catch(e){}render();window.scrollTo(0,0);},
   start(){if(createMeta()){toast("Meta 01 criada. Comece pela Teoria.");render()}else toast("Não há tópicos pendentes para montar uma meta")},
   filter(el){UI.filter=el.dataset.f;render()},
-  openT(el){if(!el.dataset.id)return;UI.openT=el.dataset.id;UI.qform=null;UI.finAsk=null;renderDrawer()},
+  openT(el){if(!el.dataset.id)return;const f=findTask(el.dataset.id);if(!f)return;UI.openT=el.dataset.id;UI.qform=null;UI.finAsk=null;jxRememberOpenTask(f);window.__jxOpenTask.at=Date.now();UI.openTAt=window.__jxOpenTask.at;renderDrawer()},
   finAsk(el){UI.finAsk=el.dataset.id;renderDrawer();setTimeout(()=>{const h=$("avHh");if(h){h.closest(".av-f").scrollIntoView({block:"end"});h.focus()}},30)},
   finNo(el){UI.finAsk=null;UI.qform=null;UI.tform=null;if(UI.tmin)delete UI.tmin[el.dataset.id];renderDrawer()},
-  closeT(el,e){if(!el.dataset.x&&(e.target.closest("[data-stop]")||window.__jxDown!==el))return;UI.openT=null;UI.qform=null;$("layer").innerHTML="";render()},
+  closeT(el,e){
+    if(el.dataset.x){
+      /* X: clique de teclado (detail 0) ou aperto que começou no próprio X */
+      if(e&&e.detail!==0&&window.__jxDown&&window.__jxDown!==el&&!el.contains(window.__jxDown))return;
+    }else{
+      /* fora: só o fundo exato, com aperto e clique no fundo, nunca o clique que abriu */
+      if(!e||e.target!==el||window.__jxDown!==el||window.__jxUp!==el)return;
+      if(Date.now()-(UI.openTAt||0)<500)return;
+    }
+    jxForgetOpenTask();UI.openT=null;UI.qform=null;$("layer").innerHTML="";render()},
   tStep(el){UI.tStep=UI.tStep||{};UI.tStep[UI.openT]=clamp(+el.dataset.s,1,3);renderDrawer();const m=document.querySelector(".av-main");if(m)m.scrollTop=0},
   avMax(){UI.avMax=!UI.avMax;try{localStorage.setItem("jx-avmax",UI.avMax?"1":"")}catch(e){}renderDrawer()},
   avTab(el){UI.avTab=el.dataset.k;const f=findTask(UI.openT);renderDrawer();const m=document.querySelector(".av-main");if(m)m.scrollTop=0;
@@ -17465,7 +17529,7 @@ const A={
   slotMove(el){const f=findTask(el.dataset.id);if(!f||!UI.slotDay)return;placeInDay(f.n,f.t,UI.slotDay,null);$("layer3").innerHTML="";toast("Atividade movida para "+dm(UI.slotDay));render()},
   slotNew(el){const n=addMore(+el.dataset.n||2,UI.slotDay);$("layer3").innerHTML="";toast(n?n+" atividade"+(n>1?"s":"")+" nova"+(n>1?"s":"")+" em "+dm(UI.slotDay):"Não há mais atividades para adicionar");render()},
   mtab(el){UI.mtab=el.dataset.v;render()},
-  gtab(el){const [t,c]=el.dataset.t.split(":");TAB=t;UI.gLast=UI.gLast||{};if(GP[t])UI.gLast[GP[t]]=t;if(c)UI.ctab=c;UI.openT=null;$("layer").innerHTML="";try{history.replaceState(null,"","#"+TAB)}catch(e){}render();window.scrollTo(0,0)},
+  gtab(el){const [t,c]=el.dataset.t.split(":");TAB=t;UI.gLast=UI.gLast||{};if(GP[t])UI.gLast[GP[t]]=t;if(c)UI.ctab=c;try{history.replaceState(null,"","#"+TAB)}catch(e){}render();window.scrollTo(0,0)},
   async reread(el){const p=pdf(el.dataset.id);if(!p)return;el.disabled=true;el.textContent="Lendo…";await rereadPdf(p,false);render()},
   async rsPdf(el){const sid=UI.rsSid||ED[0].id,c=UI.rsAula;el.disabled=true;try{const b=await resumoPdf(sid,c);await saveFile("Resumo "+SUB(sid).c+" "+auLabel(sid,c).replace(/[^\w ]/g,"")+".pdf",b)}catch(e){toast("Não consegui montar o PDF do resumo agora")}el.disabled=false},
   async rsAulaPdf(){const p=pdfOfAula(UI.rsSid||ED[0].id,UI.rsAula);if(!p)return;const buf=await pdfBytes(p);if(!buf){toast("Este PDF não está salvo neste aparelho nem na sua conta");return}await saveFile(p.name,new Blob([buf],{type:"application/pdf"}))},
@@ -18151,7 +18215,7 @@ document.addEventListener("change",e=>{
 });
 document.addEventListener("keydown",e=>{
   const rd=document.querySelector("#layer2 .reader");
-  if(e.key==="Escape"){if($("layer3").innerHTML){if(UI.confirm)A.cfNo();else if(UI.qb){UI.qb=null;$("layer3").innerHTML="";try{render()}catch(err){}}else A.cfNo();return}if(rd){A.rdClose();return}if($("layer").innerHTML){UI.openT=null;UI.qform=null;$("layer").innerHTML="";render();return}}
+  if(e.key==="Escape"){window.__jxWinIntentAt=Date.now();if($("layer3").innerHTML){if(UI.confirm)A.cfNo();else if(UI.qb){UI.qb=null;$("layer3").innerHTML="";try{render()}catch(err){}}else{const x=$("layer3").querySelector('[aria-label^="Fechar"],[data-a$="Close"],[data-a$="X"],[data-a="volClose"],[data-a="mxClose"]');if(x)x.click();else $("layer3").innerHTML=""}return}if(rd){A.rdClose();return}if($("layer").innerHTML){jxForgetOpenTask();UI.openT=null;UI.qform=null;$("layer").innerHTML="";render();return}}
   if(rd&&e.key==="ArrowRight"){RD.p++;drawPage()}
   if(rd&&e.key==="ArrowLeft"){RD.p--;drawPage()}
   if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches('[role="button"][data-a]')){e.preventDefault();e.target.click()}
@@ -19995,7 +20059,8 @@ details>summary,details>summary::after,.sec>summary::after{transition:none!impor
 .qbm .vh .ibtn,.qbm .vh .ibtn:hover,.qbm .vh .ibtn:active{transform:translateY(-50%)!important}
 </style>
 <script>/* onde o aperto começou: clique que começou dentro da janela nunca vira clique fora */
-document.addEventListener("pointerdown",function(e){window.__jxDown=e.target},true);
+document.addEventListener("pointerdown",function(e){window.__jxDown=e.target;window.__jxUp=null},true);
+document.addEventListener("pointerup",function(e){window.__jxUp=e.target},true);
 </script>
 <style id="jx-trocar-visivel">/* Trocar e controles semelhantes: mesma cor visível do botão voltar, em todos os estados */
 .treg-ch,.treg-ch:hover,.treg-ch:active,.treg-ch:focus-within,.treg-ch:has(select:focus),.treg-ch:has(select:active){background:var(--raise)!important;border-color:var(--line2)!important;color:var(--fg)!important;-webkit-text-fill-color:var(--fg)!important;opacity:1!important;text-shadow:none!important}
@@ -20093,4 +20158,26 @@ document.addEventListener("pointerdown",function(e){window.__jxDown=e.target},tr
  seen();
 })();
 </script>
+<style id="jx-rodape-tempo-compacto">/* Rodapé da tarefa enquadrado: meta, tempo estudado e ações na mesma linha, sem espaço vazio */
+.av-f{display:grid!important;grid-template-columns:minmax(180px,1fr) auto auto;align-items:center;gap:8px 14px;padding:10px 16px!important}
+.av-f .meta{flex:none!important;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.av-f .tin{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;padding:6px 8px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.av-f .tin .lb{display:flex;flex-direction:row;align-items:baseline;gap:6px;margin-right:2px;white-space:nowrap}
+.av-f .tin .lb small{white-space:nowrap}
+.av-f .tin .inp{width:52px;padding:7px 8px}
+.av-f .tin .muted.small{flex-basis:auto!important;max-width:230px;line-height:1.35}
+.av-f .finb{margin-left:0!important;flex-wrap:nowrap;justify-content:flex-end}
+@media(max-width:980px){
+ .av-f{grid-template-columns:minmax(0,1fr) auto}
+ .av-f .meta{grid-column:1/-1}
+ .av-f .tin{justify-self:start}
+}
+@media(max-width:640px){
+ .av-f{grid-template-columns:1fr;padding:10px 12px!important}
+ .av-f .tin{flex-wrap:wrap;width:100%;box-sizing:border-box}
+ .av-f .tin .muted.small{max-width:none}
+ .av-f .finb{width:100%}
+ .av-f .finb .btn{flex:1}
+}
+</style>
 </body></html>
