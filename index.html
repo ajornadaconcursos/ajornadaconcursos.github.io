@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612180200"></script>
-<script>const JX_BUILD="20261219121500";</script>
+<script>const JX_BUILD="20261219123000";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -6625,20 +6625,24 @@ function qbStats(sid,topic){const R=qbReg(sid,topic),pool=qbMatch(sid,topic),don
  return{total:pool.length,feitas:(R.ids||[]).length,ok:(R.ok||[]).length,err:(R.err||[]).length,faltam:pool.filter(q=>!done.has(q.id)).length,lote:(R.lotes||0)+1}}
 function qbBtn(sid,topic){const S=qbStats(sid,topic);
  return`<button class="btn sm pri" data-qb="open" data-s="${sid}" data-topic="${esc(tShort(topic))}" title="Questões do banco próprio da A Jornada neste assunto, em lotes de 20 sem repetir. Acerto e erro alimentam Erradas, revisão e resumo."><span class="qb-ic">${phIc("Q")}</span> Questões aqui · lote de 20</button><span class="chip" title="Controle do banco próprio neste assunto">${S.feitas} feitas · ${S.ok} acertos · ${S.err} erros · faltam ${S.faltam} de ${S.total}</span>`}
-function qbPick(sid,topic,mode){const R=qbReg(sid,topic),pool=qbMatch(sid,topic);
- if(mode==="err"){const err=new Set(R.err||[]);return pool.filter(q=>err.has(q.id)).slice(0,20)}
- const done=new Set(R.ids||[]);return pool.filter(q=>!done.has(q.id)).slice(0,20)}
-function qbOpen(sid,topic,mode){const list=qbPick(sid,topic,mode);UI.qb={sid,topic,mode:mode||"",list,i:0,ans:{},sel:null,xs:{},started:Date.now()};
+function qbPick(sid,topic,mode,n){n=Math.max(1,Math.min(30,n||20));const R=qbReg(sid,topic),pool=qbMatch(sid,topic);
+ if(mode==="err"){const err=new Set(R.err||[]);return pool.filter(q=>err.has(q.id)).slice(0,n)}
+ const done=new Set(R.ids||[]);return pool.filter(q=>!done.has(q.id)).slice(0,n)}
+function qbOpen(sid,topic,mode,n){n=Math.max(1,Math.min(30,n||20));const list=qbPick(sid,topic,mode,n);UI.qb={sid,topic,mode:mode||"",n,list,i:0,ans:{},sel:null,xs:{},started:Date.now()};
  if(list.length&&mode!=="err"){const R=qbReg(sid,topic,1);R.lotes=(R.lotes||0)+1;touch("core")}qbModal()}
+function qbBoard(){const X=UI.qb;if(!X||!X.list.length)return"";
+ const ok=X.list.filter(q=>X.ans[q.id]&&X.ans[q.id].ok).length,er=X.list.filter(q=>X.ans[q.id]&&!X.ans[q.id].ok).length;
+ return`<div class="qb-board" role="navigation" aria-label="Controle do lote: ${X.list.length} questões, ${ok} acertos, ${er} erros">${X.list.map((q,j)=>{const A=X.ans[q.id],st=A?(A.ok?"ok":"bad"):"pend",cur=j===X.i;
+  return`<button type="button" class="qb-n ${st}${cur?" cur":""}" data-qb="jump" data-i="${j}" ${cur?'aria-current="true"':""} title="Questão ${j+1}${A?(A.ok?" · acertou":" · errou"):" · pendente"}" aria-label="Ir para a questão ${j+1}${A?(A.ok?", acertou":", errou"):", pendente"}">${j+1}</button>`}).join("")}<span class="qb-legend"><i class="ok"></i>${ok} acertos <i class="bad"></i>${er} erros <i class="pend"></i>${X.list.length-ok-er} pendentes</span></div>`}
 function qbModal(){const X=UI.qb;if(!X)return;const S=SUB(X.sid)||{},st=qbStats(X.sid,X.topic),b=bancaAtual();
  const head=`<div class="vh"><h3><span class="tpc Q qb-hic">${phIc("Q")}Questões</span> Banco próprio</h3><button class="ibtn" data-qb="close" aria-label="Fechar">${ic("close")}</button></div>
- <p class="muted small" style="margin:0">${esc(S.n||"")} · ${esc(tShort(X.topic))}${b?" · banca do edital: "+esc(b):""} · lote de até 20, sem repetir as já feitas.<br>Controle do assunto: <b>${st.feitas} feitas · ${st.ok} acertos · ${st.err} erros · faltam ${st.faltam} de ${st.total}</b> no banco.</p>`;
+ <p class="muted small" style="margin:0">${esc(S.n||"")} · ${esc(tShort(X.topic))}${b?" · banca do edital: "+esc(b):""} · lote de até ${X.n||20}, sem repetir as já feitas.<br>Controle do assunto: <b>${st.feitas} feitas · ${st.ok} acertos · ${st.err} erros · faltam ${st.faltam} de ${st.total}</b> no banco.</p>`;
  let body="";
  if(!X.list.length){body=`<p style="margin:0">${st.total?"Você já fez todas as questões deste assunto no banco próprio. Refaça as erradas ou importe questões novas para continuar em lotes de 20.":"Ainda não há questão do banco próprio para esta matéria/assunto. Importe questões abaixo (JSON ou CSV) e elas entram nos lotes de 20 deste assunto."}</p>
   <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn" data-qb="errs">Refazer erradas do assunto</button><button class="btn ghost" data-qb="reset">Recomeçar o assunto</button></div>`}
  else if(X.i>=X.list.length){const ac=X.list.filter(q=>X.ans[q.id]&&X.ans[q.id].ok).length;
   body=`<p style="margin:0"><b>Lote concluído: ${ac} de ${X.list.length} acertos.</b> As erradas já estão em Erradas, na revisão e no resumo do assunto.</p>
-  <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn pri" data-qb="next">Próximo lote de 20</button><button class="btn" data-qb="errs">Refazer erradas</button><button class="btn ghost" data-qb="close">Fechar</button></div>`}
+  <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn pri" data-qb="next">Próximo lote de ${X.n||20}</button><button class="btn" data-qb="errs">Refazer erradas</button><button class="btn ghost" data-qb="close">Fechar</button></div>`}
  else{const q=X.list[X.i],A=X.ans[q.id],L="ABCDE",xs=(X.xs&&X.xs[q.id])||[];
   body=`<p class="muted small" style="margin:0">Questão ${X.i+1} de ${X.list.length} · ${esc(q.assunto||"")} · ${esc(q.banca||"")}${q.fonte?" · "+esc(q.fonte):""}</p>
   <p class="qz-s" style="font-size:1.02em">${esc(q.q)}</p>
@@ -6655,7 +6659,7 @@ function qbModal(){const X=UI.qb;if(!X)return;const S=SUB(X.sid)||{},st=qbStats(
   <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn sm" data-qb="import">Importar colado</button>
   <label class="btn sm ghost" style="cursor:pointer">Importar arquivo<input type="file" id="qbFile" accept=".json,.csv,.txt" hidden></label>
   <button class="btn sm ghost" data-qb="tpl">Copiar modelo JSON</button></div></details>`;
- $("layer3").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Questões do banco próprio"><div class="box cs qbm" style="max-width:760px;display:grid;gap:12px">${head}${body}${imp}</div></div>`}
+ $("layer3").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Questões do banco próprio"><div class="box cs qbm" style="max-width:760px;display:grid;gap:12px">${head}${qbBoard()}${body}${imp}</div></div>`}
 function qbRecord(q,ok){const X=UI.qb,R=qbReg(X.sid,X.topic,1);
  if(!R.ids.includes(q.id))R.ids.push(q.id);
  R.ok=(R.ok||[]).filter(id=>id!==q.id);R.err=(R.err||[]).filter(id=>id!==q.id);
@@ -6680,7 +6684,7 @@ function qbImport(tx){let arr=null;tx=String(tx||"").trim();if(!tx)return 0;
   if(q.q&&q.alts.length>=2&&"ABCDE".includes(q.k)&&!have.has(q.id)){st.imp.push(q);have.add(q.id);n++}});
  if(n)touch("core");return n}
 document.addEventListener("click",e=>{const el=e.target.closest&&e.target.closest("[data-qb]");if(!el)return;const a=el.dataset.qb,X=UI.qb;
- if(a==="open"){qbOpen(el.dataset.s,el.dataset.topic||"");return}
+ if(a==="open"){qbOpen(el.dataset.s,el.dataset.topic||"",el.dataset.mode||"",+el.dataset.n||20);return}
  if(!X)return;
  if(a==="close"){UI.qb=null;$("layer3").innerHTML="";try{render()}catch(err){}}
  else if(a==="ans"){const q=X.list[X.i];if(!q||X.ans[q.id])return;const k=el.dataset.k;X.xs=X.xs||{};const L=X.xs[q.id]=X.xs[q.id]||[];clearTimeout(window.__qbPickT);
@@ -6691,13 +6695,14 @@ document.addEventListener("click",e=>{const el=e.target.closest&&e.target.closes
   if(L.includes(k)){window.__qbPickT=setTimeout(()=>toast("Alternativa riscada. Dê dois cliques para tirar o risco."),280);return}
   X.sel=X.sel===k?null:k;paint();if(X.sel){el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");try{fxVib(8)}catch(err){}}}
  else if(a==="solve"){const q=X.list[X.i];if(!q||X.ans[q.id])return;if(!X.sel){toast("Selecione uma alternativa primeiro");return}const ok=X.sel===q.k;X.ans[q.id]={k:X.sel,ok};X.sel=null;qbRecord(q,ok);try{fxVib(ok?12:[20,40,20])}catch(err){}qbModal()}
+ else if(a==="jump"){const j=+el.dataset.i;if(j>=0&&j<X.list.length){X.i=j;X.sel=null;qbModal()}}
  else if(a==="go"){X.i++;X.sel=null;qbModal()}
- else if(a==="next"){qbOpen(X.sid,X.topic)}
- else if(a==="errs"){qbOpen(X.sid,X.topic,"err")}
- else if(a==="reset"){const st=qbStore();delete st.done[qbKey(X.sid,X.topic)];touch("core");qbOpen(X.sid,X.topic)}
- else if(a==="import"){const n=qbImport(($("qbImp")||{}).value);toast(n?n+" questão(ões) importada(s) para o banco próprio":"Nada importado: confira o formato JSON/CSV");if(n)qbOpen(X.sid,X.topic)}
+ else if(a==="next"){qbOpen(X.sid,X.topic,"",X.n)}
+ else if(a==="errs"){qbOpen(X.sid,X.topic,"err",X.n)}
+ else if(a==="reset"){const st=qbStore();delete st.done[qbKey(X.sid,X.topic)];touch("core");qbOpen(X.sid,X.topic,"",X.n)}
+ else if(a==="import"){const n=qbImport(($("qbImp")||{}).value);toast(n?n+" questão(ões) importada(s) para o banco próprio":"Nada importado: confira o formato JSON/CSV");if(n)qbOpen(X.sid,X.topic,"",X.n)}
  else if(a==="tpl"){try{navigator.clipboard.writeText(JSON.stringify([{materia:"Direito Constitucional",assunto:"Organização político-administrativa",banca:"FGV",enunciado:"...",alternativas:["...","...","...","...","..."],gabarito:"B",comentario:"...",fonte:"Prova oficial ..."}],null,2))}catch(err){}toast("Modelo JSON copiado")}});
-document.addEventListener("change",e=>{if(e.target&&e.target.id==="qbFile"&&e.target.files&&e.target.files[0]){const f=e.target.files[0];f.text().then(tx=>{const n=qbImport(tx);toast(n?n+" questão(ões) importada(s) para o banco próprio":"Nada importado: confira o formato JSON/CSV");if(n&&UI.qb)qbOpen(UI.qb.sid,UI.qb.topic)})}});
+document.addEventListener("change",e=>{if(e.target&&e.target.id==="qbFile"&&e.target.files&&e.target.files[0]){const f=e.target.files[0];f.text().then(tx=>{const n=qbImport(tx);toast(n?n+" questão(ões) importada(s) para o banco próprio":"Nada importado: confira o formato JSON/CSV");if(n&&UI.qb)qbOpen(UI.qb.sid,UI.qb.topic,"",UI.qb.n)})}});
 
 function tecTopicBtn(sid,topic,cls){const x=tecTopicCad(sid,topic),R=tecTopReg(sid,topic),b=tecBanca(),tp=tShort(topic),S=tecTopicStats(sid,topic);
   const reg=(R.done&&R.done.length)?` · ${R.done.length} já registrada${R.done.length>1?"s":""} aqui`:"";
@@ -18955,5 +18960,18 @@ details>summary,details>summary::after,.sec>summary::after{transition:none!impor
 .qbm .btn.pri:disabled{opacity:.45}
 .qbm .qz-solve{border-top:1px solid color-mix(in srgb,var(--phQ) 35%,transparent);padding-top:12px}
 .qbm [data-qb="open"]{display:none!important}/* botão de entrada fica só no Estudar/Erradas; dentro da janela, questão, alternativas, riscar e Resolver */
+/* controle do lote no topo: caixinhas enumeradas 1..N (20 Estudar, até 30 ciclo) */
+.qb-board{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px;border:1px solid color-mix(in srgb,var(--phQ) 35%,transparent);border-radius:12px;background:color-mix(in srgb,var(--phQ) 6%,transparent)}
+.qb-n{all:unset;box-sizing:border-box;min-width:36px;height:36px;padding:0 6px;display:grid;place-items:center;border-radius:9px;border:1px solid var(--line);background:var(--sunk,transparent);color:var(--fg2);font-size:13px;font-weight:650;font-variant-numeric:tabular-nums;cursor:pointer}
+.qb-n:hover{border-color:var(--phQ);color:var(--fg)}
+.qb-n.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.qb-n.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.qb-n.cur{box-shadow:0 0 0 2px var(--phQ);border-color:var(--phQ);color:var(--fg);font-weight:800}
+.qb-n.ok.cur,.qb-n.bad.cur{color:#fff}
+.qb-n:focus-visible{outline:2px solid var(--phQ);outline-offset:2px}
+.qb-legend{display:inline-flex;align-items:center;gap:5px;margin-left:4px;font-size:12px;color:var(--muted,var(--fg2));font-variant-numeric:tabular-nums}
+.qb-legend i{width:11px;height:11px;border-radius:3px;display:inline-block;margin-left:6px}
+.qb-legend i:first-child{margin-left:0}
+.qb-legend i.ok{background:var(--ok)}.qb-legend i.bad{background:var(--bad)}.qb-legend i.pend{background:var(--sunk,transparent);border:1px solid var(--line)}
 </style>
 </body></html>
