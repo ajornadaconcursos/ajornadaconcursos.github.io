@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612191600"></script>
-<script>const JX_BUILD="20261220024500";</script>
+<script>const JX_BUILD="20261220030000";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -8248,8 +8248,44 @@ function txtCleanSym(t){return String(t||"")
   .replace(/[□■☐☑☒✓✔✗✘•▪◦◆◇★☆►▶◀◄⬤●○]/g," ")
   .replace(/\(\*\)/g," ").replace(/\s+([,.;:!?])/g,"$1").replace(/([.;:])\s*([.;:])/g,"$1")
   .replace(/[ \t]+/g," ")}
+/* Transcrição/resumo sem fragmento solto: enumeração quebrada em bullets (", a ANP", ", a CNEN",
+   "IBAMA") volta para a frase anterior como lista completa; sem frase anterior, os itens viram
+   um bullet só. Bullet legítimo (frase inteira, checklist, rótulo com dois-pontos) não é tocado. */
+function txtFragFix(txt){
+  const item=b=>b.replace(/^[,;:]\s*/,"").replace(/[,;]\s*$/,"").trim();
+  const isFrag=b=>{const x=b.trim();if(!x)return false;
+    if(/^[,;:]/.test(x))return true;
+    if(/[,;]$/.test(x)&&x.split(/\s+/).length<=8)return true;
+    if(/^[A-ZÀ-Ý][A-ZÀ-Ý0-9]{1,}$/.test(x))return true;
+    return /^(o|a|os|as|um|uma|de|do|da|dos|das|em|no|na|nos|nas|por|para|com)\s/i.test(x)&&x.split(/\s+/).length<=7&&!/[.!?]$/.test(x)};
+  const enumera=its=>its.length<2?its.join(""):its.slice(0,-1).join(", ")+" e "+its[its.length-1];
+  const L=String(txt||"").split("\n"),out=[];
+  const prevIx=()=>{for(let i=out.length-1;i>=0;i--){const x=out[i].trim();if(!x)continue;
+    if(/^#{1,6}\s/.test(x)||/^\|/.test(x)||/^([-—_*]\s*){3,}$/.test(x))return -1;return i}return -1};
+  for(let i=0;i<L.length;i++){
+    const m=L[i].match(/^(\s*)[-•*](?:\s+|(?=[,;:]))(.*)$/);
+    if(m&&isFrag(m[2])){
+      const its=[item(m[2])],startsPunct=/^[,;:]/.test(m[2].trim());let j=i+1;
+      while(j<L.length){const n=L[j].match(/^(\s*)[-•*](?:\s+|(?=[,;:]))(.*)$/);
+        if(!n||n[1]!==m[1]||!isFrag(n[2]))break;its.push(item(n[2]));j++}
+      if(its.length>=2||startsPunct){
+        const pi=prevIx(),en=enumera(its.filter(Boolean));
+        if(pi>=0){let p=out[pi].trimEnd();
+          if(/[:;,]$/.test(p))p=p.replace(/[,;]$/,":")+" "+en+".";
+          else if(/[.!?]$/.test(p))p=p.slice(0,-1)+": "+en+".";
+          else p=p+(p.replace(/^[-•*]\s+/,"").split(/\s+/).length<=4?": ":" ")+en+".";
+          out[pi]=p;
+        }else out.push(m[1]+"- "+en.charAt(0).toUpperCase()+en.slice(1)+".");
+        i=j-1;continue;
+      }
+    }
+    if(/^\s*[,;]\s*\S/.test(L[i])&&!m){const pi=prevIx();
+      if(pi>=0){out[pi]=out[pi].trimEnd().replace(/[.!?]$/,"")+", "+L[i].trim().replace(/^[,;]\s*/,"");continue}}
+    out.push(L[i]);
+  }
+  return out.join("\n")}
 function qPtClean(raw,assunto){
-  let t=txtCleanSym(raw).replace(/\s+/g," ").trim();
+  let t=txtCleanSym(raw).replace(/\s+/g," ").trim().replace(/^[,;:]+\s*/,"");
   const ass=txtCleanSym(assunto).replace(/\s+/g," ").trim().replace(/\.$/,"");
   const fallback=()=>{let a=ass;
     if(!a||/quest|texto de apoio/i.test(a)){const seg=t.split(/\s[-–—]\s/).map(x=>x.trim()).filter(x=>x.length>=12&&x.length<=90&&!/\d{4,}|\b(FGV|CESPE|CEBRASPE|VUNESP|FCC|quest|texto de apoio|estratégia)\b/i.test(x));a=seg.sort((x,y)=>y.length-x.length)[0]||""}
@@ -8266,7 +8302,7 @@ function qPtClean(raw,assunto){
      a geração nova busca a frase inteira na fonte, sem limite de caracteres. */
   const cortado=/(\.\.\.|…)\s*$/.test(t);
   t=t.replace(/(\.\.\.|…)\s*$/,"").trim();
-  let parts=(t.match(/[^.;]+[.;]?/g)||[]).map(x=>x.trim()).filter(Boolean);
+  let parts=(t.match(/[^.;]+[.;]?/g)||[]).map(x=>x.trim().replace(/^[,;:]+\s*/,"")).filter(Boolean);
   const badEnd=/\b(da|de|do|dos|das|um|uma|o|a|os|as|e|em|para|com|por|ao|à|que|se|levam|leva|consiste|refere-se|trata-se)$/i;
   if(cortado&&parts.length){let last=parts[parts.length-1].replace(/[.;]$/,"").trim();
     while(badEnd.test(last))last=last.replace(/\s+\S+$/,"").trim();
@@ -8278,20 +8314,20 @@ function qPtClean(raw,assunto){
   if(!/[.!?]$/.test(out))out+=".";
   return out}
 /* Resumo já guardado: limpa símbolos em todas as linhas e os pontos ao exibir, sem apagar o texto do aluno. */
-function rsCleanStored(txt){let sec="";return String(txt||"").split("\n").map(l0=>{
+function rsCleanStored(txt){let sec="";return txtFragFix(String(txt||"").split("\n").map(l0=>{
   const l=txtCleanSym(l0).replace(/(\.\.\.|…)\s*$/,"").trimEnd();
   const h=l.match(/^##\s+(.+)/);if(h){sec=h[1].trim();return l}
   const m=l.match(/^(\s*-\s+)(.*)$/);if(!m)return l;
   let body=m[2];if(/^\*\*\d+\./.test(body))return l;
-  const inPt=/^pontos que já caíram|^atenção: você já errou|^o que mais cai$|^o que você errou|^checklist/i.test(sec);
-  const junk=/\b\d{6,}\b|quest(ão|ões)\s+(comentadas|inéditas)|texto de apoio|\(\*\)|(^|[;:]\s*)[a-e]\)\s|\bfi\s+[a-zà-ú]|\.\.\.|…/i.test(body);
+  const inPt=/^pontos que já caíram|^atenção: você já errou|^o que mais cai$|^o que você errou/i.test(sec);
+  const junk=/^\s*[,;:]|\b\d{6,}\b|quest(ão|ões)\s+(comentadas|inéditas)|texto de apoio|\(\*\)|(^|[;:]\s*)[a-e]\)\s|\bfi\s+[a-zà-ú]|\.\.\.|…/i.test(body);
   if(!inPt&&!junk)return l;
   let pre="";const pm=body.match(/^(ATENÇÃO: você errou · |\*\*p\. \d+\*\* – |Base para acertar: )/);
   if(pm){pre=pm[1];body=body.slice(pre.length)}
   let suf="";const sm=body.match(/\s*(\(\d+ quest(?:ão|ões)(?: · p\. \d+)?\)|\(p\. \d+\))\s*$/);
   if(sm){suf=" "+sm[1];body=body.slice(0,sm.index)}
   const ass=(sec.match(/^Assunto:\s*(.+?)(?:\s*\(p\.|$)/)||[])[1]||"";
-  return m[1]+pre+qPtClean(body,ass)+suf}).join("\n")}
+  return m[1]+pre+qPtClean(body,ass)+suf}).join("\n"))}
 function qResData(sid,c){const PS=partsOf(sid,c),R0=resDoc(sid,c)||{},cf=hlCfg();let wait=0,nq=0;const G=new Map(),order=[],semQ=[],extra=[];
   const grp=(key,t,p)=>{if(!G.has(key)){G.set(key,{t,p,pts:[]});order.push(key)}return G.get(key)};
   PS.forEach(p=>{const Z=qzDoc(p.id);if(!Z){if(!QZ_BUSY.has(p.id)&&!QB_TRIED.has(p.id)){QB_TRIED.add(p.id);setTimeout(()=>buildQuiz(p),30)}wait=1;return}
@@ -8409,7 +8445,7 @@ Regras obrigatórias:
 - Logo abaixo, em outro item, "Pegadinha:" se houver, em 1 frase.
 - Mantenha "ATENÇÃO: você errou" nos pontos que têm essa marca, e "fora do material · TEC" onde houver.
 - Use SOMENTE o conteúdo abaixo (regras, questões, gabaritos e comentários). Não invente artigos, prazos ou números. Nos pontos do TEC, pode citar o artigo de lei que o próprio comentário citar.
-- Escreva cada ponto completo, do começo ao fim, sem reticências e sem cortar frase ou item de lista no meio. Nenhum símbolo estranho: nada de seta, caixa, marcador, emoji ou caractere quebrado.
+- Escreva cada ponto completo, do começo ao fim, sem reticências e sem cortar frase ou item de lista no meio. Enumeração de nomes ou itens vai numa frase completa só, nunca um bullet por fragmento nem bullet começando com vírgula. Nenhum símbolo estranho: nada de seta, caixa, marcador, emoji ou caractere quebrado.
 - Mantenha as seções "Suas marcações" e "Assuntos da aula sem questões (ainda)" como estão, se existirem.
 - No fim de cada assunto, se o texto trouxer lista, comparação ou prazos, acrescente um mnemônico numa linha "Mnemônico: **SIGLA** – itens" (iniciais dos itens reais do texto) ou uma tabela Markdown (| X | Y |, com |---|---|) com o que JÁ está no texto. Nada novo.
 <resumo_pelas_questoes>
@@ -14062,7 +14098,7 @@ const resDoc=(sid,c)=>D[resKey(sid,c)]||null;
 const resGet=(sid,c)=>D[resKey(sid,c)]||(D[resKey(sid,c)]={sid,aula:c,txt:"",tq:[],upd:0});
 const RES_BUSY=new Set();
 function mdLite(t){
-  let raw=txtCleanSym(t).replace(/🧠\s*/g,"Mnemônico: ");
+  let raw=txtFragFix(txtCleanSym(t)).replace(/🧠\s*/g,"Mnemônico: ");
   if((raw.match(/\*\*/g)||[]).length%2)raw=raw.replace(/\*\*(?![\s\S]*\*\*)/,"");
   const e=esc(raw).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(ATEN[ÇC][ÃA]O[:!]|Grave:|Jurisprud[êe]ncia:)/g,"<mark>$1</mark>");let h="",ls=null,sn=0;const L=e.split(/\n/);
   const close=()=>{if(ls){h+="</"+ls+">";ls=null}},row=x=>/^\|.*\|$/.test(x),cells=r=>r.replace(/^\||\|$/g,"").split("|").map(c=>c.trim()),sep=r=>/-/.test(r)&&/^\|?[\s:|-]+\|?$/.test(r);
@@ -14092,7 +14128,7 @@ DIRECIONAMENTO (o mais importante): o resumo é para a prova de ${dsCargo()}, ba
 - mostre COMO a banca cobra numa linha "Como cai: …", SÓ quando houver base nas questões, nas provas ou na incidência dadas (cite o caso ou o ano da questão). Sem base, não escreva "Como cai";
 - toda regra com exceção ganha uma linha "Exceção: …"; toda troca que a banca faz ganha uma linha "Pegadinha: …"; um macete de prova ganha "Dica: …";
 - quando a banca cobra a letra da lei, transcreva SÓ o trecho decisivo (no máximo 2 linhas, um inciso por vez) numa linha que começa com "> " (ex.: "> Art. 241, II – cumprir as ordens superiores, representando quando forem manifestamente ilegais"). Nunca copie o artigo inteiro: listas longas viram tabela.
-ESCRITA: frases sempre completas, do começo ao fim, sem reticências e sem cortar item de lista no meio. Nenhum símbolo estranho no texto: nada de seta, caixa, marcador, emoji ou caractere quebrado; use só letras, números e pontuação comum.
+ESCRITA: frases sempre completas, do começo ao fim, sem reticências e sem cortar item de lista no meio. Cada bullet é uma frase inteira, com o contexto dela: enumeração de nomes, órgãos ou itens vai numa frase completa só (ex.: "São autarquias especiais: a ANP, a CNEN e o IBAMA."), nunca um bullet por fragmento, nunca bullet começando com vírgula ou só com o nome solto. Nenhum símbolo estranho no texto: nada de seta, caixa, marcador, emoji ou caractere quebrado; use só letras, números e pontuação comum.
 ORGANIZAÇÃO: um "## " por assunto, na ordem da aula; dentro dele, "### " para cada parte (conceito, regra, exceções, consequência). Itens curtos e completos, sem enrolação, mas com TODO o detalhe que a banca cobra (palavras exatas, números, exceções).
 FERRAMENTAS DE MEMORIZAÇÃO (obrigatórias, sempre tiradas do conteúdo das fontes: PDF, esquemas, mapas mentais e marcações do aluno):
 - TABELAS: sempre que houver comparação, classificação, espécies, prazos, competências, requisitos ou um quadro do professor, monte uma tabela em Markdown, com cabeçalho e a linha de separação, ex.:
