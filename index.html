@@ -9105,7 +9105,7 @@ function checkinHTML(){const c=core(),td=today(),last=c.ck||"",due=!last||dbet(l
    <ul class="ck-l">${tips.map(t=>`<li>${t}</li>`).join("")}</ul>
    <div class="row" style="gap:8px"><button class="btn sm pri" data-a="ckMentor">${ic("bulb")} Ajustar a próxima semana</button></div></section>`}
 /* ---------- aviso de versão nova da plataforma ---------- */
-const JX_BUILD="20261218221500";
+const JX_BUILD="20261218223000";
 async function jxUpdCheck(){try{if(document.getElementById("jxUpd")||!/^https?:/.test(location.protocol))return;const t=await (await fetch("/index.html?v="+Date.now(),{cache:"no-store"})).text();const m=t.match(/const JX_BUILD="(\d{8,})"/);
   if(m&&/^\d+$/.test(JX_BUILD)&&m[1]>JX_BUILD){const b=document.createElement("div");b.id="jxUpd";b.innerHTML=`<span>Há uma versão nova da plataforma.</span><button class="btn sm pri">Atualizar</button>`;b.querySelector("button").onclick=()=>{try{flush()}catch(e){}setTimeout(()=>{try{const u=new URL(location.href);u.searchParams.set("v",Date.now());location.replace(u.toString())}catch(e){location.reload()}},500)};document.body.appendChild(b)}}catch(e){}}
 setTimeout(jxUpdCheck,6000);setInterval(jxUpdCheck,15*60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)jxUpdCheck()});
@@ -11026,9 +11026,35 @@ function gjLink(t,grp){if(!t.gcode||t.gman)return false;const sid=t.sid,L=AU(sid
    sumário de um PDF que depois foi ligado a outro tópico): corrige ao abrir, sem tocar em concluídas nem no tempo
    registrado. Tópico do edital sem PDF vira "tópico inteiro" (sem inventar páginas); aula sem PDF vira parte
    estimada de 10–16 páginas de conteúdo; com PDF ligado, o trecho é recalculado pela divisão atual. */
-function gxPagesFix(t){if(!t.gx||!t.gx.ori||!t.pa||!t.pb)return false;const m=String(t.gx.ori).match(/p[áa]gina\s*(\d+)[^0-9]{0,60}?p[áa]gina\s*(\d+)/i)||String(t.gx.ori).match(/p[áa]gs?\.?\s*(\d+)\s*a\s*(\d+)/i);
-  if(m&&(+m[1]!==t.pa||+m[2]!==t.pb)){t.gx.ori="Comece pela página "+t.pa+" e termine na página "+t.pb+" desta parte ("+(t.pb-t.pa+1)+" páginas de conteúdo). "+String(t.gx.ori).replace(/^[^.]*p[áa]gina[^.]*\.\s*/i,"");return true}return false}
-function fixStaleTheory(){const c=core();if(c.gj)return false;let any=false;
+/* Texto salvo de comando/instrução (orientação da IA, bizu) pode citar páginas de uma divisão antiga
+   (ex.: "Comece pela página 2, com ... (arts. 18 a 33), e termine na página 3" numa tarefa que hoje é
+   págs. 4 a 16). Reescreve só os números de página divergentes, no lugar, preservando o resto do texto:
+   intervalos "págs. X a Y", pares "página X ... termine na página Y" (mesmo com outros números no meio,
+   como artigos de lei) e referências soltas fora do trecho ("pág. 2", "termine na página 3").
+   Referência a página dentro do trecho é legítima e fica. Tarefa concluída nunca é tocada. */
+function pgTextFix(s,pa,pb){let out=String(s||"");const n=pb-pa+1;
+  out=out.replace(/\b(p[áa]gs?\.?|p[áa]ginas?|pp\.?)\s*(\d{1,4})\s*(?:a|à|-|–|—)\s*(\d{1,4})/gi,(m,lab,a,b)=>(+a===pa&&+b===pb)?m:lab+" "+pa+" a "+pb);
+  out=out.replace(/\b(p[áa]gina|p[áa]g\.?)\s*(\d{1,4})([\s\S]{0,300}?\b(?:p[áa]gina|p[áa]g\.?)\s*)(\d{1,4})/gi,(m,l1,a,mid,b)=>{
+    const x=+a,y=+b;if(x===pa&&y===pb)return m;
+    if(x>=pa&&x<=pb&&y>=pa&&y<=pb)return m; /* duas referências dentro do trecho: legítimas */
+    const endCtx=/termin|encerre|conclua|finalize|\bfim\b|até/i.test(mid);
+    return l1+" "+(x>=pa&&x<=pb&&!endCtx?x:pa)+mid+(y>=pa&&y<=pb&&!endCtx?y:pb)});
+  out=out.replace(/([^.!?\n]{0,40}?)\b(p[áa]gina|p[áa]g\.?)\s*(\d{1,4})/gi,(m,pre,lab,a)=>{const v=+a;
+    if(v>=pa&&v<=pb)return m;
+    return pre+lab+" "+(/termin|encerre|conclua|finalize|\bfim\b|até/i.test(pre)?pb:pa)});
+  out=out.replace(/\((\d{1,3})\s*p[áa]gs?\.\)/gi,(m,c)=>+c===n?m:"("+n+" págs.)");
+  return out}
+function gxPagesFix(t){if(!t||t.done||!t.pa||!t.pb)return false;let ch=false;
+  const fix=(o,k)=>{if(o&&typeof o[k]==="string"){const v=pgTextFix(o[k],t.pa,t.pb);if(v!==o[k]){o[k]=v;ch=true}}};
+  if(t.gx){["ori","msg","abo","fix"].forEach(k=>fix(t.gx,k));
+    ["dicas","at0","assuntos"].forEach(k=>{if(Array.isArray(t.gx[k]))t.gx[k]=t.gx[k].map(v=>{
+      if(typeof v!=="string")return v;const x=pgTextFix(v,t.pa,t.pb);if(x!==v)ch=true;return x})})}
+  if(t.bizu)fix(t.bizu,"txt");
+  return ch}
+function fixStaleTheory(){const c=core();let any=false;
+  const gxPass=()=>{metaKeys().forEach(k=>{let ch=false;(D[k].tasks||[]).forEach(t=>{if(t&&!t.done&&gxPagesFix(t))ch=true});
+    if(ch){touch(k);any=true}})};
+  gxPass();if(c.gj)return any;
   metaKeys().forEach(k=>{let ch=false;(D[k].tasks||[]).forEach(t=>{
     if(!t||t.ph!=="T"||t.done||t.xo||t.gt||t.gcode||!t.aula||String(t.aula).startsWith("x:"))return;
     const au=auOf(t.sid,t.aula);if(!au||au.f==="v")return;if(gxPagesFix(t))ch=true;
@@ -11053,6 +11079,7 @@ function fixStaleTheory(){const c=core();if(c.gj)return false;let any=false;
     t.pa=a;t.pb=b;t.open=1;delete t.whole;delete t.ya;delete t.yb;if(stalePdf)t.pdf="";
     t.min=r5((b-a+1)*MINPG);ch=true});
     if(ch){touch(k);any=true}});
+  gxPass(); /* de novo, já com as páginas recalculadas acima, para o texto salvo acompanhar na mesma abertura */
   if(any)simCache.key="";return any}
 function nqMig(){const c=core();if((c.nqMig||0)>=2)return;const logged=new Set(LOGS().map(l=>l.t));
   metaKeys().forEach(k=>{let ch=false;(D[k].tasks||[]).forEach(t=>{if(t.ph!=="Q"||t.done||t.rv||logged.has(t.id))return;const n=QNQ(t.nq||25);if(n!==t.nq){t.nq=n;t.min=n*MINQ;ch=true}});if(ch)touch(k)});
