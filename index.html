@@ -5412,7 +5412,14 @@ async function qMapAll(p){const Z=qzDoc(p.id);if(!Z||!Z.L.length||QMAP_BUSY.has(
     const N=pages.length||1,idf=w=>Math.log((N+1)/((df[w]||0)+.5)),out={};
     Z.L.forEach(q=>{const right=q.k&&q.o?((q.o.find(o=>o[0]===q.k)||[])[1]||""):"",Q=new Set(pvTok(q.s+" "+right+" "+String(q.c||"").slice(0,900))),QS=new Set(pvTok(q.s+" "+(q.o||[]).map(o=>o[1]).join(" ")));let best=null;
       pages.forEach(pg=>S[pg].forEach(x=>{if(x.k.size>=6){let c=0;x.k.forEach(w=>{if(QS.has(w))c++});if(c/x.k.size>.8)return}let v=0,n=0;x.k.forEach(w=>{if(Q.has(w)){v+=idf(w);n++}});if(n>=3&&(!best||v>best.v))best={v,p:pg,s:x.s}}));
-      if(best&&best.v>=5)out[q.id]={p:best.p,s:best.s.length>240?best.s.slice(0,best.s.lastIndexOf(" ",236))+"…":best.s}});
+      if(best&&best.v>=3.5)out[q.id]={p:best.p,s:best.s.length>240?best.s.slice(0,best.s.lastIndexOf(" ",236))+"…":best.s};
+      /* assunto mesmo sem trecho exato: título da teoria com mais palavras em comum com a questão;
+         com trecho, o assunto é o título vigente na página do trecho */
+      try{const H=qHeads(p);let bh=null;
+        if(out[q.id]){for(const h of H){if(h.x<=out[q.id].p+.6)bh=h;else break}}
+        if(!bh){let bv=1;H.forEach(h=>{const hk=new Set(pvTok(h.t));let v=0;hk.forEach(w=>{if(Q.has(w))v++});
+          if(v>bv){bv=v;bh=h}})}
+        if(bh)q.as=bh.t}catch(e){}});
     Z.map={v:1,n:Z.L.length,q:out};touch("qz-"+p.id)}catch(e){QMAP_FAIL.add(p.id)}finally{QMAP_BUSY.delete(p.id)}
   if(UI.openT)renderDrawer();else if(TAB==="resumos")render()}
 const qMapOk=(p,Z)=>Z&&Z.map&&Z.map.v===1&&Z.map.n===Z.L.length;
@@ -6702,10 +6709,14 @@ async function extractPdf(buf,sid,onp,hint){
   let secs=ol.filter(o=>o.d===0).map(o=>({p:o.p,t:o.t}));
   if(secs.length<2)secs=ol.map(o=>({p:o.p,t:o.t}));
   if(secs.length<2){const cnt={};heads.forEach(h=>{cnt[h.p]=(cnt[h.p]||0)+1});secs=heads.filter(h=>!(cnt[h.p]>=5&&h.p<=4))}
-  const qs=[],seen={},from=qc||1;
+  const qs=[],seen={},from=qc||1;let qLast=0;
   for(let p=from;p<=n;p++){const L=LP[p-1];L.forEach((l,i)=>{
-    const m=l.match(/^quest[ãa]o\s*(\d{1,3})\b[\s.)\-–:]*(.*)/i)||l.match(/^(\d{1,3})\s*[.)]\s+(\S.*)/);
-    const q=m&&+m[1];if(q&&q<=400&&!seen[q]&&!HD.test(l)){seen[q]=1;qs.push({n:q,p,t:((m[2]||"")+" "+(L[i+1]||"")).trim().slice(0,140),st:""})}
+    const m=l.match(/^quest[ãa]o\s*0*(\d{1,3})\b[\s.)\-–:]*(.*)/i)||l.match(/^0*(\d{1,3})\s*[.)]\s+(\S.*)/);
+    let q=m&&+m[1];
+    /* bloco comentado sem número: cabeçalho da banca com ano abre a próxima questão */
+    if(!q&&l.length<190&&/\b(cebraspe|cespe|fgv|fcc|vunesp|cesgranrio|ibfc|idecan|quadrix|aocp|consulplan|iades|fundatec|ibade|objetiva|fumarc|esaf|cetro)\b/i.test(l)&&/(19|20)\d{2}/.test(l)
+      &&L.slice(i+1,i+25).some(x=>/^\(?[a-e]\)\s/i.test(x)||/^gabarito\b/i.test(norm(x))))q=qLast+1;
+    if(q&&q<=400&&!seen[q]&&!HD.test(l)){seen[q]=1;qLast=q;qs.push({n:q,p,t:((m&&m[2]||l)+" "+(L[i+1]||"")).trim().slice(0,140),st:""})}
   })}
   if(onp){onp(n+1,n);await yieldUI()}
   /* conferência: matéria, número da aula e assunto do PDF, pelo conteúdo (palavras de cada assunto do edital, inclusive as do próprio nome do assunto) */
@@ -7274,7 +7285,7 @@ function qCadDone(t){const ps=[...new Set(aSet(t).flatMap(c=>partsOf(t.sid,c)))]
 function qHeads(p){const S=stOk(p)?p.st:null;if(!S)return[];let o=QH_C.get(p.id);if(o&&o.s===S)return o.H;
   const H=(S.hd||[]).filter(h=>h.l<3&&h.t.length>=6&&!/^(assim|para a prova|na prova|veja|vejamos|exemplo|resumindo|aten|importante|observa|cuidado|esquema|quadro|tabela|apenas|confira)/i.test(norm(h.t))).map(h=>({t:h.t.replace(/^\d+(\.\d+)*\s*[-–.]\s*/,""),p:h.p,x:psPos(h.p,h.y)})).sort((a,b)=>a.x-b.x);
   QH_C.set(p.id,{s:S,H});return H}
-function qAs(p,q){const Z=qzDoc(p.id),m=Z&&Z.map&&Z.map.q[q.id];if(!m)return"";let h=null;for(const x of qHeads(p)){if(x.x<=m.p+.6)h=x;else break}return h?h.t:""}
+function qAs(p,q){if(q&&q.as)return q.as;const Z=qzDoc(p.id),m=Z&&Z.map&&Z.map.q[q.id];if(!m)return"";let h=null;for(const x of qHeads(p)){if(x.x<=m.p+.6)h=x;else break}return h?h.t:""}
 function qPtFlat(D2){return[...D2.groups.map(g=>({g,f:0})),...D2.extra.map(g=>({g,f:1}))].flatMap(({g,f})=>g.pts.map(pt=>({g,pt,f})))}
 function qResMd(sid,c,view){const X=qResData(sid,c),out=[],au=auOf(sid,c);view=view||"full";
   out.push("## "+SUB(sid).n+" · "+auLabel(sid,c)+(au?" – "+au.d:""));
@@ -9186,7 +9197,7 @@ function checkinHTML(){const c=core(),td=today(),last=c.ck||"",due=!last||dbet(l
    <ul class="ck-l">${tips.map(t=>`<li>${t}</li>`).join("")}</ul>
    <div class="row" style="gap:8px"><button class="btn sm pri" data-a="ckMentor">${ic("bulb")} Ajustar a próxima semana</button></div></section>`}
 /* ---------- aviso de versão nova da plataforma ---------- */
-const JX_BUILD="20261218234500";
+const JX_BUILD="20261219001500";
 async function jxUpdCheck(){try{if(document.getElementById("jxUpd")||!/^https?:/.test(location.protocol))return;const t=await (await fetch("/index.html?v="+Date.now(),{cache:"no-store"})).text();const m=t.match(/const JX_BUILD="(\d{8,})"/);
   if(m&&/^\d+$/.test(JX_BUILD)&&m[1]>JX_BUILD){const b=document.createElement("div");b.id="jxUpd";b.innerHTML=`<span>Há uma versão nova da plataforma.</span><button class="btn sm pri">Atualizar</button>`;b.querySelector("button").onclick=()=>{try{flush()}catch(e){}setTimeout(()=>{try{const u=new URL(location.href);u.searchParams.set("v",Date.now());location.replace(u.toString())}catch(e){location.reload()}},500)};document.body.appendChild(b)}}catch(e){}}
 setTimeout(jxUpdCheck,6000);setInterval(jxUpdCheck,15*60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)jxUpdCheck()});
@@ -11125,15 +11136,23 @@ function gjLink(t,grp){if(!t.gcode||t.gman)return false;const sid=t.sid,L=AU(sid
    como artigos de lei) e referências soltas fora do trecho ("pág. 2", "termine na página 3").
    Referência a página dentro do trecho é legítima e fica. Tarefa concluída nunca é tocada. */
 function pgTextFix(s,pa,pb){let out=String(s||"");const n=pb-pa+1;
+  /* fim/início da parte citado entre parênteses ou com verbo de fechar/abrir: vale o fim/início REAL da tarefa,
+     mesmo se o número antigo cai dentro do trecho novo (ex.: "Termine a parte 1 hoje (pág. 16)" numa tarefa 4–19) */
+  out=out.replace(/((?:termin\w*|encerr\w*|conclu\w*|finaliz\w*|fech\w*|fim|parte\s*\d+|hoje)[^.!?\n]{0,80}?\(\s*)(p[áa]g\.?|p[áa]gina)\s*(\d{1,4})(\s*\))/gi,(m,pre,lab,a,close)=>pre+lab+" "+pb+close);
+  out=out.replace(/((?:come[çc]\w*|inici\w*|a partir|desde)[^.!?\n]{0,80}?\(\s*)(p[áa]g\.?|p[áa]gina)\s*(\d{1,4})(\s*\))/gi,(m,pre,lab,a,close)=>pre+lab+" "+pa+close);
   out=out.replace(/\b(p[áa]gs?\.?|p[áa]ginas?|pp\.?)\s*(\d{1,4})\s*(?:a|à|-|–|—)\s*(\d{1,4})/gi,(m,lab,a,b)=>(+a===pa&&+b===pb)?m:lab+" "+pa+" a "+pb);
   out=out.replace(/\b(p[áa]gina|p[áa]g\.?)\s*(\d{1,4})([\s\S]{0,300}?\b(?:p[áa]gina|p[áa]g\.?)\s*)(\d{1,4})/gi,(m,l1,a,mid,b)=>{
     const x=+a,y=+b;if(x===pa&&y===pb)return m;
     if(x>=pa&&x<=pb&&y>=pa&&y<=pb)return m; /* duas referências dentro do trecho: legítimas */
     const endCtx=/termin|encerre|conclua|finalize|\bfim\b|até/i.test(mid);
     return l1+" "+(x>=pa&&x<=pb&&!endCtx?x:pa)+mid+(y>=pa&&y<=pb&&!endCtx?y:pb)});
-  out=out.replace(/([^.!?\n]{0,40}?)\b(p[áa]gina|p[áa]g\.?)\s*(\d{1,4})/gi,(m,pre,lab,a)=>{const v=+a;
+  out=out.replace(/([^.!?\n]{0,60}?)\b(p[áa]gina|p[áa]g\.?)\s*(\d{1,4})/gi,(m,pre,lab,a)=>{const v=+a;
+    const endCtx=/termin\w*|encerr\w*|conclu\w*|finaliz\w*|fech\w*|\bfim\b|at[ée]\b|parte\s*\d+[^.!?\n]{0,30}\bhoje\b/i.test(pre);
+    const startCtx=/come[çc]\w*|inici\w*|a partir|desde/i.test(pre);
+    if(endCtx)return v===pb?m:pre+lab+" "+pb;
+    if(startCtx)return v===pa?m:pre+lab+" "+pa;
     if(v>=pa&&v<=pb)return m;
-    return pre+lab+" "+(/termin|encerre|conclua|finalize|\bfim\b|até/i.test(pre)?pb:pa)});
+    return pre+lab+" "+pa});
   out=out.replace(/\((\d{1,3})\s*p[áa]gs?\.\)/gi,(m,c)=>+c===n?m:"("+n+" págs.)");
   return out}
 function gxPagesFix(t){if(!t||t.done||!t.pa||!t.pb)return false;let ch=false;
@@ -11245,56 +11264,139 @@ const QZ_BUSY=new Set(),QZ_RE=new Set(),QZ_FAIL=new Set();
 async function pdfLinesAll(p,a,b){const buf=await pdfBytes(p);if(!buf||!(await ensurePdfjs()))throw new Error("pdf");
   const doc=await pdfjsLib.getDocument({data:buf,isEvalSupported:false}).promise;const out=[];
   for(let i=Math.max(1,a);i<=Math.min(b,doc.numPages);i++){const tc=await(await doc.getPage(i)).getTextContent();const lines=[];let cur="",y=null;
-    let xe=null;for(const it of tc.items){if(typeof it.str!=="string")continue;const yy=it.transform[5],x=it.transform[4];if(y!==null&&Math.abs(yy-y)>3){lines.push(cur);cur="";xe=null}
+    /* ordem de leitura: linha de cima para baixo, esquerda para direita (a ordem do arquivo embaralha
+       cabeçalho da banca, marca d'água e alternativas em PDF de curso) */
+    const items=tc.items.filter(it=>typeof it.str==="string").sort((u,v)=>(v.transform[5]-u.transform[5])||(u.transform[4]-v.transform[4]));
+    let xe=null;for(const it of items){const yy=it.transform[5],x=it.transform[4];if(y!==null&&Math.abs(yy-y)>3){lines.push(cur);cur="";xe=null}
       const gap=xe===null?0:x-xe,fs=Math.abs(it.transform[0])||10;if(cur&&!/\s$/.test(cur)&&!/^\s/.test(it.str)&&(gap>fs*.18||gap<-fs))cur+=" ";cur+=it.str;y=yy;xe=x+(it.width||0)}lines.push(cur);
     out.push({p:i,L:lines.map(l=>fixSpaced(l.replace(/[​­]/g,"").replace(/\s+/g," ").trim())).filter(Boolean)})}
   return{pages:out,n:doc.numPages}}
 function parseQuiz(pages){
-  /* cabeçalho e rodapé que se repetem nas páginas saem */
+  /* Formatos reais de PDF de curso (Estratégia/Gran/Direção…):
+     - "1. (FGV/2023 - Órgão) enunciado" / "Questão 01 - (FGV/2023) enunciado"
+     - cabeçalho da banca numa linha e enunciado numerado na seguinte, sem banca no enunciado
+     - questões comentadas SEM número: cada bloco começa pelo cabeçalho "(FGV/2023 - Órgão - Cargo)",
+       enunciado, alternativas, "Comentários:" e "Gabarito: B" — numera em sequência
+     - lista de questões numerada sem banca, gabarito numa página própria
+     A versão antiga só aceitava número sequencial COM banca/ano na mesma linha: num PDF assim ela
+     achava meia dúzia de questões (as da página de gabarito) e perdia a seção inteira. */
+  const BANCAS="cebraspe|cespe|fgv|fcc|vunesp|cesgranrio|ibfc|idecan|quadrix|aocp|consulplan|iades|fundatec|ibade|objetiva|fumarc|esaf|fafipa|fepese|selecon|avanca|cetro|funcab|ieses|fundep|access|legalle|omni|instituto|banca";
+  const isBancaHead=t=>{const n=norm(t);const head=t.slice(0,110);
+    return new RegExp("\\b("+BANCAS+")\\b").test(norm(head))&&/(19|20)\d{2}/.test(head)&&(t.length<190||/^\s*\(/.test(t))};
   const freq={};pages.forEach(pg=>new Set(pg.L.map(l=>l.replace(/\d+/g,"#"))).forEach(k=>{freq[k]=(freq[k]||0)+1}));
-  const rep=Math.max(3,pages.length*.3),keep=l=>/^(comentarios?|gabarito|resolucao)\b/.test(norm(l))||/^\(?[a-e]\)/i.test(l),junk=l=>!keep(l)&&freq[l.replace(/\d+/g,"#")]>=rep||/^\d{1,4}$/.test(l)||/^==\w+==$/.test(l)||/^\d{11}\s*-\s/.test(l)||/www\.[a-z]+\.com/i.test(l)&&l.length<70;
+  const rep=Math.max(3,pages.length*.3);
+  const keep=l=>/^(comentarios?|gabarito|resolucao)\b/.test(norm(l))||/^\(?[a-e]\)/i.test(l)||/^quest[ãa]o\s*\d/i.test(l)||isBancaHead(l);
+  const junk=l=>(!keep(l)&&freq[l.replace(/\d+/g,"#")]>=rep)||/^\d{1,4}$/.test(l)||/^==\w+==$/.test(l)||/^\d{11}\s*-\s/.test(l)||(/www\.[a-z]+\.com/i.test(l)&&l.length<70);
   const L=[];pages.forEach(pg=>pg.L.forEach(l=>{if(!junk(l))L.push({p:pg.p,t:l})}));
-  const NUM=/^(\d{1,3})\s*[.)–-]\s*(.*)$/,BANCA=/^\(?\s*(cebraspe|cespe|fgv|fcc|vunesp|cesgranrio|ibfc|idecan|quadrix|aocp|instituto|consulplan|iades|fundatec|ibade|objetiva|fumarc|esaf|fafipa|fepese|ufpr|nc-ufpr|selecon|avança|cetro|funcab|ieses|fundep|access|legalle|omni|iades|cespe\/unb|banca|quest[aã]o|in[eé]dita|\w+\/)/i;
-  const SEC=t=>{const n=norm(t).replace(/\s+/g," ").replace(/^q uestoes c omentadas/,"questoes comentadas").replace(/\b(\w) (?=\w{3,})/g,"$1");return/^(lista\s+de\s+questoes|questoes\s+sem\s+coment)/.test(n)?"lista":/^gabaritos?\s*$/.test(n)?"gab":/^questoes\s+comentadas|^questoes\s*$/.test(n)?"com":""};
-  const Q=[];let cur=null,mode="com",seq=0,last=0,gSeq=0;const GAB={};let gNums=null;
+  const SEC=t=>{const n=norm(t).replace(/\s+/g," ").replace(/^q uestoes c omentadas/,"questoes comentadas").replace(/\b(\w) (?=\w{3,})/g,"$1");
+    return/^(lista\s+de\s+questoes|questoes\s+sem\s+coment|questoes\s+propostas)/.test(n)?"lista"
+      :/^gabaritos?(\s+(das questoes|oficial))?\s*$/.test(n)?"gab"
+      :/^(questoes\s+comentadas|questoes\s+de\s+concursos|exercicios\s+comentados|questoes)\s*$/.test(n)?"com":""};
+  const ALT=/^\(?([a-eA-E])\s*[).\-–:]\s+(.*)$/;
+  const GABRE=/^gabarito\s*(?:oficial|preliminar|definitivo|comentado)?\s*[:.\-–]?\s*(?:(?:e a |a )?(?:letra|alternativa|opcao|resposta)\s*)?([A-E])\b\.?\s*\)?\s*$/i;
+  const GABCE=/^gabarito\s*[:.\-–]?\s*(?:o item (?:esta|e)\s*)?(certo|errado|correto|correta|errada|incorreto|anulada)\b/i;
+  const isGabLine=t=>{const tn=norm(t);return GABRE.test(tn)||GABCE.test(tn)||/^(?:resposta|alternativa correta)\s*[:.\-–]?\s*(?:letra\s*)?[a-e]\b/i.test(tn)};
+  const isComLine=t=>/^(comentarios?|resolucao|gabarito comentado)\b\s*:?/.test(norm(t));
+  /* olha adiante: esta candidata tem alternativas/gabarito/comentário de questão de verdade? */
+  const look=i=>{let alt=0,gab=0,com=0;const seen=new Set();
+    for(let j=i+1;j<Math.min(L.length,i+90);j++){const t=L[j].t;
+      if(j>i+1&&/^(quest[ãa]o\s*\d{1,3}\b|\d{1,3}\s*[.)]\s)/i.test(t)&&alt>=2)break;
+      const a=t.match(ALT);if(a&&!seen.has(a[1].toLowerCase())){seen.add(a[1].toLowerCase());alt++}
+      if(isGabLine(t))gab=1;if(isComLine(t))com=1;
+      if(alt>=3&&(gab||com))break}
+    return{alt,gab,com}};
+  const Q=[];let cur=null,mode="com",seq=0,last=0,gSeq=0,pendHead=null;const GAB={};let gNums=null;
   const close=()=>{if(cur){Q.push(cur);cur=null}};
-  for(let i=0;i<L.length;i++){const {p,t}=L[i];const sc=SEC(t);if(sc&&t.length<40){close();mode=sc;last=0;if(sc!=="gab")seq++;else gSeq=seq;continue}
-    if(mode==="gab"){/* página de gabarito: "1. LETRA B", "01 – C", "1-B 2-C" ou números numa linha e letras na de baixo */
+  const start=(n,p,rest,head)=>{close();if(n===1&&last>0)seq++;last=n;
+    cur={n,seq,p,mode,st:[],op:[],cm:[],ans:"",part:"s"};
+    if(head)cur.st.push(head);if(rest)cur.st.push(rest);pendHead=null};
+  for(let i=0;i<L.length;i++){const{p,t}=L[i];const sc=SEC(t);
+    if(sc&&t.length<40){close();mode=sc;last=0;pendHead=null;if(sc!=="gab")seq++;else gSeq=seq;continue}
+    if(mode==="gab"){
       const G=GAB[gSeq]=GAB[gSeq]||{};const re=/(\d{1,3})\s*[.)\-–:]?\s*(?:letra\s*|alternativa\s*)?\b([A-E]|certo|errado|correto|correta|errada|incorreto|anulada)\b/gi;let m2,hit=0;
       while((m2=re.exec(t))){const v=m2[2];G[+m2[1]]=v.length===1?v.toUpperCase():/^(certo|correto|correta)$/i.test(v)?"C":/anul/i.test(v)?"X":"E";hit++}
-      if(!hit){if(/^(\d{1,3}\s+){2,}\d{1,3}$/.test(t.trim()))gNums=t.trim().split(/\s+/).map(Number);else if(gNums&&/^([A-E]\s+){2,}[A-E]$/i.test(t.trim())){t.trim().split(/\s+/).forEach((v,k)=>{if(gNums[k])G[gNums[k]]=v.toUpperCase()});gNums=null}}
+      if(!hit){if(/^(\d{1,3}\s+){2,}\d{1,3}$/.test(t.trim()))gNums=t.trim().split(/\s+/).map(Number);
+        else if(gNums&&/^([A-E]\s+){2,}[A-E]$/i.test(t.trim())){t.trim().split(/\s+/).forEach((v,k)=>{if(gNums[k])G[gNums[k]]=v.toUpperCase()});gNums=null}}
       continue}
-    const m=t.match(NUM);
-    if(m){const n=+m[1];let rest=m[2];if(!rest&&L[i+1])rest="";
-      const nextT=rest||((L[i+1]||{}).t||"");const ok=(n===last+1||n===1&&last>0||last===0&&n<=3)&&(BANCA.test(nextT)||/\/\d{4}\)?/.test(nextT.slice(0,90)));
-      if(ok){close();if(n===1&&last>0)seq++;last=n;cur={n,seq,p,mode,st:[],op:[],cm:[],ans:"",part:"s"};if(rest)cur.st.push(rest);continue}}
+    /* candidata numerada: "Questão 12", "12." ou "12)" */
+    const me=t.match(/^quest[ãa]o\s*0*(\d{1,3})\b\s*[.)\-–:]?\s*(.*)$/i);
+    const mn=me||t.match(/^0*(\d{1,3})\s*[.)]\s*(.*)$/)||t.match(/^0*(\d{1,3})\s*[-–]\s+(\S.*)$/);
+    if(mn){const n=+mn[1],rest=(mn[2]||"").trim();
+      const seqOk=last===0?n<=5:(n===last+1||n===1||(n>last&&n-last<=5));
+      if(seqOk&&n>=1&&n<=400){
+        const la=look(i),nextT=rest||((L[i+1]||{}).t||"");
+        const bancaCtx=isBancaHead(rest)||isBancaHead(nextT)||!!pendHead||/\/(19|20)\d{2}\b/.test(rest.slice(0,110));
+        const inComment=cur&&cur.part==="c"&&!cur.ans;
+        const strong=!!me||bancaCtx||la.alt>=2||la.gab||la.com;
+        const plainList=(mode==="lista"||mode==="com")&&n===last+1&&rest.length>=18&&(la.alt>=1||la.gab||la.com);
+        /* item numerado dentro do enunciado (1. ... 2. ...) não é questão nova: a atual ainda
+           não tem alternativas nem gabarito e a candidata não traz banca nem "Questão N" */
+        const itemInside=cur&&cur.part==="s"&&cur.op.length<2&&!cur.ans&&!me&&!bancaCtx;
+        if((strong||plainList)&&!itemInside&&!(inComment&&!me&&la.alt<2)){
+          start(n,p,rest,pendHead&&pendHead.p>=p-1?pendHead.t:"");continue}}}
+    /* bloco comentado sem número: cabeçalho da banca abre a questão seguinte */
+    if(isBancaHead(t)){
+      const prevDone=!cur||cur.ans||cur.part==="c"||cur.part==="g"||cur.op.length>=2;
+      if(prevDone){const la=look(i);
+        if(la.alt>=2||la.gab||la.com){start(last+1||1,p,"",t);continue}}
+      if(cur&&cur.part==="s"&&!cur.op.length&&cur.st.join(" ").length<200){cur.st.push(t);continue}
+      pendHead={t,p};continue}
     if(!cur)continue;
     const tn=norm(t);
-    if(/^comentarios?\s*:?/.test(tn)||/^resolucao\s*:?/.test(tn)){cur.part="c";const r=t.replace(/^\S+\s*:?\s*/,"");if(r&&!/^comentarios?:?$/i.test(norm(r)))cur.cm.push(r);continue}
-    const g=tn.match(/^gabarito\s*(?:oficial|preliminar|definitivo)?\s*[:.\-–]?\s*(?:(?:e a |a )?(?:letra|alternativa|opcao|resposta)\s*)?([A-E])\b\.?\s*\)?\s*$/i)||tn.match(/^gabarito\s*[:.\-–]?\s*(?:o item (?:esta|e)\s*)?(certo|errado|correto|correta|errada|incorreto|anulada)\b/i)||tn.match(/^gabarito\s*[:.\-–]?\s*(?:letra|alternativa|opcao)\s*([a-e])\b/i)||tn.match(/^(?:resposta|alternativa correta)\s*[:.\-–]?\s*(?:letra\s*)?([a-e])\b/i);
+    if(isComLine(t)){cur.part="c";const r=t.replace(/^\S+(?:\s+\S+)?\s*:?\s*/,"");
+      const gm=tn.match(GABRE);if(gm)cur.ans=gm[1].toUpperCase();
+      if(r&&!/^(comentarios?|resolucao|gabarito comentado):?$/i.test(norm(r))&&!isGabLine(r))cur.cm.push(r);continue}
+    const g=tn.match(GABRE)||tn.match(GABCE)||tn.match(/^(?:resposta|alternativa correta)\s*[:.\-–]?\s*(?:letra\s*)?([a-e])\b/i);
     if(g){cur.ans=g[1].length===1?g[1].toUpperCase():/^(certo|correto|correta)$/i.test(g[1])?"C":/anul/i.test(g[1])?"X":"E";cur.part="g";continue}
-    if(cur.part==="s"){const o=t.match(/^\(?([a-eA-E])\)\s*(.*)$/);if(o&&(cur.op.length===0?/^a$/i.test(o[1]):o[1].toLowerCase().charCodeAt(0)===97+cur.op.length)){cur.op.push([o[1].toUpperCase(),o[2]]);continue}
+    if(cur.part==="s"){
+      /* alternativas todas numa linha só: "a) ... b) ... c) ..." */
+      if(/(?:^|\s)\(?[aA]\)\s/.test(t)&&/(?:^|\s)\(?[bB]\)\s/.test(t)){
+        const parts=t.split(/(?=(?:^|\s)\(?[a-eA-E]\)\s)/).map(x=>x.trim()).filter(Boolean);let used=0;
+        parts.forEach(x=>{const o=x.match(/^\(?([a-eA-E])\)\s*(.*)$/);
+          if(o&&o[1].toLowerCase().charCodeAt(0)===97+cur.op.length){cur.op.push([o[1].toUpperCase(),o[2]]);used++}});
+        if(used>=2)continue}
+      const o=t.match(ALT);
+      if(o&&(cur.op.length===0?/^a$/i.test(o[1]):o[1].toLowerCase().charCodeAt(0)===97+cur.op.length)){cur.op.push([o[1].toUpperCase(),o[2]]);continue}
+      if(/^(certo|errado)\s*\.?$/i.test(t)&&cur.op.length<2)continue; /* opções C/E soltas */
       if(cur.op.length)cur.op[cur.op.length-1][1]+=" "+t;else cur.st.push(t)}
     else if(cur.part==="c")cur.cm.push(t)}
   close();
-  /* gabarito da página "Gabarito" vale para a lista logo antes dela */
   Q.forEach(q=>{if(!q.ans){const G=GAB[q.seq]||GAB[Object.keys(GAB).length===1?Object.keys(GAB)[0]:-1];if(G&&G[q.n])q.ans=G[q.n]}});
-  /* a mesma questão aparece comentada e depois na lista: fica a versão comentada */
-  const key=q=>norm(q.st.join(" ")+" "+q.op.map(o=>o[1]).join(" ")).replace(/[^a-z0-9]/g,"").slice(0,900);const seen=new Map(),out=[];
-  Q.forEach(q=>{if(!q.st.length)return;const k=key(q);const ex=seen.get(k);if(ex){if(!ex.ans&&q.ans)ex.ans=q.ans;if(!ex.cm.length&&q.cm.length)ex.cm=q.cm;return}seen.set(k,q);out.push(q)});
-  return out.map((q,i)=>{let st=q.st.join(" ").replace(/\s+([,.;:])/g,"$1");const isCE=!q.op.length;
-    const miss=st.length<=20?1:0; /* não extraiu: fica o número e a página, sem inventar enunciado nem gabarito */
-    return{id:"q"+(i+1),n:q.n,seq:q.seq,p:q.p,s:miss?"":st.slice(0,2400),o:miss?[]:q.op.map(([k,v])=>[k,v.replace(/\s+/g," ").trim().slice(0,700)]),ce:isCE?1:0,k:miss?"":q.ans||"",c:q.cm.join("\n").slice(0,1200),miss}})}
+  /* mesma questão comentada e na lista: fica a versão mais completa */
+  const key=q=>norm(q.st.join(" ").replace(/^\s*\([^)]*(19|20)\d{2}[^)]*\)\s*/,"")+" "+q.op.map(o=>o[1]).join(" ")).replace(/[^a-z0-9]/g,"").slice(0,900);
+  const score=q=>(q.ans?4:0)+(q.cm.length?2:0)+Math.min(2,q.op.length/2)+Math.min(1,q.st.join(" ").length/600);
+  const seen=new Map(),out=[];
+  Q.forEach(q=>{if(!q.st.length&&!q.op.length)return;const k=key(q),ex=k.length>40?seen.get(k):null;
+    if(ex){if(score(q)>score(ex)){ex.st=q.st;ex.op=q.op;ex.cm=q.cm.length?q.cm:ex.cm;ex.ans=q.ans||ex.ans;ex.p=Math.min(ex.p,q.p)}
+      else{if(!ex.ans&&q.ans)ex.ans=q.ans;if(!ex.cm.length&&q.cm.length)ex.cm=q.cm}return}
+    if(k.length>40)seen.set(k,q);out.push(q)});
+  /* buracos na numeração viram placeholder daquela questão (número + página), não somem do quadro */
+  const bySeq={};out.forEach(q=>{(bySeq[q.seq]=bySeq[q.seq]||[]).push(q)});
+  Object.values(bySeq).forEach(list=>{const ns=list.map(q=>q.n),mx=Math.max(...ns),mn2=Math.min(...ns);
+    if(mx-mn2>400)return;
+    for(let n=mn2;n<=mx;n++)if(!ns.includes(n)){const prev=[...list].filter(q=>q.n<n).pop(),next=list.find(q=>q.n>n);
+      out.push({n,seq:list[0].seq,p:(prev&&prev.p)||(next&&next.p)||1,mode:"com",st:[],op:[],cm:[],ans:"",part:"s",gap:1})}});
+  out.sort((a,b)=>a.seq-b.seq||a.n-b.n);
+  return out.map((q,i)=>{const st=q.st.join(" ").replace(/\s+([,.;:])/g,"$1");const isCE=!q.op.length;
+    const miss=(st.length<=20&&!q.op.length)?1:0;
+    return{id:"q"+(i+1),n:q.n,seq:q.seq,p:q.p,s:miss?"":st.slice(0,2400),
+      o:miss?[]:q.op.map(([k,v])=>[k,v.replace(/\s+/g," ").trim().slice(0,700)]),
+      ce:isCE?1:0,k:miss?"":q.ans||"",c:q.cm.join("\n").slice(0,1200),miss}})}
 function qcFromPages(pages){for(const pg of pages){for(const l of pg.L.slice(0,6)){const n=norm(l).replace(/\s+/g,"");if(l.length<90&&/^(\d+[).-]?)?(questoescomentadas|listadequestoes|questoesdeconcursos|exercicioscomentados|questoes(-|–)?(cebraspe|cespe|fgv|fcc|vunesp|cesgranrio|diversas|comentadas|objetivas)?$)/.test(n))return pg.p}}return 0}
 /* PDF que não abriu neste aparelho não é tentado de novo sozinho: antes a tela tentava, falhava e redesenhava sem parar (piscava e desmontava a aba Estudar) */
 async function buildQuiz(p,force){if(QZ_BUSY.has(p.id))return;if(!force&&QZ_FAIL.has(p.id))return;if(qzDoc(p.id)&&!force)return;QZ_BUSY.add(p.id);rerenderQz();
   try{const R=await pdfLinesAll(p,Math.max(1,Math.min(p.qc||1,(p.ts||1)+2)),p.pages||9999);const q0=qcFromPages(R.pages);
     if(q0&&q0!==p.qc){p.qc=q0;touch("pdf-"+p.id)}
     const pgs=R.pages.filter(x=>x.p>=(p.qc||1)-1);let L=parseQuiz(pgs);
+    /* questões enumeradas na leitura do PDF que o parser não conseguiu abrir viram placeholder
+       individual (número + página real), em vez de sumirem do quadro */
+    (p.qs||[]).forEach(x=>{if(x&&x.n&&x.p>=(p.qc||1)&&!L.some(q=>q.n===x.n))
+      L.push({id:"",n:x.n,seq:1,p:x.p,s:"",o:[],ce:1,k:"",c:"",miss:1})});
+    L.sort((a,b)=>a.seq-b.seq||a.n-b.n);L.forEach((q,i)=>q.id="q"+(i+1));
     const old=qzDoc(p.id);let ans=old&&old.ans||{},cx=old&&old.cx||undefined;
     if(old&&old.L&&old.L.length){const rem={};old.L.forEach(o=>{const nw=L.find(x=>x.seq===o.seq&&x.n===o.n);if(nw)rem[o.id]=nw.id});
       const ra={},rc={};Object.entries(ans).forEach(([k,v])=>{if(rem[k])ra[rem[k]]=v});Object.entries(cx||{}).forEach(([k,v])=>{if(rem[k])rc[rem[k]]=v});ans=ra;cx=Object.keys(rc).length?rc:undefined}
-    D["qz-"+p.id]={v:1,pv:3,pid:p.id,at:Date.now(),L,ans,cx,src:"pdf"};touch("qz-"+p.id);
+    D["qz-"+p.id]={v:1,pv:4,pid:p.id,at:Date.now(),L,ans,cx,src:"pdf"};touch("qz-"+p.id);
     if(L.length&&!QMAP_BUSY.has(p.id))setTimeout(()=>qMapAll(p),60); /* liga cada questão ao trecho da teoria que ela cobra */
     toast(L.length?L.length+" questões prontas para resolver aqui ("+L.filter(q=>q.k).length+" com gabarito)":"Não consegui separar as questões deste PDF"+(SAMPLE?". Tente montar com a IA":""))}
   catch(e){const nv=!QZ_FAIL.size;QZ_FAIL.add(p.id);/* um aviso só, não um atrás do outro */if(nv||force)toast("Não consegui abrir um PDF para montar as questões. Abra a aula para tentar de novo")}
@@ -11376,7 +11478,7 @@ function qzComHTML(p,q,A,Z){const cx=Z.cx&&Z.cx[q.id],busy=QZX_BUSY.has(p.id+"|"
    ${A&&!A.ok?qzResBtn(p,q,Z):""}${qzWhyHTML(p,q,A)}${cx?`<div class="qzc-x">${mdLite(cx.txt)}</div>`:SAMPLE?`<div class="qzc-act"><button class="btn sm pri" data-a="qzX" data-id="${p.id}" data-q="${q.id}" ${busy?"disabled":""}>${busy?'<span class="spin"></span> Montando a explicação…':ic("bulb")+" Explicar melhor: por que a certa é certa, onde errei e um exemplo"}</button></div>`:""}</section>`}
 function quizHTML(p,ctx,only){const Z=qzDoc(p.id),busy=QZ_BUSY.has(p.id);ctx=ctx||"m";
   /* questões montadas com a leitura antiga: monta de novo para pegar os gabaritos da página "Gabarito" (as respostas ficam) */
-  if(Z&&Z.src==="pdf"&&(Z.pv||0)<3&&!busy&&!p.raw&&p.pages&&!QZ_RE.has(p.id)){QZ_RE.add(p.id);setTimeout(()=>buildQuiz(p,true),60)}
+  if(Z&&Z.src==="pdf"&&(Z.pv||0)<4&&!busy&&!p.raw&&p.pages&&!QZ_RE.has(p.id)){QZ_RE.add(p.id);setTimeout(()=>buildQuiz(p,true),60)}
   if(!Z){if(!busy&&!p.ai&&p.pages&&!p.raw&&!QZ_FAIL.has(p.id))setTimeout(()=>buildQuiz(p),30);
     return`<div class="qz"><div class="qz-h"><b>Questões do PDF</b></div><p class="muted small" style="margin:0">Separando todas as questões do PDF, já enumeradas no quadro, com a página e o trecho da teoria que cada uma cobra.</p>
     <div class="row">${busy||(!p.ai&&p.pages&&!p.raw&&!QZ_FAIL.has(p.id))?`<span class="muted small"><span class="spin"></span> Separando as questões do PDF…</span>`:`<button class="btn pri sm" data-a="qzBuild" data-id="${p.id}">${ic("list")} Montar as questões</button>`}</div></div>`}
