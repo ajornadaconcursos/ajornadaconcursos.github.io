@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612191600"></script>
-<script>const JX_BUILD="20261220014500";</script>
+<script>const JX_BUILD="20261220020000";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -6211,14 +6211,17 @@ function replanCurrent(){
      o restante é replanejado com as regras atuais, sem duplicar o que já foi feito */
   const logged0=new Set(LOGS().map(l=>l.t));
   const keep=(md.tasks||[]).filter(t=>t.done||logged0.has(t.id));
-  const dupOf=t=>keep.some(k=>k.sid===t.sid&&k.ph===t.ph&&aSet(k).some(a=>aSet(t).includes(a))&&(t.ph!=="T"||k.whole||t.whole||!k.pa||!t.pa||(k.pdf&&t.pdf&&k.pdf===t.pdf&&k.pa<=t.pb&&t.pa<=k.pb)));
+  const oldPend=(md.tasks||[]).filter(t=>!keep.includes(t));
+  const sigOf=t=>[t.sid,t.ph,t.aula||"",aSet(t).join(","),t.whole?1:0,t.pa||0,t.pb||0,t.pdf||""].join("|");
+  const sameTask=(a,b)=>a.sid===b.sid&&a.ph===b.ph&&(aSet(a).some(x=>aSet(b).includes(x))||(!aSet(a).length&&!aSet(b).length&&(a.aula||"")===(b.aula||"")))&&(b.ph!=="T"||a.whole||b.whole||!a.pa||!b.pa||(a.pdf&&b.pdf&&a.pdf===b.pdf&&a.pa<=b.pb&&b.pa<=a.pb));
+  const dupOf=t=>keep.some(k=>sameTask(k,t));
   c.rq=md.snap&&md.snap.rq?Object.assign({},md.snap.rq):(c.rq||{});c.prog=md.snap&&md.snap.prog?JSON.parse(JSON.stringify(md.snap.prog)):{};c.pend=md.snap&&md.snap.pend?JSON.parse(JSON.stringify(md.snap.pend)):[];c.tcnt=md.snap&&md.snap.cnt?Object.assign({},md.snap.cnt):{};c.xq=md.snap&&md.snap.xq?Object.assign({},md.snap.xq):(c.xq||{});
   const fu=(md.tasks||[]).filter(t=>t.fu);md.tasks=[];
   const prevN=Math.max(0,...c.metas.filter(m=>m.n<r.n).map(m=>m.n));
   const ctx=makeCtx(prevN),snap=snapOf(ctx),tasks=planMeta(ctx,false)||[];
   if(md.carry&&md.carry.length){tasks.unshift(...JSON.parse(JSON.stringify(md.carry)));tasks.forEach((x,i)=>{x.k=i+1})}
   commitCtx(ctx);
-  const fresh=keep.length?tasks.filter(t=>!dupOf(t)):tasks;
+  const fresh=(keep.length?tasks.filter(t=>!dupOf(t)):tasks).map(t=>{const o=oldPend.find(x=>sigOf(x)===sigOf(t))||oldPend.find(x=>sameTask(x,t));if(o){t.id=o.id;if(o.code)t.code=o.code;if(o.gcode)t.gcode=o.gcode;if(o.day)t.day=o.day;if(o.tm!=null)t.tm=o.tm;if(o.bizu)t.bizu=o.bizu;if(o.fix)t.fix=o.fix;if(o.gx)t.gx=o.gx}return t});
   const all=[...keep,...fresh.filter(t=>!keep.includes(t))];
   fu.filter(t=>!keep.includes(t)).forEach(t=>all.push(t));
   all.forEach((t,i)=>{t.k=i+1});md.tasks=all;md.snap=snap;distribute(r.n,true);touch("m-"+r.n);
@@ -9599,6 +9602,7 @@ try{document.addEventListener("visibilitychange",()=>{document.body&&document.bo
 function jxMigSig(){try{const c=core(),r=curMeta();return [ACTIVE,r?r.n:"",r?tasksOf(r.n).map(t=>t.id).join(","):"",PDFS().map(x=>x.id+"|"+(x.sid||"")+"|"+(x.aula||"")+"|"+(x.qc||0)+"|"+(x.pages||0)+"|"+(x.title||"")+"|"+(x.disp||"")+"|"+(x.stUnc||0)+"|"+(x.pend?1:0)+"|"+((x.tp||[]).length)).join(";"),Object.keys(c.courses||{}).map(k=>k+":"+(((c.courses[k]||{}).list||[]).length)).join(","),(c.cfg||{}).hrs||"",c.gj?1:0].join("#")}catch(e){return ""+Date.now()}}
 function render(){jxRememberTab();if(JX_MEMO)return render0();JX_MEMO={};try{return render0()}finally{JX_MEMO=null}}
 function render0(){
+  const _rsy=window.scrollY,_rtab=TAB;
   try{const rm=localStorage.getItem("jornada-rm-msg");if(rm&&READY){localStorage.removeItem("jornada-rm-msg");setTimeout(()=>okPop("Concurso removido",rm+" saiu da plataforma. Os outros concursos foram readequados."),300)}}catch(e){}
   if(READY&&core().edPending){const c=core(),n=c.edPending.n||0,src=c.edPending.src||"importação";delete c.edPending;touch("core");setTimeout(()=>{try{recalcAfterEdital()}catch(e){}render();toast(n+" assuntos marcados como estudados a partir do "+src+". As metas foram recalculadas")},50)}
   if(READY&&obPending()){document.documentElement.dataset.ob="1";$("view").innerHTML="";if(!UI.np&&!jxModalOpen())obModal();bootDone();return}
@@ -9616,6 +9620,7 @@ function render0(){
    vw.classList.toggle("noanim",render.lt===TAB&&!subCh);vw.classList.toggle("vw-sub",subCh);vw.classList.toggle("vw-l",(render.lt!==TAB||subCh)&&left);vw.classList.toggle("vw-r",(render.lt!==TAB||subCh)&&!left);render.lsk=sk;UI.navDir=""}render.lt=TAB;let _vh;try{_vh=gnavHTML()+jxIns(V())}catch(e){console.error("render "+TAB,e);try{_vh=gnavHTML()}catch(x){_vh=""}_vh+=`<div class="hello"><h1>Algo travou nesta tela</h1><p>Não consegui montar esta parte agora, mas seus dados estão salvos. Toque em outra aba do menu ou recarregue a página.</p><div class="row" style="gap:8px"><button class="btn pri" onclick="location.reload()">Recarregar</button><button class="btn" data-a="gtab" data-t="meta">Ir para Hoje</button></div></div>`}const _vw=$("view"),_vch=_vw.__jxH!==_vh;jxSetHTML(_vw,_vh);{const vw=_vw;if(_vch&&!vw.classList.contains("noanim")&&(vw.classList.contains("vw-r")||vw.classList.contains("vw-l"))&&!document.documentElement.hasAttribute("data-boot")&&!document.documentElement.hasAttribute("data-in"))vwSlide(vw.classList.contains("vw-l")?"l":"r")}if(_vch){try{howAttach()}catch(e){}try{cntUp(_vw)}catch(e){}if(/VUNESP|TJ[ -]?SP|Oficial de Justiça/.test(_vh))brandDom(_vw);try{chartScroll(_vw)}catch(e){}}if(TAB==="rotina"){initWheels($("view"));if(PLANS.me&&PLANS.me.at&&!PLANS.me.rotSeen){PLANS.me.rotSeen=1;savePlans()}}if(TAB==="tutorial")try{tuStart()}catch(e){console.error(e)}else clearTimeout(TUTP.t);
   try{if(_vch)dCloseAll($("view"));if(render.lb!==TAB){render.lb=TAB;const v=$("view");requestAnimationFrame(()=>barAnim(v))}}catch(e){console.error(e)}
   if(UI.openT||window.__jxOpenTask)renderDrawer();
+  if(TAB===_rtab&&_rsy>0&&Math.abs(window.scrollY-_rsy)>2)window.scrollTo(0,_rsy);
   if(READY)posWantGo();
   if(TAB==="meta"&&READY){requestAnimationFrame(jwAnim);if(!PLANS.tour5)setTimeout(tourMaybe,1600)}
 }
@@ -11431,7 +11436,7 @@ function findTask(id){for(const k of metaKeys()){const t=(D[k].tasks||[]).find(x
 function jxTaskSig(t,n){return t?{id:t.id,n:n||0,sid:t.sid||"",ph:t.ph||"",aula:t.aula||"",pa:t.pa||0,pb:t.pb||0,pdf:t.pdf||"",ref:t.ref?1:0,from:t.from||"",title:(()=>{try{return taskTitle(t)}catch(e){return""}})()}:null}
 function jxRememberOpenTask(f){if(!f||!f.t)return null;const g={id:f.t.id,at:(window.__jxOpenTask&&window.__jxOpenTask.id===f.t.id?window.__jxOpenTask.at:Date.now()),sig:jxTaskSig(f.t,f.n)};window.__jxOpenTask=g;UI.openT=f.t.id;UI.openTAt=g.at;UI.openGuard=g;return f}
 function jxRecoverOpenTask(){
-  let f=UI.openT?findTask(UI.openT):null;if(f)return jxRememberOpenTask(f);
+  let f=UI.openT?findTask(UI.openT):null;if(f&&window.__jxFinSig===f.t.id&&f.t.done&&Date.now()-(window.__jxTaskCloseAt||0)<20000)return null;if(f)return jxRememberOpenTask(f);
   const g=window.__jxOpenTask||UI.openGuard;if(!g)return null;
   if(g.id){f=findTask(g.id);if(f)return jxRememberOpenTask(f)}
   const q=g.sig||{};let best=null,bs=0;
@@ -13107,6 +13112,8 @@ document.addEventListener("change",e=>{const i=e.target;if(i&&i.dataset&&i.datas
 document.addEventListener("change",e=>{const i=e.target;if(!i||!i.dataset||!UI.qd)return;if(i.dataset.c==="qdR")UI.qd[i.dataset.k]=i.value});
 document.addEventListener("input",e=>{const i=e.target;if(!i||!i.dataset||!UI.qd||i.dataset.c!=="qdN")return;qdRead();qdSync()});
 function finishTask(t){
+  if(t.done&&window.__jxFinId===t.id)return;window.__jxFinId=t.id;
+  const _sy=window.scrollY,_sx=window.scrollX;
   grabMin(t.id);const tv=commitMin(t.id);UI.finAsk=null;
   t.done=today();if(t.ph!=="Q"&&!t.skip&&!t.ref)setTimeout(()=>makeCards(t,false),60);if(t.ph==="T")markStudied(t);
   if(t.rv)rvDone(t);else if(!t.ref&&!core().gj){(aSet(t).length?aSet(t):[t.aula]).filter(Boolean).forEach(a=>{if(cycleDone(t.sid,a))rvSchedule(t.sid,a)})}
@@ -13115,8 +13122,10 @@ function finishTask(t){
   pxFromTask(t);setTimeout(()=>resFlow(t),400);
   const ts=tasksOf(n),lk=phaseLocks(ts),g=ts.filter(x=>x.ph===t.ph);
   toast("Atividade cumprida");
-  /* ao concluir pela janela da atividade: fecha a janela e volta para a tela inicial (não abre a seguinte) */
-  if(UI.openT===t.id){jxForgetOpenTask();UI.openT=null;UI.tform=null;UI.qform=null;$("layer").innerHTML="";if(TAB!=="meta"){TAB="meta";try{history.replaceState(null,"","#meta")}catch(e){}}setTimeout(()=>window.scrollTo(0,0),0)}
+  /* ao concluir pela janela: fecha uma vez, fica na mesma página e na mesma rolagem (não volta ao topo) */
+  if(UI.openT===t.id){jxForgetOpenTask();window.__jxFinSig=t.id;UI.openT=null;UI.tform=null;UI.qform=null;$("layer").innerHTML="";
+    const back=()=>{if(Math.abs(window.scrollY-_sy)>2)window.scrollTo(_sx,_sy)};
+    requestAnimationFrame(back);setTimeout(back,140);setTimeout(back,400)}
 }
 
 /* ---------- Aba Jornada ---------- */
