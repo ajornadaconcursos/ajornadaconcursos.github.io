@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612180200"></script>
-<script>const JX_BUILD="20261219134500";</script>
+<script>const JX_BUILD="20261219140000";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -6646,7 +6646,7 @@ function qbBoard(){const X=UI.qb;if(!X||!X.list.length)return"";
   <div class="qb-cells">${cells}</div>
  </div>`}
 function qbModal(){const X=UI.qb;if(!X)return;const S=SUB(X.sid)||{},st=qbStats(X.sid,X.topic),b=bancaAtual();
- const head=`<div class="vh"><h3><span class="tpc Q qb-hic">${phIc("Q")}Questões</span> Banco próprio</h3><button class="ibtn" data-qb="close" aria-label="Fechar">${ic("close")}</button></div>
+ const head=`<div class="vh"><h3><span class="tpc Q qb-hic">${phIc("Q")}<span class="qb-hic-txt">Questões</span></span> Banco próprio</h3><button class="ibtn" data-qb="close" aria-label="Fechar">${ic("close")}</button></div>
  <p class="muted small" style="margin:0">${esc(S.n||"")} · ${esc(tShort(X.topic))}${b?" · banca do edital: "+esc(b):""} · lote de até ${X.n||20}, sem repetir as já feitas.<br>Controle do assunto: <b>${st.feitas} feitas · ${st.ok} acertos · ${st.err} erros · faltam ${st.faltam} de ${st.total}</b> no banco.</p>`;
  let body="";
  if(!X.list.length){body=`<p style="margin:0">${st.total?"Você já fez todas as questões deste assunto no banco próprio. Refaça as erradas ou importe questões novas para continuar em lotes de 20.":"Ainda não há questão do banco próprio para esta matéria/assunto. Importe questões abaixo (JSON ou CSV) e elas entram nos lotes de 20 deste assunto."}</p>
@@ -18965,11 +18965,11 @@ details>summary,details>summary::after,.sec>summary::after{transition:none!impor
 .modal .box.qbm{width:min(880px,100%);max-width:880px;grid-template-columns:minmax(0,1fr)}
 .qbm{border-top:1px solid var(--qb-acc);font-family:var(--f-body);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 .qbm>*{min-width:0;width:100%}
-.qbm .vh{position:relative;justify-content:center}
-.qbm .vh h3{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 auto;text-align:center;font:700 21px/1.1 var(--f-display);letter-spacing:.045em;text-transform:uppercase;color:var(--fg)}
+.qbm .vh{position:relative;justify-content:flex-start}
+.qbm .vh h3{display:flex;align-items:center;justify-content:flex-start;gap:10px;margin:0;text-align:left;font:700 21px/1.1 var(--f-display);letter-spacing:.045em;text-transform:uppercase;color:var(--fg)}
 .qbm .vh .ibtn{position:absolute;right:0;top:50%;transform:translateY(-50%)}
-.qbm .vh+p{text-align:center}
-.qbm .qb-hic{height:34px;padding:0 14px 0 10px;gap:7px;border-radius:99px;font:600 13px var(--f-display);letter-spacing:.05em;text-transform:uppercase;background:color-mix(in srgb,var(--qb-acc) 12%,transparent);border:1px solid color-mix(in srgb,var(--qb-acc) 45%,transparent)}
+.qbm .vh+p{text-align:left}
+.qbm .qb-hic{display:inline-flex;align-items:center;justify-content:center;height:34px;padding:0 14px;gap:7px;text-align:center;line-height:1}border-radius:99px;font:600 13px var(--f-display);letter-spacing:.05em;text-transform:uppercase;background:color-mix(in srgb,var(--qb-acc) 12%,transparent);border:1px solid color-mix(in srgb,var(--qb-acc) 45%,transparent)}
 .qbm .qb-hic svg.i{display:block;width:21px;height:21px;flex:none;color:var(--qb-acc)}
 .qbm .qz-s{width:100%;max-width:none;margin:0;font:400 16.5px/1.62 var(--f-body);color:var(--fg);text-align:left}
 .qbm .qz-os{width:100%}
@@ -19009,5 +19009,15 @@ details>summary,details>summary::after,.sec>summary::after{transition:none!impor
 .qb-n.ok.cur,.qb-n.bad.cur{color:var(--bg);box-shadow:inset 0 -1px 0 var(--bg)}
 .qb-n:focus-visible{outline:1px solid var(--qb-acc);outline-offset:2px}
 @media(max-width:560px){.qb-sc{padding:0 10px;gap:5px}.qb-sc:first-child{padding-left:0}.qb-sc b{font-size:21px}.qb-sc-pct b{font-size:24px}.qb-sc small{font-size:9.5px}.qb-sc-pct small{white-space:normal;text-align:right}.qb-n{min-width:34px;height:34px}}
+/* título no canto esquerdo; "Questões" centrado dentro do próprio selo (letter-spacing compensado) */
+.qbm .qb-hic-txt{display:grid;place-items:center;line-height:1;text-align:center;text-indent:.05em;transform:translateY(.5px)}
+/* animação leve ao selecionar/apertar a resposta: só a alternativa se move, tela parada */
+.qbm .qz-o{transform-origin:center;transition:transform .18s cubic-bezier(.16,1,.3,1),background-color .18s ease,border-color .18s ease,box-shadow .22s ease}
+.qbm .qz-o:active:not([disabled]){transform:scale(.992) translateY(1px)}
+.qbm .qz-o.pop{animation:qbPick .34s cubic-bezier(.22,1.4,.36,1)}
+.qbm .qz-o .qz-k{transition:transform .2s cubic-bezier(.22,1.4,.36,1),color .18s ease}
+.qbm .qz-o.sel .qz-k{transform:scale(1.14)}
+@keyframes qbPick{0%{transform:scale(.985)}55%{transform:scale(1.008);box-shadow:inset 1px 0 0 var(--lime),0 0 0 3px color-mix(in srgb,var(--lime) 22%,transparent)}100%{transform:scale(1);box-shadow:inset 1px 0 0 var(--lime)}}
+@media (prefers-reduced-motion:reduce){.qbm .qz-o,.qbm .qz-o .qz-k{transition:none!important}.qbm .qz-o.pop{animation:none!important}.qbm .qz-o:active:not([disabled]),.qbm .qz-o.sel .qz-k{transform:none!important}}
 </style>
 </body></html>
