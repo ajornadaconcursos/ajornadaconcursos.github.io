@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612191600"></script>
-<script>const JX_BUILD="20261219191500";</script>
+<script>const JX_BUILD="20261219193000";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -5521,7 +5521,7 @@ function psHigh(pages,st,junk,A,E){const bf=st.bf,bh=st.bh,out=[];
    Assim a tarefa de teoria mostra só as questões das suas páginas, e os pontos de atenção saem do que as questões cobram. */
 const QMAP_BUSY=new Set(),QMAP_FAIL=new Set();
 const QJUNK=/a seguir (listad|indicad|relacionad|transcrit)|seguintes (assertivas|afirma|itens|cl[aá]usulas|proposi)|^considere|\bno caso hipot|cobrad[oa]s? em prova|gabarito|est[aá] (correta|incorreta|certa|errada)|a alternativa [a-e]\b|alternativas? [a-e] (e|est)|quest[aã]o (est|anterior|seguinte)|\(\s*[A-Z][^()]{1,60}\d{4}\s*\)|^\s*(i|ii|iii|iv|v)\s*[.)–-]\s|assinale|julgue|marque a|itens corret|alternativa (correta|incorreta|correspondente)|\(\s*\)|^\s*[a-e]\)\s|^(coment[aá]rios?|gabarito|resposta|letra [a-e]\b|[a-e]\s*[:.\-–]\s*(certa|errada|correta|incorreta|certo|errado))|^\(?[A-Z]{2,}[A-Za-z\/ -]{0,30}[-–\/ ]\d{4}\)/i;
-function qSent(items){return items.join(" ").replace(/\s+/g," ").replace(/\s+([,.;:)])/g,"$1").replace(/([(])\s+/g,"$1").replace(/([a-zà-ú])\s+-\s+([a-zà-ú])/g,"$1-$2").split(/(?<=[.;!?])\s+(?=[A-ZÁ-ÚÀÂÊÔÃÕÇ0-9"“(])/).map(x=>x.trim().replace(/^(\d{1,3}\s+){1,3}(?=[A-ZÁ-Ú§])/,"")).filter(x=>x.length>=35&&!QJUNK.test(x))}
+function qSent(items){return items.join(" ").replace(/\s+/g," ").replace(/\s+([,.;:)])/g,"$1").replace(/([(])\s+/g,"$1").replace(/([a-zà-ú])\s+-\s+([a-zà-ú])/g,"$1-$2").split(/(?<=[.!?])\s+(?=[A-ZÁ-ÚÀÂÊÔÃÕÇ0-9"“(])/).map(x=>x.trim().replace(/^(\d{1,3}\s+){1,3}(?=[A-ZÁ-Ú§])/,"")).filter(x=>x.length>=35&&!QJUNK.test(x))}
 async function qMapAll(p){const Z=qzDoc(p.id);if(!Z||!Z.L.length||QMAP_BUSY.has(p.id))return;QMAP_BUSY.add(p.id);
   try{const T=await qzTimeout(qdocTxt(p),90000);if(!T){QMAP_FAIL.add(p.id);return}const pages=Object.keys(T.pages).map(Number),S={},df={};
     for(let pi=0;pi<pages.length;pi++){const pg=pages[pi];S[pg]=qSent(T.pages[pg]).map(x=>({s:x,k:new Set(pvTok(x))}));const u=new Set();S[pg].forEach(x=>x.k.forEach(w=>u.add(w)));u.forEach(w=>df[w]=(df[w]||0)+1);
@@ -5529,7 +5529,7 @@ async function qMapAll(p){const Z=qzDoc(p.id);if(!Z||!Z.L.length||QMAP_BUSY.has(
     const N=pages.length||1,idf=w=>Math.log((N+1)/((df[w]||0)+.5)),out={},H=(()=>{try{return qHeads(p)||[]}catch(e){return[]}})();
     for(let qi=0;qi<Z.L.length;qi++){const q=Z.L[qi];if(qi&&qi%2===0)await yieldUI();const right=q.k&&q.o?((q.o.find(o=>o[0]===q.k)||[])[1]||""):"",Q=new Set(pvTok(q.s+" "+right+" "+String(q.c||"").slice(0,900))),QS=new Set(pvTok(q.s+" "+(q.o||[]).map(o=>o[1]).join(" ")));let best=null;
       pages.forEach(pg=>S[pg].forEach(x=>{if(x.k.size>=6){let c=0;x.k.forEach(w=>{if(QS.has(w))c++});if(c/x.k.size>.8)return}let v=0,n=0;x.k.forEach(w=>{if(Q.has(w)){v+=idf(w);n++}});if(n>=3&&(!best||v>best.v))best={v,p:pg,s:x.s}}));
-      if(best&&best.v>=3.5)out[q.id]={p:best.p,s:best.s.length>240?best.s.slice(0,best.s.lastIndexOf(" ",236))+"…":best.s};
+      if(best&&best.v>=3.5)out[q.id]={p:best.p,s:best.s};
       /* assunto mesmo sem trecho exato: título da teoria com mais palavras em comum com a questão;
          com trecho, o assunto é o título vigente na página do trecho */
       try{let bh=null;
@@ -5537,9 +5537,9 @@ async function qMapAll(p){const Z=qzDoc(p.id);if(!Z||!Z.L.length||QMAP_BUSY.has(
         if(!bh){let bv=1;H.forEach(h=>{const hk=new Set(pvTok(h.t));let v=0;hk.forEach(w=>{if(Q.has(w))v++});
           if(v>bv){bv=v;bh=h}})}
         if(bh)q.as=bh.t}catch(e){}}
-    Z.map={v:1,n:Z.L.length,q:out};touch("qz-"+p.id)}catch(e){QMAP_FAIL.add(p.id)}finally{QMAP_BUSY.delete(p.id)}
+    Z.map={v:2,n:Z.L.length,q:out};touch("qz-"+p.id)}catch(e){QMAP_FAIL.add(p.id)}finally{QMAP_BUSY.delete(p.id)}
   if(UI.openT)renderDrawer();else if(TAB==="resumos")render()}
-const qMapOk=(p,Z)=>Z&&Z.map&&Z.map.v===1&&Z.map.n===Z.L.length;
+const qMapOk=(p,Z)=>Z&&Z.map&&Z.map.v===2&&Z.map.n===Z.L.length;
 function pdfQsFor(t){const p=t.pdf?pdf(t.pdf):null;if(!p||t.ph!=="T"||!t.pa)return null;const Z=qzDoc(p.id);
   if(!Z){if(!QZ_BUSY.has(p.id)&&p.pages&&!p.raw)setTimeout(()=>buildQuiz(p),40);return{p,L:[],wait:1}}
   if(qMapOk(p,Z))return{p,L:Z.L.map((q,i)=>({q,i,m:Z.map.q[q.id]})).filter(x=>x.m&&x.m.p>=t.pa&&x.m.p<=t.pb)};
@@ -7651,55 +7651,60 @@ async function mapQ(p,q){try{if(!p||p.raw||!q)return;const L=HLS(p.id);if(L.some
    O que o aluno errou sobe e ganha a marca "você errou". Assuntos sem questões ficam listados no fim. */
 const QB_RE=/^\s*\(([^()]{2,90})\)\s*/;
 function qMeta(q){const m=String(q.s||"").match(QB_RE),inn=m?m[1]:"",ano=(inn.match(/(?:19|20)\d{2}/)||[""])[0],banca=inn?inn.split(/[\/\-–]/)[0].trim():"";return{banca,ano,stem:String(q.s||"").replace(QB_RE,"").trim()}}
-function qPeg(c){const L=String(c||"").replace(/\s+/g," ").split(/(?<=[.;!?])\s+/);const x=L.find(t=>t.length>=30&&t.length<=300&&/(errad|incorret|equivoc|pegadinha|cuidado|aten[çc][ãa]o|exceto|salvo|ressalva|n[ãa]o se aplica|ao contr[áa]rio|apenas|somente|vedad)/i.test(t)&&!/^(gabarito|letra|alternativa [a-e]\b)/i.test(t));return x||""}
-function qAns(q){if(!q.k||q.k==="X")return"";if(q.ce)return q.k==="C"?"Certo":"Errado";const o=(q.o||[]).find(o=>o[0]===q.k);return"letra "+q.k+(o?": "+String(o[1]).replace(/\s+/g," ").slice(0,160):"")}
+function qPeg(c){const L=String(c||"").replace(/\s+/g," ").split(/(?<=[.;!?])\s+/);const x=L.find(t=>t.length>=30&&/(errad|incorret|equivoc|pegadinha|cuidado|aten[çc][ãa]o|exceto|salvo|ressalva|n[ãa]o se aplica|ao contr[áa]rio|apenas|somente|vedad)/i.test(t)&&!/^(gabarito|letra|alternativa [a-e]\b)/i.test(t));return x||""}
+function qAns(q){if(!q.k||q.k==="X")return"";if(q.ce)return q.k==="C"?"Certo":"Errado";const o=(q.o||[]).find(o=>o[0]===q.k);return"letra "+q.k+(o?": "+txtCleanSym(o[1]).replace(/\s+/g," ").trim():"")}
 const cut=(t,n)=>{t=String(t||"").replace(/\s+/g," ").trim();return t.length>n?t.slice(0,t.lastIndexOf(" ",n-2)>n*.6?t.lastIndexOf(" ",n-2):n-1)+"…":t};
 /* Ponto que já caiu: nunca fragmento cru do PDF. Código de questão, cabeçalho de banca/órgão,
    "texto de apoio", alternativa solta e frase cortada viram frase limpa que ensina o que caiu;
    quando o trecho não se aproveita, o ponto é dito pelo assunto, sem inventar regra. */
+/* Escrita limpa: nenhum símbolo estranho entra no resumo, nem durante a geração.
+   Caixa, seta, marcador, caractere quebrado e área privada saem; seta vira pontuação. */
+function txtCleanSym(t){return String(t||"")
+  .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\uFFFD\uE000-\uF8FF\u200B-\u200F\uFEFF]/g," ")
+  .replace(/\bfi\s+(?=[a-zà-ú])/gi,"fi").replace(/\bfl\s+(?=[a-zà-ú])/gi,"fl")
+  .replace(/\s*(?:→|➜|➔|⟶|⇒|↳)\s*/g,"; ")
+  .replace(/[□■☐☑☒✓✔✗✘•▪◦◆◇★☆►▶◀◄⬤●○]/g," ")
+  .replace(/\(\*\)/g," ").replace(/\s+([,.;:!?])/g,"$1").replace(/([.;:])\s*([.;:])/g,"$1")
+  .replace(/[ \t]+/g," ")}
 function qPtClean(raw,assunto){
-  let t=String(raw||"").replace(/�/g," ").replace(/\s+/g," ").trim();
-  const ass=String(assunto||"").replace(/\s+/g," ").trim().replace(/\.$/,"");
+  let t=txtCleanSym(raw).replace(/\s+/g," ").trim();
+  const ass=txtCleanSym(assunto).replace(/\s+/g," ").trim().replace(/\.$/,"");
   const fallback=()=>{let a=ass;
-    if(!a||/quest|texto de apoio/i.test(a)){const seg=t.split(/\s[-–—]\s/).map(x=>x.trim()).filter(x=>x.length>=12&&x.length<=70&&!/\d{4,}|\b(FGV|CESPE|CEBRASPE|VUNESP|FCC|quest|texto de apoio|estratégia)\b/i.test(x));a=seg.sort((x,y)=>y.length-x.length)[0]||""}
+    if(!a||/quest|texto de apoio/i.test(a)){const seg=t.split(/\s[-–—]\s/).map(x=>x.trim()).filter(x=>x.length>=12&&x.length<=90&&!/\d{4,}|\b(FGV|CESPE|CEBRASPE|VUNESP|FCC|quest|texto de apoio|estratégia)\b/i.test(x));a=seg.sort((x,y)=>y.length-x.length)[0]||""}
     a=a.replace(/^assunto:\s*/i,"").trim();
     return a?("Caiu "+a.charAt(0).toLowerCase()+a.slice(1)+": domine a regra central do tema, as exceções e o que a banca costuma trocar nas alternativas.")
       :"Caiu este tema nas questões: domine a regra central, as exceções e o que a banca costuma trocar nas alternativas."};
   if(!t)return fallback();
-  t=t.replace(/\bfi\s+(?=[a-zà-ú])/gi,"fi").replace(/\bfl\s+(?=[a-zà-ú])/gi,"fl")
-     .replace(/\(\*\)/g," ").replace(/[→➜➔]/g," ").replace(/\.\.\./g,"…").replace(/\s+/g," ").trim();
   if(/\b\d{6,}\b/.test(t)||/quest(ão|ões)\s+(comentadas|inéditas)/i.test(t)||/texto de apoio/i.test(t))return fallback();
   t=t.replace(/^\d+(\.\d+)*\s*[-–.)]\s*/,"").replace(/^(?:X{0,3}(?:IX|IV|V?I{0,3}))\s*[-–]\s*/i,"")
      .replace(/(^|[.;:]\s*)[a-e]\)\s*/gi,"$1").replace(/\s+([,.;:])/g,"$1")
      .replace(/([a-zà-ú])-(?=[a-zà-ú])/g,"$1 — ").replace(/\s+/g," ").trim();
-  const enumera=t.includes(":");
+  /* Ponto completo: preserva todas as frases e todos os itens da enumeração.
+     Só a cauda comprovadamente cortada (reticências) sai, para não ensinar frase pela metade;
+     a geração nova busca a frase inteira na fonte, sem limite de caracteres. */
+  const cortado=/(\.\.\.|…)\s*$/.test(t);
+  t=t.replace(/(\.\.\.|…)\s*$/,"").trim();
   let parts=(t.match(/[^.;]+[.;]?/g)||[]).map(x=>x.trim()).filter(Boolean);
-  const badEnd=/\b(da|de|do|dos|das|um|uma|o|a|os|as|e|em|para|com|por|ao|à|que|se)$/i;
-  const verb=/\b(é|são|foi|foram|deve|devem|pode|podem|será|serão|fica|ficam|tem|têm|há|exige|permite|veda|proíbe|determina|estabelece|assegura|assegurar|garante|compete|cabe|inclui|abrange|ocorre|resulta|depende|prevê|dispõe|ser|estar)\b/i;
-  parts=parts.map((p,i)=>{
-    const inc=/(\.\.\.|…)\s*$/.test(p);let x=p.replace(/(\.\.\.|…)\s*$/,"").trim();
-    if(inc){while(badEnd.test(x))x=x.replace(/\s+\S+$/,"").trim();
-      if(/\b(levam|leva|consiste|refere-se|trata-se)$/i.test(x))return ""}
-    if(x.length<(enumera?12:28))return "";
-    if(/^\d+\s*[ºª]?\s*,/.test(x))return "";
-    if(/^(quest|texto de apoio|gabarito|alternativa)\b/i.test(x)||/\b\d{6,}\b/.test(x))return "";
-    if(i===parts.length-1&&!/[.;]$/.test(p)&&!enumera&&!verb.test(x))return "";
-    return x});
-  let out=parts.filter(Boolean).join(" ").replace(/\s+/g," ").replace(/;\./g,".").replace(/;\s*$/,".").trim();
-  if(out.length<35)return fallback();
+  const badEnd=/\b(da|de|do|dos|das|um|uma|o|a|os|as|e|em|para|com|por|ao|à|que|se|levam|leva|consiste|refere-se|trata-se)$/i;
+  if(cortado&&parts.length){let last=parts[parts.length-1].replace(/[.;]$/,"").trim();
+    while(badEnd.test(last))last=last.replace(/\s+\S+$/,"").trim();
+    if(last.split(/\s+/).length<3)parts.pop();else parts[parts.length-1]=last}
+  parts=parts.filter(x=>!/^\d+\s*[ºª]?\s*,/.test(x)&&!/^(quest|texto de apoio|gabarito|alternativa)\b/i.test(x)&&!/\b\d{6,}\b/.test(x));
+  let out=parts.join(" ").replace(/\s+/g," ").replace(/;\./g,".").replace(/;\s*$/,".").trim();
+  if(out.replace(/[^a-zà-ú]/gi,"").length<25)return fallback();
   out=out.charAt(0).toUpperCase()+out.slice(1).replace(/([.!?]\s+)([a-zà-ú])/g,(m,p1,p2)=>p1+p2.toUpperCase());
   if(!/[.!?]$/.test(out))out+=".";
-  if(out.length>300){const c=out.slice(0,300),d=Math.max(c.lastIndexOf(". "),c.lastIndexOf("; "));out=d>140?c.slice(0,d+1):c.slice(0,c.lastIndexOf(" "))+"."}
   return out}
-/* Resumo já guardado: limpa os pontos ao exibir, sem apagar o que o aluno tinha. */
-function rsCleanStored(txt){let sec="";return String(txt||"").split("\n").map(l=>{
+/* Resumo já guardado: limpa símbolos em todas as linhas e os pontos ao exibir, sem apagar o texto do aluno. */
+function rsCleanStored(txt){let sec="";return String(txt||"").split("\n").map(l0=>{
+  const l=txtCleanSym(l0).replace(/(\.\.\.|…)\s*$/,"").trimEnd();
   const h=l.match(/^##\s+(.+)/);if(h){sec=h[1].trim();return l}
   const m=l.match(/^(\s*-\s+)(.*)$/);if(!m)return l;
   let body=m[2];if(/^\*\*\d+\./.test(body))return l;
   const inPt=/^pontos que já caíram|^atenção: você já errou|^o que mais cai$|^o que você errou|^checklist/i.test(sec);
-  const junk=/\b\d{6,}\b|quest(ão|ões)\s+(comentadas|inéditas)|texto de apoio|\(\*\)|(^|[;:]\s*)[a-e]\)\s|\bfi\s+[a-zà-ú]|\.\.\.\s*(\(|$)/i.test(body);
+  const junk=/\b\d{6,}\b|quest(ão|ões)\s+(comentadas|inéditas)|texto de apoio|\(\*\)|(^|[;:]\s*)[a-e]\)\s|\bfi\s+[a-zà-ú]|\.\.\.|…/i.test(body);
   if(!inPt&&!junk)return l;
-  let pre="";const pm=body.match(/^(ATENÇÃO: você errou · |\*\*p\. \d+\*\* – |☐ |Base para acertar: )/);
+  let pre="";const pm=body.match(/^(ATENÇÃO: você errou · |\*\*p\. \d+\*\* – |Base para acertar: )/);
   if(pm){pre=pm[1];body=body.slice(pre.length)}
   let suf="";const sm=body.match(/\s*(\(\d+ quest(?:ão|ões)(?: · p\. \d+)?\)|\(p\. \d+\))\s*$/);
   if(sm){suf=" "+sm[1];body=body.slice(0,sm.index)}
@@ -7714,19 +7719,19 @@ function qResData(sid,c){const PS=partsOf(sid,c),R0=resDoc(sid,c)||{},cf=hlCfg()
     Z.L.forEach(q=>{nq++;const m=Z.map&&Z.map.q[q.id],a=Z.ans[q.id],M=qMeta(q);let h=null;
       if(m){for(const x of H){if(x.x<=m.p+.6)h=x;else break}}
       const auT=(auOf(sid,c)||{}).d,g=m?(h?grp(p.id+"|"+norm(h.t),h.t,h.p):grp(p.id+"|_",auT?String(auT).replace(/^Assunto:\s*/i,"").replace(/\.$/,""):SUB(sid).n,m.p)):grp("_outras","Outras questões da aula",9999);if(h)used.add(norm(h.t));
-      const regra=qPtClean(m?m.s:cut(String(q.c||"").split(/(?<=[.;!?])\s+/).find(t=>t.length>40&&!/^(gabarito|letra|coment)/i.test(t))||"",260),h?h.t:(auOf(sid,c)||{}).d);
+      const regra=qPtClean(m?m.s:String(q.c||"").split(/(?<=[.!?])\s+/).find(t=>t.length>40&&!/^(gabarito|letra|coment)/i.test(t))||"",h?h.t:(auOf(sid,c)||{}).d);
       let pt=g.pts.find(x=>x.s===regra);if(!pt){pt={s:regra,p:m?m.p:q.p||0,qs:[],src:"PDF"};g.pts.push(pt)}
-      pt.qs.push({n:q.n,src:"PDF",stem:cut(M.stem,170),ans:qAns(q),peg:cut(qPeg(q.c),240),err:!!(a&&!a.ok),done:!!a,banca:M.banca,ano:M.ano})});
+      pt.qs.push({n:q.n,src:"PDF",stem:txtCleanSym(M.stem).trim(),ans:qAns(q),peg:qPeg(q.c),err:!!(a&&!a.ok),done:!!a,banca:M.banca,ano:M.ano})});
     H.forEach(h=>{if(!used.has(norm(h.t))&&!semQ.some(x=>norm(x.t)===norm(h.t)))semQ.push(h)})});
   /* questões do TEC: reforçam um ponto do PDF, entram no assunto certo ou ficam como "fora do material" */
-  const tec=[...(R0.tecQs||[]).map(q=>({n:q.n,as:q.as,cob:q.cob,ans:q.r,why:q.pq,err:q.res==="erro",done:q.res!=="?"})),...(R0.tq||[]).map(q=>({n:q.n,as:q.as,cob:cut(q.q,170),ans:cut(q.gab,120),why:cut(q.com,260),err:q.k==="err",done:true}))];
+  const tec=[...(R0.tecQs||[]).map(q=>({n:q.n,as:q.as,cob:q.cob,ans:q.r,why:q.pq,err:q.res==="erro",done:q.res!=="?"})),...(R0.tq||[]).map(q=>({n:q.n,as:q.as,cob:q.q,ans:q.gab,why:q.com,err:q.k==="err",done:true}))];
   const allPts=[...G.values()].flatMap(g=>g.pts.map(pt=>({g,pt,k:new Set(pvTok(pt.s))})));
   tec.forEach(t=>{nq++;const k=new Set(pvTok((t.as||"")+" "+(t.cob||"")+" "+(t.why||"")));let best=null;allPts.forEach(x=>{let v=0;x.k.forEach(w=>{if(k.has(w))v++});if(v>=4&&(!best||v>best.v))best={v,x}});
-    const qq={n:t.n,src:"TEC",stem:cut(t.cob,170),ans:t.ans,peg:cut(t.why,240),err:t.err,done:t.done};
+    const qq={n:t.n,src:"TEC",stem:txtCleanSym(t.cob).trim(),ans:t.ans,peg:qPeg(t.why),err:t.err,done:t.done};
     if(best){best.x.pt.qs.push(qq);return}
     let hg=null;[...G.values()].forEach(g=>{const hk=new Set(pvTok(g.t));let v=0;hk.forEach(w=>{if(k.has(w))v++});if(v>=2&&(!hg||v>hg.v))hg={v,g}});
-    if(hg){hg.g.pts.push({s:qPtClean(cut(t.why||t.cob,260),hg.g.t),p:0,qs:[qq],src:"TEC"});return}
-    const key="tec|"+norm(t.as||"Outros assuntos").slice(0,40);let e=extra.find(x=>x.key===key);if(!e){e={key,t:t.as||"Outros assuntos",pts:[]};extra.push(e)}e.pts.push({s:qPtClean(cut(t.why||t.cob,260),e.t),p:0,qs:[qq],src:"TEC"})});
+    if(hg){hg.g.pts.push({s:qPtClean(t.why||t.cob,hg.g.t),p:0,qs:[qq],src:"TEC"});return}
+    const key="tec|"+norm(t.as||"Outros assuntos").slice(0,40);let e=extra.find(x=>x.key===key);if(!e){e={key,t:t.as||"Outros assuntos",pts:[]};extra.push(e)}e.pts.push({s:qPtClean(t.why||t.cob,e.t),p:0,qs:[qq],src:"TEC"})});
   const groups=order.map(k=>G.get(k)).filter(g=>g.pts.length).sort((a,b)=>a.p-b.p);groups.forEach(g=>g.pts.sort((a,b)=>(b.qs.some(q=>q.err)-a.qs.some(q=>q.err))||b.qs.length-a.qs.length||a.p-b.p));
   const sig=[nq,...PS.map(p=>{const Z=qzDoc(p.id);return Z?Object.keys(Z.ans||{}).length+"/"+Object.values(Z.ans||{}).filter(a=>!a.ok).length:"-"}),tec.length].join(":");
   const own=cf.on?hlAula(sid,c).filter(h=>h.c!=="q"):[];
@@ -7743,7 +7748,7 @@ function qPtFlat(D2){return[...D2.groups.map(g=>({g,f:0})),...D2.extra.map(g=>({
 function qResMd(sid,c,view){const X=qResData(sid,c),out=[],au=auOf(sid,c);view=view||"full";
   out.push("## "+SUB(sid).n+" · "+auLabel(sid,c)+(au?" – "+au.d:""));
   const pt=(p,f)=>{const n=p.qs.length,er=p.qs.filter(q=>q.err);out.push("- "+(er.length?"ATENÇÃO: você errou · ":"")+(p.p?"**p. "+p.p+"** – ":"")+p.s+" ("+n+" quest"+(n>1?"ões":"ão")+(f?" · fora do material · TEC":"")+")");
-    p.qs.slice(0,view==="full"?2:1).forEach(q=>{if(q.stem)out.push("  Como caiu: "+q.stem+(q.ans?" → "+q.ans:""))});const pg=p.qs.map(x=>x.peg).find(Boolean);if(pg)out.push("  Pegadinha: "+pg)};
+    p.qs.slice(0,view==="full"?2:1).forEach(q=>{if(q.stem)out.push("  Como caiu: "+q.stem+(q.ans?". Resposta: "+q.ans:""))});const pg=p.qs.map(x=>x.peg).find(Boolean);if(pg)out.push("  Pegadinha: "+pg)};
   if(view==="cai"){out.push("## O que mais cai");qPtFlat(X).sort((a,b)=>b.pt.qs.length-a.pt.qs.length).slice(0,15).forEach(x=>pt(x.pt,x.f));return out.join("\n")}
   if(view==="err"){const L=qPtFlat(X).filter(x=>x.pt.qs.some(q=>q.err));out.push("## O que você errou");if(!L.length)out.push("- Nenhum erro registrado nesta aula ainda.");L.forEach(x=>pt(x.pt,x.f));return out.join("\n")}
   X.groups.forEach(g=>{out.push("## Assunto: "+g.t+(g.p&&g.p<9999?" (p. "+g.p+")":""));g.pts.forEach(p=>pt(p,0))});
@@ -7756,13 +7761,13 @@ function qResumao(sid,c){const X=qResData(sid,c),L=qPtFlat(X),out=[],au=auOf(sid
   out.push("## Resumão final · "+SUB(sid).n+" · "+auLabel(sid,c)+(au?" – "+au.d:""));
   const top=L.slice().sort((a,b)=>b.pt.qs.length-a.pt.qs.length).slice(0,10),er=L.filter(x=>x.pt.qs.some(q=>q.err));
   out.push("## O que mais cai");top.forEach(x=>{const pg=x.pt.qs.map(q=>q.peg).find(Boolean),q0=x.pt.qs.find(q=>q.stem);out.push("- **Assunto: "+x.g.t+"** · "+x.pt.qs.length+" quest"+(x.pt.qs.length>1?"ões":"ão")+(x.pt.p?" · p. "+x.pt.p:""));
-    out.push("  - Base para acertar: "+cut(x.pt.s,260));if(q0)out.push("  - Questão: "+cut(q0.stem,200)+(q0.ans?" → "+q0.ans:""));if(pg)out.push("  - Pegadinha: "+cut(pg,150))});
-  if(er.length){out.push("## O que você errou");er.slice(0,12).forEach(x=>{const q0=x.pt.qs.find(q=>q.err&&q.stem)||x.pt.qs[0];out.push("- ATENÇÃO · Assunto: "+x.g.t);if(q0&&q0.stem)out.push("  - Questão: "+cut(q0.stem,200)+(q0.ans?" → "+q0.ans:""));out.push("  - Base para acertar: "+cut(x.pt.s,240)+(x.pt.p?" (p. "+x.pt.p+")":""))})}
-  out.push("## Checklist de véspera");[...er,...top].filter((x,i,a)=>a.indexOf(x)===i).slice(0,15).forEach(x=>out.push("- ☐ "+cut(x.pt.s,120)));
+    out.push("  - Base para acertar: "+x.pt.s);if(q0)out.push("  - Questão: "+q0.stem+(q0.ans?". Resposta: "+q0.ans:""));if(pg)out.push("  - Pegadinha: "+pg)});
+  if(er.length){out.push("## O que você errou");er.slice(0,12).forEach(x=>{const q0=x.pt.qs.find(q=>q.err&&q.stem)||x.pt.qs[0];out.push("- ATENÇÃO · Assunto: "+x.g.t);if(q0&&q0.stem)out.push("  - Questão: "+q0.stem+(q0.ans?". Resposta: "+q0.ans:""));out.push("  - Base para acertar: "+x.pt.s+(x.pt.p?" (p. "+x.pt.p+")":""))})}
+  out.push("## Checklist de véspera");[...er,...top].filter((x,i,a)=>a.indexOf(x)===i).slice(0,15).forEach(x=>out.push("- "+x.pt.s));
   return out.join("\n")}
 function qResHTML(sid,c,view){const X=qResData(sid,c);
-  if(!X.groups.length&&!X.extra.length)return`<p class="muted" style="margin:0">${X.wait?'<span class="spin"></span> Separando as questões desta aula e ligando cada uma à teoria…':"Ainda não há questões nesta aula. Envie o PDF em Estudar → Aulas e PDFs, ou adicione questões do TEC abaixo: o resumo nasce delas."}</p>`;
-  const qb=q=>`<div class="qr-q"><span class="chip ${q.src==="TEC"?"warn":""}">${q.src}${q.n?" "+esc(String(q.n)):""}${q.banca?" · "+esc(q.banca)+(q.ano?" "+q.ano:""):""}</span>${q.err?'<span class="chip bad">você errou</span>':q.done?'<span class="chip ok">feita</span>':""}<span>${esc(q.stem)}${q.ans?` <b>→ ${esc(q.ans)}</b>`:""}</span></div>`;
+  if(!X.groups.length&&!X.extra.length)return`<p class="muted" style="margin:0">${X.wait?'<span class="spin"></span> Separando as questões desta aula e ligando cada uma à teoria…':"Ainda não há questões nesta aula. Envie o PDF em Estudar, em Aulas e PDFs, ou adicione questões do TEC abaixo: o resumo nasce delas."}</p>`;
+  const qb=q=>`<div class="qr-q"><span class="chip ${q.src==="TEC"?"warn":""}">${q.src}${q.n?" "+esc(String(q.n)):""}${q.banca?" · "+esc(q.banca)+(q.ano?" "+q.ano:""):""}</span>${q.err?'<span class="chip bad">você errou</span>':q.done?'<span class="chip ok">feita</span>':""}<span>${esc(q.stem)}${q.ans?` <b>Resposta: ${esc(q.ans)}</b>`:""}</span></div>`;
   const pt=(p,f)=>{const er=p.qs.some(q=>q.err),pg=p.qs.map(x=>x.peg).find(Boolean),n=p.qs.length;
     return`<div class="qr-pt ${er?"err":""}"><div class="qr-h">${p.p?`<button class="lnk qr-pg" data-a="rsPg" data-p="${p.p}" title="Abrir o PDF nesta página">p. ${p.p}</button>`:""}<span class="qr-n" title="Questões que cobraram este ponto">${n} ${n>1?"questões":"questão"}</span>${f?'<span class="chip warn">fora do material · TEC</span>':""}</div>
       <span class="qr-lb">O que você precisa saber</span><p class="qr-s">${esc(p.s)}</p>${p.qs[0]&&p.qs[0].stem?`<p class="qr-cq"><span class="qr-lb" style="margin-top:0">Como caiu</span>${esc(p.qs[0].stem)}${p.qs[0].ans?` <b>→ ${esc(p.qs[0].ans)}</b>`:""}</p>`:""}${pg?`<p class="qr-peg"><b>Pegadinha:</b> ${esc(pg)}</p>`:""}<details class="qr-qs"><summary>Como caiu (${n})</summary>${p.qs.map(qb).join("")}</details></div>`};
@@ -7822,8 +7827,9 @@ Regras obrigatórias:
 - Logo abaixo, em outro item, "Pegadinha:" se houver, em 1 frase.
 - Mantenha "ATENÇÃO: você errou" nos pontos que têm essa marca, e "fora do material · TEC" onde houver.
 - Use SOMENTE o conteúdo abaixo (regras, questões, gabaritos e comentários). Não invente artigos, prazos ou números. Nos pontos do TEC, pode citar o artigo de lei que o próprio comentário citar.
+- Escreva cada ponto completo, do começo ao fim, sem reticências e sem cortar frase ou item de lista no meio. Nenhum símbolo estranho: nada de seta, caixa, marcador, emoji ou caractere quebrado.
 - Mantenha as seções "Suas marcações" e "Assuntos da aula sem questões (ainda)" como estão, se existirem.
-- No fim de cada assunto, se o texto trouxer lista, comparação ou prazos, acrescente um mnemônico numa linha "🧠 **SIGLA** – itens" (iniciais dos itens reais do texto) ou uma tabela Markdown (| X | Y |, com |---|---|) com o que JÁ está no texto. Nada novo.
+- No fim de cada assunto, se o texto trouxer lista, comparação ou prazos, acrescente um mnemônico numa linha "Mnemônico: **SIGLA** – itens" (iniciais dos itens reais do texto) ou uma tabela Markdown (| X | Y |, com |---|---|) com o que JÁ está no texto. Nada novo.
 <resumo_pelas_questoes>
 ${md.slice(0,60000)}
 </resumo_pelas_questoes>`;
@@ -13176,7 +13182,7 @@ function qMerge(L){const by={};L.forEach(q=>{(by[q.n]=by[q.n]||[]).push(q)});con
 async function pdfDigest(p,ctx,tot,prog){const a=p.qc&&p.qc>1?p.qc:1,ch=await pagesChunks(p,a,p.pages);tot.n+=ch.length;if(prog)prog();
   const R=new Array(ch.length);let i=0;const run=async()=>{while(i<ch.length){const k=i++;for(let t=0;t<2&&!R[k];t++){try{R[k]=await qDigest(ch[k],ctx)}catch(e){console.error(e)}}tot.d++;if(prog)prog()}};
   await Promise.all([run(),run(),run()]);return{qs:qMerge(R.filter(Boolean).flat()),chunks:ch.length,fail:ch.length-R.filter(Boolean).length}}
-const resClean=t=>String(t).split("\n").filter(l=>!/(material|pdf|texto|trecho|quest[aã]o|lista|conte[uú]do)[^.\n]{0,60}(cortad|truncad|incomplet)/i.test(l)).join("\n").trim();
+const resClean=t=>rsCleanStored(String(t)).split("\n").filter(l=>!/(material|pdf|texto|trecho|quest[aã]o|lista|conte[uú]do)[^.\n]{0,60}(cortad|truncad|incomplet)/i.test(l)).join("\n").trim();
 function resOld(){return Object.keys(D).filter(k=>k.startsWith("res-")&&D[k]&&D[k].txt&&D[k].sid&&D[k].aula&&(D[k].v||1)<RES_V&&EDI[D[k].sid]!==undefined&&pdfOfAula(D[k].sid,D[k].aula)).map(k=>D[k])}
 function resOldCard(){return"";const L=resOld(),b=UI.rsAll;if(!L.length&&!b)return"";
   return`<section class="card"><div class="card-b row" style="gap:10px;align-items:center"><span style="flex:1 1 260px"><b>${b?"Refazendo os resumos: "+b.d+" de "+b.n:L.length+" resumo"+(L.length>1?"s":"")+" no método antigo"}</b><br><span class="muted small">O método novo lê o PDF inteiro, questão por questão, sem cortar nada, junta com as questões do TEC que você colou e completa com o que costuma cair e o material não trouxe.${b?" Pode continuar usando o painel, mas não feche a página.":""}</span></span>${b?"":`<button class="btn pri" data-a="rsRedoAll">${ic("bulb")} Refazer todos agora</button>`}</div></section>`}
@@ -13186,15 +13192,17 @@ const resDoc=(sid,c)=>D[resKey(sid,c)]||null;
 const resGet=(sid,c)=>D[resKey(sid,c)]||(D[resKey(sid,c)]={sid,aula:c,txt:"",tq:[],upd:0});
 const RES_BUSY=new Set();
 function mdLite(t){
-  const e=esc(String(t||"")).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(ATEN[ÇC][ÃA]O[:!]|Grave:|Jurisprud[êe]ncia:)/g,"<mark>$1</mark>");let h="",ls=null,sn=0;const L=e.split(/\n/);
+  let raw=txtCleanSym(t).replace(/🧠\s*/g,"Mnemônico: ");
+  if((raw.match(/\*\*/g)||[]).length%2)raw=raw.replace(/\*\*(?![\s\S]*\*\*)/,"");
+  const e=esc(raw).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(ATEN[ÇC][ÃA]O[:!]|Grave:|Jurisprud[êe]ncia:)/g,"<mark>$1</mark>");let h="",ls=null,sn=0;const L=e.split(/\n/);
   const close=()=>{if(ls){h+="</"+ls+">";ls=null}},row=x=>/^\|.*\|$/.test(x),cells=r=>r.replace(/^\||\|$/g,"").split("|").map(c=>c.trim()),sep=r=>/-/.test(r)&&/^\|?[\s:|-]+\|?$/.test(r);
   for(let i=0;i<L.length;i++){const x=L[i].trim(),y=x.replace(/^[-•*]\s+/,"");if(/^([-—_*]\s*){3,}$/.test(x)){close();continue}
     if(row(x)){close();const R=[];while(i<L.length&&row(L[i].trim())){R.push(L[i].trim());i++}i--;const hd=R.length>1&&sep(R[1])?cells(R[0]):null,B=R.filter((r,k)=>!sep(r)&&!(hd&&k===0));
       if(hd||B.length)h+=`<div class="mtab"><table>${hd?"<thead><tr>"+hd.map(c=>"<th>"+c+"</th>").join("")+"</tr></thead>":""}<tbody>${B.map(r=>"<tr>"+cells(r).map((c,k)=>"<td"+(hd&&hd[k]?' data-l="'+hd[k].replace(/<[^>]+>/g,"").replace(/"/g,"")+'"':"")+">"+c+"</td>").join("")+"</tr>").join("")}</tbody></table></div>`;continue}
-    if(/^🧠/.test(y)){close();h+=mdMnem(y.replace(/^🧠\s*(Mnem[ôo]nico:?\s*)?/i,""));continue}
+    if(/^Mnem[ôo]nico:/i.test(y)){close();h+=mdMnem(y.replace(/^Mnem[ôo]nico:?\s*/i,""));continue}
     if(/^&gt;\s?/.test(x)){close();h+=`<blockquote class="lei">${x.replace(/^&gt;\s?/,"")}</blockquote>`;continue}
     {const m=y.match(/^(?:<b>)?(Exce[çc][ãa]o|Pegadinha|Dica|Como cai|Como caiu|Base para acertar)(?:<\/b>)?\s*:\s*(?:<\/b>)?\s*/i);if(m){close();const k=m[1].toLowerCase().normalize("NFD").replace(/[^a-z ]/g,"").replace(/ /g,""),cls={excecao:"exc",pegadinha:"peg",dica:"dic",comocai:"cai",comocaiu:"cai",baseparaacertar:"dic"}[k]||"dic";h+=`<div class="cal cal-${cls}"><b>${m[1]}</b><span>${y.slice(m[0].length)}</span></div>`;continue}}
-    if(/^(↳|Esquema:)/i.test(y)||(!/^[-•*]\s/.test(x)&&x.split("→").length>=3)){close();const z=y.replace(/^(↳\s*|Esquema:\s*)/i,"");h+=`<div class="flow">${z.split(/\s*→\s*/).filter(Boolean).map((p,k)=>"<span><em>"+(k+1)+"</em>"+p+"</span>").join('<i aria-hidden="true">→</i>')}</div>`;continue}
+    if(/^Esquema:/i.test(y)){close();const z=y.replace(/^Esquema:\s*/i,"");h+=`<div class="flow">${z.split(/\s*;\s*/).filter(Boolean).map((p,k)=>"<span><em>"+(k+1)+"</em>"+p+"</span>").join("")}</div>`;continue}
     if(/^[-•*]\s+/.test(x)){if(ls!=="ul"){close();h+="<ul>";ls="ul"}h+="<li>"+y+"</li>";continue}
     if(/^\d{1,2}[.)]\s+/.test(x)){if(ls!=="ol"){close();h+="<ol>";ls="ol"}h+="<li>"+x.replace(/^\d{1,2}[.)]\s+/,"")+"</li>";continue}
     close();
@@ -13202,11 +13210,11 @@ function mdLite(t){
   close();return h;
 }
 /* mnemônico: a sigla em blocos e cada item com a letra que entra na sigla destacada */
-function mdMnem(t){const m=t.match(/^<b>(.+?)<\/b>\s*[–—-]\s*(.+)$/);if(!m)return`<div class="mnem"><span class="mnem-k">🧠 Mnemônico</span><div>${t}</div></div>`;
+function mdMnem(t){const m=t.match(/^<b>(.+?)<\/b>\s*[–—-]\s*(.+)$/);if(!m)return`<div class="mnem"><span class="mnem-k">Mnemônico</span><div>${t}</div></div>`;
   const sig=m[1].trim(),its=m[2].split(/\s*[,;]\s*/).filter(Boolean),letters=[...sig.replace(/[^A-Za-zÀ-ÿ]/g,"")];
   const tiles=/^[A-ZÀ-Ý]{2,12}$/.test(sig.replace(/[^A-Za-zÀ-ÿ]/g,""))?`<span class="mn-sig">${letters.map(l=>"<i>"+l+"</i>").join("")}</span>`:`<span class="mn-frase">${sig}</span>`;
   const lst=its.map(it=>{const u=it.match(/^([A-ZÀ-Ý]{2,})(.*)$/),f=u?"<u>"+u[1]+"</u>"+u[2]:it.replace(/^([^<\s])/,"<u>$1</u>");return"<li>"+f+"</li>"}).join("");
-  return`<div class="mnem"><span class="mnem-k">🧠 Mnemônico</span>${tiles}<ul class="mn-it">${lst}</ul></div>`}
+  return`<div class="mnem"><span class="mnem-k">Mnemônico</span>${tiles}<ul class="mn-it">${lst}</ul></div>`}
 /* regras de memorização usadas por todos os resumos, bizus e esquemas: sempre tiradas das fontes do aluno */
 const MEMO=(fim)=>`
 DIRECIONAMENTO (o mais importante): o resumo é para a prova de ${dsCargo()}, banca ${dsBanca()}. Escreva pensando no que ESTA banca cobra para ESTE cargo:
@@ -13214,6 +13222,7 @@ DIRECIONAMENTO (o mais importante): o resumo é para a prova de ${dsCargo()}, ba
 - mostre COMO a banca cobra numa linha "Como cai: …", SÓ quando houver base nas questões, nas provas ou na incidência dadas (cite o caso ou o ano da questão). Sem base, não escreva "Como cai";
 - toda regra com exceção ganha uma linha "Exceção: …"; toda troca que a banca faz ganha uma linha "Pegadinha: …"; um macete de prova ganha "Dica: …";
 - quando a banca cobra a letra da lei, transcreva SÓ o trecho decisivo (no máximo 2 linhas, um inciso por vez) numa linha que começa com "> " (ex.: "> Art. 241, II – cumprir as ordens superiores, representando quando forem manifestamente ilegais"). Nunca copie o artigo inteiro: listas longas viram tabela.
+ESCRITA: frases sempre completas, do começo ao fim, sem reticências e sem cortar item de lista no meio. Nenhum símbolo estranho no texto: nada de seta, caixa, marcador, emoji ou caractere quebrado; use só letras, números e pontuação comum.
 ORGANIZAÇÃO: um "## " por assunto, na ordem da aula; dentro dele, "### " para cada parte (conceito, regra, exceções, consequência). Itens curtos e completos, sem enrolação, mas com TODO o detalhe que a banca cobra (palavras exatas, números, exceções).
 FERRAMENTAS DE MEMORIZAÇÃO (obrigatórias, sempre tiradas do conteúdo das fontes: PDF, esquemas, mapas mentais e marcações do aluno):
 - TABELAS: sempre que houver comparação, classificação, espécies, prazos, competências, requisitos ou um quadro do professor, monte uma tabela em Markdown, com cabeçalho e a linha de separação, ex.:
@@ -13221,8 +13230,8 @@ FERRAMENTAS DE MEMORIZAÇÃO (obrigatórias, sempre tiradas do conteúdo das fon
 |---|---|---|
 | **Prescrição** | perda da pretensão | interrompe/suspende |
 Até 5 colunas, células curtas (até 12 palavras). Reproduza os quadros e tabelas que estiverem no PDF e nos esquemas do aluno, com os mesmos dados.
-- ESQUEMAS: para sequências, fases, procedimentos e causa → consequência, escreva uma linha que começa com "↳ " e liga as etapas com " → " (ex.: "↳ Citação → Resposta em 15 dias → Revelia se não responder").
-- MNEMÔNICOS: para cada lista que a banca cobra (requisitos, princípios, espécies, hipóteses, elementos), crie uma linha que começa com "🧠 " no formato "🧠 **SIGLA** – Item 1, Item 2, Item 3", usando as iniciais dos itens REAIS da lista, na ordem que ficar mais fácil.
+- ESQUEMAS: para sequências, fases, procedimentos e causa e consequência, escreva uma linha que começa com "Esquema: " e separa as etapas com ponto e vírgula (ex.: "Esquema: Citação; Resposta em 15 dias; Revelia se não responder").
+- MNEMÔNICOS: para cada lista que a banca cobra (requisitos, princípios, espécies, hipóteses, elementos), crie uma linha que começa com "Mnemônico: " no formato "Mnemônico: **SIGLA** – Item 1, Item 2, Item 3", usando as iniciais dos itens REAIS da lista, na ordem que ficar mais fácil.
   O mnemônico precisa ser FÁCIL DE LEMBRAR: uma palavra pronunciável de até 7 letras (ex.: **LIMPE**) ou uma frase curta e engraçada em que cada palavra começa com a inicial de um item (ex.: **Rato Sujo Mexe, Dono Demite e Cassa** – Repreensão, Suspensão, Multa, Demissão, Demissão a bem do serviço público, Cassação). Nunca uma sigla impronunciável ou com mais de 7 letras.
   Lista com mais de 7 itens: faça o mnemônico só dos itens que mais caem, ou divida em 2 grupos com um mnemônico para cada. Se existir mnemônico consagrado, use-o; se o professor ou o esquema do aluno trouxer um, use o dele. Nunca invente item para fechar a sigla.
 Coloque cada tabela, esquema e mnemônico dentro do assunto a que pertence.${fim?`
@@ -13637,6 +13646,7 @@ function vResumos(){
   UI.rsAula=c;const key=resKey(sid,c);UI.rsKey=key;
   try{qResSync(sid,c)}catch(e){}
   const R0=resDoc(sid,c)||{txt:"",tq:[]},p=pdfOfAula(sid,c),au=auOf(sid,c),X=qResData(sid,c),stg=rsStage(R0),busyQ=RES_BUSY.has(key);
+  if(R0.pre&&R0.pre.txt&&!X.wait&&/(\.\.\.|…|→|□|☐|�|questões comentadas|texto de apoio)/i.test(R0.pre.txt)){try{const nt=rsPreMd(sid,c);if(nt&&nt!==R0.pre.txt){const RR=resGet(sid,c);RR.pre={txt:nt,at:Date.now()};R0.pre=RR.pre;touch(key)}}catch(e){}}
   const aiOk=R0.qai&&R0.qai.txt,aiOld=aiOk&&R0.qai.sig!==X.sig,closed=rsTheoryClosed(sid,c);
   if(closed&&SAMPLE&&resAIOn()&&!busyQ&&(X.groups.length||X.extra.length)&&(!aiOk||aiOld)&&!X.wait)setTimeout(()=>qResAI(sid,c),50);
   const fl=["tudo","cai","err"].includes(UI.rsF)?UI.rsF:"tudo",sv=UI.rsSt&&UI.rsSt<=stg&&r3Of(R0,UI.rsSt)?UI.rsSt:stg,busyN=[3,2,1].find(n=>r3Busy(sid,c,n))||0;
