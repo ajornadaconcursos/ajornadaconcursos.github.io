@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612191600"></script>
-<script>const JX_BUILD="20261220051500";</script>
+<script>const JX_BUILD="20261220053000";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -4255,7 +4255,7 @@ const dirty=new Set();let saveT=0,DB=null,UID=null,BASE="",ASSETS=null,SAMPLE=nu
 let JX_MEMO=null;
 function jxMemo(k,fn){const M=JX_MEMO;if(!M)return fn();if(k in M)return M[k];return M[k]=fn()}
 /* innerHTML só quando o conteúdo mudou: evita reconstruir nav/foto e acordar observers à toa */
-function jxSetHTML(el,html){if(!el)return;if(el.__jxH===html)return;el.__jxH=html;el.innerHTML=html}
+function jxSetHTML(el,html){if(!el)return;if(el.__jxH===html){/* painel complementar/observer pode ter mexido no #view sem invalidar o cache: se o conteúdo principal sumiu, repinta */if(el.id==="view"&&html){const main=[...el.children].some(c=>c.id!=="jxFluxo"&&c.id!=="jxLeiPend"&&!(c.classList&&(c.classList.contains("gnav")||c.classList.contains("how-w"))));if(!main){el.innerHTML=html}}return}el.__jxH=html;el.innerHTML=html}
 function jxSetText(el,txt){if(!el)return;txt=String(txt);if(el.__jxT===txt)return;el.__jxT=txt;el.textContent=txt}
 /* modal aberto? sem serializar o HTML inteiro do layer (innerHTML.trim() a cada timer/render) */
 function jxModalOpen(el){el=el||$("layer3");return !!(el&&el.firstElementChild)}
@@ -20858,9 +20858,13 @@ function fxPanel(){
 }
 function fxRoute(){try{if(typeof TAB==="string"&&TAB)return TAB}catch(e){}return(location.hash||"").replace("#","")}
 let fxBusy=0;
+let fxForced="",fxForcedAt=0;
+function fxMainPresent(v){return[...v.children].some(c=>c.id!=="jxFluxo"&&c.id!=="jxLeiPend"&&!(c.classList&&(c.classList.contains("gnav")||c.classList.contains("how-w"))))}
 function fxInject(){
  if(fxBusy)return;fxBusy=1;
  try{const r=fxRoute(),v=document.getElementById("view");if(!v)return;
+  /* painel é complementar: nunca pode ser o único conteúdo da rota */
+  if(!fxMainPresent(v)&&typeof render==="function"){const sig=r+"|"+(v.__jxH||"").length;if(fxForced!==sig||Date.now()-fxForcedAt>2000){fxForced=sig;fxForcedAt=Date.now();v.__jxH=undefined;fxBusy=0;try{render()}catch(e){}return fxInject()}}
   const old=document.getElementById("jxFluxo"),oldLei=document.getElementById("jxLeiPend");
   if(r!=="revisoes"&&r!=="resumos"&&old)old.remove();
   if(r!=="leiseca"&&oldLei)oldLei.remove();
@@ -20902,7 +20906,7 @@ document.addEventListener("change",async e=>{
   const old=document.getElementById("jxFluxo");if(old)old.remove();fxInject();
  }catch(err){toast("Não consegui ler o PDF marcado: "+String(err&&err.message||err).slice(0,120))}
 });
-new MutationObserver(()=>fxInject()).observe(document.body,{childList:true,subtree:true});
+let fxPend=0;const fxObs=new MutationObserver(ms=>{const relevant=ms.some(m=>[...m.addedNodes,...m.removedNodes].some(n=>n.nodeType===1&&n.id!=="jxFluxo"&&n.id!=="jxLeiPend"));if(!relevant||fxPend)return;fxPend=1;requestAnimationFrame(()=>{fxPend=0;fxInject()})});{const v=document.getElementById("view");if(v)fxObs.observe(v,{childList:true})}
 window.addEventListener("hashchange",()=>setTimeout(fxInject,60));
 setTimeout(fxInject,400);
 window.JX_FLUXO={reverso:fxReverso,pdfMarcado:fxPdfMarcado,resumoFinal:fxResumoFinal,waLink:fxWaLink,waNum:fxWaNum,due:fxDue,inject:fxInject,route:fxRoute};
