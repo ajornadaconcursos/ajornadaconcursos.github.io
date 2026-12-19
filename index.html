@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612191600"></script>
-<script>const JX_BUILD="20261220083000";</script>
+<script>const JX_BUILD="20261220084500";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -471,6 +471,11 @@ html:root[data-lav="1"] .sx-page .sx-lr span,html:root[data-lav="1"] .sx-page .s
 .rfx-fog,.sk-neb{animation:none!important;filter:none!important}
 body.jx-hidden *,body.jx-hidden *::before,body.jx-hidden *::after{animation-play-state:paused!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<style id="jx-bolinha-fixa">/* bolinha: alvo maior sem mudar o desenho nem deslocar a linha */
+html body .alist .arow .qdot,html body .rrow .qdot,html body .arq-dot.qdot{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;margin:-6px!important;transform:none!important;translate:none!important;scale:none!important}
+html body .alist .arow .qdot:hover,html body .alist .arow .qdot:active,html body .alist .arow .qdot:focus,html body .rrow .qdot:hover,html body .rrow .qdot:active,html body .rrow .qdot:focus,html body .arq-dot.qdot:hover,html body .arq-dot.qdot:active,html body .arq-dot.qdot:focus{transform:none!important;translate:none!important;scale:none!important}
+html body .alist .arow,html body .alist .arow:hover,html body .alist .arow:active,html body .alist .arow:focus,html body .rrow,html body .rrow:hover,html body .rrow:active,html body .rrow:focus{transform:none!important;translate:none!important;scale:none!important}
 </style>
 </head><body>
 <style>#jx-splash{position:fixed;inset:0;z-index:2147483550;display:grid;place-items:center;color:#f1ecff;font:600 15px Figtree,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(900px 620px at 50% 40%,rgba(160,107,255,.30),transparent 62%),linear-gradient(160deg,#120d2b 0%,#0c0a1d 55%,#0a0817 100%);transition:opacity .28s ease}
@@ -20874,6 +20879,12 @@ html body .arq-dot.qdot.ok::after{content:"✓";position:absolute;inset:0;displa
   qfFull(el){$("layer3").innerHTML="";A.openT(el)},
   qfReopen(el){$("layer3").innerHTML="";A.reopen(el);render()}
  });
+ document.addEventListener("click",function(e){
+  const dot=e.target&&e.target.closest&&e.target.closest('.qdot[data-a="qfOpen"]');
+  if(!dot||dot.disabled)return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  qfOpen(dot);
+ },true);
  document.addEventListener("keydown",function(e){
   const row=e.target&&e.target.closest&&e.target.closest('.arow[data-a="openT"],.rrow[data-a="openT"]');
   if(row&&e.target===row&&(e.key==="Enter"||e.key===" ")){e.preventDefault();row.click();return}
