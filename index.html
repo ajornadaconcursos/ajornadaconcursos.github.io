@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612191600"></script>
-<script>const JX_BUILD="20261219171500";</script>
+<script>const JX_BUILD="20261219173000";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -8007,10 +8007,11 @@ Use SOMENTE o resumo abaixo, que foi montado a partir das questões e do PDF da 
 <resumo>
 ${txt}
 </resumo>
-Crie de 8 a 12 cards sobre o que mais cai e as pegadinhas. A maioria é pergunta e resposta: pergunta curta na frente, resposta direta no verso (1 a 3 frases, com o artigo quando o resumo trouxer; escreva a resposta completa, tirada do material, e nunca mande o aluno procurar em página ou no material). Inclua também 3 ou 4 afirmações para julgar Certo ou Errado, no estilo da banca, com a justificativa (quando for errada, diga o que está errado). Português do Brasil.
+Crie de 8 a 12 cards sobre o que mais cai e as pegadinhas. A maioria é pergunta e resposta: pergunta curta de conteúdo na frente, resposta direta no verso (1 a 3 frases, com o artigo só como referência no fim do verso quando o resumo trouxer; escreva a resposta completa, tirada do material, e nunca mande o aluno procurar em página ou no material). Inclua também 3 ou 4 afirmações para julgar Certo ou Errado, no estilo da banca, com a justificativa (quando for errada, diga o que está errado). Português do Brasil.
+${CARD_RULE}
 PRECISÃO: copie exatamente do texto prazos, números, graus de parentesco, requisitos e expressões que mudam o sentido (como "em sua falta", "salvo", "ressalvado", "até", "pelo menos", "preferencialmente", "exclusivamente"). Não resuma uma condição ou uma ordem de preferência: se a lei diz "família ou, em sua falta, vizinho", escreva assim.
-Responda só com um array JSON: [{"f":"pergunta","b":"resposta"},{"t":"ce","f":"afirmação","v":true,"b":"justificativa"}]`,{modelTier:IA_LEVE});
-  let n=0;if(Array.isArray(arr))arr.slice(0,16).forEach(x=>{if(x&&x.f&&x.b&&gOk(x.f+" "+x.b,txt)){const ce=x.t==="ce";addCard({sid,tid:"",aula:c,f:(ce?"Certo ou errado? ":"")+String(x.f).slice(0,400),b:(ce?(x.v===false||x.v==="false"?"ERRADO. ":"CERTO. "):"")+String(x.b).slice(0,900),src:"ia",pdf:true,lesson:1});n++}});
+Responda só com um array JSON: [{"f":"pergunta de conteúdo","b":"resposta (Referência: lei, art. X)","inc":3},{"t":"ce","f":"afirmação","v":true,"b":"justificativa","inc":2}]`,{modelTier:IA_LEVE});
+  let n=0;if(Array.isArray(arr))arr.slice().sort((a,b)=>(+b.inc||0)-(+a.inc||0)).slice(0,16).forEach(x=>{if(x&&x.f&&x.b&&gOk(x.f+" "+x.b,txt)){const ce=x.t==="ce";addCard({sid,tid:"",aula:c,inc:Math.max(1,Math.min(3,+x.inc||2)),f:(ce?"Certo ou errado? ":"")+String(x.f).slice(0,400),b:(ce?(x.v===false||x.v==="false"?"ERRADO. ":"CERTO. "):"")+String(x.b).slice(0,900),src:"ia",pdf:true,lesson:1});n++}});
   if(!n)throw{code:"formato"};return n}
 async function aiBgRun(){if(AIBG||AI_BG_STOP||!SAMPLE||AI_OFF||!resAIOn())return;AIBG=1;let made={r:0,c:0,m:0};
   try{const W=scanWanted();for(const L of aiLessons()){await jxWaitVisible();if(!SAMPLE||AI_OFF||AI_BG_STOP)break;const{sid,c}=L;if(!W.has(sid+"|"+c)||!rsTheoryClosed(sid,c))continue;const k=sid+"|"+c,lab=SUB(sid).n+" · "+auLabel(sid,c);
@@ -10556,9 +10557,9 @@ function arPool(){const off=new Set(ARC().off||[]);return CARDS().filter(c=>c.st
 function arCounts(){return jxMemo("arCounts",arCounts0)} function arCounts0(){const td=today(),P=arPool(),nw=P.filter(c=>c.st==="new"),lr=P.filter(c=>c.st==="learn"),due=P.filter(c=>c.st!=="new"&&(c.due||td)<=td);
   const seen=CARDS().filter(c=>c.seen===td).length,lim=Math.max(0,(AR_NEW[ARC().pace]||20)-seen);
   return{nw,lr,due,lim,now:due.length+Math.min(lim,nw.length),gap:arGapList().length}}
-function arGapList(){return arPool().filter(c=>(c.lapses||0)>0||(c.dif||0)>=6.5||["tec","fix","sim"].includes(c.src)).sort((a,b)=>(b.lapses||0)-(a.lapses||0)||(b.dif||5)-(a.dif||5))}
+function arGapList(){return arPool().filter(c=>(c.lapses||0)>0||(c.dif||0)>=6.5||["tec","fix","sim"].includes(c.src)).sort((a,b)=>(b.lapses||0)-(a.lapses||0)||cardIncScore(b)-cardIncScore(a)||(b.dif||5)-(a.dif||5))}
 function arQueue(mode){if(mode==="gap")return arGapList().slice(0,20).map(c=>c.id);
-  const C=arCounts(),due=C.due.sort((a,b)=>(a.due||"")>(b.due||"")?1:-1).map(c=>c.id),nw=C.nw.sort((a,b)=>a.d0>b.d0?1:-1).slice(0,C.lim).map(c=>c.id),q=[];let i=0,j=0;
+  cardsFixArtigo();const C=arCounts(),due=C.due.sort((a,b)=>((a.due||"")>(b.due||"")?1:(a.due||"")<(b.due||"")?-1:0)||cardIncScore(b)-cardIncScore(a)).map(c=>c.id),nw=C.nw.sort((a,b)=>cardIncScore(b)-cardIncScore(a)||(a.d0>b.d0?1:-1)).slice(0,C.lim).map(c=>c.id),q=[];let i=0,j=0;
   while(i<due.length||j<nw.length){for(let k=0;k<3&&i<due.length;k++)q.push(due[i++]);if(j<nw.length)q.push(nw[j++])}return q}
 function arDays(){const s=new Set();CARDS().forEach(c=>(c.hist||[]).forEach(h=>s.add(h[0])));return s}
 function arStreak(){const S=arDays();let d=today(),n=0;if(!S.has(d))d=addDays(d,-1);while(S.has(d)){n++;d=addDays(d,-1)}return n}
@@ -10657,7 +10658,7 @@ function arNovo(){const A=ARC();if(A.nov||A.intro)return"";const n=CARDS().filte
    <div class="nv-tx"><span class="nv-tag">✦ NOVIDADE NA PLATAFORMA</span><h2>Conheça a Trilha da Jornada</h2><p>Sua trilha da memória: flash cards que voltam na hora certa, pouco antes de você esquecer. Eles chegam sozinhos dos seus resumos, dos erros e dos testes${n?`, e você já tem <b>${n} card${n===1?"":"s"}</b> esperando`:""}. Dá também para trazer os seus baralhos do Anki.</p>
    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn pri" data-a="arNovoGo">${ic("foot")} Conhecer a Trilha da Jornada</button><button class="btn ghost" data-a="arNovoX">Agora não</button></div></div></section>`}
 function arPromo(){arMig();const C=arCounts();return`<section class="card arv-p"><div class="card-b arv-pr"><span class="chip sm-k mini">${ic("arena")} Trilha da Jornada</span><span style="flex:1 1 260px"><b>Os cards agora ficam na Trilha da Jornada.</b><br><span class="muted small">${C.now} para agora · ${CARDS().length} no total. Revise com Me perdi, Quase lá ou Dominei e cada card volta na hora certa.</span></span><button class="btn pri" data-a="tab" data-t="arena">Abrir a Trilha da Jornada</button></div></section>`}
-function vArena(){if(!UI.arFixT){UI.arFixT=1;setTimeout(()=>{try{cardsFixGeneric()}catch(e){}},1500)}if(!UI.akDd&&!IDBW){UI.akDd=1;const r=akDedupe();if(r){touch("cards");setTimeout(()=>toast(`${r} card${r===1?"":"s"} repetido${r===1?"":"s"} removido${r===1?"":"s"} da Trilha da Jornada`),300)}}if(UI.ar)return arSession();const v=UI.arV||"";
+function vArena(){try{cardsFixArtigo()}catch(e){}if(!UI.arFixT){UI.arFixT=1;setTimeout(()=>{try{cardsFixGeneric()}catch(e){}},1500)}if(!UI.akDd&&!IDBW){UI.akDd=1;const r=akDedupe();if(r){touch("cards");setTimeout(()=>toast(`${r} card${r===1?"":"s"} repetido${r===1?"":"s"} removido${r===1?"":"s"} da Trilha da Jornada`),300)}}if(UI.ar)return arSession();const v=UI.arV||"";
   const body=v==="cards"?arCardsV():v==="disc"?arDiscV():v==="met"?arMetV():v==="cfg"?arCfgV():arHome();
   if(!ARC().intro&&!v)setTimeout(()=>{if(TAB==="arena"&&!$("layer3").innerHTML)arIntro(0)},300);
   return`<div class="arena-v${VIS()&&!v?" jx-w":""}">${body}</div>`}
@@ -12433,7 +12434,7 @@ async function genFix(t){
     if(SAMPLE&&matF){const mat=matF;
       const prompt=`Crie 5 itens de FIXAÇÃO ATIVA no estilo Certo ou Errado (como a banca cobra) para candidato a ${dsCargo()} (banca ${dsBanca()}).
 ${C.head}
-Cada item: uma afirmação curta começando pelo tema ("Sobre a X: ..."), metade certas e metade erradas (erradas com a pegadinha típica), e uma explicação de 1 a 2 frases com o artigo quando houver.
+Cada item: uma afirmação curta de conteúdo começando pelo tema ("Sobre a X: ..."), metade certas e metade erradas (erradas com a pegadinha típica), e uma explicação de 1 a 2 frases com o artigo só como referência no fim, quando houver. Nunca pergunte pelo artigo nem cite número de artigo na afirmação. Comece pelo que mais cai nesta matéria e neste assunto.
 Use SOMENTE o conteúdo do material abaixo; não invente artigos, prazos nem números.
 <material>
 ${mat}
@@ -14516,7 +14517,28 @@ function rvQuick(t,pct){const c=core();if(c.gj)return null;const aulas=aSet(t).l
 function rvDone(t){const x=RVA().find(z=>z.id===t.rva);if(x&&!x.done){x.done=today();touch("rva")}}
 function rvUndo(t){const x=RVA().find(z=>z.id===t.rva);if(x&&x.done){x.done=null;touch("rva")}}
 const refLeft=r=>dbet(today(),r.due);
-function addCard(o){if(o&&o.src!=="meu"&&o.src!=="anki"&&o.b){o.b=String(o.b).replace(/\s*\(?\b(veja|consulte|busque|confira|procure|ver)\b[^.()]{0,40}\b(p[áa]g(ina)?s?\.?|material|pdf)\s*\d*[^.()]{0,20}\)?\.?/gi,"").trim()}const c=Object.assign({id:uid(),d0:today(),step:0,done:false,st:"new"},o);if(c.src!=="meu"&&c.src!=="anki"&&!ARC().auto){c.st="arch";c.held=1}CARDS().push(c);touch("cards");return c}
+/* flashcard é para lembrar o CONTEÚDO: frente = pergunta/situação da regra; artigo só como referência no verso */
+function cardClozeFromBack(b){let t=String(b||"").split(/\n\n(Base legal|Explicação|Referência|Bizu):/i)[0].replace(/^(CERTO|ERRADO|Gabarito:[^.]*)\.\s*/i,"").trim();if(t.length<40)return"";const sent=t.split(/(?<=[.;])\s+/).filter(x=>x.length>35)[0]||t.slice(0,220);let out=sent.slice(0,260);const key=out.match(/\b\d+(?:[.,]\d+)?\s*(dias|anos|meses|%|horas)\b/)||out.match(/\b(vedado|permitido|obrigatório|facultativo|exclusivamente|preferencialmente|salvo|ressalvado)\b/i);if(key)out=out.replace(key[0],"_____");return"Recorde o conteúdo e complete:\n"+out}
+function cardCleanFB(f,b){f=String(f||"").trim();b=String(b||"").trim();const refs=[];const pushRef=r=>{r=String(r||"").replace(/\s+/g," ").trim().replace(/[,;:]$/,"");if(r&&!refs.includes(r))refs.push(r)};
+  let m=f.match(/^\(([^)]*\bart\.?\s*[^)]*)\)\s*/i);if(m){pushRef(m[1]);f=f.slice(m[0].length).trim()}
+  m=f.match(/^((?:art\.?|artigo)\s*[^\n·]{0,40}·[^\n]{0,80})\n/i);if(m){pushRef(m[1]);f=f.slice(m[0].length).trim()}
+  f=f.replace(/\b(segundo|nos termos d[oe]|conforme|de acordo com|à luz d[oe])\s+(o\s+)?(art\.?|artigo)\s*\d+[ºo°]?(?:\s*,\s*(?:[IVXLCDM]+|§\s*\d+[ºo°]?|inciso\s+[IVXLCDM]+|alínea\s+\w))*\s*,?\s*(d[aeo]\s+[^,;:?]{2,60})?[,;:]\s*/gi,x=>{pushRef(x.replace(/[,;:]$/,""));return""});
+  f=f.replace(/^(certo ou errado\?\s*)?o que\s+(diz|prevê|estabelece|dispõe|determina|trata)\s+(o\s+)?(art\.?|artigo)\s*\d+[ºo°]?(?:\s*,\s*(?:[IVXLCDM]+|§\s*\d+[ºo°]?|inciso\s+[IVXLCDM]+|alínea\s+\w))*\s*,?\s*(d[aeo]\s+(?:(?!\ssobre\s)[^?]){2,60}?)?(\s+sobre\s+([^?]+))?\?/i,(x,ce,v,o,a,lei,sobre,tema)=>{pushRef(x.replace(/\?$/,""));return(ce||"")+(tema?"Qual é a regra sobre "+tema.trim()+"?":"Qual é a regra deste ponto?")});
+  f=f.replace(/\b(qual|quais)\s+(é|são)\s+o\s+(artigo|dispositivo)\b[^?]*\?/gi,"Qual é a regra deste ponto?");
+  f=f.replace(/[ \t]{2,}/g," ").trim();if(f)f=f[0].toUpperCase()+f.slice(1);
+  if(/^(qual é a regra (deste|desse) (dispositivo|ponto)|o que diz.*)\??$/i.test(f)||f.length<18){const cz=cardClozeFromBack(b);if(cz)f=cz}
+  if(refs.length&&!/referência:/i.test(b))b=(b?b+"\n\n":"")+"Referência: "+refs.join("; ");
+  return{f,b}}
+/* prioridade do card: o que mais cai na matéria (peso na prova) e no assunto (incidência), + inc marcado na geração */
+function cardIncScore(c){try{const S=ED[EDI[c.sid]];if(!S)return +c.inc||0;const mat=qOf(S)/Math.max(1,...ED.map(x=>qOf(x)));let top=1;const a=c.aula?auOf(c.sid,c.aula):null;
+  if(a&&a.tp&&a.tp.length&&incHas(c.sid)){const P=incOf(c.sid),avg=100/Math.max(1,P.length);top=Math.max(...a.tp.map(j=>(P[j]||0)/avg))}
+  else if(c.tp!=null&&incHas(c.sid)){const P=incOf(c.sid);top=(P[c.tp]||0)/(100/Math.max(1,P.length))}
+  return Math.round((mat*2+Math.min(3,top)+(+c.inc||0))*100)/100}catch(e){return +c.inc||0}}
+/* conserta os cards existentes que perguntam o artigo, sem tocar em progresso (step/due/st/hist) */
+function cardsFixArtigo(){let n=0;try{CARDS().forEach(c=>{if(c.fxArt||c.src==="anki"||(c.src==="meu"&&c.from!=="scribax"))return;const cl=cardCleanFB(c.f,c.b);if(cl.f!==c.f||cl.b!==c.b){c.f=cl.f;c.b=cl.b;n++}c.fxArt=1})}catch(e){}
+  if(n){touch("cards");if(typeof TAB!=="undefined"&&TAB==="arena"&&!UI.ar)render()}return n}
+const CARD_RULE="REGRA DOS CARDS: a frente é pergunta ou situação sobre o CONTEÚDO (a regra, o prazo, a exceção, quem pode, a consequência) — flashcard é para lembrar o conteúdo. NUNCA pergunte pelo artigo nem cite número de artigo na frente (nada de 'o que diz o art. X'); o artigo vai só no verso, como referência. Priorize o que mais cai nesta matéria e neste assunto: ordene os cards do de maior para o de menor incidência e marque \"inc\":3 no que mais cai, 2 no intermediário e 1 no que menos cai.";
+function addCard(o){if(o&&o.f&&(o.src!=="meu"||o.from==="scribax")&&o.src!=="anki"){const cl=cardCleanFB(o.f,o.b);o.f=cl.f;o.b=cl.b}if(o&&o.src!=="meu"&&o.src!=="anki"&&o.b){o.b=String(o.b).replace(/\s*\(?\b(veja|consulte|busque|confira|procure|ver)\b[^.()]{0,40}\b(p[áa]g(ina)?s?\.?|material|pdf)\s*\d*[^.()]{0,20}\)?\.?/gi,"").trim()}const c=Object.assign({id:uid(),d0:today(),step:0,done:false,st:"new"},o);if(c.src!=="meu"&&c.src!=="anki"&&!ARC().auto){c.st="arch";c.held=1}CARDS().push(c);touch("cards");return c}
 const cardDue=c=>c.st&&c.st!=="new"&&c.due?c.due:addDays(c.d0,OFF[c.step]||1);
 /* texto do PDF sem palavras espaçadas: junta os pedaços que o PDF parte no meio da palavra e as letras soltas ("D I R E I T O") */
 function fixSpaced(t){return String(t||"").replace(/(?<![\p{L}\p{N}])(?:(?:\p{Lu} ){3,}\p{Lu}|(?:\p{Ll} ){3,}\p{Ll})(?![\p{L}\p{N}])/gu,m=>m.replace(/ /g,""))}
@@ -14551,16 +14573,16 @@ const CARD_BUSY=new Set();
 function cardBack(x){if(!x)return"";if(x.b&&!x.r)return String(x.b);const r=String(x.r||"").trim();if(!r)return"";const ba=String(x.base||"").trim(),ex=String(x.exp||"").trim();
   return r+(ba?"\n\nBase legal: "+ba:"")+(ex?"\n\nExplicação: "+ex:"")}
 /* cards pelos assuntos quando não há o texto do PDF (só com IA): base legal só quando é certa */
-async function cardsByTopic(sid,tps,o){if(!SAMPLE||!tps.length)return 0;const s=SUB(sid);let made=0;
+async function cardsByTopic(sid,tps,o){if(!SAMPLE||!tps.length)return 0;const s=SUB(sid);let made=0;const incTxt=(()=>{try{if(!s||!incHas(sid))return"";const P=incShow(sid);const L=tps.map(tp=>{const j=(s.t||[]).findIndex(x=>norm(tShort(x[0]))===norm(tShort(tp))||norm(x[0]).includes(norm(tShort(tp))));return j>=0?tp+" ("+Math.round(P[j]||0)+"% da matéria)":tp});return"Incidência de cada assunto nesta matéria (o que mais cai primeiro): "+L.join("; ")+".\n"}catch(e){return""}})();
   const prompt=`Você é professor de cursinho preparando flashcards para um candidato a ${dsCargo()} (banca ${dsBanca()}).
 Matéria: ${s?s.n:""}. Assuntos: ${tps.slice(0,8).join("; ")}.
-${kbMetTxt(sid)?kbMetTxt(sid)+"\nUse esse método na explicação.\n":""}Crie de 5 a 8 cards sobre o que a ${dsBanca()} mais cobra nesses assuntos. Cada card tem:
-- "f": pergunta curta e concreta (um prazo, um conceito, quem é competente, qual a exceção). Nunca escreva "sem consultar" nem "quais são os pontos principais".
+${incTxt}${kbMetTxt(sid)?kbMetTxt(sid)+"\nUse esse método na explicação.\n":""}Crie de 5 a 8 cards sobre o que a ${dsBanca()} mais cobra nesses assuntos, começando pelo assunto de maior incidência. ${CARD_RULE} Cada card tem:
+- "f": pergunta curta e concreta sobre o conteúdo (um prazo, um conceito, quem é competente, qual a exceção, uma situação). Nunca escreva "sem consultar", "quais são os pontos principais" nem pergunte pelo artigo.
 - "r": resposta direta em 1 ou 2 frases.
 - "base": a base legal com a lei e o artigo (ex.: "CPP, art. 24"). Só cite número de artigo se tiver certeza absoluta; se o tema é doutrinário ou você não tiver certeza do número, escreva "doutrina" ou só o nome da lei.
 - "exp": a explicação, em 1 ou 2 frases, como um professor explicaria: por que é assim e a pegadinha que a banca usa.
-Escreva em português do Brasil. Responda só com um array JSON: [{"f":"...","r":"...","base":"...","exp":"..."}]`;
-  try{const arr=await SAMPLE.json(prompt,{modelTier:IA_LEVE});(Array.isArray(arr)?arr:[]).slice(0,8).forEach(x=>{const b=cardBack(x);if(x&&x.f&&b&&!/sem consultar/i.test(x.f)){addCard(Object.assign({sid,f:String(x.f).slice(0,400),b:b.slice(0,1400),src:"ia",geral:1},o||{}));made++}})}catch(e){}
+Escreva em português do Brasil. Responda só com um array JSON: [{"f":"...","r":"...","base":"...","exp":"...","inc":3}]`;
+  try{const arr=await SAMPLE.json(prompt,{modelTier:IA_LEVE});(Array.isArray(arr)?arr:[]).slice().sort((a,b)=>(+b.inc||0)-(+a.inc||0)).slice(0,8).forEach(x=>{const b=cardBack(x);if(x&&x.f&&b&&!/sem consultar/i.test(x.f)){addCard(Object.assign({sid,inc:Math.max(1,Math.min(3,+x.inc||2)),f:String(x.f).slice(0,400),b:b.slice(0,1400),src:"ia",geral:1},o||{}));made++}})}catch(e){}
   return made}
 /* conserta os cards genéricos antigos ("Sem consultar…"): troca por cards com resposta de verdade */
 async function cardsFixGeneric(){if(cardsFixGeneric.busy||!SAMPLE)return;const G=CARDS().filter(c=>c.st!=="arch"&&/^Sem consultar: quais são os pontos principais de/.test(c.f||""));if(!G.length)return;cardsFixGeneric.busy=1;
@@ -14588,16 +14610,16 @@ ${kbMetTxt(t.sid)?kbMetTxt(t.sid)+"\nUse esse método na explicação dos cards.
 <material>
 ${txt}
 </material>
-Crie de 5 a 8 cards objetivos sobre os pontos que a ${dsBanca()} mais cobra (prazos, exceções, competências, literalidade da lei). Cada card tem:
-- "f": a pergunta, curta e direta (nunca "sem consultar", nunca "quais os pontos principais"; pergunte uma coisa concreta: um prazo, quem é competente, qual a exceção, o que a lei diz sobre X).
+Crie de 5 a 8 cards objetivos sobre os pontos que a ${dsBanca()} mais cobra nesta matéria e neste assunto (prazos, exceções, competências, consequências). ${CARD_RULE} Cada card tem:
+- "f": a pergunta de conteúdo, curta e direta (nunca "sem consultar", nunca "quais os pontos principais", nunca pelo artigo; pergunte uma coisa concreta: um prazo, quem é competente, qual a exceção, qual a consequência numa situação).
 - "r": a resposta direta, em 1 ou 2 frases.
 - "base": a base legal como está no material (lei e artigo, ex.: "CPP, art. 100, § 1º"); se o material não cita lei, escreva a fonte doutrinária que o material usa ou deixe vazio.
 - "exp": a explicação do professor, em 1 ou 2 frases, como ele explica no material (por que é assim, a pegadinha que a banca usa).
 Escreva em português do Brasil.
 PRECISÃO: copie exatamente do texto prazos, números, graus de parentesco, requisitos e expressões que mudam o sentido (como "em sua falta", "salvo", "ressalvado", "até", "pelo menos", "preferencialmente", "exclusivamente"). Não resuma uma condição ou uma ordem de preferência: se a lei diz "família ou, em sua falta, vizinho", escreva assim.
-Responda só com um array JSON, por exemplo: [{"f":"Qual o prazo para a contestação no procedimento comum?","r":"15 dias úteis.","base":"CPC, art. 335","exp":"O prazo conta da audiência de conciliação; a banca troca por 10 dias."}]`;
+Responda só com um array JSON, por exemplo: [{"f":"Qual o prazo para a contestação no procedimento comum?","r":"15 dias úteis.","base":"CPC, art. 335","exp":"O prazo conta da audiência de conciliação; a banca troca por 10 dias.","inc":3}]`;
       const arr=await SAMPLE.json(prompt,{modelTier:IA_LEVE});
-      if(Array.isArray(arr))arr.slice(0,10).forEach(x=>{const b=cardBack(x);if(x&&x.f&&b&&gOk(x.f+" "+b,txt)){addCard({sid:t.sid,tid:t.id,aula:t.aula||"",f:String(x.f).slice(0,400),b:b.slice(0,1400),src:"ia",pdf:!!txt});made++}});
+      if(Array.isArray(arr))arr.slice().sort((a,b)=>(+b.inc||0)-(+a.inc||0)).slice(0,10).forEach(x=>{const b=cardBack(x);if(x&&x.f&&b&&gOk(x.f+" "+b,txt)){addCard({sid:t.sid,tid:t.id,aula:t.aula||"",inc:Math.max(1,Math.min(3,+x.inc||2)),f:String(x.f).slice(0,400),b:b.slice(0,1400),src:"ia",pdf:!!txt});made++}});
     }catch(e){if(manual)toast(e&&e.code==="not_granted"?"Você não permitiu gerar cards com IA. Crie os seus abaixo.":"Não consegui gerar com IA agora. Tente de novo em instantes.")}}
     if(!made&&SAMPLE&&!txt&&tps.length)made=await cardsByTopic(t.sid,tps,{tid:t.id,aula:t.aula||""});
     if(made||txt||SAMPLE){t.cardsOk=1;touch("m-"+taskMeta(t))}
@@ -14657,7 +14679,7 @@ function addMiss(key,label,sid){
   touch("rev");
 }
 function cardsReview(){
-  const td=today(),all=CARDS(),act=all.filter(c=>!c.done),due=act.filter(c=>cardDue(c)<=td).sort((a,b)=>cardDue(a)>cardDue(b)?1:-1),sh=UI.cshow||{};
+  const td=today(),all=CARDS(),act=all.filter(c=>!c.done),due=act.filter(c=>cardDue(c)<=td).sort((a,b)=>(cardDue(a)>cardDue(b)?1:cardDue(a)<cardDue(b)?-1:0)||cardIncScore(b)-cardIncScore(a)),sh=UI.cshow||{};
   const F=UI.cf||"",list=due.filter(c=>!F||c.sid===F);
   const subs=[...new Set(due.map(c=>c.sid))].filter(Boolean);
   return`<section class="card"><div class="card-h"><h2>Cards de revisão para hoje</h2><span class="r chip ${due.length?"warn":"ok"}">${due.length}</span></div>
