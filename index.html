@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612191600"></script>
-<script>const JX_BUILD="20261219174500";</script>
+<script>const JX_BUILD="20261219180000";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -5856,7 +5856,77 @@ const INC_SEED=IS_TJ?{
  atu:Object.assign({p:[58.3,41.7],n:16},INC_OJ),
  mrl:Object.assign({p:[10.3,10.3,12.8,25.6,41],n:27},INC_OJ),
  inf:Object.assign({p:[25,15,25,25,10],n:12},INC_OJ)}:{};
-const incRec=sid=>(core().inc||{})[sid]||INC_SEED[sid]||null;
+/* Incidência ESTIMADA por assunto — Analista-Tributário RFB / FGV (últimos anos, área fiscal).
+   Não é contagem do TEC nem precisão falsa: pesos por assunto que a FGV cobra de forma recorrente
+   nas provas fiscais recentes, normalizados dentro da matéria. src:"ia" = rotulado estimativa na tela;
+   contagem real do TEC/manual, quando existir, substitui (core().inc tem prioridade). */
+const INC_RFB_RULES=[
+ [/direitos e garantias fundamentais|direitos fundamentais|art\.? ?5|remedios constitucionais|habeas|mandado de seguranca/,6],
+ [/organizacao politico-administrativa|organizacao do estado|federacao|competencias|uniao, estados|municipios/,5],
+ [/limitacoes constitucionais ao poder de tributar|principios.*tribut|imunidade/,6],
+ [/credito tributario|lancamento|suspensao.*credito|extincao.*credito|exclusao.*credito/,6],
+ [/atos administrativos/,6],[/licitacoes|contratos administrativos|lei 14\.133/,6],
+ [/imposto de renda|irpj|irpf/,6],[/despacho aduaneiro/,6],[/balanco patrimonial/,6],
+ [/interpretacao de textos|compreensao.*texto|leitura/,6],[/probabilidade/,6],
+ [/\bsql\b|banco de dados/,6],[/responsabilidade fiscal|\blrf\b/,6],
+ [/controle de constitucionalidade|poder judiciario|supremo|stf/,4],
+ [/poderes do estado|poder legislativo|poder executivo|processo legislativo/,4],
+ [/administracao publica|principios.*administracao|organizacao administrativa/,4],
+ [/agentes publicos|servidores|regime juridico/,4],[/responsabilidade civil do estado/,4],
+ [/processo administrativo|lei 9\.784/,4],[/improbidade/,4],[/servicos publicos|concessao|permissao/,3],
+ [/competencia tributaria|tributos em especie|impostos|taxas|contribuicoes/,4],
+ [/obrigacao tributaria|fato gerador|sujeicao passiva|responsabilidade tributaria/,5],
+ [/garantias.*credito|privilegios.*credito|administracao tributaria|fiscalizacao/,4],
+ [/pis|cofins|ipi|icms|iss\b|simples nacional/,5],[/processo administrativo fiscal|auto de infracao|impugnacao/,4],
+ [/regimes aduaneiros|admissao temporaria|drawback|entreposto/,5],
+ [/classificacao.*mercadorias|ncm|valoracao aduaneira|origem.*mercadoria/,4],
+ [/imposto de importacao|imposto de exportacao|tributos.*comercio exterior/,4],
+ [/infracoes aduaneiras|penalidades.*aduaneir|contrabando|descaminho/,3],
+ [/demonstracao do resultado|\bdre\b|fluxo de caixa|\bdfc\b/,5],
+ [/estoques|imobilizado|intangivel|depreciacao|amortizacao/,4],
+ [/receita.*contrato|cpc 47|arrendamento|provisoes|passivos contingentes/,4],
+ [/analise.*demonstracoes|indices|liquidez|endividamento/,4],
+ [/patrimonio liquido|reservas|capital social/,3],[/escrituracao|livros|documentos contabeis/,2],
+ [/sintaxe|regencia|crase|concordancia/,5],[/pontuacao|virgula/,4],
+ [/morfologia|classes de palavras|verbos|pronomes/,3],[/semantica|significacao|vocabulario/,3],
+ [/coesao|coerencia|tipologia|generos textuais/,3],[/ortografia|acentuacao/,2],
+ [/reading|vocabulary|comprehension|ingles|english/,5],[/grammar|verb tenses|modal/,3],
+ [/estatistica|media|mediana|desvio|variancia|distribuicao/,5],
+ [/inferencia|amostragem|teste de hipotese|intervalo de confianca|regressao|correlacao/,5],
+ [/logica proposicional|proposicoes|conectivos|tabela-verdade|argumentacao/,4],
+ [/analise combinatoria|arranjos|combinacoes|permutacao/,4],[/conjuntos|funcoes|equacoes|porcentagem|juros/,3],
+ [/orcamento publico|lei orcamentaria|\bloa\b|\bldo\b|\bppa\b/,5],
+ [/financas publicas|receita publica|despesa publica|divida publica/,5],
+ [/gestao de pessoas|lideranca|motivacao|cultura organizacional/,3],
+ [/gestao de processos|planejamento estrategico|indicadores|balanced scorecard/,3],
+ [/modelagem de dados|data warehouse|\bbi\b|business intelligence|etl/,5],
+ [/python|machine learning|aprendizado de maquina|mineracao de dados/,4],
+ [/governanca de dados|lgpd|protecao de dados|seguranca da informacao/,4],
+ [/microeconomia|oferta e demanda|elasticidade|estruturas de mercado/,4],
+ [/macroeconomia|pib|inflacao|politica monetaria|politica fiscal/,4],
+ [/teoria geral do estado|teoria geral da constituicao|poder constituinte|constituicao.*conceito/,2],
+ [/nacionalidade|direitos politicos|partidos politicos/,3],
+ [/ordem economica|ordem social|sistema financeiro/,3],
+ [/introducao|conceito|historico|origens|evolucao|nocao|definicao/,0.6],
+ [/simulado|revisao geral|questoes comentadas/,0.4]
+];
+const _incEstCache={};
+function incEstRFB(sid){try{if(IS_TJ)return null;const S=ED[EDI[sid]];if(!S||!S.t||!S.t.length)return null;
+  const plan=curPlan()||{},ctx=norm([plan.name,plan.cargo,plan.orgao,plan.banca,bancaAtual()].filter(Boolean).join(" "));
+  const mat=norm(S.n||"");
+  const rfb=/receita federal|analista.?tributario|\brfb\b/.test(ctx);
+  const fgv=/fgv/.test(ctx);
+  const matRFB=/constitucional|administrativo|tributari|aduaneir|contabilidade|portuguesa|inglesa|raciocinio|estatistica|financas|fluencia em dados|economia/.test(mat);
+  if(!(rfb||(fgv&&matRFB)))return null;
+  const key=sid+"|"+S.t.length+"|"+S.t.map(t=>t[0]).join("~").length;
+  if(_incEstCache[key])return _incEstCache[key];
+  const p=S.t.map(t=>{const n=norm(Array.isArray(t)?t[0]:t);let w=1;
+    for(const [re,v] of INC_RFB_RULES){if(re.test(n)){w=Math.max(w,v);if(v<1)w=Math.min(w===1?v:w,v)}}
+    return w});
+  const rec={p,src:"ia",fonte:"Estimativa FGV · área fiscal (últimos anos)",obs:"pesos pelo que a FGV cobra de forma recorrente nos assuntos da matéria; não é contagem do TEC",seed:"rfb-fgv-est"};
+  _incEstCache[key]=rec;return rec}catch(e){return null}}
+const incRec=sid=>(core().inc||{})[sid]||INC_SEED[sid]||incEstRFB(sid)||null;
+const incEst=sid=>{const x=incRec(sid);return!!(x&&x.src==="ia"&&x.seed==="rfb-fgv-est")};
 const incHas=sid=>{const x=incRec(sid),S=ED[EDI[sid]];return!!(S&&x&&Array.isArray(x.p)&&x.p.length===S.t.length&&x.p.some(v=>+v>0))};
 const incMiss=(sid,j)=>{const x=incRec(sid);return!!(x&&x.p&&!(+x.p[j]>=0))};
 /* para mostrar: só os assuntos com dado, somando 100% entre eles, como na fonte */
@@ -13302,7 +13372,7 @@ function jxSkyMat(SID,part){try{if(!ED.length)return"";const P=progData(),mx=Mat
   const inc=a=>(a.tp||[]).reduce((m,j)=>m+(Pi[j]||0),0),im=Math.max(1e-6,...A.map(inc));
   const dn=a=>{const L=ts.filter(t=>t.aula===a.c);return L.length&&L.every(t=>t.done)},now=a=>nx&&nx.sid===cur&&nx.aula===a.c;
   const nd=A.filter(dn).length,rows=A.map((a,i)=>{const d=dn(a),o=!d&&now(a),p=pdfOfAula(cur,a.c),iv=inc(a);
-    return`<div class="jt-r"><span class="jt-d" data-s="${d?"ok":o?"on":"fu"}">${d?"✓":""}</span><b style="color:${s.col}">${esc(auLabel(cur,a.c))}</b><span class="jt-t">${esc(a.d||"")}</span><span class="jt-i"><i><em style="width:${has?Math.min(100,iv).toFixed(1):0}%"></em></i><small>${has?(iv>0?pv1(iv)+"% da matéria":"não caiu nas provas"):"incidência ainda não medida"}</small></span><span class="jt-c">${(()=>{if(p){const f=p.warn&&p.warn.length?p.warn[0]:pdfFit(p);return`<button class="chip${f?" warn":""}" data-a="lxOpen" data-pid="${p.id}" data-pa="1"${f?` title="${esc(f.msg)}"`:""}>${f?"PDF ≠":"PDF"}</button>`}
+    return`<div class="jt-r"><span class="jt-d" data-s="${d?"ok":o?"on":"fu"}">${d?"✓":""}</span><b style="color:${s.col}">${esc(auLabel(cur,a.c))}</b><span class="jt-t">${esc(a.d||"")}</span><span class="jt-i" title="${has?(incEst(cur)?"Estimativa FGV (área fiscal, últimos anos): assunto que mais cai na banca. Não é contagem do TEC — leia a incidência no TEC para o número exato.":"Incidência medida dos assuntos desta aula"):""}"><i><em style="width:${has?Math.max(4,Math.min(100,iv/im*100)).toFixed(1):0}%"></em></i><small>${has?(iv>0?(incEst(cur)?"≈":"")+pv1(iv)+"% da matéria · "+(iv>=(100/Math.max(1,A.length))*1.6?"cai muito":iv>=(100/Math.max(1,A.length))*0.8?"cai médio":"cai pouco")+(incEst(cur)?" · estimativa FGV":""):"não caiu nas provas"):"incidência ainda não medida"}</small></span><span class="jt-c">${(()=>{if(p){const f=p.warn&&p.warn.length?p.warn[0]:pdfFit(p);return`<button class="chip${f?" warn":""}" data-a="lxOpen" data-pid="${p.id}" data-pa="1"${f?` title="${esc(f.msg)}"`:""}>${f?"PDF ≠":"PDF"}</button>`}
       const j=a.f==="t"?(a.tp||[])[0]:undefined,o=j===undefined?null:pdfsOf(cur).find(x=>!semLugar(x)&&!x.raw&&pdfTopics(x).includes(j));
       return o?`<button class="chip" data-a="lxOpen" data-pid="${o.id}" data-pa="${pdfTopicPg(o,j)}" title="Este tópico está no ${esc(o.name)}, a partir da p. ${pdfTopicPg(o,j)}">PDF</button>`:`<span class="chip off">PDF</span>`})()}<button class="chip" data-a="gtab" data-t="resumos">Resumo</button><button class="chip" data-a="gtab" data-t="mapas">Mapa</button>${estVideoBtn(cur,a.c,"chip")}<button class="btn sm ghost" data-a="tecQuick" data-s="${cur}" data-topic="${esc(tShort(a.d))}" data-n="30" title="Finalizar: tempo, feitas, acertos e erradas">${ic("check")} Finalizar</button></span></div>`}).join("");
   const top=has?S.t.map((t,j)=>({t:t[0],p:Pi[j]})).sort((a,b)=>b.p-a.p).slice(0,5):[],tm=Math.max(1e-6,...top.map(o=>o.p));
