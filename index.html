@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612180200"></script>
-<script>const JX_BUILD="20261219080000";</script>
+<script>const JX_BUILD="20261219081500";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -18387,19 +18387,58 @@ const TDOK=()=>TD_AUTH===true;
 window.TDOK=TDOK;
 let TDON_C=null;const TDON=()=>{if(!TDOK())return false;if(TDON_C===null){try{TDON_C=localStorage.getItem("jx-tdah")==="1"}catch(e){TDON_C=false}}return TDON_C};
 window.TDON=TDON;
-async function tdAuthCheck(){
-  try{
-    let e=String((window.JX_ACESSO&&window.JX_ACESSO.email)||"").trim().toLowerCase();
-    if(!e){const u=window.claude&&await window.claude.use("user");if(u&&u.email)e=String(await u.email()||"").trim().toLowerCase()}
-    if(!e){TD_AUTH=false;return}
-    const h=[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(e)))].map(b=>b.toString(16).padStart(2,"0")).join("");
-    TD_AUTH=TD_CONTAS_AUTORIZADAS.includes(h);
-  }catch(err){TD_AUTH=false}
-  try{localStorage.removeItem("jx-tdbeta")}catch(err){}
-  try{applyTheme()}catch(err){}
-  try{render()}catch(err){}
+/* A conferência NÃO pode ser uma vez só na execução deste script: ele roda durante a
+   leitura da página, antes do shim de login (defer) e do Supabase preencherem a conta.
+   Por isso ela espera o shim aparecer e o login carregar (window.claude.use só resolve
+   depois disso), e reavalia nos sinais de login pronto/mudança de conta. Para aluno
+   comum nada muda na tela: TD_AUTH nasce null (invisível) e virar false não redesenha. */
+let TD_AUTH_EMAIL=null,TD_AUTH_WAIT=null;
+const tdSleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function tdEmail(waitShim){
+  let e=String((window.JX_ACESSO&&window.JX_ACESSO.email)||"").trim().toLowerCase();
+  if(e)return e;
+  if(waitShim)for(let i=0;i<200&&!(window.claude&&window.claude.use);i++)await tdSleep(50);
+  if(!(window.claude&&window.claude.use))return "";
+  const u=await window.claude.use("user"); /* espera o login carregar; sem login, fica esperando a entrada */
+  if(u&&u.email)e=String(await u.email()||"").trim().toLowerCase();
+  if(!e)e=String((window.JX_ACESSO&&window.JX_ACESSO.email)||"").trim().toLowerCase();
+  return e;
 }
-tdAuthCheck();
+function tdAuthCheck(waitShim){
+  if(TD_AUTH_WAIT)return TD_AUTH_WAIT;
+  TD_AUTH_WAIT=(async()=>{
+    try{
+      const e=await tdEmail(waitShim);
+      if(e===TD_AUTH_EMAIL&&TD_AUTH!==null)return; /* mesma conta: não mexe na tela */
+      TD_AUTH_EMAIL=e;
+      let next=false;
+      if(e){
+        const h=[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(e)))].map(b=>b.toString(16).padStart(2,"0")).join("");
+        next=TD_CONTAS_AUTORIZADAS.includes(h);
+      }
+      const was=TD_AUTH;TD_AUTH=next;
+      try{localStorage.removeItem("jx-tdbeta")}catch(err){}
+      if(next&&was!==true){ /* liberou agora: sincroniza o ligado/desligado salvo na conta e mostra */
+        try{const u=PLANS.ui||{};if(u.tdah!=null){TDON_C=!!u.tdah;localStorage.setItem("jx-tdah",u.tdah?"1":"0")}}catch(err){}
+        try{applyTheme()}catch(err){}
+        try{render()}catch(err){}
+      }else if(!next&&was===true){ /* trocou para conta comum: some tudo, sem deixar tema/botão */
+        try{applyTheme()}catch(err){}
+        try{render()}catch(err){}
+      }
+    }catch(err){if(TD_AUTH===true){TD_AUTH=false;try{applyTheme()}catch(e2){}try{render()}catch(e2){}}else TD_AUTH=false}
+    finally{TD_AUTH_WAIT=null}
+  })();
+  return TD_AUTH_WAIT;
+}
+tdAuthCheck(true);
+document.addEventListener("DOMContentLoaded",()=>tdAuthCheck(true));
+window.addEventListener("load",()=>tdAuthCheck(false));
+window.addEventListener("jornada-ready",()=>tdAuthCheck(false));
+window.addEventListener("jornada-shown",()=>tdAuthCheck(false));
+window.addEventListener("focus",()=>tdAuthCheck(false));
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")tdAuthCheck(false)});
+window.addEventListener("storage",e=>{if(e.key==="jx-owner"||/^sb-.*-auth-token$/.test(e.key||""))tdAuthCheck(false)});
 function tdBetaSync(){/* legado do beta: não libera mais nada; limpa a marca antiga */try{localStorage.removeItem("jx-tdbeta")}catch(e){}}
 const TDN=()=>{const n=+((PLANS.ui||{}).tdDose||0);return[5,8,12].includes(n)?n:8};
 const TDMIN=5;
