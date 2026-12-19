@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612180200"></script>
-<script>const JX_BUILD="20261219113000";</script>
+<script>const JX_BUILD="20261219114500";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -6628,7 +6628,7 @@ function qbBtn(sid,topic){const S=qbStats(sid,topic);
 function qbPick(sid,topic,mode){const R=qbReg(sid,topic),pool=qbMatch(sid,topic);
  if(mode==="err"){const err=new Set(R.err||[]);return pool.filter(q=>err.has(q.id)).slice(0,20)}
  const done=new Set(R.ids||[]);return pool.filter(q=>!done.has(q.id)).slice(0,20)}
-function qbOpen(sid,topic,mode){const list=qbPick(sid,topic,mode);UI.qb={sid,topic,mode:mode||"",list,i:0,ans:{},started:Date.now()};
+function qbOpen(sid,topic,mode){const list=qbPick(sid,topic,mode);UI.qb={sid,topic,mode:mode||"",list,i:0,ans:{},sel:null,xs:{},started:Date.now()};
  if(list.length&&mode!=="err"){const R=qbReg(sid,topic,1);R.lotes=(R.lotes||0)+1;touch("core")}qbModal()}
 function qbModal(){const X=UI.qb;if(!X)return;const S=SUB(X.sid)||{},st=qbStats(X.sid,X.topic),b=bancaAtual();
  const head=`<div class="vh"><h3>${ic("target")} Questões do banco próprio</h3><button class="ibtn" data-qb="close" aria-label="Fechar">${ic("close")}</button></div>
@@ -6639,21 +6639,23 @@ function qbModal(){const X=UI.qb;if(!X)return;const S=SUB(X.sid)||{},st=qbStats(
  else if(X.i>=X.list.length){const ac=X.list.filter(q=>X.ans[q.id]&&X.ans[q.id].ok).length;
   body=`<p style="margin:0"><b>Lote concluído: ${ac} de ${X.list.length} acertos.</b> As erradas já estão em Erradas, na revisão e no resumo do assunto.</p>
   <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn pri" data-qb="next">Próximo lote de 20</button><button class="btn" data-qb="errs">Refazer erradas</button><button class="btn ghost" data-qb="close">Fechar</button></div>`}
- else{const q=X.list[X.i],A=X.ans[q.id],L="ABCDE";
+ else{const q=X.list[X.i],A=X.ans[q.id],L="ABCDE",xs=(X.xs&&X.xs[q.id])||[];
   body=`<p class="muted small" style="margin:0">Questão ${X.i+1} de ${X.list.length} · ${esc(q.assunto||"")} · ${esc(q.banca||"")}${q.fonte?" · "+esc(q.fonte):""}</p>
-  <p style="margin:0;font-size:1.02em;line-height:1.55">${esc(q.q)}</p>
-  <div style="display:grid;gap:8px">${q.alts.map((a,j)=>{const k=L[j],sel=A&&A.k===k,certo=A&&q.k===k;
-   return`<button class="btn" data-qb="ans" data-k="${k}" ${A?"disabled":""} style="justify-content:flex-start;text-align:left;white-space:normal;height:auto;padding:10px 12px;${certo?"border-color:#2e9e6b;background:rgba(46,158,107,.14)":sel?"border-color:#d6455b;background:rgba(214,69,91,.14)":""}"><b>${k})</b>&nbsp;${esc(a)}</button>`}).join("")}</div>
+  <p class="qz-s" style="font-size:1.02em">${esc(q.q)}</p>
+  <div class="qz-os">${q.alts.map((a,j)=>{const k=L[j],x=xs.includes(k),sel=!A&&X.sel===k;
+   let cl="";if(A){if(q.k===k)cl="right";else if(A.k===k)cl="wrong"}
+   return`<button class="qz-o ${cl} ${x?"x":""} ${sel?"sel":""}" aria-pressed="${sel}" data-qb="ans" data-k="${k}" ${A?"disabled":""} title="${x?"Alternativa riscada · dois cliques para desfazer":"Um clique seleciona · dois cliques riscam a alternativa"}"><span class="qz-k">${k})</span><span>${esc(a)}</span></button>`}).join("")}</div>
   ${A?`<div class="qz-r ${A.ok?"ok":"bad"}"><b>${A.ok?"Acertou!":"Errou."}</b> Gabarito: <b>Letra ${esc(q.k)}</b>.${A.ok?"":" Ela entrou em Erradas, na revisão e no resumo do assunto."}</div>
   ${q.com?`<p style="margin:0;line-height:1.55"><b>Comentário A Jornada:</b> ${esc(q.com)}</p>`:""}
-  <div class="row" style="justify-content:flex-end"><button class="btn pri" data-qb="go">${X.i+1<X.list.length?"Próxima questão":"Ver resultado do lote"}</button></div>`:""}`}
+  <div class="row" style="justify-content:flex-end"><button class="btn pri" data-qb="go">${X.i+1<X.list.length?"Próxima questão":"Ver resultado do lote"}</button></div>`
+  :`<div class="row qz-solve"><button class="btn pri" data-qb="solve" ${X.sel?"":"disabled"}>${ic("check")} Resolver questão</button><span class="muted small">Um clique seleciona a alternativa · dois cliques riscam a errada (dois cliques de novo desriscam). O gabarito só aparece ao tocar em Resolver.</span></div>`}`}
  const imp=`<details><summary>Importar questões para o banco próprio (JSON ou CSV)</summary>
   <p class="muted small">Cole uma lista JSON de objetos com <code>materia, assunto, banca, enunciado, alternativas, gabarito, comentario, fonte</code> — ou CSV com essas colunas (alternativas separadas por <code>|</code>). Só importe conteúdo que você tem direito de usar.</p>
   <textarea class="inp" id="qbImp" rows="4" placeholder='[{"materia":"Direito Constitucional","assunto":"Organização político-administrativa","banca":"FGV","enunciado":"...","alternativas":["...","...","...","...","..."],"gabarito":"B","comentario":"...","fonte":"Prova oficial ..."}]'></textarea>
   <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn sm" data-qb="import">Importar colado</button>
   <label class="btn sm ghost" style="cursor:pointer">Importar arquivo<input type="file" id="qbFile" accept=".json,.csv,.txt" hidden></label>
   <button class="btn sm ghost" data-qb="tpl">Copiar modelo JSON</button></div></details>`;
- $("layer3").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Questões do banco próprio"><div class="box cs" style="max-width:760px;display:grid;gap:12px">${head}${body}${imp}</div></div>`}
+ $("layer3").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Questões do banco próprio"><div class="box cs qbm" style="max-width:760px;display:grid;gap:12px">${head}${body}${imp}</div></div>`}
 function qbRecord(q,ok){const X=UI.qb,R=qbReg(X.sid,X.topic,1);
  if(!R.ids.includes(q.id))R.ids.push(q.id);
  R.ok=(R.ok||[]).filter(id=>id!==q.id);R.err=(R.err||[]).filter(id=>id!==q.id);
@@ -6681,8 +6683,15 @@ document.addEventListener("click",e=>{const el=e.target.closest&&e.target.closes
  if(a==="open"){qbOpen(el.dataset.s,el.dataset.topic||"");return}
  if(!X)return;
  if(a==="close"){UI.qb=null;$("layer3").innerHTML="";try{render()}catch(err){}}
- else if(a==="ans"){const q=X.list[X.i];if(!q||X.ans[q.id])return;const ok=el.dataset.k===q.k;X.ans[q.id]={k:el.dataset.k,ok};qbRecord(q,ok);qbModal()}
- else if(a==="go"){X.i++;qbModal()}
+ else if(a==="ans"){const q=X.list[X.i];if(!q||X.ans[q.id])return;const k=el.dataset.k;X.xs=X.xs||{};const L=X.xs[q.id]=X.xs[q.id]||[];clearTimeout(window.__qbPickT);
+  const paint=()=>{document.querySelectorAll(".qbm .qz-o").forEach(b=>{const on=X.sel===b.dataset.k;b.classList.toggle("sel",on);b.setAttribute("aria-pressed",String(on))});const sb=document.querySelector('.qbm [data-qb="solve"]');if(sb){sb.disabled=!X.sel;sb.classList.toggle("ready",!!X.sel)}};
+  if(e.detail>=2){const pv=window.__qbPickPv;if(pv&&pv.q===q.id)X.sel=pv.v;const j=L.indexOf(k);if(j>=0)L.splice(j,1);else L.push(k);if(j<0&&X.sel===k)X.sel=null;
+   el.classList.toggle("x",j<0);el.classList.remove("pop");el.title=j<0?"Alternativa riscada · dois cliques para desfazer":"Um clique seleciona · dois cliques riscam a alternativa";paint();try{fxVib(6)}catch(err){}return}
+  window.__qbPickPv={q:q.id,v:X.sel||null};
+  if(L.includes(k)){window.__qbPickT=setTimeout(()=>toast("Alternativa riscada. Dê dois cliques para tirar o risco."),280);return}
+  X.sel=X.sel===k?null:k;paint();if(X.sel){el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");try{fxVib(8)}catch(err){}}}
+ else if(a==="solve"){const q=X.list[X.i];if(!q||X.ans[q.id])return;if(!X.sel){toast("Selecione uma alternativa primeiro");return}const ok=X.sel===q.k;X.ans[q.id]={k:X.sel,ok};X.sel=null;qbRecord(q,ok);try{fxVib(ok?12:[20,40,20])}catch(err){}qbModal()}
+ else if(a==="go"){X.i++;X.sel=null;qbModal()}
  else if(a==="next"){qbOpen(X.sid,X.topic)}
  else if(a==="errs"){qbOpen(X.sid,X.topic,"err")}
  else if(a==="reset"){const st=qbStore();delete st.done[qbKey(X.sid,X.topic)];touch("core");qbOpen(X.sid,X.topic)}
