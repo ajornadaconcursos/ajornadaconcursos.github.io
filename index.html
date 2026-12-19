@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612191600"></script>
-<script>const JX_BUILD="20261220084500";</script>
+<script>const JX_BUILD="20261220090000";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -6318,6 +6318,7 @@ function taskTitle(t){
     if(t.aula){if(t.whole)return a&&a.f==="t"?d+" · tópico inteiro":lab+" · "+d+" (videoaula)";return lab+" · "+d+" – págs. "+t.pa+" a "+t.pb}
     return t.pdf?pdfName(t.pdf)+" – págs. "+t.pa+" a "+t.pb:topicName(t.topic);
   }
+  if(t.rvFinal||+t.rv===1)return "Reforço · revisão do resumo final (7 dias) "+daLabel(t.sid,t.aula)+(d?" · "+d:"");
   if(t.rv)return t.rvLab+" "+daLabel(t.sid,t.aula)+(d?" · "+d:"");
   if(t.ph==="R"&&t.acc)return"Revisão acumulada "+(aSet(t).length>1?grpDa(t):daLabel(t.sid,t.aula))+(aSet(t).length>1?"":" · "+d);
   if(t.ph==="R")return t.gen?"Revisão geral de "+s.n:aSet(t).length>1?"Revisão "+grpDa(t):t.aula?"Revisão "+daLabel(t.sid,t.aula)+" · "+d:"Revisão ativa: "+refTitle(t);
@@ -9433,7 +9434,7 @@ const HOW={
 const TUT_TAB={meta:"hoje",rotina:"rotina",jornada:"jornada",edital:"edital",incidencia:"incidencia",concurso:"concurso",arquivo:"arquivo",assinatura:"assinatura",materiais:"pdfs",resumos:"resumos",mapas:"mapas",esquemas:"esquemas",leiseca:"leiseca",discursiva:"discursiva",revisoes:"revisoes",erradas:"erradas",reforcos:"reforcos",simulados:"simulados",provas:"provas",mural:"mural",arena:"arena",desempenho:"desempenho",motivacao:"motivacao",comparativo:"desempenho"};
 function howAttach(){const v=$("view"),t=HOW[TAB];if(!v||!t||v.querySelector(".how"))return;const tc=TUT_TAB[TAB],p=document.createElement("div");p.className="how-w";p.innerHTML=`<details class="how"><summary>ⓘ Como usar esta tela</summary><span>${esc(t)}</span>${tc?`<button class="how-tu" data-a="tutTab" data-id="${tc}">▶ Ver o tutorial animado</button>`:""}</details>`;
   const h=v.querySelector(".hello");if(h){h.appendChild(p);return}const g=v.querySelector(".gnav");const w=document.createElement("div");w.className="hello how-only";w.appendChild(p);if(g)g.after(w);else v.prepend(w)}
-function vReforcos(){return`<div class="hello"><h1>Reforços</h1><p>Questões extras do TEC nos assuntos em que o acerto ficou abaixo de 75%. Cada reforço tem prazo de 30 dias e não trava a meta.</p></div>${refsHTML()}`}
+function vReforcos(){return`<div class="hello"><h1>Reforços</h1><p>Questões extras do TEC nos assuntos abaixo de 75% (prazo de 30 dias) e a revisão do resumo final, que vem como reforço exatamente 7 dias depois do ciclo. Nada aqui trava a meta.</p></div>${refsHTML()}`}
 let UI0ctab=null;const JX_TAB_OK=k=>k==="scribax"||k==="fluxo"||TABS.some(t=>t[0]===k);let TAB=(location.hash||"").replace("#","");if(TAB==="prova")TAB="incidencia";if(!JX_TAB_OK(TAB)){try{TAB=localStorage.getItem("jx-last-tab")||""}catch(e){TAB=""}if(TAB==="prova")TAB="incidencia";if(!JX_TAB_OK(TAB))TAB="meta"}
 function jxRememberTab(){try{if(JX_TAB_OK(TAB))localStorage.setItem("jx-last-tab",TAB)}catch(e){}try{if(JX_TAB_OK(TAB)&&(location.hash||"")!=="#"+TAB)history.replaceState(null,"",location.pathname+location.search+"#"+TAB)}catch(e){}}
 const UI={filter:"todas",calM:null,openT:null,qform:null,pmap:null,pq:null,confirm:null,psub:"lp"};if(UI0ctab)UI.ctab=UI0ctab;try{UI.avMax=localStorage.getItem("jx-avmax")==="1"}catch(e){}
@@ -9950,7 +9951,7 @@ function render0(){
   if(READY&&!(DB&&!PULLED))try{obApplyCursos()}catch(e){}
   if(READY&&!(DB&&!PULLED)&&!core().metas.length&&createMeta())toast("Meta 01 liberada. Toque numa atividade para ver os comandos.");
   syncMeta();
-  applySkin();if(READY){const _ms=jxMigSig();if(_ms!==render.ms){render.ms=_ms;try{fixStalePdfs()}catch(e){console.error(e)}try{gjVidMig()}catch(e){console.error(e)}try{gjLinkAll()}catch(e){console.error(e)}try{fixMultiTopicPdfs()}catch(e){console.error(e)}try{alignTasks()}catch(e){console.error(e)}try{restdMeta()}catch(e){console.error(e)}try{fixStaleTheory()}catch(e){console.error(e)}try{nqMig()}catch(e){console.error(e)}if(!SCAN_BUSY&&!render.rsT)render.rsT=jxIdle(()=>{render.rsT=0;if(!SCAN_BUSY&&document.visibilityState==="visible")rescanPdfs()},10000)}}
+  applySkin();if(READY){const _ms=jxMigSig();if(_ms!==render.ms){render.ms=_ms;try{rv7Mig()}catch(e){console.error(e)}try{fixStalePdfs()}catch(e){console.error(e)}try{gjVidMig()}catch(e){console.error(e)}try{gjLinkAll()}catch(e){console.error(e)}try{fixMultiTopicPdfs()}catch(e){console.error(e)}try{alignTasks()}catch(e){console.error(e)}try{restdMeta()}catch(e){console.error(e)}try{fixStaleTheory()}catch(e){console.error(e)}try{nqMig()}catch(e){console.error(e)}if(!SCAN_BUSY&&!render.rsT)render.rsT=jxIdle(()=>{render.rsT=0;if(!SCAN_BUSY&&document.visibilityState==="visible")rescanPdfs()},10000)}}
   renderNav();renderTimerSel();drawClock();
   if(UI.lastTab!==TAB){if(UI.lastTab&&!UI.navBack){(window.NAVH=window.NAVH||[]).push(UI.lastTab);if(NAVH.length>30)NAVH.shift()}UI.navBack=0;UI.lastTab=TAB;const v=$("view");if(v&&!matchMedia("(prefers-reduced-motion: reduce)").matches){v.classList.remove("tabin","jx-sl","vt")}}
   const V={scribax:vScribax,meta:vMeta,jornada:vJornada,edital:vEdital,incidencia:vIncidencia,materiais:()=>vMateriais()+(VIS()?"":obSetupCard()),revisoes:vRevisoes,resumos:vResumos,fluxo:vFluxo,desempenho:vDesempenho,mural:vMural,motivacao:vMotivacao,comparativo:vComparativo,esquemas:vEsquemas,rotina:()=>{const h=vRotina(),k=afCardHTML()+actCardHTML();if(!k)return h;const i=h.indexOf("</div>",h.indexOf('class="hello"'));return i>0?h.slice(0,i+6)+k+h.slice(i+6):k+h},erradas:vErradas,compat:vCompat,concurso:vConcurso,discursiva:vDiscursiva,mapas:vMapas,reforcos:vReforcos,simulados:vSimulados,tutorial:vTutorial,leiseca:vLeiseca,arquivo:vArquivo,arena:vArena,pontos:vPontos,assinatura:vAssinatura,provas:vProvas,gestao:vGestao}[TAB]||(TAB="meta",vMeta);
@@ -11696,9 +11697,9 @@ function refsHTML(){
   const L=allRefs().filter(x=>UI.rfAll||!x.done).sort((a,b)=>(!!a.done-!!b.done)||((a.meta||999)-(b.meta||999))||(a.due>b.due?1:-1)),mbt=minutesByTask();
   const head=`<div class="rhead" aria-hidden="true"><span></span><span>#</span><span>Disciplina</span><span>Grau</span><span>Título</span><span>Relevância</span><span>Tempo</span><span>Prazo</span></div>`;
   const rows=L.map((t,i)=>{const s=SUB(t.sid),lf=refLeft(t),sp=mbt[t.id]||t.gsp||0,st=core().gj&&t.rel?t.rel:relInfo(t).n;
-    return`<div class="rrow ${t.done?"done":""}" data-a="openT" data-id="${t.id}" tabindex="0" role="button" aria-label="Abrir reforço: ${esc(taskTitle(t))}"><button type="button" class="sdot qdot" data-a="qfOpen" data-id="${t.id}" title="${t.done?"Editar desempenho":"Finalizar sem abrir o reforço"}" aria-label="${t.done?"Editar desempenho do reforço":"Finalizar o reforço pela bolinha"}: ${esc(taskTitle(t))}"></button><span class="num">${i+1}</span><span class="cl"><span class="code" style="border-color:${s.col}">${s.c}</span><span class="nm">${esc(s.n)}</span></span>${grauBars(t.grau)}<span class="ttl">${esc(taskTitle(t))}${t.done?"":t.meta?` <small class="chip">na Meta ${pad(t.meta)}</small>`:` <small class="chip">aguardando a próxima meta</small>`}</span><span class="stars ${relCls(st)}" title="Relevância ${st} de 5">${"★".repeat(st)}<s>${"★".repeat(5-st)}</s></span><span class="tm">${sp?fmtM(sp):"00h00m"}</span><span class="dl ${t.done?"ok":lf<0?"bad":lf<=5?"warn":""}">${t.done?ic("check"):lf<0?"-"+(-lf)+"d":lf+"d"}</span></div>`}).join("");
-  return`<section class="card"><div class="cal-bar"><span class="muted small" style="flex:1">Quando você acerta menos de 75% num bloco de questões, nasce um reforço com questões do TEC sobre aquele assunto (10 questões entre 50% e 74%, 20 abaixo de 50%) e uma revisão rápida. Os reforços não se acumulam: cada meta nova recebe no máximo 2, os mais urgentes primeiro, e o resto espera a meta seguinte. Toque no reforço para ver o assunto no Guia do TEC e o seu caderno daquela aula.</span><label class="small muted" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-c="rfAll" ${UI.rfAll?"checked":""}> Mostrar concluídos</label></div>
-    ${L.length?`<div class="rlist">${head}${rows}</div>`:`<div class="empty">Nenhum reforço pendente. Eles aparecem quando o acerto num bloco de questões fica abaixo de 75%.</div>`}</section>`;
+    return`<div class="rrow ${t.done?"done":""}" data-a="openT" data-id="${t.id}" tabindex="0" role="button" aria-label="Abrir reforço: ${esc(taskTitle(t))}"><button type="button" class="sdot qdot" data-a="qfOpen" data-id="${t.id}" title="${t.done?"Editar desempenho":"Finalizar sem abrir o reforço"}" aria-label="${t.done?"Editar desempenho do reforço":"Finalizar o reforço pela bolinha"}: ${esc(taskTitle(t))}"></button><span class="num">${i+1}</span><span class="cl"><span class="code" style="border-color:${s.col}">${s.c}</span><span class="nm">${esc(s.n)}</span></span>${grauBars(t.grau)}<span class="ttl">${esc(taskTitle(t))}${t.done?"":t.rvFinal?` <small class="chip">${lf>0?"vence em "+dm(t.due)+" · 7 dias depois do ciclo":lf===0?"vence hoje · 7 dias depois do ciclo":"venceu em "+dm(t.due)}</small>`:t.meta?` <small class="chip">na Meta ${pad(t.meta)}</small>`:` <small class="chip">aguardando a próxima meta</small>`}</span><span class="stars ${relCls(st)}" title="Relevância ${st} de 5">${"★".repeat(st)}<s>${"★".repeat(5-st)}</s></span><span class="tm">${sp?fmtM(sp):"00h00m"}</span><span class="dl ${t.done?"ok":lf<0?"bad":lf<=5?"warn":""}">${t.done?ic("check"):lf<0?"-"+(-lf)+"d":lf+"d"}</span></div>`}).join("");
+  return`<section class="card"><div class="cal-bar"><span class="muted small" style="flex:1">Quando você acerta menos de 75% num bloco de questões, nasce um reforço com questões do TEC sobre aquele assunto (10 questões entre 50% e 74%, 20 abaixo de 50%) e uma revisão rápida. A revisão do resumo final também vem aqui, como reforço, exatamente 7 dias depois que o ciclo da aula fecha — ela não entra na lista comum de tarefas. Os reforços de questões não se acumulam: cada meta nova recebe no máximo 2, os mais urgentes primeiro, e o resto espera a meta seguinte.</span><label class="small muted" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-c="rfAll" ${UI.rfAll?"checked":""}> Mostrar concluídos</label></div>
+    ${L.length?`<div class="rlist">${head}${rows}</div>`:`<div class="empty">Nenhum reforço pendente. Eles aparecem quando o acerto num bloco de questões fica abaixo de 75% e, 7 dias depois do ciclo de uma aula, como revisão do resumo final.</div>`}</section>`;
 }
 function calHTML(r,ts,locks){
   if(ts.some(t=>!t.day||(!t.done&&t.day<today())))distribute(r.n);
@@ -11852,6 +11853,12 @@ function guide(t){
       G.steps.push({h:"1) TEORIA – estude o conteúdo indicado:",items:[t.pdf?`Da pág. ${t.pa} até a pág. ${t.pb}.`:E(topicName(t.topic))]});
       G.steps.push(att("Os conceitos e as exceções."));
     }
+  }else if(t.rvFinal||+t.rv===1){
+    const ref=au?lab+" ("+d+")":refTitle(t);
+    G.intro.push(`Chegou o <b>reforço de 7 dias</b> ${E(grpDa(t))}: é a <b>revisão do resumo final</b> do assunto, fora da lista comum de tarefas.`,"Releia o resumo final com calma, confira os pontos que mais caem e as erradas em destaque. Se algum ponto ainda estiver fraco, ele volta para o seu reforço.");
+    G.dica=dica;
+    G.steps.push({h:`1) REVISÃO DO RESUMO FINAL – releia o resumo final de ${E(ref)}, tendo como limite o tempo de ${fmtM(t.min)}:`,items:tp.length?li(tp):[E(d||s.n)]});
+    G.steps.push({h:"2) Feche marcando o que ainda não ficou firme: esse ponto é o que deve voltar nos cards e nas próximas questões."});
   }else if(t.ph==="R"){
     const ref=t.gen?"o conteúdo de "+s.n:aSet(t).length>1?grpLabel(t.sid,aSet(t)):(au?lab+" ("+d+")":refTitle(t)),rest=Math.max(10,t.min-10);
     G.intro.push(t.gen?"Querido aluno, você já concluiu a teoria desta matéria. Agora é hora de manter o conteúdo vivo.":t.acc?`Querido aluno, já faz um tempo que você estudou ${E(grpDa(t))}. Esta é uma <b>revisão acumulada</b>: retomar o conteúdo antigo agora evita que ele se perca enquanto a matéria avança.`:`Querido aluno, você concluiu a teoria ${E(grpDa(t))}. Vamos para a atividade de revisão.`,"Aproveite este momento para <b>reforçar seu material de revisão</b>, concentrando-se especialmente nos pontos em que você teve maior dificuldade de assimilar.","Além disso, <b>direcione sua revisão para os temas mais recorrentes</b>, identificados na teoria e no mapeamento de questões. Essa estratégia ajuda a <b>consolidar os conteúdos mais cobrados em prova</b>.","Vamos em frente!");
@@ -13271,7 +13278,7 @@ function fixHTML(t){
 }
 function renderDrawer(){try{if(!UI.openT&&window.__jxOpenTask)UI.openT=window.__jxOpenTask.id;const r=renderDrawer0();brandDom($("layer"));try{$("layer").querySelectorAll(".av-main>details.sec[data-k]").forEach(d=>{d.open=true})}catch(x){}try{const L=$("layer");mergeSecs(L,["avPq","avG"],"Questões destas páginas","list",["Do PDF","Criadas para você"],"msQ");mergeSecs(L,["avF","avK"],"Fixação e cards","brain",["Fixação ativa","Cards de revisão"],"msF")}catch(x){}try{const f=findTask(UI.openT);if(f&&SAMPLE&&!f.t.ref){const t=f.t;if(!t.gx&&!GX_TRY.has(t.id)){GX_TRY.add(t.id);setTimeout(()=>genGuia(t),60)}if(!t.bizu&&(t.ph==="T"||t.ph==="Q")&&!AUX_BUSY.has("b"+t.id)&&!GX_TRY.has("b"+t.id)){GX_TRY.add("b"+t.id);setTimeout(()=>genBizu(t),400)}}}catch(x){}return r}catch(e){
   const f=jxRecoverOpenTask();if(!f){if(document.querySelector("#layer .av"))return;if(window.__jxOpenTask&&Date.now()-(window.__jxOpenTask.at||0)<15000)return;jxForgetOpenTask();UI.openT=null;$("layer").innerHTML="";return}const t=f.t,I=readInfo(t);
-  $("layer").innerHTML=`<div class="av-scrim" data-a="closeT"><section class="av" role="dialog" aria-modal="true" data-stop="1"><header class="av-h"><div class="crumb"><span class="ph ${t.ph}">${PHN[t.ph]}</span><b>${esc(SUB(t.sid).n)}</b></div><button class="ibtn" data-a="closeT" data-x="1" aria-label="Fechar">${ic("close")}</button></header>
+  $("layer").innerHTML=`<div class="av-scrim" data-a="closeT"><section class="av" role="dialog" aria-modal="true" data-stop="1"><header class="av-h"><div class="crumb"><span class="ph ${t.ref?"F":t.ph}">${t.ref?"Reforço":PHN[t.ph]}</span><b>${esc(SUB(t.sid).n)}</b></div><button class="ibtn" data-a="closeT" data-x="1" aria-label="Fechar">${ic("close")}</button></header>
     <div class="av-main" style="padding:18px"><h3 style="margin:0 0 8px">${esc(I.lab)}${I.d?" · "+esc(I.d):""}</h3>${I.pg?`<p class="rdline"><b>${esc(I.pg)}</b></p>`:""}<p class="muted small">Não consegui montar a tela completa desta atividade (${esc(String(e&&e.message||e))}). Os dados dela estão salvos.</p></div>
     <footer class="av-f"><div class="finb"><button class="btn fin" data-a="${t.ph==="Q"?"finQ":t.open?"finT":"fin"}" data-id="${t.id}">${ic("check")} Finalizar</button></div></footer></section></div>`;
   console.error(e)}}
@@ -13380,7 +13387,7 @@ function renderDrawer0(){
   const tv0=(UI.tmin&&UI.tmin[t.id])||(UI.finAsk===t.id?Math.max(0,Math.round(((tsec.tot||0)-(tsec.logged||0))/60)):0);
   const status=t.done?(t.skip?`<span class="chip">Ignorada em ${dm(t.done)}</span>`:`<span class="chip ok">Cumprida em ${dm(t.done)}</span>`):lk?`<span class="chip">Bloqueada</span>`:`<span class="chip">Pendente</span>`;
   $("layer").innerHTML=`<div class="av-scrim${UI.avMax?" max":""}" data-a="closeT"><section class="av${UI.avMax?" max":""}" role="dialog" aria-modal="true" aria-label="Tarefa ${t.k}: ${esc(taskTitle(t))}" data-stop="1">
-    <header class="av-h"><div class="crumb"><span class="ph ${t.ph}">${PHN[t.ph]}</span><b>${esc(s.n)}</b><span class="sep"></span><span class="tt" title="${esc(taskTitle(t))}">${esc(readInfo(t).lab||taskTitle(t))}${readInfo(t).d?" · "+esc(readInfo(t).d):""}</span></div>
+    <header class="av-h"><div class="crumb"><span class="ph ${t.ref?"F":t.ph}">${t.ref?"Reforço":PHN[t.ph]}</span><b>${esc(s.n)}</b><span class="sep"></span><span class="tt" title="${esc(taskTitle(t))}">${esc(readInfo(t).lab||taskTitle(t))}${readInfo(t).d?" · "+esc(readInfo(t).d):""}</span></div>
       <div class="tools"><div class="atimer ${run?"run":""}" title="Tempo de estudo desta atividade">${ic("clock")}<b id="avClock">${hms(tsec.tot)}</b>${canTime?`<button class="ibtn" data-a="avPlay" data-id="${t.id}" aria-label="${run?"Pausar":"Iniciar"} o cronômetro desta atividade">${ic(run?"pause":"play")}</button><button class="ibtn" data-a="avReset" data-id="${t.id}" aria-label="Descartar a sessão atual" ${TM.tid===t.id&&elapsed()>0?"":"disabled"}>${ic("reset")}</button>`:""}</div>
       <button class="ibtn" data-a="openT" data-id="${prev?prev.id:""}" ${prev?"":"disabled"} aria-label="Atividade anterior">${ic("left")}</button><button class="ibtn" data-a="openT" data-id="${next?next.id:""}" ${next?"":"disabled"} aria-label="Próxima atividade">${ic("right")}</button>${SAMPLE?`<button class="btn sm duv-b" data-a="duvOpen" data-s="${t.sid}" data-c="${esc(t.aula&&!String(t.aula).startsWith("x:")?t.aula:"")}" title="Tirar dúvida com o professor">🎓<span> Dúvida</span></button>`:""}<button class="ibtn av-mx" data-a="avMax" aria-pressed="${!!UI.avMax}" aria-label="${UI.avMax?"Voltar ao tamanho normal":"Expandir a janela"}" title="${UI.avMax?"Voltar ao tamanho normal":"Expandir a janela"}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${UI.avMax?'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>':'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'}</svg></button><button class="ibtn" data-a="closeT" data-x="1" aria-label="Fechar">${ic("close")}</button></div></header>
     ${SIMPLE?"":(()=>{const I=readInfo(t);return I.pg?`<div class="rdbar">${ic("book")}<b>${t.ph==="T"&&t.pa?"Ler: ":""}${esc(I.pg)}</b><span class="muted small">${t.ph==="T"&&t.pa?rdStop(t):""}${t.min?" · previsto "+fmtM(t.min):""}</span></div>`:""})()}
@@ -15359,25 +15366,89 @@ function makeRef(t,grau,pct){
 }
 
 
-/* ===== Revisões e reforços que entram nas metas aos poucos (como no Guruja) =====
-   · A revisão espaçada de uma aula só é agendada quando o ciclo dela fecha (Teoria, Revisão, Mapeamento e Questões):
-     1ª em 7 dias, 2ª em 30 e 3ª em 60.
+/* ===== Revisões e reforços =====
+   · A revisão espaçada de uma aula só é agendada quando o ciclo dela fecha (Teoria, Revisão, Mapeamento e Questões).
+   · A de 7 dias NÃO entra na lista comum de tarefas: nasce como Reforço, com vencimento exato em 7 dias,
+     deixando claro que é a revisão do resumo final. As de 30 e 60 dias seguem entrando nas metas.
    · Acerto abaixo de 75% nas questões: cria um reforço (entra na próxima meta) e uma revisão rápida (entra já na meta atual,
      se ainda houver dia livre).
-   · Cada meta nova recebe no máximo FU_REV revisões e FU_REF reforços, os mais urgentes primeiro. O resto espera a meta seguinte. */
+   · Cada meta nova recebe no máximo FU_REV revisões e FU_REF reforços de questões, os mais urgentes primeiro. */
 const RVA=()=>(D.rva||(D.rva={items:[]})).items;
 const RV_OFF=[7,30,60],FU_REV=3,FU_REF=2;
-const allRefs=()=>jxMemo("allRefs",()=>[...REFS(),...allTasks().filter(t=>t.ref)]);
-function rvSchedule(sid,aula,from){if(!aula||RVA().some(x=>x.sid===sid&&x.aula===aula&&x.step>0))return;
-  RV_OFF.forEach((o,i)=>RVA().push({id:uid(),sid,aula,step:i+1,due:addDays(from||today(),o),done:null,meta:0}));touch("rva")}
+const allRefs=()=>jxMemo("allRefs",()=>[...REFS(),...allTasks().filter(t=>t.ref&&!REFS().includes(t))]);
+const RV7_LAB="Reforço · revisão do resumo final (7 dias)";
+const rv7Is=t=>!!t&&(!!t.rvFinal||+t.rv===1);
+function rv7Shape(r,x){
+  r.ref=1;r.rv=1;r.rvFinal=1;r.ph="R";r.rvLab=RV7_LAB;
+  if(x){r.rva=x.id;r.sid=x.sid;r.aula=x.aula;r.aulas=[x.aula];r.due=x.due;if(x.done&&!r.done)r.done=x.done}
+  r.from="Revisão do resumo final · 7 dias depois do ciclo";
+  if(!r.min)r.min=30;if(!r.grau)r.grau=2;if(r.nq==null)r.nq=0;
+  if(!r.created)r.created=r.due?addDays(r.due,-7):today();
+  delete r.meta;delete r.day;delete r.fu;
+  return r}
+function rv7Ensure(x,base){
+  let r=REFS().find(z=>rv7Is(z)&&((x&&z.rva===x.id)||(z.sid===(x?x.sid:base&&base.sid)&&z.aula===(x?x.aula:base&&base.aula))));
+  if(r){if(base&&base!==r){if(base.code&&!r.code)r.code=base.code;if(base.done&&!r.done)r.done=base.done;if(base.min)r.min=base.min}return rv7Shape(r,x)}
+  r=base||{id:uid(),done:null,k:0};
+  REFS().push(rv7Shape(r,x));return r}
+/* Migra o que já existe sem duplicar: a tarefa pendente de 7 dias sai da lista comum
+   e vira o mesmo item em Reforços (mesmo id/código); a cumprida só ganha o rótulo novo. */
+function rv7Mig(){
+  let ch=false;const touchK=new Set();
+  const pend=[];
+  metaKeys().forEach(k=>{(D[k].tasks||[]).forEach(t=>{
+    if(!rv7Is(t))return;
+    const x=RVA().find(z=>z.id===t.rva)||RVA().find(z=>z.step===1&&z.sid===t.sid&&z.aula===t.aula);
+    if(t.done){
+      if(!t.ref||!t.rvFinal||t.rvLab!==RV7_LAB){t.ref=1;t.rvFinal=1;t.rvLab=RV7_LAB;ch=true;touchK.add(k)}
+      if(x&&!x.done){x.done=t.done;ch=true;touchK.add("rva")}
+    }else pend.push({k,t,x});
+  })});
+  RVA().filter(x=>x.step===1).forEach(x=>{
+    if(x.meta){x.meta=0;ch=true;touchK.add("rva")}
+    const done=allTasks().find(t=>rv7Is(t)&&t.done&&(t.rva===x.id||(t.sid===x.sid&&t.aula===x.aula)));
+    if(done){if(!x.done){x.done=done.done;ch=true;touchK.add("rva")}return}
+    const before=REFS().length,p=pend.find(z=>z.x===x);
+    const r=rv7Ensure(x,p?p.t:null);
+    if(REFS().length!==before||r.rvLab!==RV7_LAB)ch=true;
+    touchK.add("ref");
+  });
+  pend.forEach(({k,t,x})=>{
+    if(!x){ /* sem registro do ciclo: mantém o vencimento que a tarefa já tinha */
+      x={id:t.rva||uid(),sid:t.sid,aula:t.aula,step:1,due:t.due||t.day||today(),done:null,meta:0};
+      RVA().push(x);touchK.add("rva")}
+    rv7Ensure(x,t);
+    const ts=D[k].tasks||[],i=ts.indexOf(t);
+    if(i>=0){ts.splice(i,1);ts.forEach((z,j)=>{z.k=j+1});ch=true;touchK.add(k);touchK.add("ref")}
+  });
+  /* dedupe em Reforços e rótulo/vencimento certos nos que já estavam lá */
+  const seen=new Map();
+  for(let i=REFS().length-1;i>=0;i--){const r=REFS()[i];if(!rv7Is(r))continue;
+    const x=RVA().find(z=>z.id===r.rva)||RVA().find(z=>z.step===1&&z.sid===r.sid&&z.aula===r.aula);
+    const key=x?x.id:r.sid+"|"+r.aula,old=seen.get(key);
+    if(old){if(r.done&&!old.done)old.done=r.done;if(r.code&&!old.code)old.code=r.code;REFS().splice(i,1);ch=true;touchK.add("ref");continue}
+    seen.set(key,r);
+    const sig=JSON.stringify([r.ref,r.rvFinal,r.rvLab,r.due,r.meta,r.day,r.fu]);
+    rv7Shape(r,x);
+    if(JSON.stringify([r.ref,r.rvFinal,r.rvLab,r.due,r.meta,r.day,r.fu])!==sig){ch=true;touchK.add("ref")}
+  }
+  REFS().forEach((r,i)=>{if(r.k!==i+1){r.k=i+1}});
+  if(ch)touchK.forEach(k=>touch(k));
+  return ch}
+function rvSchedule(sid,aula,from){if(!aula||RVA().some(x=>x.sid===sid&&x.aula===aula&&x.step>0)){rv7Mig();return}
+  const base=from||today();
+  RV_OFF.forEach((o,i)=>{const x={id:uid(),sid,aula,step:i+1,due:addDays(base,o),done:null,meta:0,created:base};RVA().push(x);
+    if(i===0)rv7Ensure(x)});touch("rva");touch("ref")}
 /* ciclo fechado: as quatro fases da aula concluídas, em qualquer meta */
 function cycleDone(sid,aula){const L=allTasks().filter(t=>t.sid===sid&&!t.ref&&!t.rv&&aSet(t).includes(aula));return["T","R","M","Q"].every(p=>L.some(t=>t.ph===p&&t.done))}
-function rvTask(x,k){const lab=x.step?["","1ª","2ª","3ª"][x.step]+" revisão ("+RV_OFF[x.step-1]+" dias)":"Revisão rápida"+(x.pct!=null?" (acerto de "+x.pct+"%)":"");
-  return{id:uid(),fu:1,rv:x.step||"q",rva:x.id,ph:"R",sid:x.sid,aula:x.aula,aulas:[x.aula],rvLab:lab,min:x.step?30:25,k,done:null}}
-function followUps(n,end,base){const out=[];let k=base||0;
-  const R=RVA().filter(x=>!x.done&&!x.meta&&x.due<=end).sort((a,b)=>(a.step===0?-1:0)-(b.step===0?-1:0)||(a.due>b.due?1:-1)).slice(0,FU_REV);
+function rvTask(x,k){const lab=x.step===1?RV7_LAB:x.step?["","1ª","2ª","3ª"][x.step]+" revisão ("+RV_OFF[x.step-1]+" dias)":"Revisão rápida"+(x.pct!=null?" (acerto de "+x.pct+"%)":"");
+  const t={id:uid(),fu:1,rv:x.step||"q",rva:x.id,ph:"R",sid:x.sid,aula:x.aula,aulas:[x.aula],rvLab:lab,min:x.step?30:25,k,done:null};
+  return x.step===1?rv7Shape(t,x):t}
+function followUps(n,end,base){rv7Mig();const out=[];let k=base||0;
+  /* a de 7 dias fica em Reforços (resumo final), nunca na lista comum da meta */
+  const R=RVA().filter(x=>x.step!==1&&!x.done&&!x.meta&&x.due<=end).sort((a,b)=>(a.step===0?-1:0)-(b.step===0?-1:0)||(a.due>b.due?1:-1)).slice(0,FU_REV);
   R.forEach(x=>{x.meta=n;out.push(rvTask(x,++k))});if(R.length)touch("rva");
-  const F=REFS().filter(r=>!r.done&&!r.gj).sort((a,b)=>(b.grau||0)-(a.grau||0)||(a.due>b.due?1:-1)).slice(0,FU_REF);
+  const F=REFS().filter(r=>!r.done&&!r.gj&&!rv7Is(r)).sort((a,b)=>(b.grau||0)-(a.grau||0)||(a.due>b.due?1:-1)).slice(0,FU_REF);
   F.forEach(r=>{REFS().splice(REFS().indexOf(r),1);out.push(Object.assign(r,{fu:1,k:++k,meta:n}))});if(F.length)touch("ref");
   return out}
 /* revisão rápida: entra já na meta atual quando ainda há um dia livre depois de hoje; se não, espera a próxima meta */
@@ -15735,10 +15806,10 @@ function makeErrRef(sid){const P=errItems().filter(x=>x.sid===sid&&!x.fixed);if(
   else{r={id:uid(),ref:1,errRef:1,ph:"Q",sid,aula:aulas[0]||"",aulas,src:"err:"+sid,grau:P.length>=5?3:2,pct:null,from,nq,min:nq*MINQ,created:today(),due:addDays(today(),30),done:null,k:0,errs:P.map(x=>x.src+":"+x.id),errTopics:top.slice(0,6)};REFS().push(r)}
   REFS().forEach((x,i)=>{x.k=i+1});touch("ref");return r}
 function rvaCard(){if(core().gj)return"";const td=today(),L=RVA().filter(x=>!x.done).sort((a,b)=>a.due>b.due?1:-1),D1=RVA().filter(x=>x.done).length;
-  const row=x=>{const s=SUB(x.sid),lab=x.step?["","1ª","2ª","3ª"][x.step]+" revisão":"Revisão rápida"+(x.pct!=null?" ("+x.pct+"%)":"");
-    return`<div class="rva-r"><span class="code" style="border-color:${s.col}">${esc(s.c)}</span><span class="t"><b>${lab} · ${esc(auLabel(x.sid,x.aula))}</b><small>${esc(((auOf(x.sid,x.aula)||{}).d||"").slice(0,80))}</small></span><span class="d">${x.meta?`<span class="chip">na Meta ${pad(x.meta)}</span>`:x.due<=td?`<span class="chip">entra na próxima meta</span>`:`em ${dm(x.due)}`}</span></div>`};
+  const row=x=>{const s=SUB(x.sid),lab=x.step===1?RV7_LAB:x.step?["","1ª","2ª","3ª"][x.step]+" revisão":"Revisão rápida"+(x.pct!=null?" ("+x.pct+"%)":"");
+    return`<div class="rva-r"><span class="code" style="border-color:${s.col}">${esc(s.c)}</span><span class="t"><b>${lab} · ${esc(auLabel(x.sid,x.aula))}</b><small>${esc(((auOf(x.sid,x.aula)||{}).d||"").slice(0,80))}</small></span><span class="d">${x.step===1?`<span class="chip">em Reforços · ${dm(x.due)}</span>`:x.meta?`<span class="chip">na Meta ${pad(x.meta)}</span>`:x.due<=td?`<span class="chip">entra na próxima meta</span>`:`em ${dm(x.due)}`}</span></div>`};
   return`<section class="card"><div class="card-h"><h2>Revisões das aulas</h2><span class="r muted small">${L.length} agendadas${D1?" · "+D1+" feitas":""}</span></div>
-   <div class="card-b" style="display:grid;gap:6px">${L.length?L.slice(0,40).map(row).join(""):`<p class="muted small" style="margin:0">Quando uma aula fecha o ciclo (teoria, revisão, mapeamento e questões), as revisões dela são agendadas aqui: 7, 30 e 60 dias depois. Elas entram sozinhas nas metas, no máximo 3 por meta.</p>`}</div></section>`}
+   <div class="card-b" style="display:grid;gap:6px">${L.length?L.slice(0,40).map(row).join(""):`<p class="muted small" style="margin:0">Quando uma aula fecha o ciclo (teoria, revisão, mapeamento e questões), as revisões dela são agendadas aqui: a de 7 dias vem como reforço do resumo final, fora da lista comum; as de 30 e 60 dias entram sozinhas nas metas, no máximo 3 por meta.</p>`}</div></section>`}
 const arNowN=()=>{try{return arCounts().now}catch(e){return 0}};
 /* Fila de hoje: tudo o que é revisão num lugar só, na ordem que mais rende */
 function rvQueueHTML(){const cn=arNowN(),rv=dueRevs().length,ep=errPend(),rf=allRefs().filter(x=>!x.done&&refLeft(x)<=5).length,tot=cn+rv+ep+rf;
