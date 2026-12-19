@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612191600"></script>
-<script>const JX_BUILD="20261220153000";</script>
+<script>const JX_BUILD="20261220154500";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -9011,7 +9011,7 @@ Regras obrigatórias:
 <resumo_pelas_questoes>
 ${md.slice(0,60000)}
 </resumo_pelas_questoes>`;
-    const r=await SAMPLE(prompt,bg?{modelTier:IA_LEVE}:{modelTier:IA_LEVE,onText:({text})=>{const o=$("rsOut");if(o&&UI.rsKey===key)o.innerHTML=mdLite(text)}});
+    const r=await SAMPLE(prompt,bg?{modelTier:IA_LEVE}:{modelTier:IA_LEVE,onText:({text})=>{const o=$("rsOut");if(o&&UI.rsKey===key)jxPaintKeep(o,mdLite(text))}});
     if(r&&r.text&&!gOk(r.text,md)){const R0=resGet(sid,c);R0.qaiRej={sig:X.sig,miss:gMiss(r.text,md).slice(0,8),at:Date.now()};touch(key);if(!bg)toast("A IA citou números que não estão no material; mantive o resumo montado das suas questões");return}
     if(r&&r.text){const R0=resGet(sid,c);R0.qai={txt:resClean(r.text),sig:X.sig,at:Date.now(),f:2};R0.txt=R0.qai.txt;R0.qsig=X.sig;R0.v=4;R0.upd=Date.now();touch(key);UI.rsAIv=1}
   }catch(e){aiBgStop(e);if(!AI_OFF&&!bg)toast("Resumo: "+aiErrMsg(e))}finally{RES_BUSY.delete(key);if(!bg)render()}}
@@ -10457,9 +10457,50 @@ function jxDiag(route,e){const r=/^[a-z0-9_-]{1,40}$/i.test(String(route||""))?S
 function jxDiagHTML(route,e){const d=jxDiag(route,e);
  return `<p class="small muted" style="margin:10px 0 0;word-break:break-word"><b>Diagnóstico:</b> rota ${esc(d.route)} · build ${esc(d.build)}<br>${esc(d.name)}: ${esc(d.message)}</p>`}
 try{window.jxDiag=jxDiag;window.jxDiagHTML=jxDiagHTML}catch(e){}
+
+/* Rolagem preservada no re-render (sync, IA, timers): a página e os containers
+   com rolagem própria (.rsout do resumo etc.) não voltam ao topo sozinhos.
+   Só restaura na mesma aba e no mesmo contexto (id + data-k do container);
+   trocar de aula/etapa/filtro muda o data-k e começa do topo, como deve ser.
+   Se o aluno rolar depois do re-render, as restaurações tardias são canceladas. */
+const JX_SCR_SEL=".rsout,.bk,.mi-list,.ak-dl,.mmi,.sb,.drawer-b,.av-main,.lkl,.qz-g,[data-jxscroll]";
+try{["wheel","touchmove","pointerdown"].forEach(ev=>addEventListener(ev,()=>{window.__jxScrUser=Date.now()},{passive:true,capture:true}));
+ addEventListener("keydown",e=>{if(/^(PageDown|PageUp|ArrowDown|ArrowUp|Home|End| )$/.test(e.key)&&!/^(INPUT|TEXTAREA|SELECT)$/.test((e.target||{}).tagName||""))window.__jxScrUser=Date.now()},{capture:true})}catch(e){}
+function jxScrSig(el){try{return String(el.textContent||"").replace(/\s+/g," ").trim().slice(0,90)}catch(e){return""}}
+function jxScrAnchor(e){try{const st=e.scrollTop;if(!(st>0)||!e.children.length)return null;const ct=e.getBoundingClientRect().top;
+  for(let i=0;i<e.children.length;i++){const r=e.children[i].getBoundingClientRect();if(r.bottom>ct+1)return{i,d:r.top-ct,sig:jxScrSig(e.children[i])}}
+ }catch(err){}return null}
+function jxScrCapEl(e){return{top:e.scrollTop,left:e.scrollLeft,an:jxScrAnchor(e)}}
+function jxScrRestoreEl(e,cap){if(!e||!cap)return;try{
+  if(cap.an&&e.children.length){const ct=e.getBoundingClientRect().top;let ch=null;
+    const lo=Math.max(0,cap.an.i-40),hi=Math.min(e.children.length-1,cap.an.i+40);
+    if(e.children[cap.an.i]&&jxScrSig(e.children[cap.an.i])===cap.an.sig)ch=e.children[cap.an.i];
+    else for(let i=lo;i<=hi;i++){if(jxScrSig(e.children[i])===cap.an.sig){ch=e.children[i];break}}
+    if(ch){const want=e.scrollTop+((ch.getBoundingClientRect().top-ct)-cap.an.d);
+      if(Math.abs(e.scrollTop-want)>1)e.scrollTop=Math.max(0,want);
+      if(Math.abs(e.scrollLeft-cap.left)>1)e.scrollLeft=cap.left;return}}
+  if(Math.abs(e.scrollTop-cap.top)>1)e.scrollTop=cap.top;
+  if(Math.abs(e.scrollLeft-cap.left)>1)e.scrollLeft=cap.left;
+ }catch(err){}}
+function jxScrKey(e,i){return (e.id||"")+"|"+(e.dataset&&e.dataset.k||"")+"|"+String(e.className||"").split(/\s+/).filter(Boolean).sort().join(".")+"|"+i}
+function jxScrCapture(root){try{if(!root)return null;const els=[...root.querySelectorAll(JX_SCR_SEL)],map={};
+  els.forEach((e,i)=>{if(e.scrollTop>0||e.scrollLeft>0)map[jxScrKey(e,i)]=jxScrCapEl(e)});
+  return{at:Date.now(),x:window.scrollX,y:window.scrollY,map}}catch(e){return null}}
+function jxScrRestore(root,cap){if(!root||!cap)return;const apply=()=>{
+    if((window.__jxScrUser||0)>cap.at)return;
+    try{const els=[...root.querySelectorAll(JX_SCR_SEL)];
+      els.forEach((e,i)=>{const c=cap.map[jxScrKey(e,i)];if(c)jxScrRestoreEl(e,c)});
+      if(cap.y>0&&Math.abs(window.scrollY-cap.y)>2)window.scrollTo(cap.x,cap.y);
+    }catch(e){}};
+  apply();requestAnimationFrame(apply);setTimeout(apply,90);setTimeout(apply,320)}
+/* troca o conteúdo de um container (streaming da IA) sem perder a rolagem dele nem da página */
+function jxPaintKeep(o,html){if(!o)return;const cap=jxScrCapEl(o),wy=window.scrollY,wx=window.scrollX;
+  o.innerHTML=html;jxScrRestoreEl(o,cap);
+  if(Math.abs(window.scrollY-wy)>2)window.scrollTo(wx,wy);
+  requestAnimationFrame(()=>{jxScrRestoreEl(o,cap);if(Math.abs(window.scrollY-wy)>2&&!((window.__jxScrUser||0)>Date.now()-400))window.scrollTo(wx,wy)})}
 function render(){jxRememberTab();if(JX_MEMO)return render0();JX_MEMO={};try{return render0()}finally{JX_MEMO=null}}
 function render0(){
-  const _rsy=window.scrollY,_rtab=TAB;
+  const _rsy=window.scrollY,_rtab=TAB;const _scr=(render.lt===TAB)?jxScrCapture($("view")):null;
   try{const rm=localStorage.getItem("jornada-rm-msg");if(rm&&READY){localStorage.removeItem("jornada-rm-msg");setTimeout(()=>okPop("Concurso removido",rm+" saiu da plataforma. Os outros concursos foram readequados."),300)}}catch(e){}
   if(READY&&core().edPending){const c=core(),n=c.edPending.n||0,src=c.edPending.src||"importação";delete c.edPending;touch("core");setTimeout(()=>{try{recalcAfterEdital()}catch(e){}render();toast(n+" assuntos marcados como estudados a partir do "+src+". As metas foram recalculadas")},50)}
   if(READY&&obPending()){document.documentElement.dataset.ob="1";$("view").innerHTML="";if(!UI.np&&!jxModalOpen())obModal();bootDone();return}
@@ -10480,7 +10521,8 @@ function render0(){
  else{try{_vh=gnavHTML()}catch(x){_vh=""}_vh+=`<div class="hello" role="alert"><h1>Algo travou nesta tela</h1><p>Não consegui montar esta parte agora, mas seus dados estão salvos. Toque em outra aba do menu ou recarregue a página.</p>${jxDiagHTML(_route,e)}${_recErr?jxDiagHTML("meta-recuperacao",_recErr):""}<div class="row" style="gap:8px;margin-top:10px"><button class="btn pri" onclick="location.reload()">Recarregar</button><button class="btn" data-a="gtab" data-t="meta">Ir para Hoje</button></div></div>`}}const _vw=$("view"),_vch=_vw.__jxH!==_vh;jxSetHTML(_vw,_vh);{const vw=_vw;if(_vch&&!vw.classList.contains("noanim")&&(vw.classList.contains("vw-r")||vw.classList.contains("vw-l"))&&!document.documentElement.hasAttribute("data-boot")&&!document.documentElement.hasAttribute("data-in"))vwSlide(vw.classList.contains("vw-l")?"l":"r")}if(_vch){try{howAttach()}catch(e){}try{cntUp(_vw)}catch(e){}if(/VUNESP|TJ[ -]?SP|Oficial de Justiça/.test(_vh))brandDom(_vw);try{chartScroll(_vw)}catch(e){}}if(TAB==="rotina"){initWheels($("view"));if(PLANS.me&&PLANS.me.at&&!PLANS.me.rotSeen){PLANS.me.rotSeen=1;savePlans()}}if(TAB==="tutorial")try{tuStart()}catch(e){console.error(e)}else clearTimeout(TUTP.t);
   try{if(_vch)dCloseAll($("view"));if(render.lb!==TAB){render.lb=TAB;const v=$("view");requestAnimationFrame(()=>barAnim(v))}}catch(e){console.error(e)}
   if(UI.openT||window.__jxOpenTask)renderDrawer();
-  if(TAB===_rtab&&_rsy>0&&Math.abs(window.scrollY-_rsy)>2)window.scrollTo(0,_rsy);
+  if(TAB===_rtab&&_scr)jxScrRestore($("view"),_scr);
+  else if(TAB===_rtab&&_rsy>0&&Math.abs(window.scrollY-_rsy)>2)window.scrollTo(0,_rsy);
   if(READY)posWantGo();
   if(TAB==="meta"&&READY){requestAnimationFrame(jwAnim);if(!PLANS.tour5)setTimeout(tourMaybe,1600)}
 }
@@ -11365,7 +11407,7 @@ ${(mat||"(nenhum trecho do material bateu com a dúvida)").slice(0,16000)}
 </material>
 ${jur?"<jurisprudencia>\n"+jur.slice(0,10000)+"\n</jurisprudencia>":""}`;
     X.busy="O professor está escrevendo…";duvModal();
-    const r=await SAMPLE(prompt,{modelTier:IA_LEVE,onText:({text})=>{if(UI.duv!==X)return;X.ans=text;const o=$("duvOut");if(o)o.innerHTML=mdLite(text);else duvModal()}});
+    const r=await SAMPLE(prompt,{modelTier:IA_LEVE,onText:({text})=>{if(UI.duv!==X)return;X.ans=text;const o=$("duvOut");if(o)jxPaintKeep(o,mdLite(text));else duvModal()}});
     if(UI.duv!==X)return;const src=[lei,mat,jur].join("\n\n"),C=duvCheck(resClean(String(r&&r.text||"")),src);
     X.ans=C.txt.trim()||"Não consegui responder agora.";X.cut=C.cut;X.busy="";T.n++;touch("core");
     DUV().items.push({id:uid(),sid:X.sid,c:X.c||"",q,a:X.ans,at:Date.now()});if(DUV().items.length>200)DUV().items=DUV().items.slice(-200);touch("duv");duvModal()}
@@ -13718,7 +13760,7 @@ async function plRemove(){const R=UI.rm;if(!R||!R.ok||!R.info)return;const id=R.
 /* Janelas sem piscar: quando uma janela já aberta é redesenhada (trocar de seção, marcar uma opção, salvar),
    a animação de abertura não roda de novo e a rolagem interna fica onde estava. Na tela principal, as barras
    só animam quando você entra na aba, não a cada atualização. */
-(()=>{const D0=Object.getOwnPropertyDescriptor(Element.prototype,"innerHTML");const KEEP=".av-main,.box,.lkl,.qz-g,.drawer-b,.sb";
+(()=>{const D0=Object.getOwnPropertyDescriptor(Element.prototype,"innerHTML");const KEEP=".av-main,.box,.lkl,.qz-g,.drawer-b,.sb,.rsout";
   /* Guarda das janelas: fundo/sincronização/foco não fecha nem troca a janela aberta.
      Só passa fechamento/troca depois de ação intencional do aluno (X, fora, Escape,
      concluir, salvar, navegar) registrada no clique/tecla que a disparou. */
@@ -13804,7 +13846,7 @@ Atue como especialista em mentorias de alto desempenho para concursos. O BIZU é
 5. "## Para memorizar": se as páginas tiverem lista, comparação ou prazos, 1 ou 2 mnemônicos numa linha que começa com "🧠 " ("🧠 **SIGLA** – Item 1, Item 2…", com as iniciais dos itens reais: palavra pronunciável de até 7 letras ou frase curta com as iniciais) e/ou uma tabela Markdown pequena (| X | Y |, com a linha |---|---|). Nunca invente item para fechar a sigla. Se não houver o que memorizar, pule.
 Linguagem direta, para memorização rápida, sem enrolação teórica.
 ${(()=>{const e=esqTxt(t.sid,t.aula,6000);return e?"Os esquemas do aluno desta aula também são base:\n<esquemas_do_aluno>\n"+e+"\n</esquemas_do_aluno>\n":""})()}${mat?"Use SOMENTE o conteúdo do material abaixo (páginas desta atividade). Não invente artigos nem números.\n<material>\n"+mat+"\n</material>":"Use SOMENTE o resumo da aula abaixo. Não invente artigos nem números.\n<resumo>\n"+String(rd&&rd.txt||"").slice(0,8000)+"\n</resumo>"}`;
-      const r=await SAMPLE(prompt,{modelTier:IA_LEVE,onText:({text})=>{const o=$("bzOut");if(o&&UI.openT===t.id)o.innerHTML=mdLite(text)}});txt=(r&&r.text||"").trim()}
+      const r=await SAMPLE(prompt,{modelTier:IA_LEVE,onText:({text})=>{const o=$("bzOut");if(o&&UI.openT===t.id)jxPaintKeep(o,mdLite(text))}});txt=(r&&r.text||"").trim()}
     if(txt){t.bizu={txt,at:Date.now()};touch("m-"+(findTask(t.id)||{n:0}).n)}
   }catch(e){if(!BZ_WARN++)toast("A IA ainda não está disponível: o bizu foi montado com as questões do PDF destas páginas.")}
   finally{AUX_BUSY.delete("b"+t.id);if(UI.openT===t.id)renderDrawer()}
@@ -13883,7 +13925,7 @@ ${q.slice(0,3000)}
 <texto_das_paginas>
 ${mat}
 </texto_das_paginas>`;
-      const r=await SAMPLE(prompt,{modelTier:IA_LEVE,onText:({text})=>{const o=$("askOut");if(o&&UI.openT===t.id)o.innerHTML=mdLite(text)}});txt=(r&&r.text||"").trim()}
+      const r=await SAMPLE(prompt,{modelTier:IA_LEVE,onText:({text})=>{const o=$("askOut");if(o&&UI.openT===t.id)jxPaintKeep(o,mdLite(text))}});txt=(r&&r.text||"").trim()}
     else txt=await askLocal(t,q);
     t.ask={q,txt:txt||"Não consegui ler o texto destas páginas agora.",at:Date.now(),ai:!!(ai&&SAMPLE)};touch("m-"+(findTask(t.id)||{n:0}).n)}
   catch(e){toast("Não consegui responder agora");t.ask.txt=""}finally{ASK_BUSY.delete(t.id);if(UI.openT===t.id)renderDrawer()}}
@@ -14978,7 +15020,7 @@ const r3Of=(R0,n)=>R0?(n===3?R0.fin:R0["r"+n]):null;
 const r3Bk=(sid,c,n)=>resKey(sid,c)+":"+(n===3?"fin":"r"+n);
 const r3Busy=(sid,c,n)=>n===3?RES_BUSY.has(r3Bk(sid,c,n)):R3_BUSY.has(r3Bk(sid,c,n));
 function r3Paint(){try{if(UI.openT)renderDrawer();if(TAB==="resumos")render()}catch(e){}}
-function r3Live(bk){return({text})=>{const o=$("r3Out");if(o&&o.dataset.k===bk)o.innerHTML=mdLite(text)}}
+function r3Live(bk){return({text})=>{const o=$("r3Out");if(o&&o.dataset.k===bk)jxPaintKeep(o,mdLite(text))}}
 async function res1Gen(sid,c,opt){opt=opt||{};if(!rsTheoryClosed(sid,c)){if(!opt.auto)toast(RS_GATE_MSG);return}const bk=r3Bk(sid,c,1);if(R3_BUSY.has(bk))return;if(!SAMPLE){toast("Esta etapa do resumo precisa da IA");return}
   const p=pdfOfAula(sid,c),L=hlAula(sid,c).filter(h=>h.c!=="q"),useHl=opt.hl!==false&&L.length>0;
   if(!p&&!useHl&&!esqOfAula(sid,c).length){if(!opt.auto)toast("Envie o PDF desta aula em Materiais (ou marque trechos) para montar a etapa 1 do resumo");return}
@@ -15084,7 +15126,7 @@ ${tps?"<assuntos_do_edital_e_incidencia>\n"+tps+"\n</assuntos_do_edital_e_incide
 ${dirTxt(sid,c)}
 ${esq?"<esquemas_enviados_pelo_aluno>\n"+esq.slice(0,20000)+"</esquemas_enviados_pelo_aluno>":""}`;
     prompt+=hlPrompt(sid,c);
-    const r=await SAMPLE(prompt,{modelTier:IA_LEVE,onText:({text})=>{const o=$("rsFinOut")||$("r3Out");if(o&&(o.id==="r3Out"?o.dataset.k===bk:UI.rsKey===key))o.innerHTML=mdLite(text)}});
+    const r=await SAMPLE(prompt,{modelTier:IA_LEVE,onText:({text})=>{const o=$("rsFinOut")||$("r3Out");if(o&&(o.id==="r3Out"?o.dataset.k===bk:UI.rsKey===key))jxPaintKeep(o,mdLite(text))}});
     if(r&&r.text){R0.fin={txt:resClean(r.text).trim(),at:Date.now(),nq:rsQCount(R0)};touch(key);toast("Resumo de "+s.c+" · "+auLabel(sid,c)+": etapa 3 (Reta final) pronta"+(auto?" na aba Resumos":""))}}
   catch(e){toast(e&&e.code==="not_granted"?"Você não permitiu usar a IA.":"Não consegui gerar o resumo direcionado agora. Tente de novo em instantes.")}
   finally{RES_BUSY.delete(bk);r3Paint()}}
@@ -15159,7 +15201,7 @@ No fim, "## Pegadinhas da matéria" (o que a banca costuma trocar), "## Para mem
 Escreva em português do Brasil, em texto simples: "## " para tópicos, "### " para subtítulos, "- " para itens e **negrito** nas palavras-chave. Sem HTML.${MEMO(0)}
 Use só o que está nas fontes; não invente artigos, prazos ou números. Nunca diga que o material está cortado ou incompleto.
 ${tops?"<topicos_do_edital>\n"+tops+"\n</topicos_do_edital>\n":""}${body?"<resumos_das_aulas>\n"+body+"\n</resumos_das_aulas>\n":""}${own?"<resumo_do_aluno>\n"+own+"\n</resumo_do_aluno>":""}`;
-    const r=await SAMPLE(prompt,{modelTier:IA_LEVE,onText:({text})=>{const o=$("rsmOut");if(o&&o.dataset.k===sid)o.innerHTML=mdLite(text)}});
+    const r=await SAMPLE(prompt,{modelTier:IA_LEVE,onText:({text})=>{const o=$("rsmOut");if(o&&o.dataset.k===sid)jxPaintKeep(o,mdLite(text))}});
     if(r&&r.text){const R=resmGet(sid);R.fin={txt:resClean(r.text).trim(),at:Date.now(),sig:resmSig(sid),n:it.length};touch(k);toast("Resumão de "+s.c+" pronto")}}
   catch(e){toast(e&&e.code==="not_granted"?"Você não permitiu usar a IA.":"Não consegui montar o resumão da matéria agora. Tente de novo.")}
   finally{RESM_BUSY.delete(k);render()}}
@@ -15173,7 +15215,7 @@ function vResumoMat(sid){const s=SUB(sid),k=resmKey(sid),R=resmDoc(sid)||{own:[]
   const tabs=[["res","Tudo"],["pre","Preestabelecido"],["cai","Só o que cai"],["err","Só o que errei"],["cad","Caderno em PDF"]];
   let main="";
   if(vw==="pre")main=`<p class="muted small" style="margin:0">Resumo preestabelecido da matéria: estudo reverso por IA de todas as questões dos PDFs (meio da teoria, comentadas e fixação), assunto por assunto, pelas respostas corretas.</p>
-    <div class="rsout" id="rsmPreOut">${R.pre?mdLite(rsCleanStored(R.pre.txt)):'<p class="muted" style="margin:0">Ainda não gerado. Toque em “Gerar resumo preestabelecido da matéria”.</p>'}</div>
+    <div class="rsout" id="rsmPreOut" data-k="${sid}:pre">${R.pre?mdLite(rsCleanStored(R.pre.txt)):'<p class="muted" style="margin:0">Ainda não gerado. Toque em “Gerar resumo preestabelecido da matéria”.</p>'}</div>
     <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm pri" data-a="rsmPre">${ic("bulb")} ${R.pre?"Refazer resumo preestabelecido da matéria":"Gerar resumo preestabelecido da matéria"}</button>${R.pre?`<span class="muted small">Feito em ${dmt(R.pre.at)}</span>`:""}</div>`;
   else if(vw==="res")main=`<p class="muted small" style="margin:0">Junta a etapa mais nova do resumo de cada aula${own.length?" e o resumo que você enviou":""}, reorganizado pelos tópicos do edital, para a véspera. Não relê os PDFs, por isso sai barato.</p>
     <div class="rsout" id="rsmOut" data-k="${sid}">${busy?(R.fin?mdLite(R.fin.txt):'<p class="muted"><span class="spin"></span> A IA está juntando os resumos das aulas…</p>'):R.fin?mdLite(R.fin.txt):`<p class="muted" style="margin:0">${C.n||own.length?`Há ${C.n} de ${C.tot} aulas com resumo${own.length?" e "+own.length+" resumo"+(own.length>1?"s":"")+" seu"+(own.length>1?"s":""):""}. Toque em “Montar o resumo da matéria”.`:"Ainda não há resumos das aulas desta matéria. Eles aparecem conforme você estuda cada aula — ou envie o seu resumo da matéria em “Adicionar ao resumo”."}</p>`}</div>
@@ -15240,16 +15282,16 @@ function vResumos(){
   const steps=`<div class="r3tabs" role="group" aria-label="Etapas do resumo">${RS_ST.map(([n,t,sub])=>{const ok=!!r3Of(R0,n),b=r3Busy(sid,c,n),on=fl==="tudo"&&sv===n;return`<button data-a="rsSt" data-v="${n}" class="${ok?"dn":""}" aria-pressed="${on}" ${ok?"":"disabled"}><i>${n}</i><span><b>${t}${ok?ic("check"):""}</b><small>${b?"montando…":ok?sub:"sai "+sub}</small></span></button>`}).join("")}</div>`;
   const filt=`<div class="tabs2" role="group" aria-label="Filtro do resumo">${[["tudo","Tudo"],["cai","Só o que cai"],["err","Só o que errei"+(nE?" · "+nE:"")]].map(([k,l])=>`<button data-a="rsF" data-v="${k}" aria-pressed="${fl===k}">${l}</button>`).join("")}</div>`;
   let body="";
-  if(fl==="cai")body=`<p class="muted small" style="margin:0">Os pontos desta aula que já caíram nas questões, do que mais cai para o que menos cai, com a página da teoria.</p><div class="rsout" id="rsOut">${qResHTML(sid,c,"cai")}</div>`;
-  else if(fl==="err")body=`${resErrHTML(sid,c)}<div class="rsout" id="rsOut">${qResHTML(sid,c,"err")}</div>`;
+  if(fl==="cai")body=`<p class="muted small" style="margin:0">Os pontos desta aula que já caíram nas questões, do que mais cai para o que menos cai, com a página da teoria.</p><div class="rsout" id="rsOut" data-k="${key}:cai">${qResHTML(sid,c,"cai")}</div>`;
+  else if(fl==="err")body=`${resErrHTML(sid,c)}<div class="rsout" id="rsOut" data-k="${key}:err">${qResHTML(sid,c,"err")}</div>`;
   else if(sv){const D0=r3Of(R0,sv);body=`${sv<stg?`<p class="muted small" style="margin:0">Você está vendo a etapa ${sv}, guardada em ${new Date(D0.at).toLocaleDateString("pt-BR")}. <button class="lnk" data-a="rsSt" data-v="${stg}">Voltar para a versão mais nova</button></p>`:""}<div class="rsout" id="rsOut" data-k="${r3Bk(sid,c,sv)}">${mdLite(rsCleanStored(D0.txt))}</div>`}
   else if(!closed)body=`<p class="muted small" style="margin:0">🔒 ${RS_GATE_MSG}</p>`;
-  else body=`<p class="muted small" style="margin:0">${busyN?'<span class="spin"></span> A IA está montando a etapa '+busyN+" do resumo…":"Prévia montada das questões e do PDF desta aula. A etapa 1 (Teoria) sai sozinha quando você finalizar a revisão desta aula."}</p><div class="rsout" id="rsOut">${busyQ&&!aiOk?'<p class="muted"><span class="spin"></span> A IA está escrevendo…</p>':aiOk?mdLite(rsCleanStored(R0.qai.txt)):qResHTML(sid,c,"full")}</div>`;
+  else body=`<p class="muted small" style="margin:0">${busyN?'<span class="spin"></span> A IA está montando a etapa '+busyN+" do resumo…":"Prévia montada das questões e do PDF desta aula. A etapa 1 (Teoria) sai sozinha quando você finalizar a revisão desta aula."}</p><div class="rsout" id="rsOut" data-k="${key}:full">${busyQ&&!aiOk?'<p class="muted"><span class="spin"></span> A IA está escrevendo…</p>':aiOk?mdLite(rsCleanStored(R0.qai.txt)):qResHTML(sid,c,"full")}</div>`;
   const upd=closed&&SAMPLE?(stg?`<button class="btn sm ${nv?"pri":"ghost"}" data-a="r3Gen" data-s="${sid}" data-c="${esc(c)}" data-n="${stg}" ${busyN?"disabled":""}>${ic("bulb")} ${nv?"Atualizar o resumo":"Refazer esta etapa"}</button>`:`<button class="btn sm pri" data-a="r3Gen" data-s="${sid}" data-c="${esc(c)}" data-n="1" ${busyN?"disabled":""}>${ic("bulb")} Montar a etapa 1 agora</button>`):"";
   const nxt=closed&&SAMPLE&&stg&&stg<3?`<button class="btn sm ghost" data-a="r3Gen" data-s="${sid}" data-c="${esc(c)}" data-n="${stg+1}" ${busyN?"disabled":""}>Adiantar a etapa ${stg+1}</button>`:"";
   const pdfB=sv&&fl==="tudo"?`<button class="btn sm" data-a="r3Pdf" data-n="${sv}">${ic("dl")} PDF</button>`:R0.txt?`<button class="btn sm" data-a="rsPdf">${ic("dl")} PDF</button>`:"";
   const main=`<section class="card"><div class="card-h"><h2>${esc(auLabel(sid,c))}${au?" · "+esc(au.d.slice(0,70)):""}</h2><span class="r muted small">${stg?"etapa "+stg+" de 3":"ainda sem etapa"}</span></div>
-    <div class="card-b" style="display:grid;gap:12px">${rsIncSuggestHTML(sid,c)}${R0.pre?`<div class="rsout" id="rsPreOut">${mdLite(rsCleanStored(R0.pre.txt))}</div>`:""}${steps}${closed||sv?filt:""}${body}
+    <div class="card-b" style="display:grid;gap:12px">${rsIncSuggestHTML(sid,c)}${R0.pre?`<div class="rsout" id="rsPreOut" data-k="${key}:pre">${mdLite(rsCleanStored(R0.pre.txt))}</div>`:""}${steps}${closed||sv?filt:""}${body}
       ${nv&&fl==="tudo"?`<p class="rs-new">Entraram ${nv} novidade${nv>1?"s":""} desde a última versão (questões, erros ou anotações).</p>`:""}
       <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm ${R0.pre?"ghost":"pri"}" data-a="rsPre" data-s="${sid}" data-c="${esc(c)}">${ic("bulb")} ${R0.pre?"Refazer resumo preestabelecido":"Gerar resumo preestabelecido"}</button>${upd}${pdfB}${closed&&SAMPLE&&(R0.txt||stg)?`<button class="btn sm ghost" data-a="mmFromRes" data-s="${sid}" data-c="${c}" ${UI.mmBusy?"disabled":""}>${ic("brain")} Mapa mental</button>`:""}${SAMPLE?`<button class="btn sm ghost" data-a="duvOpen" data-s="${sid}" data-c="${esc(c||"")}">🎓 Tirar dúvida</button>`:""}${p?`<button class="btn sm ghost" data-a="rsQz">${ic("list")} Resolver as questões desta aula</button>`:""}${nxt}</div>
     </div></section>`;
