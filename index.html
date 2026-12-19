@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612191600"></script>
-<script>const JX_BUILD="20261220043000";</script>
+<script>const JX_BUILD="20261220050000";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -20705,5 +20705,186 @@ html body .arq-dot.qdot.ok::after{content:"✓";position:absolute;inset:0;displa
   }
  });
 })();
+</script>
+<script>
+/* ===== Fluxo completo do assunto (módulo incremental, sem reescrever o ciclo) =====
+   1 estudo reverso · 2 teoria · 3 resumo do aluno · 4 mapeamento · 5 TEC · resumo final.
+   Só acrescenta: frequência no preestabelecido, PDF marcado importado, resumo final
+   editável, aviso de revisão (plataforma + link WhatsApp preparado, sem envio automático),
+   caminho dos flashcards e ligação com lei seca ao fechar o ciclo. */
+(function(){
+"use strict";
+const FX=()=>{const c=core();c.fluxo=c.fluxo||{};return c.fluxo};
+const fxEsc=s=>esc(String(s==null?"":s));
+function fxDownload(name,txt){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/markdown;charset=utf-8"}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+/* --- 1º passo: estudo reverso — frequência de assuntos/pontos nas questões do PDF --- */
+function fxReverso(){
+ const byAs={},byPt={};let tot=0,comGab=0;
+ Object.keys(D).filter(k=>k.startsWith("qz-")).forEach(k=>{const Z=D[k],p=(typeof qzP==="function")?qzP(k.slice(3)):null;
+  (Z&&Z.L||[]).forEach(q=>{tot++;if(q.k)comGab++;
+   const as=String(q.as||"Sem assunto identificado").trim()||"Sem assunto identificado";
+   const mat=p&&p.sid?(SUB(p.sid)||{}).n||"":"";
+   const key=(mat?mat+" · ":"")+as;byAs[key]=(byAs[key]||0)+1;
+   const pt=String(q.c||"").split(/(?<=[.!?])\s+/).find(t=>t.length>40&&!/^(gabarito|letra|coment)/i.test(t));
+   if(pt){const s=pt.replace(/\s+/g," ").trim().slice(0,240);byPt[s]=(byPt[s]||0)+1}})});
+ const assuntos=Object.entries(byAs).sort((a,b)=>b[1]-a[1]);
+ const pontos=Object.entries(byPt).sort((a,b)=>b[1]-a[1]);
+ const md=["## Estudo reverso · questões dos PDFs","",
+  tot?("Analisadas "+tot+" questões dos seus PDFs ("+comGab+" com gabarito). Assuntos ordenados por quantas vezes se repetem:"):"Ainda não há questões de PDF mapeadas. Envie o PDF da aula e abra o mapeamento para o estudo reverso contar os assuntos.",
+  "","## Assuntos por repetição no PDF",
+  ...assuntos.slice(0,60).map(([a,n],i)=>"- **"+(i+1)+". "+a+"** · "+n+" quest"+(n>1?"ões":"ão")),
+  "","## Pontos das respostas que mais se repetem",
+  ...(pontos.length?pontos.slice(0,40).map(([p,n])=>"- "+p+" ("+n+"x)"):["- Sem comentários de gabarito suficientes ainda."])];
+ return{tot,comGab,assuntos,pontos,md:md.join("\n")};
+}
+/* frequência também dentro do resumo preestabelecido da aula */
+try{const _rsPreMd=rsPreMd;rsPreMd=function(sid,c){let base=_rsPreMd(sid,c);try{
+ const X=qResData(sid,c),G=(X.groups||[]).map(g=>({t:g.t,n:g.pts.reduce((a,p)=>a+p.qs.length,0)})).filter(g=>g.n).sort((a,b)=>b.n-a.n);
+ if(G.length)base+="\n\n## Estudo reverso deste PDF\nQuestões do PDF por assunto, do que mais se repete ao que menos se repete:\n"+G.map((g,i)=>"- **"+(i+1)+". "+g.t+"** · "+g.n+" quest"+(g.n>1?"ões":"ão")).join("\n");
+}catch(e){}return base}}catch(e){}
+/* --- 2º passo: resumo do aluno a partir do PDF marcado (anotações por cor) --- */
+function fxCor(c){if(!c||c.length<3)return"Marcação";const[r,g,b]=c;
+ if(r>.75&&g<.45&&b<.45)return"Vermelho · mais importante";
+ if(r>.75&&g>.65&&b<.45)return"Amarelo · importante";
+ if(g>.55&&r<.65)return"Verde · conceito";
+ if(b>.55&&r<.65)return"Azul · lei/artigo";
+ return"Marcação"}
+async function fxPdfMarcado(file){
+ if(!(await ensurePdfjs()))throw new Error("leitor de PDF indisponível");
+ const buf=await file.arrayBuffer();
+ const doc=await pdfjsLib.getDocument({data:buf,isEvalSupported:false}).promise;
+ const itens=[];
+ for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i);
+  let anns=[];try{anns=await pg.getAnnotations()}catch(e){}
+  const marks=anns.filter(a=>/Highlight|Underline|Squiggly|StrikeOut/i.test(a.subtype||"")&&(a.quadPoints||a.rect));
+  if(!marks.length)continue;
+  const tc=await pg.getTextContent();
+  marks.forEach(a=>{const rects=[];
+   if(a.quadPoints&&a.quadPoints.length>=8){for(let j=0;j+7<a.quadPoints.length;j+=8){const xs=[a.quadPoints[j],a.quadPoints[j+2],a.quadPoints[j+4],a.quadPoints[j+6]],ys=[a.quadPoints[j+1],a.quadPoints[j+3],a.quadPoints[j+5],a.quadPoints[j+7]];rects.push([Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)])}}
+   else if(a.rect)rects.push(a.rect);
+   const txt=tc.items.filter(it=>{const x=it.transform[4],y=it.transform[5];return rects.some(r=>x>=r[0]-2&&x<=r[2]+2&&y>=r[1]-4&&y<=r[3]+4)}).map(it=>it.str).join(" ").replace(/\s+/g," ").trim();
+   const conteudo=txt||String(a.contents||a.title||"").trim();
+   if(conteudo.length>=3)itens.push({p:i,cor:fxCor(a.color),t:conteudo.slice(0,600)})})}
+ const ordem={"Vermelho · mais importante":0,"Amarelo · importante":1,"Verde · conceito":2,"Azul · lei/artigo":3,"Marcação":4};
+ itens.sort((a,b)=>(ordem[a.cor]-ordem[b.cor])||a.p-b.p);
+ const md=["## Resumo do aluno · PDF marcado","",
+  itens.length?("Montado das suas marcações em "+file.name+", do vermelho (mais importante) ao restante:"):"Não achei marcações de texto neste PDF. Marque no seu leitor (amarelo/verde; vermelho no mais importante), salve e envie de novo — ou marque direto no leitor da plataforma.",
+  ...[...new Set(itens.map(x=>x.cor))].flatMap(cor=>["","### "+cor,...itens.filter(x=>x.cor===cor).map(x=>"- "+x.t+" (p. "+x.p+")")])].join("\n");
+ const F=FX();F.aluno={md,at:Date.now(),n:itens.length,nome:file.name};touch("core");
+ return F.aluno;
+}
+/* --- 5º passo: resumo final editável, melhor de tudo, com acréscimos --- */
+function fxResumoFinal(){
+ const F=FX(),partes=["## Resumo final do assunto · o que mais cai",""];
+ const rev=fxReverso();if(rev.tot)partes.push(rev.md,"");
+ if(F.aluno&&F.aluno.md)partes.push(F.aluno.md,"");
+ const errs=[],pres=[];
+ Object.keys(D).filter(k=>k.startsWith("res-")).forEach(k=>{const R=D[k];if(!R)return;
+  if(R.pre&&R.pre.txt)pres.push(R.pre.txt);
+  (R.err||[]).forEach(e=>errs.push("- **"+(e.tema||"Erro")+"** · "+(e.regra||e.motivo||"")));
+  if(R.txt)pres.push(R.txt)});
+ Object.keys(D).filter(k=>k.startsWith("resm-")).forEach(k=>{const R=D[k];((R&&R.errTec)||[]).forEach(e=>errs.push("- **"+(e.tema||"Erro TEC")+"** · "+(e.regra||e.motivo||"")))});
+ if(pres.length)partes.push("## Resumos já montados",...pres.slice(0,12),"");
+ if(errs.length)partes.push("## Erradas em destaque (PDF e TEC)",...[...new Set(errs)].slice(0,60),"");
+ if(F.extra)partes.push("## Meus acréscimos",F.extra,"");
+ if(F.questoesNovas)partes.push("## Questões novas que acrescentei",F.questoesNovas,"");
+ return partes.join("\n");
+}
+/* --- Revisar: aviso na plataforma + WhatsApp preparado (sem envio automático) --- */
+function fxDue(){
+ let rev=0,cards=0,refs=0;try{rev=dueRevs().length}catch(e){}
+ try{cards=arNowN()}catch(e){}
+ try{refs=allRefs().filter(x=>!x.done&&refLeft(x)<=5).length}catch(e){}
+ return{rev,cards,refs,tot:rev+cards+refs};
+}
+function fxWaLink(){
+ const M=(typeof ME==="function")?ME():{},tel=String(M.tel||"").replace(/\D/g,"");
+ if(!tel||!M.waOk)return"";
+ const d=fxDue(),num=tel.startsWith("55")?tel:"55"+tel;
+ const msg="A Jornada · hora de revisar: "+d.cards+" cards, "+d.rev+" revisões de assuntos e "+d.refs+" reforços perto do prazo (30 dias / abaixo de 75%). Abra Revisar na plataforma e siga a fila.";
+ return"https://wa.me/"+num+"?text="+encodeURIComponent(msg);
+}
+/* --- Lei seca ao fechar o ciclo normal --- */
+try{const _finishTask=finishTask;finishTask=function(t){const r=_finishTask(t);try{
+ if(t&&t.done&&!t.ref&&!t.rv){(aSet(t).length?aSet(t):[t.aula]).filter(Boolean).forEach(a=>{
+  if(typeof cycleDone==="function"&&cycleDone(t.sid,a)){const F=FX(),key=t.sid+"|"+a;
+   if(!(F.leiAvisado||{})[key]){F.leiAvisado=F.leiAvisado||{};F.leiAvisado[key]=today();
+    const au=auOf(t.sid,a),L=(typeof leiDoTema==="function")?leiDoTema(t.sid,(au&&au.d)||""):null;
+    F.leiPendente={sid:t.sid,aula:a,lei:L?L.n:"",url:L?L.u:"",at:today()};touch("core");
+    setTimeout(()=>toast("Ciclo fechado: faça a ligação com a lei seca"+(L?" de "+L.n:" deste assunto")+" em Revisar"),600)}}})}
+}catch(e){}return r}}catch(e){}
+/* --- Painel do fluxo em Revisar/Resumos --- */
+function fxPanel(){
+ const F=FX(),d=fxDue(),wa=fxWaLink(),rev=fxReverso();
+ const decks={};try{CARDS().filter(c=>!c.done).forEach(c=>{const k=c.deck||(((SUB(c.sid)||{}).n||"Sem matéria")+"::"+(c.as||"geral"));decks[k]=(decks[k]||0)+1})}catch(e){}
+ const deckList=Object.entries(decks).sort((a,b)=>b[1]-a[1]).slice(0,12);
+ const lei=F.leiPendente;
+ return`<section class="card" id="jxFluxo"><div class="card-h"><h2>Fluxo completo do assunto</h2><span class="r chip ${d.tot?"warn":"ok"}">${d.tot?d.tot+" para revisar":"em dia"}</span></div>
+ <div class="card-b" style="display:grid;gap:14px">
+ <ol style="margin:0;padding-left:20px;display:grid;gap:4px">
+ <li><b>Resumo preestabelecido</b> — estudo reverso das questões do PDF com gabarito: ${rev.tot} questões, ${rev.assuntos.length} assuntos contados por repetição.</li>
+ <li><b>Teoria</b> — sessões de 13–16 páginas de conteúdo (teto 18), sem quebrar assunto.</li>
+ <li><b>Resumo do aluno</b> — das suas marcações por cor. ${F.aluno?F.aluno.n+" marcações lidas de "+fxEsc(F.aluno.nome)+".":"Envie o PDF marcado abaixo."}</li>
+ <li><b>Mapeamento</b> — questões do PDF enumeradas, verde/vermelho; erradas vão para Erradas, reforço e resumo.</li>
+ <li><b>TEC 22–30</b> — nível do concurso ou acima; erradas entram no resumo. Reforço abaixo de 75%, prazo de 30 dias.</li>
+ <li><b>Resumo final</b> — o melhor de tudo, editável, com seus acréscimos e questões novas.</li></ol>
+ ${lei?`<p class="muted" style="margin:0"><b>Ligação com a lei seca:</b> ciclo fechado${lei.lei?" · "+fxEsc(lei.lei):""}. Leia a lei bizurada, gere questões da lei e favorite as que quiser direcionar. <button class="btn sm pri" data-fx="lei">Abrir lei seca</button></p>`:""}
+ <div class="row" style="gap:8px;flex-wrap:wrap">
+ <button class="btn sm" data-fx="reverso">Baixar estudo reverso</button>
+ <label class="btn sm" style="cursor:pointer">Enviar PDF marcado<input type="file" accept="application/pdf" data-fx-file="marcado" hidden></label>
+ ${F.aluno?`<button class="btn sm" data-fx="aluno">Baixar resumo do aluno</button><button class="btn sm" data-fx="alunoPdf">Resumo do aluno em PDF</button>`:""}
+ <button class="btn sm" data-fx="final">Montar/baixar resumo final</button>
+ ${wa?`<a class="btn sm" href="${fxEsc(wa)}" target="_blank" rel="noopener">Preparar aviso no WhatsApp</a>`:`<span class="chip">WhatsApp: cadastre número e aceite lembretes no perfil para preparar o aviso</span>`}
+ </div>
+ <div><b>Caminho dos flashcards (Anki)</b><p class="muted small" style="margin:4px 0">Trilha por matéria::assunto. ${deckList.length?deckList.map(([k,n])=>fxEsc(k)+" · "+n).join(" &nbsp;|&nbsp; "):"Nenhum card ativo ainda."}</p>
+ <div class="row" style="gap:8px;flex-wrap:wrap;align-items:flex-end">
+ <div class="field"><label>Matéria</label><select class="inp" id="fxCardSid">${ED.map(s=>`<option value="${s.id}">${fxEsc(s.n)}</option>`).join("")}</select></div>
+ <div class="field" style="flex:1 1 160px"><label>Assunto</label><input class="inp" id="fxCardAs" placeholder="Assunto do card"></div>
+ <div class="field" style="flex:1 1 200px"><label>Frente</label><input class="inp" id="fxCardF" placeholder="Pergunta de conteúdo"></div>
+ <div class="field" style="flex:1 1 200px"><label>Verso</label><input class="inp" id="fxCardB" placeholder="Resposta"></div>
+ <button class="btn sm" data-fx="card">Adicionar card</button></div></div>
+ <div><b>Resumo final · meus acréscimos</b>
+ <textarea class="inp" id="fxExtra" rows="3" placeholder="Ensinamento, macete ou observação para entrar no resumo final">${fxEsc(F.extra||"")}</textarea>
+ <textarea class="inp" id="fxQnovas" rows="3" placeholder="Questões novas para compor o resumo final (enunciado, gabarito e comentário)">${fxEsc(F.questoesNovas||"")}</textarea>
+ <div class="row" style="gap:8px"><button class="btn sm" data-fx="saveExtra">Salvar acréscimos</button></div></div>
+ </div></section>`;
+}
+function fxInject(){
+ try{const h=(location.hash||"").replace("#","");
+  if(h!=="revisoes"&&h!=="resumos")return;
+  const v=document.getElementById("view");if(!v||document.getElementById("jxFluxo"))return;
+  const wrap=document.createElement("div");wrap.innerHTML=fxPanel();
+  const sec=wrap.firstElementChild;if(sec)v.appendChild(sec);
+ }catch(e){}
+}
+document.addEventListener("click",async e=>{
+ const el=e.target.closest&&e.target.closest("[data-fx]");if(!el)return;
+ const k=el.dataset.fx,F=FX();
+ try{
+  if(k==="reverso")fxDownload("estudo-reverso.md",fxReverso().md);
+  else if(k==="aluno"&&F.aluno)fxDownload("resumo-do-aluno.md",F.aluno.md);
+  else if(k==="alunoPdf"&&F.aluno)await mdToPdf("Resumo do aluno","Marcações do PDF por cor",F.aluno.md,"A JORNADA · resumo do aluno");
+  else if(k==="final"){const md=fxResumoFinal();F.final={md,at:Date.now()};touch("core");fxDownload("resumo-final-assunto.md",md);toast("Resumo final montado com o melhor de tudo")}
+  else if(k==="saveExtra"){F.extra=document.getElementById("fxExtra").value.trim();F.questoesNovas=document.getElementById("fxQnovas").value.trim();touch("core");toast("Acréscimos salvos no resumo final")}
+  else if(k==="card"){const sid=document.getElementById("fxCardSid").value,as=document.getElementById("fxCardAs").value.trim(),f=document.getElementById("fxCardF").value.trim(),b=document.getElementById("fxCardB").value.trim();
+   if(!f||!b){toast("Preencha frente e verso do card");return}
+   addCard({sid,as,materia:(SUB(sid)||{}).n||"",f,b,src:"meu",deck:((SUB(sid)||{}).n||"Matéria")+"::"+(as||"geral"),tags:["meu"]});
+   toast("Card adicionado à Trilha");const old=document.getElementById("jxFluxo");if(old)old.remove();fxInject()}
+  else if(k==="lei"){location.hash="#leiseca";try{render()}catch(err){}}
+ }catch(err){toast("Não consegui concluir: "+String(err&&err.message||err).slice(0,120))}
+});
+document.addEventListener("change",async e=>{
+ const el=e.target;if(!el.dataset||el.dataset.fxFile!=="marcado"||!el.files||!el.files[0])return;
+ try{toast("Lendo as marcações do PDF…");const r=await fxPdfMarcado(el.files[0]);
+  toast(r.n?r.n+" marcações viraram o resumo do aluno":"Nenhuma marcação de texto achada neste PDF");
+  const old=document.getElementById("jxFluxo");if(old)old.remove();fxInject();
+ }catch(err){toast("Não consegui ler o PDF marcado: "+String(err&&err.message||err).slice(0,120))}
+});
+new MutationObserver(()=>fxInject()).observe(document.body,{childList:true,subtree:true});
+window.addEventListener("hashchange",()=>setTimeout(fxInject,60));
+setTimeout(fxInject,400);
+window.JX_FLUXO={reverso:fxReverso,pdfMarcado:fxPdfMarcado,resumoFinal:fxResumoFinal,waLink:fxWaLink,due:fxDue};
+})();
+
 </script>
 </body></html>
