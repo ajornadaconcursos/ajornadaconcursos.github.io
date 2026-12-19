@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612191600"></script>
-<script>const JX_BUILD="20261220013000";</script>
+<script>const JX_BUILD="20261220014500";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -12881,27 +12881,39 @@ ${(()=>{const e=esqTxt(t.sid,t.aula,6000);return e?"Os esquemas do aluno desta a
   }catch(e){if(!BZ_WARN++)toast("A IA ainda não está disponível: o bizu foi montado com as questões do PDF destas páginas.")}
   finally{AUX_BUSY.delete("b"+t.id);if(UI.openT===t.id)renderDrawer()}
 }
+const FX_ERR=new Map();
+/* atualiza só a caixa da fixação, sem redesenhar/reconfigurar a janela da tarefa */
+function paintFix(t){try{if(UI.openT!==t.id)return;document.querySelectorAll("#layer .fxbox").forEach(el=>{const d=document.createElement("div");d.innerHTML=fixHTML(t);if(d.firstElementChild)el.replaceWith(d.firstElementChild)})}catch(e){}}
 async function genFix(t){
-  if(AUX_BUSY.has("f"+t.id))return;AUX_BUSY.add("f"+t.id);renderDrawer();
+  if(AUX_BUSY.has("f"+t.id))return;AUX_BUSY.add("f"+t.id);FX_ERR.delete(t.id);paintFix(t);
   try{const C=auxCtx(t);let L=[];
-    const matF=SAMPLE?await srcText(t,30000):"";
-    if(SAMPLE&&matF){const mat=matF;
-      const prompt=`Crie 5 itens de FIXAÇÃO ATIVA no estilo Certo ou Errado (como a banca cobra) para candidato a ${dsCargo()} (banca ${dsBanca()}).
+    const matPdf=SAMPLE?await srcText(t,30000):"";
+    const rd=t.aula?resDoc(t.sid,t.aula):null;
+    const matRes=rd?String(rd.txt||(rd.pre&&rd.pre.txt)||"").slice(0,14000):"";
+    const mat=matPdf||matRes;
+    const base=mat||[C.head,(t.gx&&t.gx.assuntos||[]).join("; "),(t.bizu&&t.bizu.txt)||""].filter(Boolean).join("\n");
+    if(SAMPLE){
+      for(let att=0;att<2&&!L.length;att++){
+        const prompt=`Crie 5 itens de FIXAÇÃO ATIVA no estilo Certo ou Errado (como a banca cobra) para candidato a ${dsCargo()} (banca ${dsBanca()}).
 ${C.head}
 Cada item: uma afirmação curta de conteúdo começando pelo tema ("Sobre a X: ..."), metade certas e metade erradas (erradas com a pegadinha típica), e uma explicação de 1 a 2 frases com o artigo só como referência no fim, quando houver. Nunca pergunte pelo artigo nem cite número de artigo na afirmação. Comece pelo que mais cai nesta matéria e neste assunto.
-Use SOMENTE o conteúdo do material abaixo; não invente artigos, prazos nem números.
-<material>
-${mat}
-</material>
+${mat?"Use SOMENTE o conteúdo do material abaixo; não invente artigos, prazos nem números.\n<material>\n"+mat+"\n</material>":"Baseie-se nos assuntos desta atividade acima e no conteúdo consagrado da matéria; não invente artigos, prazos nem números que você não tenha certeza."}
 Responda só com um array JSON: [{"s":"Sobre ...: afirmação","v":true,"e":"explicação"}]`;
-      const arr=await SAMPLE.json(prompt,{modelTier:IA_LEVE});if(Array.isArray(arr))L=arr.filter(x=>x&&x.s&&gOk(x.s+" "+(x.e||""),mat)).slice(0,8).map(x=>({s:String(x.s).slice(0,400),v:!!x.v,e:String(x.e||"").slice(0,500)}))}
-    else{L=CARDS().filter(c=>c.tid===t.id||(c.sid===t.sid&&c.aula===t.aula)).slice(0,5).map(c=>({s:c.f,v:null,e:c.b}))}
-    if(L.length){t.fix={L,at:Date.now()};touch("m-"+(findTask(t.id)||{n:0}).n)}else toast("Ainda não há material para a fixação desta atividade")
-  }catch(e){toast(e&&e.code==="not_granted"?"Você não permitiu usar a IA para a fixação.":"Não consegui montar a fixação agora")}
-  finally{AUX_BUSY.delete("f"+t.id);UI.fx={tid:t.id,i:0,ans:{}};if(UI.openT===t.id)renderDrawer()}
+        const arr=await SAMPLE.json(prompt,{modelTier:IA_LEVE});
+        if(Array.isArray(arr))L=arr.filter(x=>x&&x.s&&gOk(x.s+" "+(x.e||""),base)).slice(0,8).map(x=>({s:String(x.s).slice(0,400),v:!!x.v,e:String(x.e||"").slice(0,500)}));
+      }
+    }
+    if(!L.length){const sn=norm(SUB(t.sid).n),tps=C.tps.map(norm);
+      L=CARDS().filter(c=>c.tid===t.id||(c.sid===t.sid&&c.aula===t.aula)).slice(0,5).map(c=>({s:c.f,v:null,e:c.b}));
+      if(!L.length&&typeof BC_SEED!=="undefined")L=BC_SEED.filter(x=>{const m=norm(x.materia||""),a=norm(x.assunto||"");return m&&(sn.includes(m)||m.includes(sn))||tps.some(tp=>tp&&(a.includes(tp)||tp.includes(a)))}).slice(0,5).map(x=>({s:x.f,v:null,e:x.b}));
+    }
+    if(L.length){t.fix={L,at:Date.now()};FX_ERR.delete(t.id);touch("m-"+(findTask(t.id)||{n:0}).n)}
+    else FX_ERR.set(t.id,"A IA não devolveu cards aproveitáveis para esta atividade. Toque em Tentar de novo; se repetir, confira se o PDF/resumo da aula está ligado à atividade.");
+  }catch(e){FX_ERR.set(t.id,e&&e.code==="not_granted"?"Você não permitiu usar a IA para a fixação. Permita o uso da IA e toque em Tentar de novo.":"A IA falhou ao montar a fixação agora"+(e&&e.message?" ("+String(e.message).slice(0,120)+")":"")+". Toque em Tentar de novo.")}
+  finally{AUX_BUSY.delete("f"+t.id);UI.fx={tid:t.id,i:0,ans:{}};paintFix(t)}
 }
 function fixHTML(t){
-  const F=t.fix;if(!F||!F.L.length)return`<div class="fxbox"><p class="muted">${AUX_BUSY.has("f"+t.id)?'<span class="spin"></span> Montando os cards de fixação…':SAMPLE?"Cards de Certo ou Errado sobre o trecho desta atividade, para fixar enquanto estuda.":"A fixação ativa precisa da IA, que não está disponível nesta visualização. Use os cards de revisão."}</p>${SAMPLE&&!AUX_BUSY.has("f"+t.id)?`<button class="btn pri" data-a="fxGen" data-id="${t.id}">${ic("bulb")} Montar fixação</button>`:""}</div>`;
+  const F=t.fix;if(!F||!F.L.length){const fe=FX_ERR.get(t.id);return`<div class="fxbox">${fe&&!AUX_BUSY.has("f"+t.id)?`<p class="muted" style="color:var(--bad,#c0392b)">${esc(fe)}</p>`:`<p class="muted">${AUX_BUSY.has("f"+t.id)?'<span class="spin"></span> Montando os cards de fixação…':SAMPLE?"Cards de Certo ou Errado sobre o trecho desta atividade, para fixar enquanto estuda.":"A fixação ativa precisa da IA, que não está disponível nesta visualização. Use os cards de revisão."}</p>`}${SAMPLE&&!AUX_BUSY.has("f"+t.id)?`<button class="btn pri" data-a="fxGen" data-id="${t.id}">${ic("bulb")} ${fe?"Tentar de novo":"Montar fixação"}</button>`:""}</div>`}
   const X=UI.fx&&UI.fx.tid===t.id?UI.fx:(UI.fx={tid:t.id,i:0,ans:{}}),i=Math.min(X.i,F.L.length),q=F.L[i];
   const dots=F.L.map((_,k)=>`<i class="${k===i?"cur":""} ${X.ans[k]!=null?(X.ans[k]?"ok":"bad"):""}"></i>`).join("");
   if(i>=F.L.length){const ok=Object.values(X.ans).filter(Boolean).length;return`<div class="fxbox"><div class="fxdots">${dots}</div><div class="fxc"><h3 style="margin:0">Você acertou ${ok} de ${F.L.length}</h3><p class="muted small" style="margin:0">Os itens que você errou viraram cards de revisão (1, 7, 14, 30 e 60 dias).</p></div><div class="row" style="justify-content:center"><button class="btn" data-a="fxNav" data-d="restart">${ic("reset")} Refazer</button>${SAMPLE?`<button class="btn" data-a="fxGen" data-id="${t.id}">${ic("bulb")} Novos cards</button>`:""}</div></div>`}
@@ -17489,8 +17501,8 @@ const A={
   bzGen(el){const f=findTask(el.dataset.id);if(f)genBizu(f.t)},
   fxGen(el){const f=findTask(el.dataset.id);if(f)genFix(f.t)},
   fxAns(el){const f=findTask(UI.openT);if(!f||!f.t.fix)return;const X=UI.fx,q=f.t.fix.L[X.i];if(!q)return;const ok=(el.dataset.v==="1")===q.v;X.ans[X.i]=ok;
-    renderDrawer()},
-  fxNav(el){const f=findTask(UI.openT);if(!f||!f.t.fix)return;const X=UI.fx;if(el.dataset.d==="restart"){UI.fx={tid:f.t.id,i:0,ans:{}}}else X.i=Math.max(0,Math.min(f.t.fix.L.length,X.i+(+el.dataset.d)));renderDrawer()},
+    paintFix(f.t)},
+  fxNav(el){const f=findTask(UI.openT);if(!f||!f.t.fix)return;const X=UI.fx;if(el.dataset.d==="restart"){UI.fx={tid:f.t.id,i:0,ans:{}}}else X.i=Math.max(0,Math.min(f.t.fix.L.length,X.i+(+el.dataset.d)));paintFix(f.t)},
   ciSave(el){const f=findTask(el.dataset.id);if(!f)return;const t=f.t,u=$("ciU").value.trim(),nm=$("ciN").value.trim(),c=courseOfTask(t);if(u&&!/^https?:\/\//i.test(u)){toast("Cole o link completo, começando com https://");return}
     const C=core();if(c.edit==="std"){C.stdMeta=C.stdMeta||{};C.stdMeta[t.sid]=Object.assign(C.stdMeta[t.sid]||{},{url:u,nome:nm||C.stdMeta[t.sid]&&C.stdMeta[t.sid].nome||""})}
     else{const id=c.edit.slice(2),L=courseList(t.sid),k=L.find(x=>x.id===id);if(k){k.url=u;if(nm)k.nome=nm}}
