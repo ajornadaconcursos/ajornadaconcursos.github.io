@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612191600"></script>
-<script>const JX_BUILD="20261220070000";</script>
+<script>const JX_BUILD="20261220071500";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -9909,6 +9909,24 @@ async function jxWaitVisible(){while(document.hidden)await new Promise(r=>setTim
 try{document.addEventListener("visibilitychange",()=>{document.body&&document.body.classList.toggle("jx-hidden",document.visibilityState!=="visible")})}catch(e){}
 /* assinatura barata do que as migrações enxergam: se nada mudou, render não repete o trabalho */
 function jxMigSig(){try{const c=core(),r=curMeta();return [ACTIVE,r?r.n:"",r?tasksOf(r.n).map(t=>t.id).join(","):"",PDFS().map(x=>x.id+"|"+(x.sid||"")+"|"+(x.aula||"")+"|"+(x.qc||0)+"|"+(x.pages||0)+"|"+(x.title||"")+"|"+(x.disp||"")+"|"+(x.stUnc||0)+"|"+(x.pend?1:0)+"|"+((x.tp||[]).length)).join(";"),Object.keys(c.courses||{}).map(k=>k+":"+(((c.courses[k]||{}).list||[]).length)).join(","),(c.cfg||{}).hrs||"",c.gj?1:0].join("#")}catch(e){return ""+Date.now()}}
+
+/* Diagnóstico visível do fallback: só nome/mensagem do erro, rota e build.
+   Redige e-mail, URL, ids/tokens e números longos para não expor dados do aluno. */
+function jxDiagClean(v){let t=String(v==null?"":v).replace(/\s+/g," ").trim();
+ t=t.replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi,"[e-mail]")
+    .replace(/https?:\/\/\S+/gi,"[url]")
+    .replace(/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi,"[id]")
+    .replace(/\b[A-Za-z0-9_-]{24,}\b/g,"[id]")
+    .replace(/\b\d{7,}\b/g,"[número]")
+    .replace(/(["'])(?:(?!\1).){41,}?\1/g,"$1[…]$1");
+ return t.slice(0,240)}
+function jxDiag(route,e){const r=/^[a-z0-9_-]{1,40}$/i.test(String(route||""))?String(route):"desconhecida";
+ const n=/^[A-Za-z][A-Za-z0-9_.-]{0,59}$/.test(String(e&&e.name||""))?String(e.name):"Error";
+ return{route:r,name:n,message:jxDiagClean(e&&e.message||e||"erro sem mensagem")||"erro sem mensagem",
+  build:/^\d{8,}$/.test(String(typeof JX_BUILD!=="undefined"?JX_BUILD:""))?String(JX_BUILD):"desconhecido"}}
+function jxDiagHTML(route,e){const d=jxDiag(route,e);
+ return `<p class="small muted" style="margin:10px 0 0;word-break:break-word"><b>Diagnóstico:</b> rota ${esc(d.route)} · build ${esc(d.build)}<br>${esc(d.name)}: ${esc(d.message)}</p>`}
+try{window.jxDiag=jxDiag;window.jxDiagHTML=jxDiagHTML}catch(e){}
 function render(){jxRememberTab();if(JX_MEMO)return render0();JX_MEMO={};try{return render0()}finally{JX_MEMO=null}}
 function render0(){
   const _rsy=window.scrollY,_rtab=TAB;
@@ -9926,7 +9944,10 @@ function render0(){
   const V={scribax:vScribax,meta:vMeta,jornada:vJornada,edital:vEdital,incidencia:vIncidencia,materiais:()=>vMateriais()+(VIS()?"":obSetupCard()),revisoes:vRevisoes,resumos:vResumos,desempenho:vDesempenho,mural:vMural,motivacao:vMotivacao,comparativo:vComparativo,esquemas:vEsquemas,rotina:()=>{const h=vRotina(),k=afCardHTML()+actCardHTML();if(!k)return h;const i=h.indexOf("</div>",h.indexOf('class="hello"'));return i>0?h.slice(0,i+6)+k+h.slice(i+6):k+h},erradas:vErradas,compat:vCompat,concurso:vConcurso,discursiva:vDiscursiva,mapas:vMapas,reforcos:vReforcos,simulados:vSimulados,tutorial:vTutorial,leiseca:vLeiseca,arquivo:vArquivo,arena:vArena,pontos:vPontos,assinatura:vAssinatura,provas:vProvas,gestao:vGestao}[TAB]||(TAB="meta",vMeta);
   {const vw=$("view"),ix=t=>TABS.findIndex(x=>x[0]===t),a=ix(render.lt),b=ix(TAB),sk=[UI.jtab,UI.dtab,UI.ctab,UI.mtab,UI.rsView,UI.rotMode,UI.dmode,UI.mview,UI.dsView,UI.pvOpen].map(x=>x==null?"":String(x)).join("|"),subCh=render.lt===TAB&&render.lsk!=null&&render.lsk!==sk;
    const left=render.lt!==TAB?(UI.navDir==="l"||(!UI.navDir&&a>-1&&b>-1&&b<a)):(subCh&&UI.navDir==="l");
-   vw.classList.toggle("noanim",render.lt===TAB&&!subCh);vw.classList.toggle("vw-sub",subCh);vw.classList.toggle("vw-l",(render.lt!==TAB||subCh)&&left);vw.classList.toggle("vw-r",(render.lt!==TAB||subCh)&&!left);render.lsk=sk;UI.navDir=""}render.lt=TAB;let _vh;try{_vh=gnavHTML()+jxIns(V())}catch(e){console.error("render "+TAB,e);try{_vh=gnavHTML()}catch(x){_vh=""}_vh+=`<div class="hello"><h1>Algo travou nesta tela</h1><p>Não consegui montar esta parte agora, mas seus dados estão salvos. Toque em outra aba do menu ou recarregue a página.</p><div class="row" style="gap:8px"><button class="btn pri" onclick="location.reload()">Recarregar</button><button class="btn" data-a="gtab" data-t="meta">Ir para Hoje</button></div></div>`}const _vw=$("view"),_vch=_vw.__jxH!==_vh;jxSetHTML(_vw,_vh);{const vw=_vw;if(_vch&&!vw.classList.contains("noanim")&&(vw.classList.contains("vw-r")||vw.classList.contains("vw-l"))&&!document.documentElement.hasAttribute("data-boot")&&!document.documentElement.hasAttribute("data-in"))vwSlide(vw.classList.contains("vw-l")?"l":"r")}if(_vch){try{howAttach()}catch(e){}try{cntUp(_vw)}catch(e){}if(/VUNESP|TJ[ -]?SP|Oficial de Justiça/.test(_vh))brandDom(_vw);try{chartScroll(_vw)}catch(e){}}if(TAB==="rotina"){initWheels($("view"));if(PLANS.me&&PLANS.me.at&&!PLANS.me.rotSeen){PLANS.me.rotSeen=1;savePlans()}}if(TAB==="tutorial")try{tuStart()}catch(e){console.error(e)}else clearTimeout(TUTP.t);
+   vw.classList.toggle("noanim",render.lt===TAB&&!subCh);vw.classList.toggle("vw-sub",subCh);vw.classList.toggle("vw-l",(render.lt!==TAB||subCh)&&left);vw.classList.toggle("vw-r",(render.lt!==TAB||subCh)&&!left);render.lsk=sk;UI.navDir=""}render.lt=TAB;let _vh;try{_vh=gnavHTML()+jxIns(V())}catch(e){console.error("render "+TAB,e);const _route=TAB;let _rec=null,_recErr=null;
+ if(_route!=="meta"){try{TAB="meta";_rec=gnavHTML()+jxIns(vMeta())}catch(x){_recErr=x;console.error("render recuperação meta",x)}}
+ if(_rec!=null){_vh=`<div class="hello" role="alert"><h1>Algo travou nesta tela</h1><p>Recuperamos a plataforma para Hoje, sem apagar seus dados.</p>${jxDiagHTML(_route,e)}<div class="row" style="gap:8px;margin-top:10px"><button class="btn" data-a="gtab" data-t="${esc(_route)}">Tentar de novo</button></div></div>`+_rec}
+ else{try{_vh=gnavHTML()}catch(x){_vh=""}_vh+=`<div class="hello" role="alert"><h1>Algo travou nesta tela</h1><p>Não consegui montar esta parte agora, mas seus dados estão salvos. Toque em outra aba do menu ou recarregue a página.</p>${jxDiagHTML(_route,e)}${_recErr?jxDiagHTML("meta-recuperacao",_recErr):""}<div class="row" style="gap:8px;margin-top:10px"><button class="btn pri" onclick="location.reload()">Recarregar</button><button class="btn" data-a="gtab" data-t="meta">Ir para Hoje</button></div></div>`}}const _vw=$("view"),_vch=_vw.__jxH!==_vh;jxSetHTML(_vw,_vh);{const vw=_vw;if(_vch&&!vw.classList.contains("noanim")&&(vw.classList.contains("vw-r")||vw.classList.contains("vw-l"))&&!document.documentElement.hasAttribute("data-boot")&&!document.documentElement.hasAttribute("data-in"))vwSlide(vw.classList.contains("vw-l")?"l":"r")}if(_vch){try{howAttach()}catch(e){}try{cntUp(_vw)}catch(e){}if(/VUNESP|TJ[ -]?SP|Oficial de Justiça/.test(_vh))brandDom(_vw);try{chartScroll(_vw)}catch(e){}}if(TAB==="rotina"){initWheels($("view"));if(PLANS.me&&PLANS.me.at&&!PLANS.me.rotSeen){PLANS.me.rotSeen=1;savePlans()}}if(TAB==="tutorial")try{tuStart()}catch(e){console.error(e)}else clearTimeout(TUTP.t);
   try{if(_vch)dCloseAll($("view"));if(render.lb!==TAB){render.lb=TAB;const v=$("view");requestAnimationFrame(()=>barAnim(v))}}catch(e){console.error(e)}
   if(UI.openT||window.__jxOpenTask)renderDrawer();
   if(TAB===_rtab&&_rsy>0&&Math.abs(window.scrollY-_rsy)>2)window.scrollTo(0,_rsy);
@@ -20707,29 +20728,58 @@ html body .arq-dot.qdot.ok::after{content:"✓";position:absolute;inset:0;displa
 })();
 </script>
 
-<script id="jx-render-guard">/* Guarda global: erro de estado/render nunca deixa a plataforma branca */
+<script id="jx-render-guard">/* Guarda global: erro de render nunca deixa a plataforma branca.
+   Sem sanitização agressiva: não muta core/UI/dados do aluno; só normaliza rota inválida,
+   tenta recuperar para Hoje uma vez e, se não der, mostra diagnóstico redigido. */
 (function(){
  var VALID={scribax:1,meta:1,jornada:1,edital:1,incidencia:1,materiais:1,revisoes:1,resumos:1,desempenho:1,mural:1,motivacao:1,comparativo:1,esquemas:1,rotina:1,erradas:1,compat:1,concurso:1,discursiva:1,mapas:1,reforcos:1,simulados:1,tutorial:1,leiseca:1,arquivo:1,arena:1,pontos:1,assinatura:1,provas:1,gestao:1};
- function log(route,e){try{var a=[];try{a=JSON.parse(localStorage.getItem("jx-render-diag")||"[]")}catch(x){}if(!Array.isArray(a))a=[];a.push({at:new Date().toISOString(),route:String(route||"").slice(0,40),name:String(e&&e.name||"Error").slice(0,60),message:String(e&&e.message||e||"").slice(0,240),build:typeof JX_BUILD!=="undefined"?JX_BUILD:""});localStorage.setItem("jx-render-diag",JSON.stringify(a.slice(-20)))}catch(x){}}
- function obj(v){return v&&typeof v==="object"&&!Array.isArray(v)?v:{}}
- function sanitize(){try{if(typeof TAB!=="undefined"){if(TAB==="fluxo")TAB="revisoes";if(!VALID[TAB])TAB="meta"}}catch(e){}
-  try{if(typeof UI!=="undefined"&&UI){if(UI.openT!=null&&typeof UI.openT!=="string"&&typeof UI.openT!=="number")UI.openT=null;["jtab","dtab","ctab","mtab","rsView","rotMode","dmode","mview","dsView"].forEach(function(k){if(UI[k]!=null&&typeof UI[k]!=="string"&&typeof UI[k]!=="number")delete UI[k]})}}catch(e){}
-  try{if(typeof core==="function"){var c=core();if(c&&typeof c==="object"){c.cfg=obj(c.cfg);c.ed=obj(c.ed);if(!Array.isArray(c.metas))c.metas=[];if(!Array.isArray(c.cron))c.cron=[];
-   if(c.fluxo!=null){c.fluxo=obj(c.fluxo);["passos","resumos","erradas","revisoes","cards","avisos"].forEach(function(k){if(c.fluxo[k]!=null&&!Array.isArray(c.fluxo[k])&&typeof c.fluxo[k]!=="object")delete c.fluxo[k]});
-    ["final","aluno","preestabelecido","whatsapp"].forEach(function(k){if(c.fluxo[k]!=null&&typeof c.fluxo[k]!=="object"&&typeof c.fluxo[k]!=="string")delete c.fluxo[k]})}
-  }}}catch(e){log("sanitize",e)}}
- function fallback(route,e){log(route,e);try{document.documentElement.removeAttribute("data-boot")}catch(x){}
+ function diag(route,e){try{if(typeof window.jxDiag==="function")return window.jxDiag(route,e)}catch(x){}
+  return{route:/^[a-z0-9_-]{1,40}$/i.test(String(route||""))?String(route):"desconhecida",
+   name:/^[A-Za-z][A-Za-z0-9_.-]{0,59}$/.test(String(e&&e.name||""))?String(e.name):"Error",
+   message:String(e&&e.message||e||"erro sem mensagem").replace(/\s+/g," ").slice(0,240),
+   build:/^\d{8,}$/.test(String(typeof JX_BUILD!=="undefined"?JX_BUILD:""))?String(JX_BUILD):"desconhecido"}}
+ function log(route,e){try{var d=diag(route,e),a=[];try{a=JSON.parse(localStorage.getItem("jx-render-diag")||"[]")}catch(x){}if(!Array.isArray(a))a=[];
+  a.push({at:new Date().toISOString(),route:d.route,name:d.name,message:d.message,build:d.build});
+  localStorage.setItem("jx-render-diag",JSON.stringify(a.slice(-20)))}catch(x){}}
+ function escH(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+ function diagHTML(route,e){try{if(typeof window.jxDiagHTML==="function")return window.jxDiagHTML(route,e)}catch(x){}
+  var d=diag(route,e);return '<p class="small muted" style="margin:10px 0 0;word-break:break-word"><b>Diagnóstico:</b> rota '+escH(d.route)+' · build '+escH(d.build)+'<br>'+escH(d.name)+': '+escH(d.message)+'</p>'}
+ function normalizeRoute(){try{if(typeof TAB!=="undefined"){if(TAB==="fluxo")TAB="revisoes";else if(TAB==="prova")TAB="incidencia";else if(!VALID[TAB])TAB="meta"}}catch(e){}}
+ function fallback(route,e,recErr){log(route,e);if(recErr)log("meta-recuperacao",recErr);
+  try{document.documentElement.removeAttribute("data-boot")}catch(x){}
   var v=document.getElementById("view");if(!v)return;
-  v.innerHTML='<div class="hello" role="alert"><h1>Algo travou nesta tela</h1><p>Seus dados continuam salvos. Recarregue a plataforma ou volte para Hoje; se repetir, o diagnóstico ficou guardado neste aparelho.</p><div class="row" style="gap:8px"><button class="btn pri" id="jxGuardReload" type="button">Recarregar</button><button class="btn" id="jxGuardHome" type="button">Ir para Hoje</button></div></div>';
+  v.innerHTML='<div class="hello" role="alert"><h1>Algo travou nesta tela</h1><p>Seus dados continuam salvos. Recarregue a plataforma ou volte para Hoje.</p>'
+   +diagHTML(route,e)+(recErr?diagHTML("meta-recuperacao",recErr):"")
+   +'<div class="row" style="gap:8px;margin-top:10px"><button class="btn pri" id="jxGuardReload" type="button">Recarregar</button><button class="btn" id="jxGuardHome" type="button">Ir para Hoje</button></div></div>';
   var r=document.getElementById("jxGuardReload"),h=document.getElementById("jxGuardHome");
   if(r)r.onclick=function(){location.reload()};
-  if(h)h.onclick=function(){try{TAB="meta";if(typeof UI!=="undefined")UI.openT=null}catch(x){}try{render()}catch(x){location.hash="#meta";location.reload()}}}
+  if(h)h.onclick=function(){try{TAB="meta";if(typeof UI!=="undefined")UI.openT=null;render()}catch(x){location.hash="#meta";location.reload()}}}
+ function recovered(route,e){try{var v=document.getElementById("view");if(!v||!v.innerHTML.trim())return;
+   var b=document.createElement("div");b.className="hello";b.setAttribute("role","alert");
+   b.innerHTML='<h1>Algo travou nesta tela</h1><p>Recuperamos a plataforma para Hoje, sem apagar seus dados.</p>'+diagHTML(route,e);
+   v.insertBefore(b,v.firstChild)}catch(x){}}
  var busy=false;
- try{if(typeof render==="function"&&!render.__jxGuard){var origRender=render;var guardedRender=function(){sanitize();try{return origRender.apply(this,arguments)}catch(e){if(busy)throw e;busy=true;try{fallback(typeof TAB!=="undefined"?TAB:"render",e)}finally{busy=false}}};guardedRender.__jxGuard=1;render=guardedRender;window.jxRenderGuard={sanitize:sanitize,fallback:fallback,log:log}}}catch(e){log("install-render",e)}
- try{if(typeof renderDrawer==="function"&&!renderDrawer.__jxGuard){var origDrawer=renderDrawer;var guardedDrawer=function(){sanitize();try{return origDrawer.apply(this,arguments)}catch(e){log("drawer",e);try{var l=document.getElementById("layer");if(l)l.innerHTML="";if(typeof UI!=="undefined")UI.openT=null}catch(x){}try{if(typeof toast==="function")toast("A janela da tarefa travou e foi fechada. Seus dados estão salvos.")}catch(x){}}};guardedDrawer.__jxGuard=1;renderDrawer=guardedDrawer}}catch(e){log("install-drawer",e)}
+ try{if(typeof render==="function"&&!render.__jxGuard){var origRender=render;
+  var guardedRender=function(){normalizeRoute();
+   try{return origRender.apply(this,arguments)}catch(e){
+    var route=typeof TAB!=="undefined"?TAB:"render";log(route,e);
+    if(busy||route==="meta"){fallback(route,e);return}
+    busy=true;
+    try{TAB="meta";if(typeof UI!=="undefined")UI.openT=null;var out=origRender.apply(this,arguments);recovered(route,e);return out}
+    catch(e2){fallback(route,e,e2)}
+    finally{busy=false}}};
+  guardedRender.__jxGuard=1;render=guardedRender;
+  window.jxRenderGuard={normalizeRoute:normalizeRoute,sanitize:normalizeRoute,fallback:fallback,log:log,diag:diag}}}catch(e){log("install-render",e)}
+ try{if(typeof renderDrawer==="function"&&!renderDrawer.__jxGuard){var origDrawer=renderDrawer;
+  var guardedDrawer=function(){normalizeRoute();try{return origDrawer.apply(this,arguments)}catch(e){
+   log("drawer",e);try{var l=document.getElementById("layer");if(l)l.innerHTML="";if(typeof UI!=="undefined")UI.openT=null}catch(x){}
+   try{if(typeof toast==="function"){var d=diag("drawer",e);toast("A janela da tarefa travou e foi fechada. Seus dados estão salvos. Diagnóstico: "+d.name+": "+d.message+" · rota drawer · build "+d.build)}}catch(x){}}};
+  guardedDrawer.__jxGuard=1;renderDrawer=guardedDrawer}}catch(e){log("install-drawer",e)}
  window.addEventListener("error",function(ev){try{var v=document.getElementById("view");if(v&&!v.innerHTML.trim()&&!document.getElementById("jx-gate"))fallback(typeof TAB!=="undefined"?TAB:"window",ev.error||ev.message)}catch(e){}});
  window.addEventListener("unhandledrejection",function(ev){try{var v=document.getElementById("view");if(v&&!v.innerHTML.trim()&&!document.getElementById("jx-gate"))fallback(typeof TAB!=="undefined"?TAB:"promise",ev.reason)}catch(e){}});
- setTimeout(function(){try{var v=document.getElementById("view"),gate=document.getElementById("jx-gate"),splash=document.getElementById("jx-splash");var splashOn=splash&&splash.style.display!=="none"&&getComputedStyle(splash).visibility!=="hidden";if(v&&!v.innerHTML.trim()&&!gate&&!splashOn)fallback(typeof TAB!=="undefined"?TAB:"watchdog",new Error("tela vazia após abertura"))}catch(e){}},6000);
+ setTimeout(function(){try{var v=document.getElementById("view"),gate=document.getElementById("jx-gate"),splash=document.getElementById("jx-splash");
+  var splashOn=splash&&splash.style.display!=="none"&&getComputedStyle(splash).visibility!=="hidden";
+  if(v&&!v.innerHTML.trim()&&!gate&&!splashOn)fallback(typeof TAB!=="undefined"?TAB:"watchdog",new Error("tela vazia após abertura"))}catch(e){}},6000);
 })();
 </script>
 </body></html>
