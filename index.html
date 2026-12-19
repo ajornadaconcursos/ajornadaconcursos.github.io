@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612180200"></script>
-<script>const JX_BUILD="20261219151500";</script>
+<script>const JX_BUILD="20261219153000";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -6616,7 +6616,7 @@ const QB_SEED=[
 {id:"qb-dadm-04",materia:"Direito Administrativo",assunto:"Responsabilidade civil do Estado",banca:"Autoral · estilo FGV",fonte:"CF/88, art. 37, §6º",q:"Pedestre é atingido por veículo oficial conduzido por servidor em serviço, sem culpa comprovada do motorista. A responsabilidade do Estado, em regra, é:",alts:["subjetiva, exigindo dolo do servidor","objetiva, pela teoria do risco administrativo, admitidas excludentes","inexistente, por se tratar de ato de gestão","solidária apenas se houver condenação penal","limitada ao valor do seguro do veículo"],k:"B",com:"CF, art. 37, §6º: responsabilidade objetiva das pessoas jurídicas de direito público e prestadoras de serviço público, com regresso contra o agente culpado."}
 ];
 const qbNorm=x=>norm(String(x||""));
-function qbStore(){const c=core();c.qbank=c.qbank||{imp:[],done:{}};c.qbank.imp=c.qbank.imp||[];c.qbank.done=c.qbank.done||{};return c.qbank}
+function qbStore(){const c=core();c.qbank=c.qbank||{imp:[],done:{},cad:{}};c.qbank.imp=c.qbank.imp||[];c.qbank.done=c.qbank.done||{};c.qbank.cad=c.qbank.cad||{};return c.qbank}
 function qbAll(){return QB_SEED.concat(qbStore().imp||[])}
 function qbKey(sid,topic){return sid+"|"+qbNorm(tShort(topic)).slice(0,60)}
 function qbReg(sid,topic,create){const st=qbStore(),k=qbKey(sid,topic);if(create&&!st.done[k])st.done[k]={ids:[],ok:[],err:[],lotes:0};return st.done[k]||{ids:[],ok:[],err:[],lotes:0}}
@@ -6628,10 +6628,39 @@ function qbStats(sid,topic){const R=qbReg(sid,topic),pool=qbMatch(sid,topic),don
  return{total:pool.length,feitas:(R.ids||[]).length,ok:(R.ok||[]).length,err:(R.err||[]).length,faltam:pool.filter(q=>!done.has(q.id)).length,lote:(R.lotes||0)+1}}
 function qbBtn(sid,topic){const S=qbStats(sid,topic);
  return`<button class="btn sm qb-go" data-qb="open" data-s="${sid}" data-topic="${esc(tShort(topic))}" title="Questões do banco próprio da A Jornada neste assunto, em lotes de 20 sem repetir. Acerto e erro alimentam Erradas, revisão e resumo."><span class="qb-ic">${phIc("Q")}</span> Questões aqui · lote de 20</button><span class="chip qb-ctl" title="Controle do banco próprio neste assunto">${S.feitas} feitas · ${S.ok} acertos · ${S.err} erros · faltam ${S.faltam} de ${S.total}</span>`}
+
+/* ===== Cadernos da Jornada =====
+   Caderno próprio por matéria e por assunto do edital ativo (começando pelo
+   Analista-Tributário RFB · FGV): um clique abre na nossa janela de questões,
+   em lotes de 20–30 sem repetir, com quadro, placar e erradas/resumo.
+   Estado salvo por caderno em core.qbank.cad; o controle de feitas/acertos/
+   erros reaproveita core.qbank.done (mesma chave do assunto), então nada repete
+   entre caderno, Estudar e ciclo. Nenhuma questão é coletada do TEC: o banco é
+   o próprio (autoral + importado pelo aluno). */
+function cadPlanId(){try{return (curPlan()||{}).id||ACTIVE||""}catch(e){return ""}}
+function cadKey(sid,topic){return cadPlanId()+"|"+qbNorm(bancaAtual())+"|"+sid+"|"+qbNorm(tShort(topic||"")).slice(0,60)}
+function cadEnsure(sid,topic,n){const st=qbStore(),k=cadKey(sid,topic),S=SUB(sid)||{};let c=st.cad[k];
+ if(!c){c=st.cad[k]={id:k,plan:cadPlanId(),concurso:(curPlan()||{}).name||"",banca:bancaAtual()||"",sid,materia:S.n||sid,assunto:topic?tShort(topic):"",n:Math.max(20,Math.min(30,n||30)),lotes:0,feitas:0,ok:0,err:0,criado:today(),ultimo:""};touch("core")}
+ return c}
+function cadSync(){let mudou=0;ED.forEach(S=>{const antes=Object.keys(qbStore().cad).length;cadEnsure(S.id,"",30);(S.t||[]).forEach(t=>cadEnsure(S.id,Array.isArray(t)?t[0]:t,30));if(Object.keys(qbStore().cad).length!==antes)mudou=1});return mudou}
+function cadStats(sid,topic){const c=cadEnsure(sid,topic,30),st=qbStats(sid,topic);return{c,st}}
+function cadBtn(sid,topic,n){n=Math.max(20,Math.min(30,n||30));const{st}=cadStats(sid,topic);
+ return`<button class="btn sm qb-go" data-qb="cadOpen" data-s="${sid}" data-topic="${esc(tShort(topic||""))}" data-n="${n}" title="Caderno da Jornada: abre aqui, em lote de ${n} sem repetir, com quadro e placar. Erro vai para Erradas, revisão e resumo."><span class="qb-ic">${phIc("Q")}</span> Abrir caderno · ${n}</button><span class="chip qb-ctl" title="Controle deste caderno">${st.feitas} feitas · ${st.ok} acertos · ${st.err} erros · faltam ${st.faltam} de ${st.total} no banco</span>`}
+function cadernosHTML(){cadSync();const b=bancaAtual(),P=curPlan()||{};
+ const totCad=ED.reduce((a,S)=>a+1+(S.t||[]).length,0);
+ const subs=ED.map(S=>{const open=!!(UI.cadOpen&&UI.cadOpen[S.id]);
+  const rows=open?(S.t||[]).map(t=>{const tp=Array.isArray(t)?t[0]:t;return`<div class="cad-row"><span class="cad-t">${esc(tShort(tp))}</span><span class="row" style="gap:6px;flex-wrap:wrap;align-items:center">${cadBtn(S.id,tp,30)}</span></div>`}).join(""):"";
+  return`<details class="cad-sub" ${open?"open":""}><summary><span class="code" style="border-color:${S.col||"var(--line2)"}">${esc(S.c||"")}</span><b>${esc(S.n)}</b><span class="muted small">${(S.t||[]).length} assuntos · ${(S.t||[]).length+1} cadernos</span><button class="btn sm ghost" data-qb="cadToggle" data-s="${S.id}">${open?"Fechar assuntos":"Ver cadernos dos assuntos"}</button></summary>
+  <div class="cad-row cad-mat"><span class="cad-t"><b>${esc(S.n)} · matéria inteira</b></span><span class="row" style="gap:6px;flex-wrap:wrap;align-items:center">${cadBtn(S.id,"",30)}</span></div>${rows}</details>`}).join("");
+ return`<section class="card cad-card"><div class="card-b" style="display:grid;gap:10px">
+  <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><span class="qb-ic">${phIc("Q")}</span><h2 style="margin:0">Cadernos da Jornada</h2><span class="chip">${esc(P.name||"Edital ativo")}${b?" · banca "+esc(b):""}</span><span class="chip qb-ctl">${totCad} cadernos · todas as matérias e assuntos</span></div>
+  <p class="muted small" style="margin:0">Um caderno por matéria e por assunto do seu edital. Um clique abre aqui mesmo, em lote de 30 sem repetir, com quadro enumerado, placar e comentário. Errou, entra sozinho em Erradas, na revisão e no resumo do assunto. O banco é o nosso (autoral + o que você importar); onde ainda não há questão, o caderno mostra 0 no banco e a importação fica dentro da janela.</p>
+  ${subs}</div></section>`}
 function qbPick(sid,topic,mode,n){n=Math.max(1,Math.min(30,n||20));const R=qbReg(sid,topic),pool=qbMatch(sid,topic);
  if(mode==="err"){const err=new Set(R.err||[]);return pool.filter(q=>err.has(q.id)).slice(0,n)}
  const done=new Set(R.ids||[]);return pool.filter(q=>!done.has(q.id)).slice(0,n)}
-function qbOpen(sid,topic,mode,n){n=Math.max(1,Math.min(30,n||20));const list=qbPick(sid,topic,mode,n);UI.qb={sid,topic,mode:mode||"",n,list,i:0,ans:{},sel:null,xs:{},started:Date.now()};
+function qbOpen(sid,topic,mode,n,cad){n=Math.max(1,Math.min(30,n||20));const list=qbPick(sid,topic,mode,n);UI.qb={sid,topic,mode:mode||"",n,list,i:0,ans:{},sel:null,xs:{},started:Date.now(),cad:cad?cadKey(sid,topic):""};
+ if(cad){const c=cadEnsure(sid,topic,n);c.n=n;c.ultimo=today();if(list.length&&mode!=="err")c.lotes=(c.lotes||0)+1;touch("core")}
  if(list.length&&mode!=="err"){const R=qbReg(sid,topic,1);R.lotes=(R.lotes||0)+1;touch("core")}qbModal()}
 function qbBoard(){const X=UI.qb;if(!X||!X.list.length)return"";
  const N=X.list.length,ok=X.list.filter(q=>X.ans[q.id]&&X.ans[q.id].ok).length,er=X.list.filter(q=>X.ans[q.id]&&!X.ans[q.id].ok).length,pe=N-ok-er,feitas=ok+er;
@@ -6657,8 +6686,8 @@ function qbComHTML(q,A){const L="ABCDE",ki=L.indexOf(q.k),alt=ki>=0?q.alts[ki]:"
   ${!A.ok?`<p class="qb-com-note">Ela entrou em Erradas, na revisão e no resumo do assunto — refaça depois de rever a teoria.</p>`:""}
  </section>`}
 function qbModal(){const X=UI.qb;if(!X)return;const S=SUB(X.sid)||{},st=qbStats(X.sid,X.topic),b=bancaAtual();
- const head=`<div class="vh"><h3><span class="tpc Q qb-hic">${phIc("Q")}<span class="qb-hic-txt">Questões</span></span> Banco próprio</h3><button class="ibtn" data-qb="close" aria-label="Fechar">${ic("close")}</button></div>
- <div class="qb-meta"><span class="qb-chip qb-chip-mat">${esc(S.n||"")}</span><span class="qb-chip">${esc(tShort(X.topic))}</span>${b?`<span class="qb-chip">Banca do edital · ${esc(b)}</span>`:""}<span class="qb-chip">Lote de até ${X.n||20} · sem repetir</span><span class="qb-chip qb-chip-ctl">${st.feitas} feitas · ${st.ok} acertos · ${st.err} erros · faltam ${st.faltam} de ${st.total} no banco</span></div>`;
+ const head=`<div class="vh"><h3><span class="tpc Q qb-hic">${phIc("Q")}<span class="qb-hic-txt">Questões</span></span> ${X.cad?"Caderno da Jornada":"Banco próprio"}</h3><button class="ibtn" data-qb="close" aria-label="Fechar">${ic("close")}</button></div>
+ <div class="qb-meta"><span class="qb-chip qb-chip-mat">${esc(S.n||"")}</span><span class="qb-chip">${esc(X.topic?tShort(X.topic):"Matéria inteira")}</span>${b?`<span class="qb-chip">Banca do edital · ${esc(b)}</span>`:""}<span class="qb-chip">Lote de até ${X.n||20} · sem repetir</span><span class="qb-chip qb-chip-ctl">${st.feitas} feitas · ${st.ok} acertos · ${st.err} erros · faltam ${st.faltam} de ${st.total} no banco</span></div>`;
  let body="";
  if(!X.list.length){body=`<div class="qb-state"><p style="margin:0">${st.total?"Você já fez todas as questões deste assunto no banco próprio. Refaça as erradas ou importe questões novas para continuar em lotes de 20.":"Ainda não há questão do banco próprio para esta matéria/assunto. Importe questões abaixo (JSON ou CSV) e elas entram nos lotes de 20 deste assunto."}</p>
   <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn" data-qb="errs">Refazer erradas do assunto</button><button class="btn ghost" data-qb="reset">Recomeçar o assunto</button></div></div>`}
@@ -6684,7 +6713,7 @@ function qbModal(){const X=UI.qb;if(!X)return;const S=SUB(X.sid)||{},st=qbStats(
 function qbRecord(q,ok){const X=UI.qb,R=qbReg(X.sid,X.topic,1);
  if(!R.ids.includes(q.id))R.ids.push(q.id);
  R.ok=(R.ok||[]).filter(id=>id!==q.id);R.err=(R.err||[]).filter(id=>id!==q.id);
- (ok?R.ok:R.err).push(q.id);touch("core");
+ (ok?R.ok:R.err).push(q.id);if(X.cad){const c=cadEnsure(X.sid,X.topic,X.n);c.feitas=(R.ids||[]).length;c.ok=(R.ok||[]).length;c.err=(R.err||[]).length;c.ultimo=today()}touch("core");
  const key="qb:"+q.id,ex=REV().find(r=>r.key===key&&!r.fixed);
  if(ok){if(ex){ex.fixed=today();ex.done=true;touch("rev")}return}
  if(ex)return;
@@ -6706,6 +6735,8 @@ function qbImport(tx){let arr=null;tx=String(tx||"").trim();if(!tx)return 0;
  if(n)touch("core");return n}
 document.addEventListener("click",e=>{const el=e.target.closest&&e.target.closest("[data-qb]");if(!el)return;const a=el.dataset.qb,X=UI.qb;
  if(a==="open"){qbOpen(el.dataset.s,el.dataset.topic||"",el.dataset.mode||"",+el.dataset.n||20);return}
+ if(a==="cadOpen"){qbOpen(el.dataset.s,el.dataset.topic||"","",Math.max(20,Math.min(30,+el.dataset.n||30)),1);return}
+ if(a==="cadToggle"){e.preventDefault();UI.cadOpen=UI.cadOpen||{};UI.cadOpen[el.dataset.s]=!UI.cadOpen[el.dataset.s];render();return}
  if(!X)return;
  if(a==="close"){UI.qb=null;$("layer3").innerHTML="";try{render()}catch(err){}}
  else if(a==="ans"){const q=X.list[X.i];if(!q||X.ans[q.id])return;const k=el.dataset.k;X.xs=X.xs||{};const L=X.xs[q.id]=X.xs[q.id]||[];clearTimeout(window.__qbPickT);
@@ -6718,12 +6749,12 @@ document.addEventListener("click",e=>{const el=e.target.closest&&e.target.closes
  else if(a==="solve"){const q=X.list[X.i];if(!q||X.ans[q.id])return;if(!X.sel){toast("Selecione uma alternativa primeiro");return}const ok=X.sel===q.k;X.ans[q.id]={k:X.sel,ok};X.sel=null;qbRecord(q,ok);try{fxVib(ok?12:[20,40,20])}catch(err){}qbModal()}
  else if(a==="jump"){const j=+el.dataset.i;if(j>=0&&j<X.list.length){X.i=j;X.sel=null;qbModal()}}
  else if(a==="go"){X.i++;X.sel=null;qbModal()}
- else if(a==="next"){qbOpen(X.sid,X.topic,"",X.n)}
- else if(a==="errs"){qbOpen(X.sid,X.topic,"err",X.n)}
- else if(a==="reset"){const st=qbStore();delete st.done[qbKey(X.sid,X.topic)];touch("core");qbOpen(X.sid,X.topic,"",X.n)}
- else if(a==="import"){const n=qbImport(($("qbImp")||{}).value);toast(n?n+" questão(ões) importada(s) para o banco próprio":"Nada importado: confira o formato JSON/CSV");if(n)qbOpen(X.sid,X.topic,"",X.n)}
+ else if(a==="next"){qbOpen(X.sid,X.topic,"",X.n,!!X.cad)}
+ else if(a==="errs"){qbOpen(X.sid,X.topic,"err",X.n,!!X.cad)}
+ else if(a==="reset"){const st=qbStore();delete st.done[qbKey(X.sid,X.topic)];if(X.cad){const c=cadEnsure(X.sid,X.topic,X.n);c.feitas=0;c.ok=0;c.err=0}touch("core");qbOpen(X.sid,X.topic,"",X.n,!!X.cad)}
+ else if(a==="import"){const n=qbImport(($("qbImp")||{}).value);toast(n?n+" questão(ões) importada(s) para o banco próprio":"Nada importado: confira o formato JSON/CSV");if(n)qbOpen(X.sid,X.topic,"",X.n,!!X.cad)}
  else if(a==="tpl"){try{navigator.clipboard.writeText(JSON.stringify([{materia:"Direito Constitucional",assunto:"Organização político-administrativa",banca:"FGV",enunciado:"...",alternativas:["...","...","...","...","..."],gabarito:"B",comentario:"...",fonte:"Prova oficial ..."}],null,2))}catch(err){}toast("Modelo JSON copiado")}});
-document.addEventListener("change",e=>{if(e.target&&e.target.id==="qbFile"&&e.target.files&&e.target.files[0]){const f=e.target.files[0];f.text().then(tx=>{const n=qbImport(tx);toast(n?n+" questão(ões) importada(s) para o banco próprio":"Nada importado: confira o formato JSON/CSV");if(n&&UI.qb)qbOpen(UI.qb.sid,UI.qb.topic,"",UI.qb.n)})}});
+document.addEventListener("change",e=>{if(e.target&&e.target.id==="qbFile"&&e.target.files&&e.target.files[0]){const f=e.target.files[0];f.text().then(tx=>{const n=qbImport(tx);toast(n?n+" questão(ões) importada(s) para o banco próprio":"Nada importado: confira o formato JSON/CSV");if(n&&UI.qb)qbOpen(UI.qb.sid,UI.qb.topic,"",UI.qb.n,!!UI.qb.cad)})}});
 
 function tecCycleN(n){n=Math.round(+n||30);return Math.max(22,Math.min(30,n))}
 /* Abertura exata no TEC, para TODAS as matérias/assuntos do edital (nunca a janela genérica de Matérias):
@@ -14063,7 +14094,7 @@ function vMateriais(){
         return`<div class="pdfrow"><div class="pdfic" style="${p?"":"color:var(--mute)"}">${p?"PDF":"—"}</div><div style="min-width:0"><div class="nm">Aula ${esc(a.c)} · <span style="font-weight:500">${esc(a.d)}</span></div><div class="row" style="margin-top:6px;gap:6px">${a.tp.map(j=>`<span class="chip">${esc(tShort(ED[EDI[s.id]].t[j][0]))}</span>`).join("")||'<span class="chip">sem tópico do edital</span>'}${p?`<span class="chip ok">${ic("check")} PDF enviado</span>`:""}</div></div>
         <div class="row" style="justify-content:flex-end">${p&&allPartsOf(s.id,x).length<2?`<button class="btn sm" data-a="read" data-id="${p.id}" data-pa="1" data-pb="${p.pages||1}">${ic("book")} Abrir</button><button class="btn sm ghost" data-a="delPdf" data-id="${p.id}" aria-label="Remover PDF">${ic("trash")}</button>`:""}${p?upBtn(ic("plus")+" Adicionar parte","btn sm",s.id,x):upBtn(ic("plus")+" Enviar PDF","btn sm",s.id,x)}</div></div>${allPartsOf(s.id,x).length>1?`<div style="padding:0 14px 10px">${partsHTML(s.id,x,allPartsOf(s.id,x))}</div>`:""}`}).join("")).join("")}${ex}${VIS()?"</details>":""}</details>`});
   return`${""}<div class="hello"><h1>Materiais</h1><p>${VIS()?"Cada matéria abaixo é uma trilha: as aulas em ordem, com o quanto cada uma vale na matéria. Envie o PDF de cada aula e as metas indicam as páginas exatas.":"As metas seguem o índice de aulas do Estratégia. Envie o PDF de cada aula: a teoria é dividida em sessões cheias de 16 páginas em sequência (sem capa, índice e apresentação; preferindo estender um pouco para incluir assunto pequeno inteiro), sempre antes da lista de questões. Só depois de acabar todas as páginas de teoria da aula entram a revisão, o mapeamento das questões e as questões."}</p></div>
-  ${cursosHTML()}${tcaMatHTML()}
+  ${cursosHTML()}${cadernosHTML()}${tcaMatHTML()}
   <section class="card"><div class="card-b"><div class="drop" id="drop">
     <div class="row" style="width:100%"><div class="field" style="flex:1 1 220px"><label for="pSub">Matéria</label><select class="inp" id="pSub" data-c="psub">${opts}</select></div>
     <div class="field" style="flex:1 1 260px"><label for="pAula">Aula</label><select class="inp" id="pAula" ${ALL?"disabled":""}>${aopts}</select></div>
@@ -19141,5 +19172,17 @@ details>summary,details>summary::after,.sec>summary::after{transition:none!impor
 .chip.qb-ctl{background:var(--sunk);border:1px solid var(--line);color:var(--fg2);font-variant-numeric:tabular-nums;white-space:normal;line-height:1.3}
 @media(max-width:1100px){.jt-r{grid-template-columns:30px 70px minmax(0,1fr)}.jt-i{grid-column:2/-1}.jt-c{grid-column:2/-1}}
 @media(max-width:560px){.tprow>.row{justify-content:flex-start}.jt-c .btn,.jt-c .chip{flex:0 1 auto}}
+</style>
+<style id="jx-cadernos">/* Cadernos da Jornada: só tokens da casa, fios de 1px, sem gradiente */
+.cad-card{border-top:1px solid var(--qb-acc,var(--phQ))}
+.cad-sub{border:1px solid var(--line);border-radius:var(--r-m);background:var(--sunk);padding:10px 12px}
+.cad-sub>summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap;cursor:pointer;list-style:none}
+.cad-sub>summary::-webkit-details-marker{display:none}
+.cad-sub>summary .btn{margin-left:auto}
+.cad-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 2px;border-top:1px solid var(--line)}
+.cad-mat{margin-top:8px}
+.cad-t{flex:1 1 280px;min-width:0;color:var(--fg2);line-height:1.4}
+.cad-t b{color:var(--fg)}
+@media(max-width:560px){.cad-sub>summary .btn{margin-left:0}.cad-row{align-items:flex-start}}
 </style>
 </body></html>
