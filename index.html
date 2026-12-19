@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612191600"></script>
-<script>const JX_BUILD="20261220164500";</script>
+<script>const JX_BUILD="20261220170000";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -8606,10 +8606,11 @@ function qAs(p,q){try{const Z=qzDoc(p.id),m=Z&&Z.map&&Z.map.q[q.id];
   const cls=qClassify(TAX,F,m?m.p:0)||qClassify(TAX,F,m?m.p:0,1);
   return cls?cls.node.t:""}catch(e){return""}}
 function qPtFlat(D2){return[...D2.groups.map(g=>({g,f:0})),...D2.extra.map(g=>({g,f:1}))].flatMap(({g,f})=>g.pts.map(pt=>({g,pt,f})))}
-function qResMd(sid,c,view){const X=qResData(sid,c),out=[],au=auOf(sid,c);view=view||"full";
+function qResMd(sid,c,view){const X=qResData(sid,c),out=[],au=auOf(sid,c),fundSeen=new Set();view=view||"full";
   out.push("## "+SUB(sid).n+" · "+auLabel(sid,c)+(au?" – "+au.d:""));
   const pt=(p,f)=>{const n=p.qs.length,er=p.qs.filter(q=>q.err);out.push("- "+(er.length?"ATENÇÃO: você errou · ":"")+(p.p?"**p. "+p.p+"** – ":"")+p.s+" ("+n+" quest"+(n>1?"ões":"ão")+(f?" · fora do material · TEC":"")+")");
-    p.qs.slice(0,view==="full"?2:1).forEach(q=>{if(q.stem)out.push("  Como caiu: "+q.stem+(q.ans?". Resposta: "+q.ans:""))});const pg=p.qs.map(x=>x.peg).find(Boolean);if(pg)out.push("  Pegadinha: "+pg)};
+    p.qs.slice(0,view==="full"?2:1).forEach(q=>{if(q.stem)out.push("  Como caiu: "+q.stem+(q.ans?". Resposta: "+q.ans:""))});const pg=p.qs.map(x=>x.peg).find(Boolean);if(pg)out.push("  Pegadinha: "+pg);
+    out.push(...rsFundLinhas(p.s+" "+p.qs.map(q=>(q.ans||"")+" "+(q.com||"")).join(" "),[p.s,...p.qs.map(q=>q.trecho),...p.qs.map(q=>q.com)],"  ",fundSeen))};
   if(view==="cai"){out.push("## O que mais cai");qPtFlat(X).sort((a,b)=>b.pt.qs.length-a.pt.qs.length).slice(0,15).forEach(x=>pt(x.pt,x.f));return out.join("\n")}
   if(view==="err"){const L=qPtFlat(X).filter(x=>x.pt.qs.some(q=>q.err));out.push("## O que você errou");if(!L.length)out.push("- Nenhum erro registrado nesta aula ainda.");L.forEach(x=>pt(x.pt,x.f));return out.join("\n")}
   X.groups.forEach(g=>{out.push("## Assunto: "+g.t+(g.p&&g.p<9999?" (p. "+g.p+")":""));g.pts.forEach(p=>pt(p,0))});
@@ -8800,22 +8801,108 @@ const rsCatTxt=(cats,gab,com)=>Object.entries(cats).sort((a,b)=>b[1]-a[1]).map((
 /* Base inicial = mapa do conteúdo PELAS QUESTÕES: frequência do assunto +
    resumo da regra jurídica que a RESPOSTA CORRETA cobra. Nunca despejar a lei
    crua longa (trecho da teoria com incisos enumerados) no lugar do resumo. */
-const RS_PLANALTO=[[/constitui[cç][aã]o|\bCF\b/i,"Constituição Federal (texto oficial · Planalto)","https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm"],
- [/c[oó]digo tribut[aá]rio|\bCTN\b|lei\s*(?:n[ºo.]?\s*)?5\.?172/i,"CTN — Lei nº 5.172/1966 (Planalto)","https://www.planalto.gov.br/ccivil_03/leis/l5172.htm"],
- [/lei\s*(?:complementar\s*)?(?:n[ºo.]?\s*)?101|responsabilidade fiscal|\bLRF\b/i,"LC nº 101/2000 — LRF (Planalto)","https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp101.htm"],
- [/lei\s*(?:complementar\s*)?(?:n[ºo.]?\s*)?123|simples nacional/i,"LC nº 123/2006 — Simples Nacional (Planalto)","https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm"],
- [/lei\s*(?:n[ºo.]?\s*)?8\.?112/i,"Lei nº 8.112/1990 (Planalto)","https://www.planalto.gov.br/ccivil_03/leis/l8112cons.htm"],
- [/lei\s*(?:n[ºo.]?\s*)?14\.?133/i,"Lei nº 14.133/2021 — Licitações (Planalto)","https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"],
- [/lei\s*(?:n[ºo.]?\s*)?9\.?784/i,"Lei nº 9.784/1999 — Processo administrativo (Planalto)","https://www.planalto.gov.br/ccivil_03/leis/l9784.htm"],
- [/lei\s*(?:n[ºo.]?\s*)?8\.?429|improbidade/i,"Lei nº 8.429/1992 — Improbidade (Planalto)","https://www.planalto.gov.br/ccivil_03/leis/l8429.htm"],
- [/c[oó]digo penal(?!.*processo)|\bCP\b/i,"Código Penal (Planalto)","https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848compilado.htm"],
- [/c[oó]digo de processo civil|\bCPC\b/i,"CPC — Lei nº 13.105/2015 (Planalto)","https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2015/lei/l13105.htm"],
- [/consolida[cç][aã]o das leis do trabalho|\bCLT\b/i,"CLT (Planalto)","https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm"]];
-function rsFundamento(txt){const t=String(txt||"");
-  const arts=[];[...t.matchAll(/\bart\.?\s*(\d+)[ºo]?(?:\s*,\s*(?:§\s*\d+[ºo]?|[IVXLC]+|[a-z]\)))?/gi)].forEach(m=>{const v=m[0].replace(/\s+/g," ").trim(),i=arts.findIndex(a=>a.replace(/\D/g,"")===m[1]);if(i<0)arts.push(v);else if(v.length>arts[i].length)arts[i]=v});arts.splice(4);
-  const lei=RS_PLANALTO.find(x=>x[0].test(t));
+/* Fundamento NA ÍNTEGRA (pedido do Raphael): o texto completo do artigo citado
+   escrito aqui no estudo reverso/resumo, não um link para procurar. Fontes, nesta
+   ordem: (1) transcrição localizada no próprio PDF; (2) lei seca já baixada na
+   conta (texto oficial do Planalto); (3) base oficial embutida da CF (arts. 18 a
+   33, redação vigente conferida no Planalto). Ao gerar, as leis citadas que
+   faltarem são baixadas do Planalto para a estante (rsFundFetch) e o texto entra.
+   Sem texto localizado, declara-se a falta — nunca se inventa a transcrição.
+   O link do Planalto fica só como complemento. Fundamento repetido não repete. */
+const RS_LEIS=[
+ {id:"cf",re:/constitui[cç][aã]o|\bCF\b|\bCRFB\b/i,nome:"Constituição Federal",url:"https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm"},
+ {id:"ctn",re:/c[oó]digo tribut[aá]rio|\bCTN\b|lei\s*(?:n[ºo.]?\s*)?5\.?172/i,nome:"CTN — Lei nº 5.172/1966",url:"https://www.planalto.gov.br/ccivil_03/leis/l5172.htm"},
+ {id:"lrf",re:/lei\s*(?:complementar\s*)?(?:n[ºo.]?\s*)?101|responsabilidade fiscal|\bLRF\b/i,nome:"LC nº 101/2000 — LRF",url:"https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp101.htm"},
+ {id:"lc123",re:/lei\s*(?:complementar\s*)?(?:n[ºo.]?\s*)?123|simples nacional/i,nome:"LC nº 123/2006 — Simples Nacional",url:"https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm"},
+ {id:"l8112",re:/lei\s*(?:n[ºo.]?\s*)?8\.?112/i,nome:"Lei nº 8.112/1990",url:"https://www.planalto.gov.br/ccivil_03/leis/l8112cons.htm"},
+ {id:"l14133",re:/lei\s*(?:n[ºo.]?\s*)?14\.?133/i,nome:"Lei nº 14.133/2021 — Licitações",url:"https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"},
+ {id:"l9784",re:/lei\s*(?:n[ºo.]?\s*)?9\.?784/i,nome:"Lei nº 9.784/1999 — Processo administrativo",url:"https://www.planalto.gov.br/ccivil_03/leis/l9784.htm"},
+ {id:"l8429",re:/lei\s*(?:n[ºo.]?\s*)?8\.?429|improbidade/i,nome:"Lei nº 8.429/1992 — Improbidade",url:"https://www.planalto.gov.br/ccivil_03/leis/l8429.htm"},
+ {id:"cp",re:/c[oó]digo penal(?!.*processo)|\bCP\b/i,nome:"Código Penal",url:"https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848compilado.htm"},
+ {id:"cpc",re:/c[oó]digo de processo civil|\bCPC\b/i,nome:"CPC — Lei nº 13.105/2015",url:"https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2015/lei/l13105.htm"},
+ {id:"clt",re:/consolida[cç][aã]o das leis do trabalho|\bCLT\b/i,nome:"CLT",url:"https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm"}];
+/* CF, arts. 18 a 33 (organização político-administrativa) — redação vigente,
+   conferida no texto oficial do Planalto em dez/2026, sem as redações revogadas */
+const RS_CF_TXT={
+18:"Art. 18. A organização político-administrativa da República Federativa do Brasil compreende a União, os Estados, o Distrito Federal e os Municípios, todos autônomos, nos termos desta Constituição.\n§ 1º Brasília é a Capital Federal.\n§ 2º Os Territórios Federais integram a União, e sua criação, transformação em Estado ou reintegração ao Estado de origem serão reguladas em lei complementar.\n§ 3º Os Estados podem incorporar-se entre si, subdividir-se ou desmembrar-se para se anexarem a outros, ou formarem novos Estados ou Territórios Federais, mediante aprovação da população diretamente interessada, através de plebiscito, e do Congresso Nacional, por lei complementar.\n§ 4º A criação, a incorporação, a fusão e o desmembramento de Municípios, far-se-ão por lei estadual, dentro do período determinado por Lei Complementar Federal, e dependerão de consulta prévia, mediante plebiscito, às populações dos Municípios envolvidos, após divulgação dos Estudos de Viabilidade Municipal, apresentados e publicados na forma da lei.",
+19:"Art. 19. É vedado à União, aos Estados, ao Distrito Federal e aos Municípios:\nI - estabelecer cultos religiosos ou igrejas, subvencioná-los, embaraçar-lhes o funcionamento ou manter com eles ou seus representantes relações de dependência ou aliança, ressalvada, na forma da lei, a colaboração de interesse público;\nII - recusar fé aos documentos públicos;\nIII - criar distinções entre brasileiros ou preferências entre si.",
+20:"Art. 20. São bens da União:\nI - os que atualmente lhe pertencem e os que lhe vierem a ser atribuídos;\nII - as terras devolutas indispensáveis à defesa das fronteiras, das fortificações e construções militares, das vias federais de comunicação e à preservação ambiental, definidas em lei;\nIII - os lagos, rios e quaisquer correntes de água em terrenos de seu domínio, ou que banhem mais de um Estado, sirvam de limites com outros países, ou se estendam a território estrangeiro ou dele provenham, bem como os terrenos marginais e as praias fluviais;\nIV - as ilhas fluviais e lacustres nas zonas limítrofes com outros países; as praias marítimas; as ilhas oceânicas e as costeiras, excluídas, destas, as que contenham a sede de Municípios, exceto aquelas áreas afetadas ao serviço público e a unidade ambiental federal, e as referidas no art. 26, II;\nV - os recursos naturais da plataforma continental e da zona econômica exclusiva;\nVI - o mar territorial;\nVII - os terrenos de marinha e seus acrescidos;\nVIII - os potenciais de energia hidráulica;\nIX - os recursos minerais, inclusive os do subsolo;\nX - as cavidades naturais subterrâneas e os sítios arqueológicos e pré-históricos;\nXI - as terras tradicionalmente ocupadas pelos índios.\n§ 1º É assegurada, nos termos da lei, à União, aos Estados, ao Distrito Federal e aos Municípios a participação no resultado da exploração de petróleo ou gás natural, de recursos hídricos para fins de geração de energia elétrica e de outros recursos minerais no respectivo território, plataforma continental, mar territorial ou zona econômica exclusiva, ou compensação financeira por essa exploração.\n§ 2º A faixa de até cento e cinqüenta quilômetros de largura, ao longo das fronteiras terrestres, designada como faixa de fronteira, é considerada fundamental para defesa do território nacional, e sua ocupação e utilização serão reguladas em lei.",
+23:"Art. 23. É competência comum da União, dos Estados, do Distrito Federal e dos Municípios:\nI - zelar pela guarda da Constituição, das leis e das instituições democráticas e conservar o patrimônio público;\nII - cuidar da saúde e assistência pública, da proteção e garantia das pessoas portadoras de deficiência;\nIII - proteger os documentos, as obras e outros bens de valor histórico, artístico e cultural, os monumentos, as paisagens naturais notáveis e os sítios arqueológicos;\nIV - impedir a evasão, a destruição e a descaracterização de obras de arte e de outros bens de valor histórico, artístico ou cultural;\nV - proporcionar os meios de acesso à cultura, à educação, à ciência, à tecnologia, à pesquisa e à inovação;\nVI - proteger o meio ambiente e combater a poluição em qualquer de suas formas;\nVII - preservar as florestas, a fauna e a flora;\nVIII - fomentar a produção agropecuária e organizar o abastecimento alimentar;\nIX - promover programas de construção de moradias e a melhoria das condições habitacionais e de saneamento básico;\nX - combater as causas da pobreza e os fatores de marginalização, promovendo a integração social dos setores desfavorecidos;\nXI - registrar, acompanhar e fiscalizar as concessões de direitos de pesquisa e exploração de recursos hídricos e minerais em seus territórios;\nXII - estabelecer e implantar política de educação para a segurança do trânsito;\nXIII - prover os meios necessários à manutenção da segurança pública e da defesa social;\nXIV - instituir os respectivos conselhos de segurança pública e defesa social, órgãos colegiados de caráter permanente e consultivo;\nXV - estabelecer as respectivas políticas e planos de segurança pública e defesa social, ouvidos os conselhos de segurança pública.\nParágrafo único. Leis complementares fixarão normas para a cooperação entre a União e os Estados, o Distrito Federal e os Municípios, tendo em vista o equilíbrio do desenvolvimento e do bem-estar em âmbito nacional.",
+24:"Art. 24. Compete à União, aos Estados e ao Distrito Federal legislar concorrentemente sobre:\nI - direito tributário, financeiro, penitenciário, econômico e urbanístico;\nII - orçamento;\nIII - juntas comerciais;\nIV - custas dos serviços forenses;\nV - produção e consumo;\nVI - florestas, caça, pesca, fauna, conservação da natureza, defesa do solo e dos recursos naturais, proteção do meio ambiente e controle da poluição;\nVII - proteção ao patrimônio histórico, cultural, artístico, turístico e paisagístico;\nVIII - responsabilidade por dano ao meio ambiente, ao consumidor, a bens e direitos de valor artístico, estético, histórico, turístico e paisagístico;\nIX - educação, cultura, ensino, desporto, ciência, tecnologia, pesquisa, desenvolvimento e inovação;\nX - criação, funcionamento e processo do juizado de pequenas causas;\nXI - procedimentos em matéria processual;\nXII - previdência social, proteção e defesa da saúde;\nXIII - assistência jurídica e Defensoria pública;\nXIV - proteção e integração social das pessoas portadoras de deficiência;\nXV - proteção à infância e à juventude;\nXVI - organização, garantias, direitos e deveres das polícias civis;\nXVII - segurança pública e defesa social;\nXVIII - forças-tarefa intergovernamentais e interinstitucionais;\nXIX - organização, competências, integração com os demais órgãos de segurança pública, parâmetros básicos de formação e treinamento continuado, garantias, direitos e deveres das polícias e das guardas municipais;\nXX - organização, garantias, direitos e deveres dos órgãos do sistema socioeducativo.\n§ 1º No âmbito da legislação concorrente, a competência da União limitar-se-á a estabelecer normas gerais.\n§ 2º A competência da União para legislar sobre normas gerais não exclui a competência suplementar dos Estados.\n§ 3º Inexistindo lei federal sobre normas gerais, os Estados exercerão a competência legislativa plena, para atender a suas peculiaridades.\n§ 4º A superveniência de lei federal sobre normas gerais suspende a eficácia da lei estadual, no que lhe for contrário.",
+25:"Art. 25. Os Estados organizam-se e regem-se pelas Constituições e leis que adotarem, observados os princípios desta Constituição.\n§ 1º São reservadas aos Estados as competências que não lhes sejam vedadas por esta Constituição.\n§ 2º Cabe aos Estados explorar diretamente, ou mediante concessão, os serviços locais de gás canalizado, na forma da lei, vedada a edição de medida provisória para a sua regulamentação.\n§ 3º Os Estados poderão, mediante lei complementar, instituir regiões metropolitanas, aglomerações urbanas e microrregiões, constituídas por agrupamentos de municípios limítrofes, para integrar a organização, o planejamento e a execução de funções públicas de interesse comum.",
+26:"Art. 26. Incluem-se entre os bens dos Estados:\nI - as águas superficiais ou subterrâneas, fluentes, emergentes e em depósito, ressalvadas, neste caso, na forma da lei, as decorrentes de obras da União;\nII - as áreas, nas ilhas oceânicas e costeiras, que estiverem no seu domínio, excluídas aquelas sob domínio da União, Municípios ou terceiros;\nIII - as ilhas fluviais e lacustres não pertencentes à União;\nIV - as terras devolutas não compreendidas entre as da União.",
+30:"Art. 30. Compete aos Municípios:\nI - legislar sobre assuntos de interesse local;\nII - suplementar a legislação federal e a estadual no que couber;\nIII - instituir e arrecadar os tributos de sua competência, bem como aplicar suas rendas, sem prejuízo da obrigatoriedade de prestar contas e publicar balancetes nos prazos fixados em lei;\nIV - criar, organizar e suprimir distritos, observada a legislação estadual;\nV - organizar e prestar, diretamente ou sob regime de concessão ou permissão, os serviços públicos de interesse local, incluído o de transporte coletivo, que tem caráter essencial;\nVI - manter, com a cooperação técnica e financeira da União e do Estado, programas de educação infantil e de ensino fundamental;\nVII - prestar, com a cooperação técnica e financeira da União e do Estado, serviços de atendimento à saúde da população;\nVIII - promover, no que couber, adequado ordenamento territorial, mediante planejamento e controle do uso, do parcelamento e da ocupação do solo urbano;\nIX - promover a proteção do patrimônio histórico-cultural local, observada a legislação e a ação fiscalizadora federal e estadual.",
+31:"Art. 31. A fiscalização do Município será exercida pelo Poder Legislativo Municipal, mediante controle externo, e pelos sistemas de controle interno do Poder Executivo Municipal, na forma da lei.\n§ 1º O controle externo da Câmara Municipal será exercido com o auxílio dos Tribunais de Contas dos Estados ou do Município ou dos Conselhos ou Tribunais de Contas dos Municípios, onde houver, vedada sua extinção, criação ou instalação.\n§ 2º O parecer prévio, emitido pelo órgão competente sobre as contas que o Prefeito deve anualmente prestar, só deixará de prevalecer por decisão de dois terços dos membros da Câmara Municipal.\n§ 3º As contas dos Municípios ficarão, durante sessenta dias, anualmente, à disposição de qualquer contribuinte, para exame e apreciação, o qual poderá questionar-lhes a legitimidade, nos termos da lei.\n§ 4º É vedada a criação de Tribunais, Conselhos ou órgãos de Contas Municipais.",
+32:"Art. 32. O Distrito Federal, vedada sua divisão em Municípios, reger-se-á por lei orgânica, votada em dois turnos com interstício mínimo de dez dias, e aprovada por dois terços da Câmara Legislativa, que a promulgará, atendidos os princípios estabelecidos nesta Constituição.\n§ 1º Ao Distrito Federal são atribuídas as competências legislativas reservadas aos Estados e Municípios.\n§ 2º A eleição do Governador e do Vice-Governador, observadas as regras do art. 77, e dos Deputados Distritais coincidirá com a dos Governadores e Deputados Estaduais, para mandato de igual duração.\n§ 3º Aos Deputados Distritais e à Câmara Legislativa aplica-se o disposto no art. 27.\n§ 4º Lei federal disporá sobre a utilização, pelo Governo do Distrito Federal, da polícia civil, da polícia penal, da polícia militar e do corpo de bombeiros militar.",
+33:"Art. 33. A lei disporá sobre a organização administrativa e judiciária dos Territórios.\n§ 1º Os Territórios poderão ser divididos em Municípios, aos quais se aplicará, no que couber, o disposto no Capítulo IV deste Título.\n§ 2º As contas do Governo do Território serão submetidas ao Congresso Nacional, com parecer prévio do Tribunal de Contas da União.\n§ 3º Nos Territórios Federais com mais de cem mil habitantes, além do Governador nomeado na forma desta Constituição, haverá órgãos judiciários de primeira e segunda instância, membros do Ministério Público e defensores públicos federais; a lei disporá sobre as eleições para a Câmara Territorial e sua competência deliberativa."};
+/* citações de artigo no texto, deduplicadas (art. 20, § 1º citado 3x entra 1x,
+   valendo a forma mais específica) e ligadas à lei identificada */
+function rsFundRefs(txt){const t=String(txt||"");
+  const lei=RS_LEIS.find(x=>x.re.test(t))||null;
+  const byArt=new Map();
+  const add=(n,esp)=>{n=String(n).replace(/\./g,"");if(!n||+n>2000)return;
+    const old=byArt.get(n);if(!old||(esp&&esp.length>old.length))byArt.set(n,esp||("art. "+n))};
+  [...t.matchAll(/\bart\.?\s*(\d{1,4}(?:\.\d{3})*)[ºo]?(?:\s*,\s*(§\s*\d+[ºo]?|par[aá]grafo [uú]nico|[IVXLC]{1,6}\b))?/gi)]
+    .forEach(m=>add(m[1],"art. "+m[1].replace(/\./g,"")+(m[2]?", "+m[2].replace(/\s+/g," "):"")));
+  [...t.matchAll(/\barts\.\s*([\d][\d\s,e§º]*\d|\d)/gi)].forEach(m=>
+    (m[1].match(/\d{1,4}/g)||[]).forEach(n=>add(n)));
+  return{lei,arts:[...byArt.entries()].slice(0,6).map(([n,rot])=>({n,rot}))}}
+/* transcrição do artigo localizada no próprio PDF (trecho/comentário/teoria) */
+function rsArtTextoPdf(n,ctx){for(const raw of(ctx||[])){const t=txtCleanSym(raw||"").replace(/[ \t]+/g," ");
+    const re=new RegExp("\\bArt\\.?\\s*"+n+"[ºo]?\\s*[-–.]\\s*[A-ZÀ-Ý(]","g");let m;
+    while((m=re.exec(t))){let seg=t.slice(m.index);
+      const prox=seg.slice(12).search(/\bArt\.?\s*\d{1,4}[ºo]?\s*[-–.]\s*[A-ZÀ-Ý(]/);
+      if(prox>0)seg=seg.slice(0,prox+12);
+      seg=seg.replace(/\s*\n\s*/g," ").replace(/\s{2,}/g," ").trim();
+      if(seg.length>=60&&/[.;]/.test(seg))return seg.slice(0,6000)}}
+  return""}
+/* texto integral na lei seca já baixada na conta (Planalto) */
+function rsArtTextoEstante(lei,n){try{if(!lei||typeof LEIS!=="function")return"";
+  const L=LEIS().find(x=>x.url===lei.url||lei.re.test(x.nome||""));if(!L)return"";
+  const a=(L.arts||[]).find(x=>String(x.n).split("-")[0].replace(/\./g,"")===String(n));
+  if(!a)return"";const corpo=(typeof leiAnn==="function"?leiAnn(a.t):a.t).trim();
+  return corpo.length>=30?("Art. "+a.n+". "+corpo):""}catch(e){return""}}
+function rsArtTexto(lei,n,ctx){
+  const doPdf=rsArtTextoPdf(n,ctx);if(doPdf)return{txt:doPdf,fonte:"transcrição localizada no próprio PDF"};
+  const daEstante=rsArtTextoEstante(lei,n);if(daEstante)return{txt:daEstante,fonte:"texto oficial do Planalto, da sua lei seca"};
+  if(lei&&lei.id==="cf"&&RS_CF_TXT[n])return{txt:RS_CF_TXT[n],fonte:"texto oficial da Constituição (Planalto)"};
+  return null}
+/* linhas do fundamento: texto integral escrito aqui; link só complementar.
+   `seen` (Set opcional) deduplica o mesmo fundamento no documento inteiro. */
+function rsFundLinhas(txt,ctx,indent,seen){
+  const{lei,arts}=rsFundRefs(txt);if(!arts.length&&!lei)return[];
+  const pad=indent||"",out=[];
+  if(!arts.length){out.push(pad+"- **Fundamento:** "+lei.nome+" — texto oficial complementar: ["+lei.nome+" (Planalto)]("+lei.url+").");return out}
+  arts.forEach(({n,rot})=>{
+    const key=(lei?lei.id:"?")+":"+n;
+    if(seen){if(seen.has(key)){out.push(pad+"- **Fundamento:** "+rot+(lei?" da "+lei.nome:"")+" — texto integral já transcrito acima neste resumo.");return}seen.add(key)}
+    const achado=rsArtTexto(lei,n,ctx);
+    if(achado){out.push(pad+"- **Fundamento na íntegra — "+rot+(lei?" da "+lei.nome:"")+"** ("+achado.fonte+"):");
+      achado.txt.split("\n").forEach(l=>out.push(pad+"> "+l.trim()))}
+    else out.push(pad+"- **Fundamento:** "+rot+(lei?" da "+lei.nome:"")+" — texto integral ainda não localizado no PDF nem na sua lei seca; ao gerar o resumo, a plataforma busca o texto oficial no Planalto e transcreve aqui. Não inventei a transcrição.")});
+  if(lei)out.push(pad+"- **Texto oficial complementar:** ["+lei.nome+" (Planalto)]("+lei.url+").");
+  return out}
+function rsFundamento(txt){const{lei,arts}=rsFundRefs(txt);
   if(!arts.length&&!lei)return"";
-  return (arts.length?arts.join(", "):"")+(lei?(arts.length?" · ":"")+"["+lei[1]+"]("+lei[2]+")":" · fundamento no texto oficial da norma (Planalto)")}
+  return (arts.length?arts.map(a=>a.rot).join(", "):"")+(lei?(arts.length?" · ":"")+"["+lei.nome+" (texto oficial · Planalto)]("+lei.url+")":"")}
+/* baixa do Planalto as leis citadas que ainda não estão na estante, para o
+   fundamento integral entrar no texto (mesmo caminho da lei seca) */
+const RS_FUND_BUSY=new Set();
+async function rsFundFetch(textos,sid){try{
+  if(typeof window==="undefined"||typeof window.jxFn!=="function"||typeof leiParse!=="function")return 0;
+  const t=(textos||[]).join(" \n ");let baixadas=0;
+  for(const lei of RS_LEIS){if(!lei.re.test(t))continue;
+    if(lei.id==="cf")continue; /* CF: base embutida + PDF; não baixar a Constituição inteira */
+    if(RS_FUND_BUSY.has(lei.id))continue;
+    if(LEIS().some(x=>x.url===lei.url))continue;
+    RS_FUND_BUSY.add(lei.id);
+    try{const r=await window.jxFn({mode:"lei_texto",url:lei.url});
+      const P=leiParse(r&&r.texto);
+      if(P.arts.length>=3){const id=uid();
+        D["lei-"+id]={id,nome:lei.nome,url:lei.url,sid:sid||"",at:Date.now(),intro:P.intro,arts:P.arts,biz:{},fetched:today()};
+        touch("lei-"+id);baixadas++}}
+    catch(e){}finally{RS_FUND_BUSY.delete(lei.id)}}
+  return baixadas}catch(e){return 0}}
 function rsFrases(txt){return String(txt||"").replace(/\s+/g," ").split(/(?<=[.!?])\s+(?=[A-ZÀ-Ý(])/).map(x=>x.trim()).filter(x=>x.length>=35&&x.length<=340&&!/^(gabarito|letra|alternativa|coment)/i.test(x))}
 function rsCondensaPonto(x,assunto){
   const qs=x.qs||[],ans=[...new Set(qs.map(q=>String(q.ans||"").trim()).filter(Boolean))];
@@ -8840,7 +8927,7 @@ function rsCondensaPonto(x,assunto){
   const fonte=ans.join(" ")+" "+coms.join(" ");
   const nums=[...new Set([...fonte.matchAll(/\b\d+(?:[.,]\d+)?\s*%|\b\d+\s*(?:dias?|meses|anos?|horas?)\b/gi)].map(m=>m[0]))].slice(0,6);
   const exc=rsFrases(fonte).find(f=>/\b(exce[cç][aã]o|salvo|ressalvad|vedado|proibido)\b/i.test(f)&&f.length<=240);
-  return{regra,ans,nums,exc:exc&&!regra.includes(exc.slice(0,40))?exc:"",fund:rsFundamento(fonte+" "+String(x.pt.s||""))}}
+  return{regra,ans,nums,exc:exc&&!regra.includes(exc.slice(0,40))?exc:"",fund:rsFundamento(fonte+" "+String(x.pt.s||"")),fundTxt:fonte+" "+String(x.pt.s||""),fundCtx:[x.pt.s,...qs.map(q=>q.trecho),...qs.map(q=>q.com)]}}
 
 /* Estudo reverso questão por questão: assunto -> frequência -> CADA questão dele,
    com resposta correta, apontamento no próprio PDF (trecho da teoria + página),
@@ -8877,8 +8964,7 @@ function rsQuestaoMd(item,i,total,assunto){
   const com=txtCleanSym(q.com||"").replace(/\s+/g," ").trim();
   if(com&&norm(com)!==norm(trecho))out.push("- **Comentário do PDF que embasa a resposta:** "+com);
   if(lei)out.push("- **Lei seca completa localizada no PDF:**","> "+lei);
-  const fund=rsFundamento([q.ans||"",com,trecho,pt&&pt.s||""].join(" "));
-  if(fund)out.push("- **Fundamento:** "+fund+".");
+  out.push(...rsFundLinhas([q.ans||"",com,trecho,pt&&pt.s||""].join(" "),[trecho,com,pt&&pt.s],"",rsQuestaoMd._seen));
   return out}
 function rsBaseOk(txt,ch){ /* rejeita IA que despeja lei crua ou inventa formato */
   const t=String(txt||"");if(!t||!gOk(t,ch))return false;
@@ -8895,12 +8981,13 @@ function rsBaseOk(txt,ch){ /* rejeita IA que despeja lei crua ou inventa formato
     for(const l of pontoLines){const m=l.match(/\*\*Ponto: (.+?) \(\d+x\):\*\*/);if(!m)return false;
       const sub=m[1].split(" > ").slice(1).join(" > ").trim();
       if(!sub||!chN.includes(norm(sub)))return false} /* rótulo tem que ser o das questões */
-    for(const linha of sec.split("\n")){if(linha.length>700)return false;
+    for(const linha of sec.split("\n")){if(/^\s*>/.test(linha))continue; /* fundamento na íntegra citado não é despejo */
+      if(linha.length>700)return false;
       if((linha.match(/;/g)||[]).length>=6&&linha.length>420)return false}} /* enumeração crua de incisos */
   const artsCh=new Set([...ch.matchAll(/\bart\.?\s*(\d+)/gi)].map(m=>m[1]));
   for(const m of t.matchAll(/\bart\.?\s*(\d+)/gi))if(!artsCh.has(m[1]))return false; /* artigo inventado */
   return true}
-function rsPreBaseMd(sid,c,D){D=D||rsPreData(sid,c);const au=auOf(sid,c);
+function rsPreBaseMd(sid,c,D){D=D||rsPreData(sid,c);const au=auOf(sid,c);rsQuestaoMd._seen=new Set();
   const out=["## Resumo preestabelecido · estudo reverso das questões do PDF · "+SUB(sid).n+(au?" · "+auLabel(sid,c)+" – "+au.d:""),""];
   if(!D.n){out.push(D.wait?"Ainda estou lendo/separando todas as questões deste PDF (meio da teoria, comentadas e fixação). Aguarde a leitura terminar e gere de novo — a base nasce das respostas corretas dessas questões, não de incidência genérica.":"Ainda não há questões separadas do PDF desta aula. Envie/ligue o PDF em Materiais: o resumo preestabelecido é o estudo reverso de todas as questões dele (meio da teoria, comentadas e fixação), elencando assuntos e pontos pelas respostas corretas. Sem essas questões, não invento a base.");return out.join("\n")}
   out.push("Base inicial montada por estudo reverso de **todas as "+D.n+" questões do PDF** ("+rsCatTxt(D.cats,D.catsGab,D.catsCom)+"). No total: "+D.comGab+" com gabarito ("+D.comCom+" com comentário do próprio PDF"+(D.cats.lista?"; as da lista final entram só com o gabarito da página final, sem comentário":"")+") e "+D.semGab+" sem gabarito legível no PDF (para essas, não inventei resposta). Assuntos e pontos abaixo estão na ordem da frequência real nessas questões; a base de cada ponto é a resposta correta (gabarito/comentário do PDF), não incidência genérica nem TEC.","","## Assuntos elencados pelas questões do PDF (frequência)");
@@ -8917,6 +9004,7 @@ function rsPreBaseMd(sid,c,D){D=D||rsPreData(sid,c);const au=auOf(sid,c);
       out.push("  - ["+rsAssuntoCurto(a.t)+" > "+t+" ("+n+"x)](#"+rsAnchor("Subtópico: "+rsAssuntoCurto(a.t)+" > "+t+" ("+n+" quest"+(n>1?"ões":"ão")+")")+")"))});
   out.push("","Conferência: "+D.assuntos.length+" assuntos/subtópicos elencados, "+D.assuntos.reduce((t,a)=>t+a.n,0)+" de "+D.n+" questões — o estudo reverso abaixo traz cada assunto, cada subtópico e cada questão até o fim, sem corte.");
   out.push("","## Estudo reverso por assunto, questão por questão","Na ordem pedida: primeiro o assunto > subtópico de cada ponto e de cada questão, depois quantas vezes o assunto e cada subtópico apareceram nas questões e, em cada questão, a resposta correta e o apontamento no próprio PDF que embasa a resposta. Nenhum ponto vem sem título e pontos de subtópicos diferentes não são agrupados. Quando o embasamento é lei seca, o texto legal completo localizado no PDF vem junto. Depois, o próximo assunto, até acabarem as questões do PDF.");
+  const fundSeen=new Set(); /* fundamento repetido não repete no documento */
   D.assuntos.forEach(a=>{const pct=Math.round(a.n/D.n*100),subs=Object.entries(a.subs||{}).sort((x,y)=>y[1]-x[1]||x[0].localeCompare(y[0]));
     out.push("","### Assunto: "+a.t+" · "+a.n+" quest"+(a.n>1?"ões":"ão")+" ("+pct+"%)");
     out.push("- **Frequência:** apareceu "+a.n+"x nas questões do PDF ("+pct+"% de "+D.n+")"+(subs.length?"; subtópicos (todos): "+subs.map(([t,n])=>t+" ("+n+"x)").join(", "):"")+".");
@@ -8930,7 +9018,7 @@ function rsPreBaseMd(sid,c,D){D=D||rsPreData(sid,c);const au=auOf(sid,c);
       out.push("  - **"+rsAssuntoCurto(a.t)+" > "+en.label+" ("+en.qs.length+"x):** "+R.regra);
       if(R.exc)out.push("    - **Exceção/ressalva:** "+R.exc);
       if(R.nums.length)out.push("    - **Números essenciais:** "+R.nums.join(" · ")+".");
-      if(R.fund)out.push("    - **Fundamento:** "+R.fund+".")});
+      out.push(...rsFundLinhas(R.fundTxt,R.fundCtx,"    ",fundSeen))});
     const itens=rsAssuntoQs(a);let qi=0;const byLab=new Map();
     itens.forEach(item=>{const lab=item.q.subTop||rsSubLabel(a.t,item.q,item.pt);item.q.subTop=lab;
       if(!byLab.has(lab))byLab.set(lab,[]);byLab.get(lab).push(item)});
@@ -8997,7 +9085,7 @@ Regras obrigatórias:
   - Um bullet por ponto cobrado, do mais frequente ao menos, SEMPRE rotulado exatamente como nas questões abaixo: "- **Ponto: Assunto > Subtópico (Nx):** " + o ponto em frase curta. Nunca agrupe pontos de subtópicos diferentes num bullet só, nunca deixe ponto sem o rótulo "Assunto > Subtópico" e nunca crie subtópico novo.
   - Dentro de cada bullet de ponto, "**Regra jurídica:** " + a regra que a resposta correta daquele subtópico ensina, RESUMIDA em 1 a 3 frases próprias e diretas, com **negrito** no essencial. É resumo para fixar, não transcrição.
   - "- **Exceções/números essenciais (Assunto > Subtópico):** " só se houver exceção, ressalva, prazo, percentual ou número nas questões abaixo, sempre dizendo de qual subtópico é; liste de forma compacta. Se não houver, omita a linha.
-  - "- **Fundamento (Assunto > Subtópico):** " artigo/lei citados abaixo, quando houver, sempre dizendo de qual subtópico é. Se citar a Constituição ou lei conhecida, indique o texto oficial do Planalto. Nunca invente artigo.
+  - "- **Fundamento na íntegra (Assunto > Subtópico):** " transcreva AQUI, por escrito, o texto completo do artigo citado, exatamente como ele estiver abaixo (lei seca localizada no PDF / apontamento). Link sozinho NÃO é fundamento: o link do Planalto entra só como complemento, depois do texto. Se o texto integral do artigo não estiver abaixo, diga que ele ainda não foi localizado — nunca invente a transcrição nem o artigo.
   - "- **Como caiu:** " 1 frase resumindo a cobrança típica e a resposta certa.
 - PROIBIDO despejar lei crua: nada de copiar inciso, parágrafo ou enumeração longa da norma, nada de bullet com mais de 4 frases, nada de repetir a mesma estrutura de faixa em frase corrida longa — condense números em sequência compacta.
 - Se faltar gabarito/comentário, diga que falta; nunca invente a resposta.
@@ -9011,8 +9099,10 @@ ${ch}
   if(parts.some(x=>!x))return"";
   const merged=rsPreMergeIA(base,parts);
   return rsPreCompleto(merged,D)?merged:""}
-async function rsPreGen(sid,c){const key=resKey(sid,c);if(PRE_BUSY.has(key))return;let D=rsPreData(sid,c),base=rsPreBaseMd(sid,c,D);
-  if(!D.n){const R0=resGet(sid,c);R0.pre={txt:base,at:Date.now(),v:14,src:"estudo-reverso-pdf",n:0,cats:{},sig:D.sig,ia:0};touch(key);toast(D.wait?"Ainda lendo todas as questões do PDF":"Sem questões do PDF ainda: não inventei a base");if(UI.openT)renderDrawer();if(TAB==="resumos"||TAB==="fluxo")render();return}
+async function rsPreGen(sid,c){const key=resKey(sid,c);if(PRE_BUSY.has(key))return;let D=rsPreData(sid,c);
+  if(D.n)await rsFundFetch(D.qs.map(q=>(q.ans||"")+" "+(q.com||"")+" "+(q.stem||"")),sid);
+  let base=rsPreBaseMd(sid,c,D);
+  if(!D.n){const R0=resGet(sid,c);R0.pre={txt:base,at:Date.now(),v:15,src:"estudo-reverso-pdf",n:0,cats:{},sig:D.sig,ia:0};touch(key);toast(D.wait?"Ainda lendo todas as questões do PDF":"Sem questões do PDF ainda: não inventei a base");if(UI.openT)renderDrawer();if(TAB==="resumos"||TAB==="fluxo")render();return}
   PRE_BUSY.add(key);toast("IA fazendo o estudo reverso de "+D.n+" questões do PDF…");if(TAB==="resumos"||TAB==="fluxo")render();
   /* 2ª passagem por IA só para Outras: lista fechada de assuntos reais, pelo ponto
      jurídico cobrado; cargo/órgão/banca ignorados; incerteza continua em Outras. */
@@ -9032,7 +9122,7 @@ async function rsPreGen(sid,c){const key=resKey(sid,c);if(PRE_BUSY.has(key))retu
   try{if(SAMPLE){const t=await rsPreIA(sid,c,D,base);if(t){txt=t;ia=1}}}catch(e){aiBgStop(e)}
   finally{PRE_BUSY.delete(key)}
   if(!rsPreCompleto(txt,D)){txt=base;ia=0}
-  const R0=resGet(sid,c);R0.pre={txt,at:Date.now(),v:14,src:"estudo-reverso-pdf",n:D.n,cats:D.cats,sig:D.sig,ia};touch(key);
+  const R0=resGet(sid,c);R0.pre={txt,at:Date.now(),v:15,src:"estudo-reverso-pdf",n:D.n,cats:D.cats,sig:D.sig,ia};touch(key);
   toast(ia?"Resumo preestabelecido pronto: estudo reverso de "+D.n+" questões do PDF":"Base do estudo reverso pronta ("+D.n+" questões); IA indisponível agora");
   if(UI.openT)renderDrawer();if(TAB==="resumos"||TAB==="fluxo")render()}
 function rsPreMatData(sid){const all=AU(sid).map(a=>({a,D:rsPreData(sid,a.c)})),cats={},catsGab={},catsCom={};let n=0,comGab=0,comCom=0;
@@ -9045,8 +9135,10 @@ function rsPreMatMd(sid){try{const M=rsPreMatData(sid),out=["## Resumo preestabe
     x.D.assuntos.forEach(a=>out.push("  - "+a.t+": "+a.n+"x"))});
   M.all.filter(x=>x.D.n).sort((a,b)=>b.D.n-a.D.n).forEach(x=>{out.push("","## "+auLabel(sid,x.a.c)+" – "+x.a.d);out.push(rsPreBaseMd(sid,x.a.c,x.D))});
   return out.join("\n")}catch(e){return""}}
-async function rsPreMatGen(sid){const M=rsPreMatData(sid),base=rsPreMatMd(sid);
-  const R=resmGet(sid);R.pre={txt:base,at:Date.now(),v:14,src:"estudo-reverso-pdf",n:M.n,cats:M.cats,ia:0};touch(resmKey(sid));UI.rsmV="pre";
+async function rsPreMatGen(sid){let M=rsPreMatData(sid);
+  if(M.n)await rsFundFetch(M.all.flatMap(x=>x.D.qs.map(q=>(q.ans||"")+" "+(q.com||""))),sid);
+  M=rsPreMatData(sid);const base=rsPreMatMd(sid);
+  const R=resmGet(sid);R.pre={txt:base,at:Date.now(),v:15,src:"estudo-reverso-pdf",n:M.n,cats:M.cats,ia:0};touch(resmKey(sid));UI.rsmV="pre";
   toast(M.n?"Estudo reverso da matéria pronto: "+M.n+" questões, assunto por assunto, questão por questão":"Sem questões dos PDFs ainda");render()}
 function qResSync(sid,c){if(!rsTheoryClosed(sid,c))return;const X=qResData(sid,c);if(X.wait&&!X.groups.length)return;const R0=resGet(sid,c);if(R0.qsig===X.sig&&R0.v>=4)return;
   if(!(R0.qai&&R0.qai.sig===X.sig))R0.txt=qResMd(sid,c,"full");else R0.txt=R0.qai.txt;R0.qsig=X.sig;R0.v=4;R0.upd=Date.now();touch(resKey(sid,c))}
@@ -15175,7 +15267,7 @@ function r3InlineHTML(sid,c,n){
   if(sv&&r3Of(R0,sv)&&r3Of(R0,sv).txt){label="Etapa "+sv+" de 3 · "+RS_ST[sv-1][1];body=`<div class="rsout">${mdLite(rsCleanStored(r3Of(R0,sv).txt))}</div>`}
   else if(closed&&R0.qai&&R0.qai.txt)body=`<div class="rsout">${mdLite(rsCleanStored(R0.qai.txt))}</div>`;
   else if(closed&&R0.txt)body=`<div class="rsout">${mdLite(rsCleanStored(R0.txt))}</div>`;
-  else if(R0.pre&&R0.pre.txt){if((R0.pre.v||0)<14){try{const D=rsPreData(sid,c);if(D.n&&!D.wait){const RR=resGet(sid,c);RR.pre={txt:rsPreBaseMd(sid,c,D),at:Date.now(),v:14,src:"estudo-reverso-pdf",n:D.n,cats:D.cats,sig:D.sig,ia:0};R0.pre=RR.pre;touch(resKey(sid,c))}}catch(e){}}
+  else if(R0.pre&&R0.pre.txt){if((R0.pre.v||0)<15){try{const D=rsPreData(sid,c);if(D.n&&!D.wait){const RR=resGet(sid,c);RR.pre={txt:rsPreBaseMd(sid,c,D),at:Date.now(),v:15,src:"estudo-reverso-pdf",n:D.n,cats:D.cats,sig:D.sig,ia:0};R0.pre=RR.pre;touch(resKey(sid,c))}}catch(e){}}
     label="Resumo preestabelecido · o que mais cai";body=`<div class="rsout">${mdLite(rsCleanStored(R0.pre.txt))}</div>`}
   else if(!closed){label="Sugestão de partida · o que mais cai";body=rsIncSuggestHTML(sid,c)||`<p class="muted" style="margin:0">${RS_GATE_MSG}</p><div><button class="btn sm pri" data-a="rsPre" data-s="${sid}" data-c="${esc(c)}">${ic("bulb")} Gerar resumo preestabelecido</button></div>`}
   else{let X=null;try{X=qResData(sid,c)}catch(e){}
@@ -15312,7 +15404,7 @@ function resmAggHTML(sid,vw){const out=[];AU(sid).forEach(a=>{let X;try{X=qResDa
   if(vw==="err"){const RM=resmDoc(sid),L=(RM&&RM.errTec)||[];if(L.length)out.push(`<div class="rsm-au"><h3>Questões do TEC erradas (sem aula ligada)</h3>${L.map(e=>`<div class="rse"><div><b>${esc(e.tema||"Questão")}</b>${e.motivo?`<p><b>Por que errei:</b> ${esc(e.motivo)}</p>`:""}<p><b>Regra:</b> ${esc(e.regra||"")}</p>${e.link?`<p><a href="${esc(e.link)}" target="_blank" rel="noopener">Refazer no TEC ↗</a></p>`:""}</div></div>`).join("")}</div>`)}
   return out.length?out.join(""):`<p class="muted" style="margin:0">${vw==="err"?"Você ainda não errou questões nesta matéria (ou ainda não registrou). 👏":"Ainda não há questões nas aulas desta matéria. Elas aparecem aqui conforme você resolve as questões de cada aula."}</p>`}
 function vResumoMat(sid){const s=SUB(sid),k=resmKey(sid),R=resmDoc(sid)||{own:[]};
-  if(R.pre&&R.pre.txt&&(R.pre.v||0)<14){try{const M=rsPreMatData(sid);if(M.n){const RR=resmGet(sid);RR.pre={txt:rsPreMatMd(sid),at:Date.now(),v:14,src:"estudo-reverso-pdf",n:M.n,cats:M.cats,ia:0};R.pre=RR.pre;touch(k)}}catch(e){}}busy=RESM_BUSY.has(k),C=resmCaderno(sid),vw=["res","pre","cad","cai","err"].includes(UI.rsmV)?UI.rsmV:"res";
+  if(R.pre&&R.pre.txt&&(R.pre.v||0)<15){try{const M=rsPreMatData(sid);if(M.n){const RR=resmGet(sid);RR.pre={txt:rsPreMatMd(sid),at:Date.now(),v:15,src:"estudo-reverso-pdf",n:M.n,cats:M.cats,ia:0};R.pre=RR.pre;touch(k)}}catch(e){}}busy=RESM_BUSY.has(k),C=resmCaderno(sid),vw=["res","pre","cad","cai","err"].includes(UI.rsmV)?UI.rsmV:"res";
   const old=R.fin&&R.fin.sig!==resmSig(sid),own=R.own||[];
   const tabs=[["res","Tudo"],["pre","Preestabelecido"],["cai","Só o que cai"],["err","Só o que errei"],["cad","Caderno em PDF"]];
   let main="";
@@ -15376,7 +15468,7 @@ function vResumos(){
   UI.rsAula=c;const key=resKey(sid,c);UI.rsKey=key;
   try{qResSync(sid,c)}catch(e){}
   const R0=resDoc(sid,c)||{txt:"",tq:[]},p=pdfOfAula(sid,c),au=auOf(sid,c),X=qResData(sid,c),stg=rsStage(R0),busyQ=RES_BUSY.has(key);
-  if(R0.pre&&R0.pre.txt&&(R0.pre.v||0)<14&&!X.wait){try{const D=rsPreData(sid,c);if(D.n){const nt=rsPreBaseMd(sid,c,D),RR=resGet(sid,c);RR.pre={txt:nt,at:Date.now(),v:14,src:"estudo-reverso-pdf",n:D.n,cats:D.cats,sig:D.sig,ia:0};R0.pre=RR.pre;touch(key)}}catch(e){}}
+  if(R0.pre&&R0.pre.txt&&(R0.pre.v||0)<15&&!X.wait){try{const D=rsPreData(sid,c);if(D.n){const nt=rsPreBaseMd(sid,c,D),RR=resGet(sid,c);RR.pre={txt:nt,at:Date.now(),v:15,src:"estudo-reverso-pdf",n:D.n,cats:D.cats,sig:D.sig,ia:0};R0.pre=RR.pre;touch(key)}}catch(e){}}
   const aiOk=R0.qai&&R0.qai.txt,aiOld=aiOk&&R0.qai.sig!==X.sig,closed=rsTheoryClosed(sid,c);
   if(closed&&SAMPLE&&resAIOn()&&!busyQ&&(X.groups.length||X.extra.length)&&(!aiOk||aiOld)&&!X.wait)setTimeout(()=>qResAI(sid,c),50);
   const fl=["tudo","cai","err"].includes(UI.rsF)?UI.rsF:"tudo",sv=UI.rsSt&&UI.rsSt<=stg&&r3Of(R0,UI.rsSt)?UI.rsSt:stg,busyN=[3,2,1].find(n=>r3Busy(sid,c,n))||0;
