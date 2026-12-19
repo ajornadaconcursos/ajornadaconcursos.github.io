@@ -9281,7 +9281,7 @@ function checkinHTML(){const c=core(),td=today(),last=c.ck||"",due=!last||dbet(l
    <ul class="ck-l">${tips.map(t=>`<li>${t}</li>`).join("")}</ul>
    <div class="row" style="gap:8px"><button class="btn sm pri" data-a="ckMentor">${ic("bulb")} Ajustar a próxima semana</button></div></section>`}
 /* ---------- aviso de versão nova da plataforma ---------- */
-const JX_BUILD="20261219033000";
+const JX_BUILD="20261219034500";
 async function jxUpdCheck(){try{if(document.getElementById("jxUpd")||!/^https?:/.test(location.protocol))return;const t=await (await fetch("/index.html?v="+Date.now(),{cache:"no-store"})).text();const m=t.match(/const JX_BUILD="(\d{8,})"/);
   if(m&&/^\d+$/.test(JX_BUILD)&&m[1]>JX_BUILD){const b=document.createElement("div");b.id="jxUpd";b.innerHTML=`<span>Há uma versão nova da plataforma.</span><button class="btn sm pri">Atualizar</button>`;b.querySelector("button").onclick=()=>{try{flush()}catch(e){}setTimeout(()=>{try{const u=new URL(location.href);u.searchParams.set("v",Date.now());location.replace(u.toString())}catch(e){location.reload()}},500)};document.body.appendChild(b)}}catch(e){}}
 setTimeout(jxUpdCheck,6000);setInterval(jxUpdCheck,15*60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)jxUpdCheck()});
@@ -18481,8 +18481,11 @@ Object.assign(A,{
   tdCfg(){TAB="arena";UI.ar=null;UI.arV="cfg";render();scrollTo(0,0)}
 });
 })();</script>
-<!-- SELETORES v4 — fiel ao vídeo: ativo sólido, raio curto, sem gradiente/brilho; deslize 300ms -->
-<style id="jx-sel-v4">
+<!-- SELETORES v5 — fiel ao vídeo: ativo sólido, raio curto, sem gradiente/brilho; deslize visível 300ms.
+     v5 corrige a v4: sem MutationObserver (era ele que pesava a cada render) e o thumb é um overlay
+     fixo que sobrevive ao re-render (innerHTML) — na v4 o ativo pintava sólido na hora via !important
+     e o thumb deslizava invisível atrás dele. -->
+<style id="jx-sel-v5">
 /* menu lateral: linha cheia sólida (vídeo: Analytics/Revenue laranja chapado, raio ~8, texto escuro) */
 .nav{gap:2px}
 .nav button{padding:9px 12px;border-radius:8px;font-size:13.5px;font-weight:500;gap:10px;transition:color .18s ease,background-color .18s ease}
@@ -18497,6 +18500,13 @@ Object.assign(A,{
 .seg button,.gseg button{position:relative;z-index:1;border:0;background:none;padding:6px 14px;border-radius:7px;color:var(--mute);font-weight:600;font-size:13px;transition:color .18s ease}
 .seg button:hover,.gseg button:hover{color:var(--fg)}
 .seg button[aria-pressed="true"],.seg button[aria-selected="true"],.gseg button[aria-selected="true"],.gseg button[aria-pressed="true"]{background:#ef8a5e!important;color:#2a1207!important;box-shadow:none}
+/* Cronômetro/Pomodoro: já tem pílula própria (.seg-pill) que desliza com data-m — ela é o thumb,
+   o botão ativo não pode pintar por cima dela */
+.seg.tseg{padding:4px}
+.tseg .seg-pill{background:#ef8a5e!important;box-shadow:none;border-radius:7px;transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.seg.tseg button{background:none!important;color:var(--mute)!important}
+.seg.tseg button:hover{color:var(--fg)!important}
+.seg.tseg button[aria-pressed="true"]{background:none!important;color:#2a1207!important}
 /* abas: texto pequeno, ativo claro, sublinhado fino sólido sob o rótulo (Audience/Reach/Engagement) */
 .tabs2{gap:2px}
 .tabs2 button{padding:10px 8px;margin-right:10px;font-size:13.5px;font-weight:500;color:var(--mute);border-bottom:2px solid transparent;transition:color .18s ease}
@@ -18511,51 +18521,108 @@ Object.assign(A,{
 .ptab[aria-current="page"] .pm{background:#ef8a5e!important;color:#2a1207!important}
 .ob-ch{border-radius:8px}
 .ob-ch.on{background:#ef8a5e!important;border-color:#ef8a5e;color:#2a1207!important}
-/* deslize do ativo (thumb) — movimento do vídeo: suave, ~300ms, sem salto */
-.jx-thumb{position:absolute;z-index:0;border-radius:7px;background:#ef8a5e;pointer-events:none;transition:transform .3s cubic-bezier(.22,1,.36,1),width .3s cubic-bezier(.22,1,.36,1),height .3s cubic-bezier(.22,1,.36,1)}
+/* deslize: thumb fixo (sobrevive ao re-render) + clone só dos rótulos por cima dele.
+   Durante o deslize o ativo real fica transparente — quem pinta é o thumb viajando. */
+.jx-thumb{position:fixed;left:0;top:0;z-index:9000;border-radius:8px;background:#ef8a5e;pointer-events:none;transform-origin:0 0;will-change:transform}
 .jx-thumb.bar{border-radius:2px}
-@media (prefers-reduced-motion:reduce){.jx-thumb{transition:none}}
+.jx-clone{position:fixed;z-index:9001;margin:0!important;pointer-events:none;overflow:hidden;background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+.jx-clone button{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+.jx-clone .seg-pill{display:none!important}
+.jx-box button[aria-current="page"],
+.jx-box button[aria-pressed="true"],
+.jx-box button[aria-selected="true"]{background:transparent!important}
+.jx-box.tabs2 button[aria-pressed="true"],
+.jx-box.pe-tabs button.on{border-color:transparent!important}
+@media (prefers-reduced-motion:reduce){.tseg .seg-pill{transition:none}}
 </style>
-<script id="jx-sel-v4-js">
+<script id="jx-sel-v5-js">
 (function(){
-var FROM={};
-function keyOf(box){return box.className+'|'+[].map.call(box.querySelectorAll('button'),function(b){return b.textContent.trim().slice(0,18)}).join('~')}
-function activeOf(box){return box.querySelector('button[aria-pressed="true"],button[aria-selected="true"],button[aria-current="page"],button.on')}
-function place(box,animate){
-  var act=activeOf(box);if(!act)return;
-  if(getComputedStyle(box).position==='static')box.style.position='relative';
-  var isTabs=box.classList.contains('tabs2')||box.classList.contains('pe-tabs');
-  var th=box.querySelector(':scope>.jx-thumb');
-  if(!th){th=document.createElement('span');th.className='jx-thumb'+(isTabs?' bar':'');box.insertBefore(th,box.firstChild)}
-  var br=box.getBoundingClientRect(),ar=act.getBoundingClientRect();
-  var x=ar.left-br.left+box.scrollLeft,y=ar.top-br.top+box.scrollTop,w=ar.width,h=ar.height;
-  if(isTabs){x+=8;w-=16;y=ar.bottom-br.top+box.scrollTop-2;h=2}
-  var from=FROM[keyOf(box)];
-  function set(px,py,pw,ph){th.style.width=pw+'px';th.style.height=ph+'px';th.style.transform='translate('+px+'px,'+py+'px)';th.style.left='0';th.style.top='0'}
-  if(animate&&from&&(Math.abs(from.x-x)>2||Math.abs(from.y-y)>2)){
-    th.style.transition='none';set(from.x,from.y,from.w,from.h);
-    requestAnimationFrame(function(){requestAnimationFrame(function(){th.style.transition='';set(x,y,w,h)})});
-  }else set(x,y,w,h);
-  /* ativo transparente: quem pinta é o thumb que desliza */
-  if(!isTabs){act.style.background='transparent'}
-  FROM[keyOf(box)]={x:x,y:y,w:w,h:h};
-}
-function scan(animate){
-  document.querySelectorAll('.seg,.gseg,.tabs2,.pe-tabs,.nav').forEach(function(box){
-    if(box.querySelector('button'))place(box,animate);
-  });
-}
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+var SEL='.nav,.mtabs,.seg:not(.tseg),.gseg,.tabs2,.pe-tabs';
+var ACT='button[aria-pressed="true"],button[aria-selected="true"],button[aria-current="page"],button.on';
+var busy=null;
+function rect(el,tabs){var r=el.getBoundingClientRect();
+  return tabs?{x:r.left+8,y:r.bottom-2,w:Math.max(4,r.width-16),h:2}
+             :{x:r.left,y:r.top,w:r.width,h:r.height}}
+function cleanup(){if(!busy)return;var b=busy;busy=null;clearTimeout(b.tm);
+  if(b.anim){b.anim.onfinish=b.anim.oncancel=null;try{b.anim.cancel()}catch(e){}}
+  if(b.th)b.th.remove();if(b.clone)b.clone.remove();
+  document.querySelectorAll('.jx-box').forEach(function(n){n.classList.remove('jx-box')})}
+function makeClone(box,src,dst,tabs){
+  var br=box.getBoundingClientRect(),clone=box.cloneNode(true);
+  clone.removeAttribute('id');
+  clone.querySelectorAll('[id]').forEach(function(n){n.removeAttribute('id')});
+  clone.classList.add('jx-clone');clone.classList.remove('jx-box');
+  clone.style.left=br.left+'px';clone.style.top=br.top+'px';
+  clone.style.width=br.width+'px';clone.style.height=br.height+'px';
+  clone.style.boxSizing='border-box';
+  if(src||dst){var bs=box.querySelectorAll('button'),cs=clone.querySelectorAll('button');
+    for(var i=0;i<bs.length;i++){
+      if(src&&bs[i]===src)cs[i].style.color='var(--mute)';
+      if(dst&&bs[i]===dst)cs[i].style.color=tabs?'var(--fg)':'#2a1207'}}
+  document.body.appendChild(clone);return clone}
+function findBox(cls,txt){
+  var nb=null,cands=document.querySelectorAll(SEL);
+  for(var i=0;i<cands.length;i++){if(cands[i].className.replace(' jx-box','')!==cls)continue;
+    var a=cands[i].querySelector(ACT);
+    if(a&&a.textContent.trim()===txt)return cands[i];
+    if(!nb)nb=cands[i]}
+  return nb}
 document.addEventListener('click',function(e){
-  var b=e.target.closest&&e.target.closest('.seg button,.gseg button,.tabs2 button,.pe-tabs button,.nav button');
-  if(!b)return;var box=b.closest('.seg,.gseg,.tabs2,.pe-tabs,.nav');if(!box)return;
-  /* guarda a posição atual do ativo para o thumb deslizar dela até a nova */
-  var act=activeOf(box);if(act&&act!==b){var br=box.getBoundingClientRect(),ar=act.getBoundingClientRect();
-    var isTabs=box.classList.contains('tabs2')||box.classList.contains('pe-tabs');
-    FROM[keyOf(box)]={x:ar.left-br.left+box.scrollLeft+(isTabs?8:0),y:isTabs?ar.bottom-br.top+box.scrollTop-2:ar.top-br.top+box.scrollTop,w:isTabs?ar.width-16:ar.width,h:isTabs?2:ar.height};}
+  if(e.__jx)return;
+  var b=e.target.closest&&e.target.closest('button');if(!b)return;
+  var box=b.closest(SEL);if(!box)return;
+  var act=box.querySelector(ACT);if(!act||act===b)return;
+  var tabs=box.classList.contains('tabs2')||box.classList.contains('pe-tabs');
+  var r0=rect(act,tabs),r1=rect(b,tabs);
+  if(Math.abs(r0.x-r1.x)<2&&Math.abs(r0.y-r1.y)<2)return;
+  cleanup();
+  /* OTIMISTA, mesmo frame: thumb + rótulos + animação começam já, antes do render.
+     O clique do app é re-despachado 2 frames depois (thumb já pintado e andando
+     no compositor), então render pesado não trava nem atrasa o deslize. */
+  var th=document.createElement('div');
+  th.className='jx-thumb'+(tabs?' bar':'');
+  th.style.width=r0.w+'px';th.style.height=r0.h+'px';
+  th.style.transform='translate('+r0.x+'px,'+r0.y+'px)';
+  document.body.appendChild(th);
+  box.classList.add('jx-box');
+  var clone=makeClone(box,act,b,tabs);
+  var anim=th.animate([
+    {transform:'translate('+r0.x+'px,'+r0.y+'px) scale(1,1)'},
+    {transform:'translate('+r1.x+'px,'+r1.y+'px) scale('+(r1.w/r0.w)+','+(r1.h/r0.h)+')'}
+  ],{duration:300,easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'});
+  busy={th:th,clone:clone,anim:anim,tm:setTimeout(cleanup,900)};
+  anim.onfinish=cleanup;anim.oncancel=cleanup;
+  e.stopPropagation();
+  var cls=box.className.replace(' jx-box',''),txt=b.textContent.trim();
+  requestAnimationFrame(function(){requestAnimationFrame(function(){
+    if(document.contains(b)){
+      var ev=new MouseEvent('click',{bubbles:true,cancelable:true,view:window});
+      ev.__jx=1;b.dispatchEvent(ev);
+    }
+    /* pós-render: se o destino mudou de lugar (ex.: submenu do menu abriu/fechou),
+       corrige a rota no tempo restante e troca o clone pelos rótulos finais */
+    requestAnimationFrame(function(){
+      if(!busy||busy.th!==th)return;
+      var nb=findBox(cls,txt),na=nb&&nb.querySelector(ACT);
+      if(!nb||!na)return;
+      nb.classList.add('jx-box');
+      if(busy.clone)busy.clone.remove();
+      busy.clone=makeClone(nb,null,null,tabs);
+      var dest=rect(na,tabs);
+      if(Math.abs(dest.x-r1.x)>2||Math.abs(dest.y-r1.y)>2){
+        var cur=th.getBoundingClientRect(),left=Math.max(80,300-(anim.currentTime||0));
+        anim.onfinish=anim.oncancel=null;try{anim.cancel()}catch(err){}
+        th.style.width=cur.width+'px';th.style.height=cur.height+'px';
+        var a2=th.animate([
+          {transform:'translate('+cur.left+'px,'+cur.top+'px) scale(1,1)'},
+          {transform:'translate('+dest.x+'px,'+dest.y+'px) scale('+(dest.w/cur.width)+','+(dest.h/cur.height)+')'}
+        ],{duration:left,easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'});
+        busy.anim=a2;a2.onfinish=cleanup;a2.oncancel=cleanup;
+      }
+    });
+  })});
 },true);
-var t;new MutationObserver(function(){clearTimeout(t);t=setTimeout(function(){scan(true)},30)}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-pressed','aria-selected','aria-current','class']});
-addEventListener('resize',function(){scan(false)});
-setTimeout(function(){scan(false)},300);setTimeout(function(){scan(false)},1500);
 })();
 </script>
 </body></html>
