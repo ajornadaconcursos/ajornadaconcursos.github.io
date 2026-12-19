@@ -1681,17 +1681,7 @@ header.top{display:flex;flex-direction:column}.fmrow2{display:contents}header.to
 .ainfo{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;border:1.5px solid currentColor;font:700 10px var(--f-body);margin-left:5px;vertical-align:1px}
 .mst{align-items:center;flex-wrap:wrap}.mst .sp{flex:1}.mfilt{width:auto;min-width:150px;max-width:100%}
 .alcard{padding-top:6px}
-@container al (max-width:900px){
-  .alist .ahead{display:none!important}
-  .alist .arow{grid-template-columns:22px minmax(0,1fr) auto!important;grid-template-areas:"d t t" "d n n" "d y p" "d m k"!important;row-gap:5px!important;border-radius:14px!important;padding:12px 14px!important}
-  .alist .arow .sdot{grid-area:d!important;align-self:start;margin-top:3px!important;width:16px;height:16px}
-  .alist .arow .ttl{grid-area:t!important;white-space:normal}
-  .alist .arow .ac-dn{grid-area:n!important;white-space:normal;font-size:13px;color:var(--fg2)}
-  .alist .arow .ac-tp{grid-area:y!important;font-size:13.5px}
-  .alist .arow .pf{grid-area:p!important;justify-self:end}
-  .alist .arow .tm{grid-area:m!important;font-size:13.5px}.alist .arow .tm small{display:inline!important;margin-left:6px;color:var(--mute)}
-  .alist .arow .ac-cd{grid-area:k!important;justify-self:end;font-size:12px;color:var(--fg2)}
-  .alist .arow .num,.alist .arow .stars{display:none!important}
+/* lista estreita: regras finais compactas no bloco "Lista de atividades compacta" mais abaixo */
 }
 
 /* Caixas da capa alinhadas: os três cartões da mesma linha têm a mesma altura; o roteiro rola por dentro em vez de esticar a linha */
@@ -2510,6 +2500,7 @@ html[data-ob] .app{visibility:hidden}html[data-ob] body{background:var(--bg)}htm
 .box.cs>.vh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:nowrap}.box.cs>.vh h3{margin:0}
 @media (min-width:1024px){
 html body .alist{padding:0 0 6px;gap:0!important;row-gap:0!important}
+html body .alist .ahead{display:grid!important}
 html body .alist .ahead,html body .alist .arow{grid-template-columns:18px 34px 78px 128px minmax(0,1fr) 104px 86px 70px!important;column-gap:14px!important}
 html body .alist .ahead{padding:12px 22px 10px!important;font:600 14px var(--f-body)!important;color:var(--mute)!important;border-bottom:1px solid var(--line)}
 html body .alist .ahead>span:last-child,html body .alist .arow .ac-cd{display:none!important}
@@ -2522,20 +2513,47 @@ html body .alist .arow .ttl{display:-webkit-box!important;-webkit-box-orient:ver
 html body .alist .arow .tm{font-size:16px}.alist .arow .tm small{display:none}
 html body .alist .arow .tpc{font-size:14.5px;padding:3px 10px;border-radius:999px}
 }
-/* Lista estreita (janela desktop com barra lateral, tablet, celular): o cartão vence as regras
-   desktop acima — sem isto, as 8 colunas da tabela e a altura fixa vazavam por cima das áreas
-   do cartão e os títulos se sobrepunham. Cada tarefa na sua linha, altura automática. */
+/* Lista de atividades compacta em qualquer largura: linha densa, nunca cartão alto.
+   Larga: tabela de 8 colunas (código só acima de 1150px de lista). Média (641-900px,
+   janela desktop com barra lateral): 2 linhas compactas. Celular: 2 linhas enxutas,
+   sem código/desempenho/estrelas. Título quebra em até 2 linhas, sem sobrepor. */
+@container al (min-width:901px){
+html body .alist .ahead{display:grid!important}
+html body .alist .ahead,html body .alist .arow{grid-template-columns:18px 34px 78px 128px minmax(0,1fr) 104px 86px 70px!important;grid-template-areas:none!important;column-gap:14px!important;row-gap:0!important;align-items:center!important}
+html body .alist .arow{height:auto!important;min-height:46px!important;padding:8px 22px!important;margin:0!important;width:100%!important;border-radius:0!important;background:transparent!important;border-bottom:1px solid var(--line)!important;align-content:center!important;font-size:16px!important}
+html body .alist .arow>*{grid-area:auto!important}
+html body .alist .arow .num{display:grid!important}
+html body .alist .arow .stars{display:flex!important}
+html body .alist .arow .ac-cd,html body .alist .ahead>span:last-child{display:none!important}
+html body .alist .arow .ttl{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow:hidden;overflow-wrap:anywhere;line-height:1.3;min-width:0}
+html body .alist .arow .tm small{display:none!important}
+}
+@container al (min-width:1151px){
+html body .alist .ahead,html body .alist .arow{grid-template-columns:18px 34px 78px 128px minmax(0,1fr) 104px 86px 70px 132px!important}
+html body .alist .arow .ac-cd,html body .alist .ahead>span:last-child{display:block!important}
+}
 @container al (max-width:900px){
 html body .alist .ahead{display:none!important}
-html body .alist .arow{grid-template-columns:22px minmax(0,1fr) auto!important;grid-template-areas:"d t t" "d n n" "d y p" "d m k"!important;column-gap:10px!important;row-gap:5px!important;height:auto!important;min-height:0!important;padding:12px 14px!important;margin:0 10px 7px!important;width:calc(100% - 20px)!important;border-radius:14px!important;background:var(--raise)!important;border-bottom:0!important;align-content:start!important;font-size:14.5px!important}
-html body .alist .arow .sdot{grid-area:d!important;align-self:start;width:16px;height:16px;margin-top:3px}
-html body .alist .arow .ttl{grid-area:t!important;display:block!important;white-space:normal;overflow:visible;overflow-wrap:anywhere;-webkit-line-clamp:unset;line-height:1.35;min-width:0}
-html body .alist .arow .ac-dn{grid-area:n!important;white-space:normal;overflow:visible;font-size:13px;color:var(--fg2);min-width:0}
-html body .alist .arow .ac-tp{grid-area:y!important;font-size:13.5px;min-width:0}
-html body .alist .arow .pf{grid-area:p!important;justify-self:end}
-html body .alist .arow .tm{grid-area:m!important;font-size:13.5px}html body .alist .arow .tm small{display:inline!important;margin-left:6px;color:var(--mute)}
-html body .alist .arow .ac-cd{grid-area:k!important;display:block!important;justify-self:end;font-size:12px;color:var(--fg2)}
-html body .alist .arow .num,html body .alist .arow .stars{display:none!important}
+html body .alist .arow{grid-template-columns:14px 32px minmax(0,1fr) auto auto!important;grid-template-areas:"d n t y m" "d n s p k"!important;column-gap:10px!important;row-gap:2px!important;height:auto!important;min-height:0!important;padding:8px 14px!important;margin:0!important;width:100%!important;border-radius:0!important;background:transparent!important;border-bottom:1px solid var(--line)!important;align-items:center!important;align-content:center!important;font-size:14.5px!important}
+html body .alist .arow:hover{background:color-mix(in srgb,var(--raise) 70%,transparent)!important;filter:none}
+html body .alist .arow .sdot{grid-area:d!important;align-self:center;width:10px;height:10px;margin:0!important}
+html body .alist .arow .num{grid-area:n!important;display:grid!important;place-items:center;align-self:center;border:1px solid var(--line2);border-radius:7px;height:30px;font-weight:500}
+html body .alist .arow .ttl{grid-area:t!important;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow:hidden;overflow-wrap:anywhere;line-height:1.3;min-width:0}
+html body .alist .arow .ac-dn{grid-area:s!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;font-weight:700;letter-spacing:.01em;color:var(--fg2);min-width:0}
+html body .alist .arow .ac-tp{grid-area:y!important;justify-self:end;min-width:0}
+html body .alist .arow .tpc{font-size:13px;padding:2px 9px;border-radius:999px;white-space:nowrap}
+html body .alist .arow .tm{grid-area:m!important;justify-self:end;font-size:13.5px;white-space:nowrap}
+html body .alist .arow .tm small{display:inline!important;margin-left:5px;color:var(--mute);font-size:12px}
+html body .alist .arow .pf{grid-area:p!important;justify-self:end;font-size:13px;color:var(--fg2)}
+html body .alist .arow .ac-cd{grid-area:k!important;display:block!important;justify-self:end;font-size:12px;color:var(--fg2);white-space:nowrap}
+html body .alist .arow .stars{display:none!important}
+}
+@container al (max-width:640px){
+html body .alist .arow{grid-template-columns:12px 28px minmax(0,1fr) auto!important;grid-template-areas:"d n t y" "d n s m"!important;column-gap:8px!important;padding:8px 10px!important;font-size:14px!important}
+html body .alist .arow .num{height:26px;font-size:13px}
+html body .alist .arow .tpc{font-size:12px;padding:2px 7px}
+html body .alist .arow .tm{font-size:12.5px}
+html body .alist .arow .pf,html body .alist .arow .ac-cd{display:none!important}
 }
 .nav .nv,.side nav a,.side nav button{font-size:15px}
 .prem-lock .card-b{display:grid;gap:8px;justify-items:start;border:1px dashed color-mix(in srgb,var(--gold,#f2b441) 55%,transparent);border-radius:14px;background:color-mix(in srgb,var(--gold,#f2b441) 6%,transparent)}
@@ -9023,7 +9041,7 @@ function checkinHTML(){const c=core(),td=today(),last=c.ck||"",due=!last||dbet(l
    <ul class="ck-l">${tips.map(t=>`<li>${t}</li>`).join("")}</ul>
    <div class="row" style="gap:8px"><button class="btn sm pri" data-a="ckMentor">${ic("bulb")} Ajustar a próxima semana</button></div></section>`}
 /* ---------- aviso de versão nova da plataforma ---------- */
-const JX_BUILD="20261218213000";
+const JX_BUILD="20261218214500";
 async function jxUpdCheck(){try{if(document.getElementById("jxUpd")||!/^https?:/.test(location.protocol))return;const t=await (await fetch("/index.html?v="+Date.now(),{cache:"no-store"})).text();const m=t.match(/const JX_BUILD="(\d{8,})"/);
   if(m&&/^\d+$/.test(JX_BUILD)&&m[1]>JX_BUILD){const b=document.createElement("div");b.id="jxUpd";b.innerHTML=`<span>Há uma versão nova da plataforma.</span><button class="btn sm pri">Atualizar</button>`;b.querySelector("button").onclick=()=>{try{flush()}catch(e){}setTimeout(()=>{try{const u=new URL(location.href);u.searchParams.set("v",Date.now());location.replace(u.toString())}catch(e){location.reload()}},500)};document.body.appendChild(b)}}catch(e){}}
 setTimeout(jxUpdCheck,6000);setInterval(jxUpdCheck,15*60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)jxUpdCheck()});
