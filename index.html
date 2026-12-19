@@ -9281,7 +9281,7 @@ function checkinHTML(){const c=core(),td=today(),last=c.ck||"",due=!last||dbet(l
    <ul class="ck-l">${tips.map(t=>`<li>${t}</li>`).join("")}</ul>
    <div class="row" style="gap:8px"><button class="btn sm pri" data-a="ckMentor">${ic("bulb")} Ajustar a próxima semana</button></div></section>`}
 /* ---------- aviso de versão nova da plataforma ---------- */
-const JX_BUILD="20261219030000";
+const JX_BUILD="20261219031500";
 async function jxUpdCheck(){try{if(document.getElementById("jxUpd")||!/^https?:/.test(location.protocol))return;const t=await (await fetch("/index.html?v="+Date.now(),{cache:"no-store"})).text();const m=t.match(/const JX_BUILD="(\d{8,})"/);
   if(m&&/^\d+$/.test(JX_BUILD)&&m[1]>JX_BUILD){const b=document.createElement("div");b.id="jxUpd";b.innerHTML=`<span>Há uma versão nova da plataforma.</span><button class="btn sm pri">Atualizar</button>`;b.querySelector("button").onclick=()=>{try{flush()}catch(e){}setTimeout(()=>{try{const u=new URL(location.href);u.searchParams.set("v",Date.now());location.replace(u.toString())}catch(e){location.reload()}},500)};document.body.appendChild(b)}}catch(e){}}
 setTimeout(jxUpdCheck,6000);setInterval(jxUpdCheck,15*60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)jxUpdCheck()});
@@ -11662,7 +11662,7 @@ function qzComHTML(p,q,A,Z){const cx=Z.cx&&Z.cx[q.id],busy=QZX_BUSY.has(p.id+"|"
    ${q.c?`<div class="qzc-b">${qzComFmt(q.c,q.k,A&&!A.ok?A.a:"")}</div>`:`<div class="qzc-b"><p class="muted">O PDF não trouxe comentário para esta questão.</p></div>`}
    ${A&&!A.ok?qzResBtn(p,q,Z):""}${qzWhyHTML(p,q,A)}${cx?`<div class="qzc-x">${mdLite(cx.txt)}</div>`:SAMPLE?`<div class="qzc-act"><button class="btn sm pri" data-a="qzX" data-id="${p.id}" data-q="${q.id}" ${busy?"disabled":""}>${busy?'<span class="spin"></span> Montando a explicação…':ic("bulb")+" Explicar melhor: por que a certa é certa, onde errei e um exemplo"}</button></div>`:""}</section>`}
 function quizHTML(p,ctx,only){const Z=qzDoc(p.id),busy=QZ_BUSY.has(p.id);ctx=ctx||"m";
-  if(p.stUnc&&!(Z&&Z.L&&Z.L.length))return`<div class="qz"><div class="qz-h"><b>Questões do PDF</b></div><p class="muted small" style="margin:0">A estrutura deste PDF está <b>incerta</b>: a leitura antiga apontava a teoria começando na capa/sumário${p.qc?" e as questões na p. "+p.qc:""}, e não consegui reler o arquivo neste aparelho para confirmar. Não vou montar quadro com página errada. Reenvie o mesmo PDF para re-detectar onde a teoria começa (depois da capa, apresentação e sumário) e onde as questões realmente começam.</p><div class="row">${busy?`<span class="muted small"><span class="spin"></span> Relendo o PDF…</span>`:`<span class="upw btn pri sm" role="button">${ic("plus")} Reenviar este PDF<input type="file" accept="application/pdf,.pdf" data-attach="${p.id}" class="upf" aria-label="Reenviar o PDF para re-detectar"></span><button class="btn sm ghost" data-a="qzBuild" data-id="${p.id}" data-f="1">${ic("reset")} Tentar reler sem reenviar</button>`}</div></div>`;
+  if(p.stUnc)return`<div class="qz"><div class="qz-h"><b>Questões do PDF</b></div><p class="muted small" style="margin:0">A estrutura deste PDF está <b>incerta</b>: a leitura antiga apontava a teoria começando na capa/sumário${p.qc?" e as questões na p. "+p.qc:""}, e não consegui reler o arquivo neste aparelho para confirmar. Não vou montar quadro com página errada. Reenvie o mesmo PDF para re-detectar onde a teoria começa (depois da capa, apresentação e sumário) e onde as questões realmente começam.</p><div class="row">${busy?`<span class="muted small"><span class="spin"></span> Relendo o PDF…</span>`:`<span class="upw btn pri sm" role="button">${ic("plus")} Reenviar este PDF<input type="file" accept="application/pdf,.pdf" data-attach="${p.id}" class="upf" aria-label="Reenviar o PDF para re-detectar"></span><button class="btn sm ghost" data-a="qzBuild" data-id="${p.id}" data-f="1">${ic("reset")} Tentar reler sem reenviar</button>`}</div></div>`;
   /* questões montadas com a leitura antiga: monta de novo para pegar os gabaritos da página "Gabarito" (as respostas ficam) */
   if(Z&&Z.src==="pdf"&&(Z.pv||0)<5&&!busy&&!p.raw&&p.pages&&!QZ_RE.has(p.id)){QZ_RE.add(p.id);setTimeout(()=>buildQuiz(p,true),60)}
   if(!Z){if(!busy&&!p.ai&&p.pages&&!p.raw&&!QZ_FAIL.has(p.id))setTimeout(()=>buildQuiz(p),30);
@@ -13841,9 +13841,11 @@ function vMateriais(){
 }
 document.addEventListener("toggle",e=>{const d=e.target;if(!d||!d.matches)return;if(d.matches("details.msub.mx")){UI.mopen=Object.assign({},UI.mopen||{},{[d.dataset.sid]:d.open});if(d.open&&!d.querySelector(".jt-g")&&VIS()){UI.jxMat=d.dataset.sid;render()}}else if(d.matches("details.mx-g")){UI.mxg=Object.assign({},UI.mxg||{},{[d.dataset.mxg]:d.open})}},true);
 function pmapHTML(p){
-  const qzh=`<div class="card-b" data-pmap-panel="${p.id}" style="border-top:1px solid var(--line);background:var(--raise)">${quizHTML(p,"m")}</div>`;
-  if(!qzDoc(p.id)&&!QZ_BUSY.has(p.id)&&p.pages&&!p.raw)setTimeout(()=>buildQuiz(p),30);
-  return qzh+`<details class="pmold"><summary class="muted small">Marcar à mão pelo número da questão (mapa antigo)</summary>${pmapOld(p)}</details>`}
+  let inner;try{inner=quizHTML(p,"m")}catch(e){console.error(e);inner=`<div class="qz"><div class="qz-h"><b>Questões do PDF</b></div><p class="muted small" style="margin:0">${p.stUnc?"A estrutura deste PDF está <b>incerta</b> e não vou montar quadro com página errada. Reenvie o mesmo PDF para re-detectar onde a teoria e as questões realmente começam.":"Não consegui montar o quadro de questões deste PDF agora. Tente de novo; se continuar, reenvie o PDF."}</p><div class="row"><span class="upw btn pri sm" role="button">${ic("plus")} Reenviar este PDF<input type="file" accept="application/pdf,.pdf" data-attach="${p.id}" class="upf" aria-label="Reenviar o PDF para re-detectar"></span><button class="btn sm ghost" data-a="qzBuild" data-id="${p.id}" data-f="1">${ic("reset")} Tentar reler sem reenviar</button></div></div>`}
+  const qzh=`<div class="card-b" data-pmap-panel="${p.id}" style="border-top:1px solid var(--line);background:var(--raise)">${inner}</div>`;
+  if(!p.stUnc&&!qzDoc(p.id)&&!QZ_BUSY.has(p.id)&&p.pages&&!p.raw)setTimeout(()=>buildQuiz(p),30);
+  let old="";try{old=pmapOld(p)}catch(e){console.error(e)}
+  return qzh+(old?`<details class="pmold"><summary class="muted small">Marcar à mão pelo número da questão (mapa antigo)</summary>${old}</details>`:"")}
 function pmapOld(p){
   const qs=[...(p.qs||[])].sort((a,b)=>a.n-b.n),q=qs.find(x=>x.n===UI.pq);
   const ok=qs.filter(x=>x.st==="ok").length,er=qs.filter(x=>x.st==="err").length;
@@ -16972,12 +16974,20 @@ const A={
     S.t.forEach((_,j)=>{const k=i+":"+j,e=E[k]||{};if(all){if(e.man){delete e.stud;delete e.man}}else if(!e.stud){e.stud=today();e.man=true}if(!e.stud&&!e.cov)delete E[k];else E[k]=e});
     touch("core");recalcMsg();render()},
   pmap(el){const id=el.dataset.id,opening=UI.pmap!==id;UI.pmap=opening?id:null;UI.pq=null;
-    if(opening){const p=pdf(id);if(p){(UI.mopen=UI.mopen||{})[p.sid]=true;(UI.mxg=UI.mxg||{})[p.sid]=true}
+    const p0=pdf(id);
+    if(opening){if(p0){(UI.mopen=UI.mopen||{})[p0.sid]=true;(UI.mxg=UI.mxg||{})[p0.sid]=true}
       let d=el.closest&&el.closest("details");while(d){(UI.dOpen=UI.dOpen||{})[dKey(d)]=true;d=d.parentElement&&d.parentElement.closest?d.parentElement.closest("details"):null}
-      QZ_FAIL.delete(id);ST_NO.delete(id)}
-    render();
-    if(opening){const p=pdf(id);toast(p&&p.stUnc?"Estrutura deste PDF incerta: reenvie o arquivo para re-detectar":"Abrindo as questões do PDF…");
-      setTimeout(()=>{const x=document.querySelector('[data-pmap-panel="'+id+'"]');if(x)x.scrollIntoView({behavior:"smooth",block:"start"});else toast("Não consegui abrir o quadro de questões aqui. Recarregue a página e tente de novo")},60)}},
+      QZ_FAIL.delete(id);ST_NO.delete(id);
+      toast(p0&&p0.stUnc?"Estrutura deste PDF incerta: reenvie o arquivo para re-detectar":"Abrindo as questões do PDF…")}
+    try{render()}catch(e){console.error(e)}
+    if(opening)setTimeout(()=>{let x=document.querySelector('[data-pmap-panel="'+id+'"]');
+      if(!x){const b=document.querySelector('[data-a="pmap"][data-id="'+id+'"]');
+        if(b){x=document.createElement("div");x.className="card-b";x.setAttribute("data-pmap-panel",id);
+          x.innerHTML='<div class="qz"><div class="qz-h"><b>Questões do PDF</b></div><p class="muted small" style="margin:0">'+(p0&&p0.stUnc?"A estrutura deste PDF está <b>incerta</b>: reenvie o mesmo PDF para re-detectar onde a teoria e as questões realmente começam. Não vou montar quadro com página errada.":"Não consegui montar o quadro aqui agora. Toque em Questões de novo ou reenvie o PDF.")+'</p><div class="row"><span class="upw btn pri sm" role="button">Reenviar este PDF<input type="file" accept="application/pdf,.pdf" data-attach="'+id+'" class="upf" aria-label="Reenviar o PDF para re-detectar"></span></div></div>';
+          const row=b.closest(".pdfrow")||b;row.after(x)}}
+      if(x){let d=x.closest("details");while(d){d.open=true;d=d.parentElement&&d.parentElement.closest?d.parentElement.closest("details"):null}
+        x.scrollIntoView({behavior:"smooth",block:"start"})}
+      else toast("Não consegui abrir o quadro de questões aqui. Recarregue a página e tente de novo")},60)},
   pq(el){UI.pq=+el.dataset.n;render()},
   pqs(el){const p=pdf(UI.pmap);if(!p)return;const q=p.qs.find(x=>x.n===UI.pq);if(!q)return;q.st=el.dataset.s;q.d=q.st?today():"";const key=p.id+":"+q.n;
     if(q.st==="err"){addMiss(key,p.name.replace(/\.pdf$/i,"")+" · questão "+q.n+" (p. "+q.p+")",p.sid);toast("Revisões agendadas para a questão "+q.n)}
