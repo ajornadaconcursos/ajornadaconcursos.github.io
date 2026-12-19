@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612180200"></script>
-<script>const JX_BUILD="20261219141500";</script>
+<script>const JX_BUILD="20261219143000";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -6624,7 +6624,7 @@ function qbMatch(sid,topic){const S=SUB(sid)||{},b=qbNorm(bancaAtual()),tp=qbNor
 function qbStats(sid,topic){const R=qbReg(sid,topic),pool=qbMatch(sid,topic),done=new Set(R.ids||[]);
  return{total:pool.length,feitas:(R.ids||[]).length,ok:(R.ok||[]).length,err:(R.err||[]).length,faltam:pool.filter(q=>!done.has(q.id)).length,lote:(R.lotes||0)+1}}
 function qbBtn(sid,topic){const S=qbStats(sid,topic);
- return`<button class="btn sm pri" data-qb="open" data-s="${sid}" data-topic="${esc(tShort(topic))}" title="Questões do banco próprio da A Jornada neste assunto, em lotes de 20 sem repetir. Acerto e erro alimentam Erradas, revisão e resumo."><span class="qb-ic">${phIc("Q")}</span> Questões aqui · lote de 20</button><span class="chip" title="Controle do banco próprio neste assunto">${S.feitas} feitas · ${S.ok} acertos · ${S.err} erros · faltam ${S.faltam} de ${S.total}</span>`}
+ return`<button class="btn sm qb-go" data-qb="open" data-s="${sid}" data-topic="${esc(tShort(topic))}" title="Questões do banco próprio da A Jornada neste assunto, em lotes de 20 sem repetir. Acerto e erro alimentam Erradas, revisão e resumo."><span class="qb-ic">${phIc("Q")}</span> Questões aqui · lote de 20</button><span class="chip qb-ctl" title="Controle do banco próprio neste assunto">${S.feitas} feitas · ${S.ok} acertos · ${S.err} erros · faltam ${S.faltam} de ${S.total}</span>`}
 function qbPick(sid,topic,mode,n){n=Math.max(1,Math.min(30,n||20));const R=qbReg(sid,topic),pool=qbMatch(sid,topic);
  if(mode==="err"){const err=new Set(R.err||[]);return pool.filter(q=>err.has(q.id)).slice(0,n)}
  const done=new Set(R.ids||[]);return pool.filter(q=>!done.has(q.id)).slice(0,n)}
@@ -19070,5 +19070,21 @@ details>summary,details>summary::after,.sec>summary::after{transition:none!impor
 .qb-com-note{margin:10px 16px 14px;padding-top:11px;border-top:1px solid var(--line);color:var(--mute);font-size:12.5px;line-height:1.5}
 @media(max-width:560px){.qb-chip-ctl{margin-left:0}.qb-kick{flex-wrap:wrap;gap:4px 12px}.qb-kick-s{margin-left:0;text-align:left}.qb-com-h{padding:11px 13px}.qb-com-sec{padding:12px 13px 2px}.qb-com-gab{padding:11px 13px 0}.qb-com-note{margin:10px 13px 13px}}
 @media (prefers-reduced-motion:reduce){.qbm .qz-o,.qbm .qz-o .qz-k{transition:none!important}.qbm .qz-o.pop{animation:none!important}.qbm .qz-o:active:not([disabled]),.qbm .qz-o.sel .qz-k{transform:none!important}}
+</style>
+<style id="jx-estudar-fix">/* Estudar: ações do assunto sem sobreposição, sem gradiente genérico, tokens da casa em todos os modos */
+.jt-r{grid-template-columns:36px 80px minmax(0,1fr) 170px;row-gap:8px;min-width:0}
+.jt-c{grid-column:3/-1;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start;align-items:center;min-width:0}
+.jt-c .chip,.jt-c .btn,.tprow .btn,.tprow .chip,.erg-h .btn,.erg-h .chip{min-height:36px;align-items:center}
+.jt-c .chip{display:inline-flex}
+.tprow{flex-wrap:wrap;align-items:center}
+.tprow .tp{flex:1 1 260px}
+.tprow>.row{flex:1 1 340px;justify-content:flex-end;align-items:center;min-width:0}
+.btn.qb-go{background:var(--lime)!important;border:1px solid var(--lime)!important;color:var(--lime-ink)!important;border-radius:99px;font:700 13.5px var(--f-display);letter-spacing:.04em;text-transform:uppercase;padding:8px 16px;box-shadow:none!important}
+.btn.qb-go:hover{filter:brightness(1.05)}
+.btn.qb-go .qb-ic{color:var(--lime-ink);width:20px;height:20px}
+.btn.qb-go .qb-ic svg.i{width:19px;height:19px}
+.chip.qb-ctl{background:var(--sunk);border:1px solid var(--line);color:var(--fg2);font-variant-numeric:tabular-nums;white-space:normal;line-height:1.3}
+@media(max-width:1100px){.jt-r{grid-template-columns:30px 70px minmax(0,1fr)}.jt-i{grid-column:2/-1}.jt-c{grid-column:2/-1}}
+@media(max-width:560px){.tprow>.row{justify-content:flex-start}.jt-c .btn,.jt-c .chip{flex:0 1 auto}}
 </style>
 </body></html>
