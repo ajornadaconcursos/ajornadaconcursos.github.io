@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612191600"></script>
-<script>const JX_BUILD="20261220171500";</script>
+<script>const JX_BUILD="20261220173000";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -12474,11 +12474,14 @@ const dayList=(ts,d)=>ts.filter(t=>t.day===d).sort((a,b)=>ordOf(a)-ordOf(b)||(a.
 function placeInDay(n,t,d,beforeId){if(t.day!==d)delete t.tm;const ts=tasksOf(n),L=dayList(ts,d).filter(x=>x!==t);let i=beforeId?L.findIndex(x=>x.id===beforeId):-1;if(i<0)i=L.length;L.splice(i,0,t);t.day=d;L.forEach((x,j)=>{x.ord=j});touch("m-"+n)}
 function refsHTML(){
   const L=allRefs().filter(x=>UI.rfAll||!x.done).sort((a,b)=>(!!a.done-!!b.done)||((a.meta||999)-(b.meta||999))||(a.due>b.due?1:-1)),mbt=minutesByTask();
-  const head=`<div class="rhead" aria-hidden="true"><span></span><span>#</span><span>Disciplina</span><span>Grau</span><span>Título</span><span>Relevância</span><span>Tempo</span><span>Prazo</span></div>`;
-  const rows=L.map((t,i)=>{const s=SUB(t.sid),lf=refLeft(t),sp=mbt[t.id]||t.gsp||0,st=core().gj&&t.rel?t.rel:relInfo(t).n;
-    return`<div class="rrow ${t.done?"done":""}" data-a="openT" data-id="${t.id}" tabindex="0" role="button" aria-label="Abrir reforço: ${esc(taskTitle(t))}"><button type="button" class="sdot qdot" data-a="qfOpen" data-id="${t.id}" title="${t.done?"Editar desempenho":"Finalizar sem abrir o reforço"}" aria-label="${t.done?"Editar desempenho do reforço":"Finalizar o reforço pela bolinha"}: ${esc(taskTitle(t))}"></button><span class="num">${i+1}</span><span class="cl"><span class="code" style="border-color:${s.col}">${s.c}</span><span class="nm">${esc(s.n)}</span></span>${grauBars(t.grau)}<span class="ttl">${esc(taskTitle(t))}${t.done?"":t.rvFinal?` <small class="chip">${lf>0?"vence em "+dm(t.due)+" · 7 dias depois do ciclo":lf===0?"vence hoje · 7 dias depois do ciclo":"venceu em "+dm(t.due)}</small>`:t.meta?` <small class="chip">na Meta ${pad(t.meta)}</small>`:` <small class="chip">aguardando a próxima meta</small>`}</span><span class="stars ${relCls(st)}" title="Relevância ${st} de 5">${"★".repeat(st)}<s>${"★".repeat(5-st)}</s></span><span class="tm">${sp?fmtM(sp):"00h00m"}</span><span class="dl ${t.done?"ok":lf<0?"bad":lf<=5?"warn":""}">${t.done?ic("check"):lf<0?"-"+(-lf)+"d":lf+"d"}</span></div>`}).join("");
+  const head=`<div class="ahead" aria-hidden="true"><span></span><span>#</span><span>Disciplina</span><span>Tipo</span><span>Título</span><span title="Relevância do conteúdo desta atividade: quanto os assuntos caem na prova (incidência). Passe o mouse no medidor para ver os números.">Relevância <span class="ainfo">i</span></span><span>Tempo</span><span>Desempenho</span></div>`;
+  const rows=L.map((t,i)=>{const s=SUB(t.sid),lf=refLeft(t),sp=mbt[t.id]||t.gsp||0,st0=core().gj&&t.rel?{n:t.rel,tip:"Relevância "+t.rel+" de 5 (Guruja)"}:relInfo(t),st=st0.n;
+    const pf=t.q&&t.q.f?Math.round(t.q.a/t.q.f*100)+"%":(()=>{try{const z=t.ph==="Q"||t.ph==="M"?qzTask(t):null;return z&&z.f?z.pct+"%":"-"}catch(e){return"-"}})();
+    const due=t.done?`prazo ${dm(t.due)}`:t.rvFinal?(lf>0?`vence em ${dm(t.due)} · 7 dias depois do ciclo`:lf===0?"vence hoje · 7 dias depois do ciclo":`venceu em ${dm(t.due)}`):t.meta?`na Meta ${pad(t.meta)} · prazo ${dm(t.due)}`:`aguardando a próxima meta · prazo ${dm(t.due)}`;
+    const tp=t.rvFinal?"R":"F",tpLab=t.rvFinal?"Revisão":"Reforço",ttl=taskTitle(t);
+    return`<div class="arow rrow ${t.done?"done":""}" data-v2="1" data-a="openT" data-id="${t.id}" tabindex="0" role="button" aria-label="Abrir reforço ${i+1}, ${tpLab}: ${esc(ttl)} · ${esc(due)}${t.done?", cumprido":""}"><button type="button" class="sdot qdot" data-a="qfOpen" data-id="${t.id}" title="${t.done?"Editar desempenho":"Finalizar sem abrir o reforço"}" aria-label="${t.done?"Editar desempenho do reforço":"Finalizar o reforço pela bolinha"} ${i+1}: ${esc(ttl)}"></button><span class="num">${i+1}</span><span class="ac-dn" title="${esc(s.c?s.c+" · "+s.n:s.n)}">${esc(s.n||s.c)}</span><span class="ac-tp"><span class="tpc ${tp}" title="${t.grau?"Grau: "+GRAU[t.grau]:""}${t.pct!=null?" · acerto de "+t.pct+"%":""}">${phIc(tp)}${tpLab}</span></span><span class="ttl" title="${esc(ttl+" · "+due)}">${esc(ttl)} <span class="r-due ${!t.done&&lf<0?"bad":!t.done&&lf<=5?"warn":""}">· ${esc(due)}</span></span>${relMeter(st,st0.tip)}<span class="tm${sp?"":" prev"}" title="${sp?"Estudado: "+fmtH(sp)+" · previsto: "+fmtM(t.min||30):"Previsto: "+fmtM(t.min||30)}">${sp?fmtH(sp):fmtM(t.min||30)}<small>${sp?"de "+fmtM(t.min||30):"previsto"}</small></span><span class="pf">${t.skip?"-":pf}</span></div>`}).join("");
   return`<section class="card"><div class="cal-bar"><span class="muted small" style="flex:1">Quando você acerta menos de 75% num bloco de questões, nasce um reforço com questões do TEC sobre aquele assunto (10 questões entre 50% e 74%, 20 abaixo de 50%) e uma revisão rápida. A revisão do resumo final também vem aqui, como reforço, exatamente 7 dias depois que o ciclo da aula fecha — ela não entra na lista comum de tarefas. Os reforços de questões não se acumulam: cada meta nova recebe no máximo 2, os mais urgentes primeiro, e o resto espera a meta seguinte.</span><label class="small muted" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-c="rfAll" ${UI.rfAll?"checked":""}> Mostrar concluídos</label></div>
-    ${L.length?`<div class="rlist">${head}${rows}</div>`:`<div class="empty">Nenhum reforço pendente. Eles aparecem quando o acerto num bloco de questões fica abaixo de 75% e, 7 dias depois do ciclo de uma aula, como revisão do resumo final.</div>`}</section>`;
+    ${L.length?`<div class="alist ralist">${head}${rows}</div>`:`<div class="empty">Nenhum reforço pendente. Eles aparecem quando o acerto num bloco de questões fica abaixo de 75% e, 7 dias depois do ciclo de uma aula, como revisão do resumo final.</div>`}</section>`;
 }
 function calHTML(r,ts,locks){
   if(ts.some(t=>!t.day||(!t.done&&t.day<today())))distribute(r.n);
@@ -21340,6 +21343,17 @@ html body .alist .arow:not(.done):not(.lock) .ttl{font-weight:500}
 html body .alist .arow:not(.done):not(.lock) .num{border-color:var(--line);color:var(--fg2)}
 html body .alist .arow:not(.done):not(.lock) .sdot{border-color:var(--line2);box-shadow:none}
 html body .alist .arow:not(.done):not(.lock):hover{background:color-mix(in srgb,var(--raise) 58%,transparent)!important}
+/* Reforços no mesmo padrão da lista de Hoje (sem coluna de código; prazo dentro do título) */
+@container al (min-width:901px){
+ html body .alist.ralist .ahead,html body .alist.ralist .arow{grid-template-columns:16px 32px 205px 118px minmax(0,1fr) 104px 78px 80px!important}
+}
+html body .alist.ralist .ahead>span:nth-child(7){text-align:right}
+html body .alist.ralist .ahead>span:nth-child(8){text-align:center}
+html body .alist.ralist .arow .sdot,html body .alist.ralist .arow .num,html body .alist.ralist .arow .tm{display:grid}
+html body .alist.ralist .arow .tm{display:block}
+html body .alist.ralist .r-due{color:var(--mute);font-weight:500}
+html body .alist.ralist .r-due.warn{color:#b97a08}
+html body .alist.ralist .r-due.bad{color:#c63d3d}
 @media (prefers-reduced-motion:reduce){html body .alist .arow{transition:none}}
 </style>
 <script id="jx-tasks-v2-js">
