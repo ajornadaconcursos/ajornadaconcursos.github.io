@@ -3,8 +3,9 @@
 <link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="A Jornada">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="/claude-shim.js?v=202612180200"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script defer src="/claude-shim.js?v=202612180200"></script>
+<script>const JX_BUILD="20261219070000";</script>
 <meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -497,7 +498,7 @@ setTimeout(function(){document.documentElement.removeAttribute("data-boot")},150
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <style id="jx-oswald">@font-face{font-family:Oswald;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/oswald-600-latin.woff2)format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:Oswald;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/oswald-600-latin-ext.woff2)format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}.brand b,.fmbrand b{font:600 19px/1.1 Oswald,"Barlow",sans-serif!important;letter-spacing:.08em!important}</style>
 <link rel="preload" href="fonts/oswald-600-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet"></noscript>
 <style>
 /* Layout: sidebar escura fixa + área principal com barra do cronômetro; cada meta é um "mandado" com código, fases e carimbo de cumprida. */
 :root{
@@ -3976,7 +3977,7 @@ html .tu-menu{cursor:grab}html .tu-menu.drag{cursor:grabbing;scroll-snap-type:no
 
 <style id="jx-perf">/* desempenho: o navegador só monta o layout dos cards/linhas perto da tela
    (listas de Revisões/Materiais têm milhares de nós; sem isto cada clique pagava o layout inteiro) */
-#view section.card{content-visibility:auto;contain-intrinsic-size:auto 320px}
+#view section.card,#view details.card{content-visibility:auto;contain-intrinsic-size:auto 320px}
 #view .pdfrow{content-visibility:auto;contain-intrinsic-size:auto 96px}
 @media print{#view section.card,#view .pdfrow{content-visibility:visible}}</style>
 <!-- pdf.js: carregado sob demanda por ensurePdfjs() (fora do caminho de abertura) -->
@@ -4233,9 +4234,9 @@ const core=()=>D.core||(D.core=defCore());
 const metaDoc=n=>D["m-"+n];
 const tasksOf=n=>(n&&D["m-"+n]?D["m-"+n].tasks:[])||[];
 const metaKeys=()=>Object.keys(D).filter(k=>k.startsWith("m-")&&D[k]).sort((a,b)=>D[a].n-D[b].n);
-const allTasks=()=>metaKeys().flatMap(k=>D[k].tasks||[]);
+const allTasks=()=>jxMemo("allTasks",()=>metaKeys().flatMap(k=>D[k].tasks||[]));
 const APP_URL="https://claude.ai/code/artifact/1175ff91-2c20-4d36-9407-424745cb0754";
-const PDFS=()=>Object.keys(D).filter(k=>k.startsWith("pdf-")&&D[k]).map(k=>D[k]);
+const PDFS=()=>jxMemo("PDFS",()=>Object.keys(D).filter(k=>k.startsWith("pdf-")&&D[k]).map(k=>D[k]));
 const pdf=id=>D["pdf-"+id];
 const REV=()=>(D.rev||(D.rev={items:[]})).items;
 const CARDS=()=>(D.cards||(D.cards={items:[]})).items;
@@ -4261,11 +4262,19 @@ function jxModalOpen(el){el=el||$("layer3");return !!(el&&el.firstElementChild)}
    diagnóstico, planejamento, edital e transcrição de imagens. Para trocar tudo de volta ao Sonnet, mude para "default". */
 const IA_LEVE="quick",IA_EDITAL="complex";
 let AI_OFF=0;window.addEventListener("jx-ai-off",()=>{if(AI_OFF)return;AI_OFF=1;SAMPLE=null;setTimeout(()=>{toast("A IA ainda não está ativa: o painel segue no modo automático, com as questões do PDF.");try{render();if(UI.openT)renderDrawer()}catch(e){}},400)});
-function touch(k){if(k==="m-0")k="ref";try{undoRec(k)}catch(e){}dirty.add(k);dirty.add("core");core().upd=Date.now();clearTimeout(saveT);saveT=setTimeout(flush,650)}
+function touch(k){if(k==="m-0")k="ref";try{undoRec(k)}catch(e){}dirty.add(k);dirty.add("core");core().upd=Date.now();clearTimeout(saveT);saveT=setTimeout(()=>{saveT=0;try{jxIdle(()=>{if(dirty.size)flush()},2500)}catch(e){flush()}},650)}
+addEventListener("pagehide",()=>{if(dirty.size){clearTimeout(saveT);flush()}});
 /* os flash cards podem passar do limite do localStorage (~5 MB): nesse caso eles vão para o IndexedDB do aparelho */
 let IDBC_FLAG=null;
-function saveLocal(){try{if(IDBC_FLAG===null)IDBC_FLAG=localStorage.getItem("jornada-idbc-"+LSK)==="1";if(!IDBC_FLAG){localStorage.setItem(LSK,JSON.stringify(D));return true}}catch(e){}
-  try{const o=Object.assign({},D);delete o.cards;localStorage.setItem(LSK,JSON.stringify(o));localStorage.setItem("jornada-idbc-"+LSK,"1");IDBC_FLAG=true;if(!IDBW&&D.cards)idbPut(IDBC,JSON.parse(JSON.stringify(D.cards)));return true}catch(e){return false}}
+/* serializa só as partes grandes que mudaram (dirty); o resto reaproveita a string anterior.
+   Partes pequenas são sempre reserializadas, então mutação sem touch não se perde. */
+const SL_C={};
+function slString(excl){const parts=[];for(const k of Object.keys(D)){if(k===excl||D[k]===undefined)continue;const c=SL_C[k];
+  if(c&&c.o===D[k]&&c.s.length>=100000&&!dirty.has(k)){parts.push(c.j);continue}
+  const s=JSON.stringify(D[k]);if(s===undefined)continue;const j=JSON.stringify(k)+":"+s;SL_C[k]={o:D[k],s,j};parts.push(j)}
+  return "{"+parts.join(",")+"}"}
+function saveLocal(){try{if(IDBC_FLAG===null)IDBC_FLAG=localStorage.getItem("jornada-idbc-"+LSK)==="1";if(!IDBC_FLAG){localStorage.setItem(LSK,slString());return true}}catch(e){}
+  try{localStorage.setItem(LSK,slString("cards"));localStorage.setItem("jornada-idbc-"+LSK,"1");IDBC_FLAG=true;if(!IDBW&&D.cards)idbPut(IDBC,JSON.parse(JSON.stringify(D.cards)));return true}catch(e){return false}}
 /* Sincronização entre aparelhos (computador, celular, tablet): cada parte dos dados (meta, PDF, revisões…) tem sua
    própria data de alteração (_u) e um índice na conta (doc "idx") diz qual versão é a mais nova de cada parte.
    Ao abrir em outro aparelho, o painel baixa só o que mudou e nunca sobrescreve o que é mais novo na conta com
@@ -4379,6 +4388,7 @@ async function pullImport(){if(!DB)return;try{const sn=await DB.doc(BASE+"imp").
   toast((o.src?o.src+": ":"")+(n?n+" assuntos marcados como estudados":"")+(n&&nr?" e ":"")+(nr?nr+" revisões criadas":"")+(n?". Metas recalculadas":""))}catch(e){}}
 (async()=>{
   try{
+    for(let i=0;i<200&&!(window.claude&&window.claude.use);i++)await new Promise(r=>setTimeout(r,50));
     if(!window.claude||!window.claude.use)return;
     const [db,user]=await Promise.all([window.claude.use("db"),window.claude.use("user")]);
     if(!db||!user)return;
@@ -4399,7 +4409,7 @@ async function pullImport(){if(!DB)return;try{const sn=await DB.doc(BASE+"imp").
     window.addEventListener("focus",()=>pull(false));
     setInterval(()=>{if(document.visibilityState==="visible")pull(false)},45000);
     document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&dirty.size){clearTimeout(saveT);flush()}});
-  }catch(e){}finally{setTimeout(()=>{READY=true;try{undoInit()}catch(e){}render();jxIdle(retryRaw,12000);setTimeout(obCheck,400);setTimeout(npePend,1300);setTimeout(tcaAuto,5000);setTimeout(qwFix,2500);setTimeout(estPend,1800);setTimeout(()=>{csCheck();const t=setInterval(()=>{if(core().cs||IS_TJ){clearInterval(t);return}if(!UI.cs)csCheck()},2500);setTimeout(()=>clearInterval(t),120000)},2600);setTimeout(()=>{try{window.dispatchEvent(new Event("jornada-ready"))}catch(e){}},520)},0)}
+  }catch(e){}finally{setTimeout(()=>{READY=true;try{undoInit()}catch(e){}render();jxIdle(retryRaw,12000);setTimeout(obCheck,400);setTimeout(npePend,1300);setTimeout(tcaAuto,5000);setTimeout(qwFix,2500);setTimeout(estPend,1800);setTimeout(()=>{csCheck();const t=setInterval(()=>{if(core().cs||IS_TJ){clearInterval(t);return}if(!UI.cs)csCheck()},30000);setTimeout(()=>clearInterval(t),180000)},2600);setTimeout(()=>{try{window.dispatchEvent(new Event("jornada-ready"))}catch(e){}},520)},0)}
 })();
 
 /* ================= Boas-vindas: conta nova escolhe o próprio concurso =================
@@ -4428,7 +4438,7 @@ function jxBusy(msg,go){const h=document.documentElement;try{if(window.jxSplash)
 function obCheck(){if(obPending()&&!UI.np&&!jxModalOpen())obModal()}
 const obIv=setInterval(()=>{try{if(document.hidden||!READY)return;
   if(!obPending()){const c=core();if(c.cfg&&c.cfg.name&&((PLANS.list||[]).length||c.metas.length||PLANS.tjOk))clearInterval(obIv);return}
-  if(!UI.np&&!jxModalOpen()){document.documentElement.dataset.ob="1";obModal()}}catch(e){}},700);
+  if(!UI.np&&!jxModalOpen()){document.documentElement.dataset.ob="1";obModal()}}catch(e){}},2000);
 function obModal(){obWizard(UI.obStep||1,"novo")}
 /* ================= Entrevista inicial: quem é você, como conheceu, momento, cursos, concurso ================= */
 const OB_ORIG=["Instagram","YouTube","TikTok","Indicação de amigo","Google","Grupo de WhatsApp ou Telegram","Professor ou curso","Outro"];
@@ -7463,7 +7473,7 @@ ${md.slice(0,60000)}
 let QB_BG=0;async function qBgRun(){if(QB_BG)return;QB_BG=1;try{const W=scanWanted();for(const p of PDFS()){await jxWaitVisible();if(p.raw||!p.pages)continue;if(!W.has("id:"+p.id)&&!W.has(p.sid+"|"+p.aula))continue;
     if(!qzDoc(p.id)&&!QZ_BUSY.has(p.id)&&!QB_TRIED.has(p.id)){QB_TRIED.add(p.id);try{await buildQuiz(p)}catch(e){}await new Promise(r=>setTimeout(r,800))}
     const Z=qzDoc(p.id);if(Z&&Z.L.length&&!qMapOk(p,Z)&&!QMAP_FAIL.has(p.id)){try{await qMapAll(p)}catch(e){}await new Promise(r=>setTimeout(r,800))}}}finally{QB_BG=0}}
-jxIdle(()=>{try{qBgRun().finally(()=>jxIdle(aiBgRun,15000))}catch(e){}},20000);
+jxIdle(()=>{try{qBgRun().finally(()=>jxIdle(aiBgRun,60000))}catch(e){}},45000);
 /* IA em segundo plano: para cada aula com PDF, uma por vez, monta o resumo com a IA, depois os cards e o mapa mental.
    Só faz o que ainda falta; o que falhar não é tentado de novo até recarregar a página. */
 const AIBG_FAIL=new Set();let AIBG=0;
@@ -8397,11 +8407,11 @@ function renderNav(){
   const pt=$("ptabs");if(pt){const L=allPlans();jxSetHTML(pt,L.length>1?L.map(p=>`<span class="ptw ${p.id===ACTIVE?"on":""}"><button class="ptab" ${p.id===ACTIVE?'aria-current="page"':`data-a="plGo" data-id="${p.id}"`} title="${esc(pDesc(p))}"><span class="pm">${esc(planMark(p))}</span><span class="pn">${esc(pName(p))}</span></button><button class="ptx" data-a="plRm" data-id="${p.id}" aria-label="Remover o concurso ${esc(pName(p))}" title="Remover este concurso">${ic("close")}</button></span>`).join("")+`<button class="ptab add" data-a="npOpen" aria-label="Adicionar outro concurso">${ic("plus")}</button>`:"");pt.hidden=L.length<2}
   const ps=$("plSw");if(ps)jxSetHTML(ps,`${ic("swap")}<span>${PLANS.list.length||APP_LINK?"Trocar de concurso":"Adicionar outro concurso"}</span>`);
   const th=document.documentElement.dataset.theme,isDark=th?th==="dark":!matchMedia("(prefers-color-scheme: light)").matches;
-  $("themeBtn").innerHTML=ic(VIS()?(LAV()?"moon":"sun"):isDark?"sun":"moon");$("themeBtn").hidden=ARENA();$("themeBtn").setAttribute("aria-label",VIS()?(LAV()?"Ligar o modo escuro":"Ligar o modo claro"):"Alternar tema claro e escuro");
+  jxSetHTML($("themeBtn"),ic(VIS()?(LAV()?"moon":"sun"):isDark?"sun":"moon"));$("themeBtn").hidden=ARENA();$("themeBtn").setAttribute("aria-label",VIS()?(LAV()?"Ligar o modo escuro":"Ligar o modo claro"):"Alternar tema claro e escuro");
   try{const fc=$("fmCrest");if(fc){const sk=core().skin||{},I=orgInfo();const k=(sk.logo&&(sk.logo.id||sk.logo.url))?"img:"+skinUrl(sk.logo):"svg:"+I.sig;if(fc.dataset.k!==k){fc.dataset.k=k;fc.innerHTML=k.startsWith("img:")?`<img src="${esc(skinUrl(sk.logo))}" alt="">`:crestSVG(I.sig||"?")}}
-    const fd=$("fmDate");if(fd){const d=new Date();fd.innerHTML=`<b>${d.toLocaleDateString("pt-BR",{day:"numeric",month:"short"}).replace(".","")}</b><small>${d.toLocaleDateString("pt-BR",{weekday:"short"}).replace(".","")} · ${pad(d.getHours())}:${pad(d.getMinutes())}</small>`}
+    const fd=$("fmDate");if(fd){const d=new Date(),mk=d.getHours()*60+d.getMinutes();if(fd.__mk!==mk){fd.__mk=mk;fd.innerHTML=`<b>${d.toLocaleDateString("pt-BR",{day:"numeric",month:"short"}).replace(".","")}</b><small>${d.toLocaleDateString("pt-BR",{weekday:"short"}).replace(".","")} · ${pad(d.getHours())}:${pad(d.getMinutes())}</small>`}}
     const nx=fmNext(),fg=$("fmGo");if(fg){fg.title=nx?"Abrir: "+taskTitle(nx):"Nada pendente na meta atual";fg.disabled=!nx}}catch(e){}
-  const sb=$("skinBtn");if(sb){const k=SKIN(),nx=k==="jornada"?"Arena":"Jornada";sb.classList.add("sk2");sb.innerHTML=`<span class="${k==="jornada"?"on":""}">Jornada</span><span class="${k==="arena"?"on":""}">Arena</span>`;sb.title="Trocar para o visual "+nx}
+  const sb=$("skinBtn");if(sb){const k=SKIN(),nx=k==="jornada"?"Arena":"Jornada";sb.classList.add("sk2");jxSetHTML(sb,`<span class="${k==="jornada"?"on":""}">Jornada</span><span class="${k==="arena"?"on":""}">Arena</span>`);sb.title="Trocar para o visual "+nx}
 }
 function renderTimerSel(){
   const r=curMeta(),ts=r?tasksOf(r.n):[],lk=phaseLocks(ts);
@@ -8883,8 +8893,8 @@ function render0(){
   const V={scribax:vScribax,meta:vMeta,jornada:vJornada,edital:vEdital,incidencia:vIncidencia,materiais:()=>vMateriais()+(VIS()?"":obSetupCard()),revisoes:vRevisoes,resumos:vResumos,desempenho:vDesempenho,mural:vMural,motivacao:vMotivacao,comparativo:vComparativo,esquemas:vEsquemas,rotina:()=>{const h=vRotina(),k=afCardHTML()+actCardHTML();if(!k)return h;const i=h.indexOf("</div>",h.indexOf('class="hello"'));return i>0?h.slice(0,i+6)+k+h.slice(i+6):k+h},erradas:vErradas,compat:vCompat,concurso:vConcurso,discursiva:vDiscursiva,mapas:vMapas,reforcos:vReforcos,simulados:vSimulados,tutorial:vTutorial,leiseca:vLeiseca,arquivo:vArquivo,arena:vArena,pontos:vPontos,assinatura:vAssinatura,provas:vProvas,gestao:vGestao}[TAB]||(TAB="meta",vMeta);
   {const vw=$("view"),ix=t=>TABS.findIndex(x=>x[0]===t),a=ix(render.lt),b=ix(TAB),sk=[UI.jtab,UI.dtab,UI.ctab,UI.mtab,UI.rsView,UI.rotMode,UI.dmode,UI.mview,UI.dsView,UI.pvOpen].map(x=>x==null?"":String(x)).join("|"),subCh=render.lt===TAB&&render.lsk!=null&&render.lsk!==sk;
    const left=render.lt!==TAB?(UI.navDir==="l"||(!UI.navDir&&a>-1&&b>-1&&b<a)):(subCh&&UI.navDir==="l");
-   vw.classList.toggle("noanim",render.lt===TAB&&!subCh);vw.classList.toggle("vw-sub",subCh);vw.classList.toggle("vw-l",(render.lt!==TAB||subCh)&&left);vw.classList.toggle("vw-r",(render.lt!==TAB||subCh)&&!left);render.lsk=sk;UI.navDir=""}render.lt=TAB;const _vh=gnavHTML()+jxIns(V()),_vw=$("view"),_vch=_vw.__jxH!==_vh;jxSetHTML(_vw,_vh);{const vw=_vw;if(_vch&&!vw.classList.contains("noanim")&&(vw.classList.contains("vw-r")||vw.classList.contains("vw-l"))&&!document.documentElement.hasAttribute("data-boot")&&!document.documentElement.hasAttribute("data-in"))vwSlide(vw.classList.contains("vw-l")?"l":"r")}if(_vch){try{howAttach()}catch(e){}try{cntUp(_vw)}catch(e){}brandDom(_vw);try{chartScroll(_vw)}catch(e){}}if(TAB==="rotina"){initWheels($("view"));if(PLANS.me&&PLANS.me.at&&!PLANS.me.rotSeen){PLANS.me.rotSeen=1;savePlans()}}if(TAB==="tutorial")try{tuStart()}catch(e){console.error(e)}else clearTimeout(TUTP.t);
-  try{dCloseAll($("view"));if(render.lb!==TAB){render.lb=TAB;const v=$("view");requestAnimationFrame(()=>barAnim(v))}}catch(e){console.error(e)}
+   vw.classList.toggle("noanim",render.lt===TAB&&!subCh);vw.classList.toggle("vw-sub",subCh);vw.classList.toggle("vw-l",(render.lt!==TAB||subCh)&&left);vw.classList.toggle("vw-r",(render.lt!==TAB||subCh)&&!left);render.lsk=sk;UI.navDir=""}render.lt=TAB;const _vh=gnavHTML()+jxIns(V()),_vw=$("view"),_vch=_vw.__jxH!==_vh;jxSetHTML(_vw,_vh);{const vw=_vw;if(_vch&&!vw.classList.contains("noanim")&&(vw.classList.contains("vw-r")||vw.classList.contains("vw-l"))&&!document.documentElement.hasAttribute("data-boot")&&!document.documentElement.hasAttribute("data-in"))vwSlide(vw.classList.contains("vw-l")?"l":"r")}if(_vch){try{howAttach()}catch(e){}try{cntUp(_vw)}catch(e){}if(/VUNESP|TJ[ -]?SP|Oficial de Justiça/.test(_vh))brandDom(_vw);try{chartScroll(_vw)}catch(e){}}if(TAB==="rotina"){initWheels($("view"));if(PLANS.me&&PLANS.me.at&&!PLANS.me.rotSeen){PLANS.me.rotSeen=1;savePlans()}}if(TAB==="tutorial")try{tuStart()}catch(e){console.error(e)}else clearTimeout(TUTP.t);
+  try{if(_vch)dCloseAll($("view"));if(render.lb!==TAB){render.lb=TAB;const v=$("view");requestAnimationFrame(()=>barAnim(v))}}catch(e){console.error(e)}
   if(UI.openT)renderDrawer();
   if(READY)posWantGo();
   if(TAB==="meta"&&READY){requestAnimationFrame(jwAnim);if(!PLANS.tour5)setTimeout(tourMaybe,1600)}
@@ -8894,8 +8904,8 @@ function dKey(d){const sm=d.querySelector(":scope>summary");return TAB+"|"+(d.id
 function dCloseAll(root){if(!root)return;const O=UI.dOpen||(UI.dOpen={});root.querySelectorAll("details[open]").forEach(d=>{if(d.closest(".modal,#layer3,#drawer,#layer,.av"))return;if(d.hasAttribute("data-uopen"))return;if(UI.pmap&&d.querySelector("[data-pmap-panel]"))return;if(!O[dKey(d)])d.open=false})}
 document.addEventListener("click",e=>{const sm=e.target.closest&&e.target.closest("summary");if(!sm)return;const d=sm.parentElement;if(!d||d.tagName!=="DETAILS"||!d.closest("#view"))return;const k=dKey(d);(UI.dOpen||(UI.dOpen={}))[k]=!d.open;if(!d.open)setTimeout(()=>{const x=[...document.querySelectorAll("#view details[open]")].find(y=>dKey(y)===k);if(x)barAnim(x)},60)},true);
 /* barras crescem da esquerda quando a aba abre ou quando a seção é aberta */
-function barAnim(root){if(!root||matchMedia("(prefers-reduced-motion: reduce)").matches)return;root.querySelectorAll('[style*="width:"]').forEach(el=>{const w=el.style.width;if(!/%$/.test(w)||parseFloat(w)<=0)return;{const cd=el.closest("details:not([open])");if(cd){const sm=el.closest("summary");if(!sm||sm.parentElement!==cd)return}}const h=el.offsetHeight,p=el.parentElement;if(!h||h>26||!p||el.offsetWidth>p.offsetWidth+1)return;if(/^(BUTTON|A|INPUT|SVG)$/i.test(el.tagName)||el.children.length>2)return;
-  try{el.animate([{transform:"scaleX(0)",transformOrigin:"left center"},{transform:"scaleX(1)",transformOrigin:"left center"}],{duration:150,easing:"cubic-bezier(.2,.8,.2,1)",delay:0})}catch(e){}})}
+function barAnim(root){if(!root||matchMedia("(prefers-reduced-motion: reduce)").matches)return;let n=0;for(const el of root.querySelectorAll('[style*="width:"]')){if(n>=16)break;const w=el.style.width;if(!/%$/.test(w)||parseFloat(w)<=0)continue;const cd=el.closest("details:not([open])");if(cd){const sm=el.closest("summary");if(!sm||sm.parentElement!==cd)continue}if(/^(BUTTON|A|INPUT|SVG)$/i.test(el.tagName)||el.children.length>2)continue;n++;
+  try{el.animate([{transform:"scaleX(0)",transformOrigin:"left center"},{transform:"scaleX(1)",transformOrigin:"left center"}],{duration:150,easing:"cubic-bezier(.2,.8,.2,1)",delay:0})}catch(e){}}}
 /* concordância no singular quando o número é 1 */
 const SING=[[/cards de revisão criados/,"card de revisão criado"],[/assuntos marcados como estudados/,"assunto marcado como estudado"],[/revisões criadas/,"revisão criada"],[/aulas com link/,"aula com link"],[/aulas de /,"aula de "],[/atividades novas/,"atividade nova"],[/reforços lidos/,"reforço lido"],[/reforços\b/,"reforço"],[/matérias novas/,"matéria nova"],[/assuntos adicionados/,"assunto adicionado"],[/questões prontas/,"questão pronta"],[/questões montadas/,"questão montada"],[/atividades lidas/,"atividade lida"],[/aulas ligadas/,"aula ligada"],[/assuntos riscados/,"assunto riscado"],[/questões com gabarito/,"questão com gabarito"]];
 function sing(m){m=String(m);for(const [re,v] of SING)m=m.replace(new RegExp("(^|[^\\d.,])1 "+re.source,"g"),(x,pre)=>pre+"1 "+v);return m}
@@ -9317,10 +9327,13 @@ function checkinHTML(){const c=core(),td=today(),last=c.ck||"",due=!last||dbet(l
    <ul class="ck-l">${tips.map(t=>`<li>${t}</li>`).join("")}</ul>
    <div class="row" style="gap:8px"><button class="btn sm pri" data-a="ckMentor">${ic("bulb")} Ajustar a próxima semana</button></div></section>`}
 /* ---------- aviso de versão nova da plataforma ---------- */
-const JX_BUILD="20261219060000";
-async function jxUpdCheck(){try{if(document.getElementById("jxUpd")||!/^https?:/.test(location.protocol))return;const t=await (await fetch("/index.html?v="+Date.now(),{cache:"no-store"})).text();const m=t.match(/const JX_BUILD="(\d{8,})"/);
+async function jxUpdCheck(){try{if(document.getElementById("jxUpd")||!/^https?:/.test(location.protocol))return;const now=Date.now();if(jxUpdCheck.t&&now-jxUpdCheck.t<600000)return;jxUpdCheck.t=now;
+  const r=await fetch("/index.html?v="+now,{cache:"no-store",headers:{Range:"bytes=0-4095"}});let t="";
+  if(r.body&&r.body.getReader){const rd=r.body.getReader(),dec=new TextDecoder();while(t.length<8192){const{done,value}=await rd.read();if(done)break;t+=dec.decode(value,{stream:true});if(/JX_BUILD=/.test(t))break}try{rd.cancel()}catch(e){}}
+  else t=(await r.text()).slice(0,8192);
+  const m=t.match(/JX_BUILD="(\d{8,})"/);
   if(m&&/^\d+$/.test(JX_BUILD)&&m[1]>JX_BUILD){const b=document.createElement("div");b.id="jxUpd";b.innerHTML=`<span>Há uma versão nova da plataforma.</span><button class="btn sm pri">Atualizar</button>`;b.querySelector("button").onclick=()=>{try{flush()}catch(e){}setTimeout(()=>{try{const u=new URL(location.href);u.searchParams.set("v",Date.now());location.replace(u.toString())}catch(e){location.reload()}},500)};document.body.appendChild(b)}}catch(e){}}
-setTimeout(jxUpdCheck,6000);setInterval(jxUpdCheck,15*60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)jxUpdCheck()});
+setTimeout(()=>jxIdle(jxUpdCheck,20000),30000);setInterval(jxUpdCheck,30*60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)jxUpdCheck()});
 /* ================= Lei seca =================
    O texto vem do site oficial do Planalto (só planalto.gov.br, sem os trechos revogados). A IA marca o que mais cai
    e escreve um bizu curto por artigo, preso ao texto do próprio artigo; as suas questões mostram quais artigos já caíram. */
@@ -10315,7 +10328,7 @@ function fabDock(){try{if(document.hidden)return;const f=document.getElementById
   if(fabDock.k===key&&fabDock.f===f)return;fabDock.k=key;fabDock.f=f;
   const w=document.querySelector(".side .who"),vis=w&&w.offsetParent!==null&&w.offsetWidth>0;
   if(vis&&f.parentElement!==w)w.appendChild(f);else if(!vis&&f.parentElement!==document.body)document.body.appendChild(f)}catch(e){}}
-setInterval(fabDock,1500);addEventListener("resize",()=>{fabDock.k="";fabDock()});
+setInterval(fabDock,4000);addEventListener("resize",()=>{fabDock.k="";fabDock()});
 function asnChip(){const A=window.JX_ACESSO;if(A&&A.st==="dono")return`<button class="asn-adm" data-a="tab" data-t="assinatura" title="Acesso livre e vitalício, com a configuração da venda">${ic("lock")} <span class="adm-l">Administrador</span><span class="adm-s">ADM</span></button>`;if(!A||A.st!=="teste"||A.left>3)return"";return`<button class="asn-chip" data-a="tab" data-t="assinatura">${A.left<=1?"Teste termina hoje":"Teste: "+A.left+" dias"} · Assinar</button>`}
 
 /* ---------- Hoje enxuto: o concurso (card, contagem e roteiro) fica num card que abre e fecha ---------- */
@@ -12629,7 +12642,7 @@ function edSky(extra){if(!VIS())return"";if(EDV()==="mapa")return edMap(extra);t
   return`<section class="sky" data-auto="1" aria-label="Constelações do Edital"><div class="sk-hd"><h2 title="Cada constelação é uma matéria e cada estrela um assunto do edital. Tamanho = quanto cai; brilho = o quanto você domina; anel de dentro = matérias que mais caem.">Constelações do Edital</h2><span class="muted small">${esc((()=>{try{const I=orgInfo();return[cargoTitulo(I.cargo||""),I.sig].filter(Boolean).join(" · ")}catch(e){return""}})())} · ${T} questões${(core().qwe&&Object.values(core().qwe).some(v=>v&&v.t))?" · estimativa do TEC":""}</span></div>
    <div class="sk-w"><div class="sk-l"><div class="sk-vw"><div class="sk-v"><i class="sk-neb n1"></i><i class="sk-neb n2"></i><i class="sk-neb n3"></i><i class="sk-field f1"></i><i class="sk-field f2"></i><i class="sk-orb" style="width:${pc(380/W)};height:${pc(244/H)}"></i>${N>8?`<i class="sk-orb" style="width:${pc(744/W)};height:${pc(376/H)}"></i>`:""}${skOrbits(W,H)}<i class="sk-shoot"></i>${(()=>{let dd="";try{if(provaTBD())dd="sem data de prova";else{const n=Math.max(0,Math.ceil((pd(prova())-new Date())/864e5));dd=dias0(n,"dia","dias")+" para a prova"}}catch(e){}return`<div class="sk-guia" style="top:${pc((H/2-16)/H)}"><i></i><b>ESTRELA-GUIA</b><small>aprovação${dd?" · "+dd:""}</small></div>`})()}${sky}</div></div><div class="card sk-fo">${foco}</div>${extra||""}</div>
    <div class="sk-side"><div class="card sk-inc"><div class="sk-ih"><small>Incidência por matéria</small><button class="lnk" data-a="pvQEd">Ajustar questões</button></div>${chips}</div><div class="card sk-pn">${pan}</div></div></div></section>`}catch(e){console.error(e);return""}}
-setInterval(()=>{try{if(document.hidden||!document.querySelector(".sky"))return;document.querySelectorAll(".sky .sk-vw:not([data-cx])").forEach(w=>{if(w.scrollWidth<=w.clientWidth+4)return;w.dataset.cx="1";w.scrollLeft=(w.scrollWidth-w.clientWidth)/2})}catch(e){}},700);
+setInterval(()=>{try{if(document.hidden||!document.querySelector(".sky"))return;document.querySelectorAll(".sky .sk-vw:not([data-cx])").forEach(w=>{if(w.scrollWidth<=w.clientWidth+4)return;w.dataset.cx="1";w.scrollLeft=(w.scrollWidth-w.clientWidth)/2})}catch(e){}},3000);
 function skFocus(r,sid){r.querySelectorAll(".sk-c").forEach(g=>g.classList.toggle("on",g.dataset.s===sid));r.querySelectorAll(".sk-p,.sk-f").forEach(p=>{p.hidden=p.dataset.s!==sid});r.querySelectorAll(".sk-bar").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.skf===sid)))}
 setInterval(()=>{try{const r=document.querySelector('.sky[data-auto="1"]');if(!r||document.hidden||matchMedia("(prefers-reduced-motion: reduce)").matches)return;const L=[...r.querySelectorAll(".sk-c")],i=L.findIndex(g=>g.classList.contains("on"));if(L.length)skFocus(r,L[(i+1)%L.length].dataset.s)}catch(e){}},4500);
 document.addEventListener("click",e=>{const b=e.target&&e.target.closest&&e.target.closest("[data-skf]");if(!b)return;const r=b.closest(".sky");if(!r)return;r.dataset.auto="0";skFocus(r,b.dataset.skf)});
@@ -13845,7 +13858,8 @@ function vMateriais(){
   let list="";
   ED.forEach((s,i)=>{
     const L=AU(s.id),pr=C.prog&&C.prog[s.id]||{i:0,pg:1},nd=L.filter(a=>ad[s.id+":"+a.c]).length,isC=!!CURSO[s.id]||!!((C.courses||{})[s.id]),cc=(C.courses||{})[s.id];
-    const rows=L.map((a,j)=>{const p=anyPdfOfAula(s.id,a.c),dn=ad[s.id+":"+a.c],cur=!dn&&pr.i===j,lido=Math.max(p?lidoByPdf[p.id]||0:0,lidoByAula[s.id+"|"+a.c]||0);
+    const opn0=!!(UI.mopen&&UI.mopen[s.id]);
+    const rows=!opn0?"":L.map((a,j)=>{const p=anyPdfOfAula(s.id,a.c),dn=ad[s.id+":"+a.c],cur=!dn&&pr.i===j,lido=Math.max(p?lidoByPdf[p.id]||0:0,lidoByAula[s.id+"|"+a.c]||0);
       const st=dn?`<span class="chip ok">${ic("check")} Teoria concluída</span>`:cur?`<span class="chip lime">Em estudo${lido?" · lido até a p. "+lido:""}</span>`:`<span class="chip">${j<pr.i?"Concluída":"Na fila"}</span>`;
       const fl=a.f==="v"?`<span class="chip">Somente vídeo</span>`:a.f==="p"?`<span class="chip">Somente PDF</span>`:"";
       const alt=ALT[s.id]||{},isU=a.c in alt,cov=Object.entries(alt).find(([u,eq])=>eq.includes(a.c));
@@ -13859,20 +13873,20 @@ function vMateriais(){
         ${dupsOf(s.id,a.c).map(q=>`<div class="pdup"><span class="chip warn">Outro PDF nesta aula</span><b class="small" style="overflow-wrap:anywhere">${esc(pdfDisp(q))}</b><span class="muted small">Ele não está sendo usado. É uma parte desta aula?</span><span class="row" style="gap:6px"><button class="btn sm pri" data-a="partUse" data-id="${q.id}">${ic("plus")} Usar como parte ${PS.length+1}</button><button class="btn sm" data-a="read" data-id="${q.id}" data-pa="1" data-pb="${q.pages||1}">${ic("book")} Abrir</button><button class="btn sm ghost" data-a="delPdf" data-id="${q.id}" aria-label="Remover ${esc(q.name)}">${ic("trash")}</button></span></div>`).join("")}
         ${PS.filter(q=>UI.pmap===q.id).map(pmapHTML).join("")}`}).join("");
     const QZ=QUIZ[s.id]||[];
-    const qrows=QZ.length?`<div class="qzh">Aulas extras · Quizzes Estratégicos (somente PDF)</div>`+QZ.map(q=>{const p=pdfsOf(s.id).find(x=>x.aula===q),au=AU(s.id).find(a=>a.q===q);
+    const qrows=!opn0?"":QZ.length?`<div class="qzh">Aulas extras · Quizzes Estratégicos (somente PDF)</div>`+QZ.map(q=>{const p=pdfsOf(s.id).find(x=>x.aula===q),au=AU(s.id).find(a=>a.q===q);
       return`<div class="pdfrow"><div class="pdfic" style="${p?"":"color:var(--mute)"}">${p?"PDF":"—"}</div><div style="min-width:0"><div class="nm">Aula Extra ${q} · <span style="font-weight:500">Quiz Estratégico${au?" da "+esc(auLabel(s.id,au.c))+" ("+esc(au.d)+")":""}</span></div>
         <div class="row" style="margin-top:6px;gap:6px">${p?cloudChip(p):""}${p?`<span class="chip ok">${ic("check")} PDF enviado</span><span class="chip">${p.pages?p.pages+" págs.":"páginas não lidas"}</span>`:`<span class="chip">Aguardando PDF</span>`}<span class="chip">Entra nas questões ${au?"da "+esc(auLabel(s.id,au.c)):"da aula"}</span></div></div>
         <div class="row" style="justify-content:flex-end">${p?`<button class="btn sm" data-a="read" data-id="${p.id}" data-pa="1" data-pb="${p.pages||1}">${ic("book")} Abrir</button><button class="btn sm ghost" data-a="delPdf" data-id="${p.id}" aria-label="Remover o PDF da Aula Extra ${q}">${ic("trash")}</button>`:upBtn(ic("plus")+" Enviar PDF","btn sm",s.id,q)}</div></div>`}).join(""):"";
     const extra=pdfsOf(s.id).filter(p=>!L.some(a=>a.c===p.aula)&&!QZ.includes(p.aula)&&!compAula(s.id,p.aula||""));
     const exh=extra.length?`<div class="qzh row" style="justify-content:space-between;align-items:center;gap:8px"><span>${extra.length} PDF${extra.length>1?"s":""} sem ${topicMode(s.id)?"tópico do edital":"aula definida"}</span><button class="btn sm pri" data-a="pOrg" data-s="${s.id}">${ic("target")} Organizar pelo conteúdo</button></div>`:"";
-    const ex=exh+extra.map(p=>`<div class="pdfrow"><div class="pdfic">PDF</div><div style="min-width:0"><div class="nm">${esc(pdfDisp(p))}</div>${pdfOrig(p)?`<div class="muted small">arquivo enviado: ${esc(pdfOrig(p))}</div>`:""}<div class="row" style="margin-top:6px;gap:6px">${cloudChip(p)}${(QUIZ[s.id]||[]).includes(p.aula)?`<span class="chip lime">Quiz da Aula ${esc(p.aula)}</span>`:`<span class="chip warn">${p.pend?"Aguardando sua conferência":topicMode(s.id)?"Sem tópico do edital":"Sem aula definida"}</span>`}${Array.isArray(p.tcn)&&p.tcn.length&&Math.max(...p.tcn)<3?`<span class="chip warn" title="A plataforma leu o PDF e não achou nenhum tópico do edital desta matéria no conteúdo">Assunto fora do edital</span>`:""}${p.pages?`<span class="chip">${p.pages} págs.</span>`:""}</div></div><div class="row" style="justify-content:flex-end"><select class="inp" style="width:auto" data-c="paula" data-id="${p.id}" aria-label="${topicMode(s.id)?"Tópico do edital":"Aula"} deste PDF"><option value="">${topicMode(s.id)?"Escolher tópico…":"Escolher aula…"}</option>${AU(s.id).map(a=>`<option value="${a.c}" ${p.aula===a.c?"selected":""}>${esc(auLabel(s.id,a.c))}</option>`).join("")}${(QUIZ[s.id]||[]).map(q=>`<option value="${q}" ${p.aula===q?"selected":""}>Quiz ${q}</option>`).join("")}</select><button class="btn sm" data-a="read" data-id="${p.id}" data-pa="1" data-pb="${p.pages}">${ic("book")} Abrir</button><button class="btn sm ghost" data-a="delPdf" data-id="${p.id}" aria-label="Remover ${esc(pdfDisp(p))}">${ic("trash")}</button></div>${p.pend?`<div style="padding:0 14px 10px">${pendHTML(p)}</div>`:""}</div>${UI.pmap===p.id?pmapHTML(p):""}`).join("");
+    const ex=!opn0?"":exh+extra.map(p=>`<div class="pdfrow"><div class="pdfic">PDF</div><div style="min-width:0"><div class="nm">${esc(pdfDisp(p))}</div>${pdfOrig(p)?`<div class="muted small">arquivo enviado: ${esc(pdfOrig(p))}</div>`:""}<div class="row" style="margin-top:6px;gap:6px">${cloudChip(p)}${(QUIZ[s.id]||[]).includes(p.aula)?`<span class="chip lime">Quiz da Aula ${esc(p.aula)}</span>`:`<span class="chip warn">${p.pend?"Aguardando sua conferência":topicMode(s.id)?"Sem tópico do edital":"Sem aula definida"}</span>`}${Array.isArray(p.tcn)&&p.tcn.length&&Math.max(...p.tcn)<3?`<span class="chip warn" title="A plataforma leu o PDF e não achou nenhum tópico do edital desta matéria no conteúdo">Assunto fora do edital</span>`:""}${p.pages?`<span class="chip">${p.pages} págs.</span>`:""}</div></div><div class="row" style="justify-content:flex-end"><select class="inp" style="width:auto" data-c="paula" data-id="${p.id}" aria-label="${topicMode(s.id)?"Tópico do edital":"Aula"} deste PDF"><option value="">${topicMode(s.id)?"Escolher tópico…":"Escolher aula…"}</option>${AU(s.id).map(a=>`<option value="${a.c}" ${p.aula===a.c?"selected":""}>${esc(auLabel(s.id,a.c))}</option>`).join("")}${(QUIZ[s.id]||[]).map(q=>`<option value="${q}" ${p.aula===q?"selected":""}>Quiz ${q}</option>`).join("")}</select><button class="btn sm" data-a="read" data-id="${p.id}" data-pa="1" data-pb="${p.pages}">${ic("book")} Abrir</button><button class="btn sm ghost" data-a="delPdf" data-id="${p.id}" aria-label="Remover ${esc(pdfDisp(p))}">${ic("trash")}</button></div>${p.pend?`<div style="padding:0 14px 10px">${pendHTML(p)}</div>`:""}</div>${UI.pmap===p.id?pmapHTML(p):""}`).join("");
     const opn=!!(UI.mopen&&UI.mopen[s.id]),jx=VIS(),qq=qOf(ED[i]),pp=L.length?Math.round(nd/L.length*100):0;
     list+=`<details class="card msub${jx?" mx":""}" data-sid="${s.id}" ${opn?"open data-uopen":""}><summary class="card-h" style="cursor:pointer;list-style:none;${jx?"--c:"+s.col:""}"><span class="code" style="border-color:${s.col}">${s.c}</span><h2>${esc(s.n)}</h2>${jx?`<span class="mx-q"><span>${qq} questões · ${pv1(qq/(qTot()||1)*100)}% da prova</span><i title="Peso na prova, comparado à matéria que mais cai"><em style="width:${(qq/Math.max(1,...ED.map(x=>qOf(x)))*100).toFixed(0)}%"></em></i></span><span class="mx-p"><i><em style="width:${pp}%"></em></i><small>${nd} de ${L.length} ${isC?"aulas":"tópicos"} · ${pp}%</small></span><span class="mx-s">${cc?esc(cc.plat||"Seu curso"):isC?"Estratégia":"Pelo edital"} · ${pdfsOf(s.id).length} PDF${pdfsOf(s.id).length===1?"":"s"}</span>`:`<span class="r muted small">${cc?esc(cc.plat||"Seu curso")+" · ":isC?"Estratégia · ":"Pelo edital · "}${nd} de ${L.length} ${isC?"aulas":"tópicos"} concluídos · ${pdfsOf(s.id).length} PDF${pdfsOf(s.id).length===1?"":"s"}</span>`}</summary>${jx&&opn?jxSkyMat(s.id,"trail"):""}${jx?`<details class="mx-g" ${UI.mxg&&UI.mxg[s.id]?"open":""} data-mxg="${s.id}"><summary>${ic("list")} Gerenciar PDFs, links das aulas e questões</summary>`:""}
       <div class="card-b row" style="padding-block:10px;border-bottom:1px solid var(--line);justify-content:space-between;align-items:center">${tecMatRow(s)}</div>
       <div class="card-b row" style="padding-block:10px;border-bottom:1px solid var(--line);justify-content:space-between;align-items:center"><span class="row" style="gap:6px"><span class="muted small">Plataforma:</span>${(courseOfTask({sid:s.id})||{}).url?`<span class="chip ok">${ic("check")} curso ligado</span>`:`<span class="chip">curso sem link</span>`}<span class="chip ${L.some(a=>aLink(s.id,a.c))?"ok":""}">${L.some(a=>aLink(s.id,a.c))?ic("check")+" ":""}${L.filter(a=>aLink(s.id,a.c)).length} de ${L.length} aulas com link</span></span><button class="btn sm" data-a="lkOpen" data-s="${s.id}">${ic("ext")} ${L.some(a=>aLink(s.id,a.c))?"Atualizar links das aulas":"Ligar as aulas à plataforma"}</button><button class="btn sm" data-a="estLinksOpen" data-s="${s.id}">${ic("ext")} Vídeos do Estratégia</button></div>
       ${s.id==="atu"?`<div class="card-b" style="padding-block:10px;border-bottom:1px solid var(--line)"><span class="chip warn">Atenção</span> <span class="small muted">O curso cobre fatos de 2025, mas o edital pede atualidades a partir do 1º semestre de 2026. Complemente com notícias recentes.</span></div>`:""}
       ${isC?"":`<div class="card-b" style="padding-block:10px;border-bottom:1px solid var(--line)"><span class="small muted">Não recebi o índice do curso desta matéria, então as metas seguem os tópicos do edital. Envie o índice ou os PDFs das aulas para as metas seguirem as aulas.</span></div>`}
-      ${rows}${qrows}${compCourses(s.id).map(c=>`<div class="qzh">Outro olhar · ${esc(cName(c))}${c.url?` · <a href="${esc(c.url)}" target="_blank" rel="noopener">abrir curso</a>`:""}</div>`+rowsToAu(c.aulas||[]).map(a=>{const x="x:"+c.id+":"+a.c,p=anyPdfOfAula(s.id,x);
+      ${rows}${qrows}${!opn0?"":compCourses(s.id).map(c=>`<div class="qzh">Outro olhar · ${esc(cName(c))}${c.url?` · <a href="${esc(c.url)}" target="_blank" rel="noopener">abrir curso</a>`:""}</div>`+rowsToAu(c.aulas||[]).map(a=>{const x="x:"+c.id+":"+a.c,p=anyPdfOfAula(s.id,x);
         return`<div class="pdfrow"><div class="pdfic" style="${p?"":"color:var(--mute)"}">${p?"PDF":"—"}</div><div style="min-width:0"><div class="nm">Aula ${esc(a.c)} · <span style="font-weight:500">${esc(a.d)}</span></div><div class="row" style="margin-top:6px;gap:6px">${a.tp.map(j=>`<span class="chip">${esc(tShort(ED[EDI[s.id]].t[j][0]))}</span>`).join("")||'<span class="chip">sem tópico do edital</span>'}${p?`<span class="chip ok">${ic("check")} PDF enviado</span>`:""}</div></div>
         <div class="row" style="justify-content:flex-end">${p&&allPartsOf(s.id,x).length<2?`<button class="btn sm" data-a="read" data-id="${p.id}" data-pa="1" data-pb="${p.pages||1}">${ic("book")} Abrir</button><button class="btn sm ghost" data-a="delPdf" data-id="${p.id}" aria-label="Remover PDF">${ic("trash")}</button>`:""}${p?upBtn(ic("plus")+" Adicionar parte","btn sm",s.id,x):upBtn(ic("plus")+" Enviar PDF","btn sm",s.id,x)}</div></div>${allPartsOf(s.id,x).length>1?`<div style="padding:0 14px 10px">${partsHTML(s.id,x,allPartsOf(s.id,x))}</div>`:""}`}).join("")).join("")}${ex}${VIS()?"</details>":""}</details>`});
   return`${""}<div class="hello"><h1>Materiais</h1><p>${VIS()?"Cada matéria abaixo é uma trilha: as aulas em ordem, com o quanto cada uma vale na matéria. Envie o PDF de cada aula e as metas indicam as páginas exatas.":"As metas seguem o índice de aulas do Estratégia. Envie o PDF de cada aula: a teoria é dividida em sessões cheias de 16 páginas em sequência (sem capa, índice e apresentação; preferindo estender um pouco para incluir assunto pequeno inteiro), sempre antes da lista de questões. Só depois de acabar todas as páginas de teoria da aula entram a revisão, o mapeamento das questões e as questões."}</p></div>
@@ -17114,7 +17128,7 @@ document.addEventListener("keydown",e=>{
   if(rd&&e.key==="ArrowLeft"){RD.p--;drawPage()}
   if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches('[role="button"][data-a]')){e.preventDefault();e.target.click()}
 });
-document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.id==="erAdd")UI.erAddOpen=d.open;if(d&&d.id==="curBox")UI.cOpen=d.open;if(d.classList&&d.classList.contains("msub")){UI.mopen=UI.mopen||{};UI.mopen[d.dataset.sid]=d.open}},true);
+document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.id==="erAdd")UI.erAddOpen=d.open;if(d&&d.id==="curBox")UI.cOpen=d.open;if(d.classList&&d.classList.contains("msub")){UI.mopen=UI.mopen||{};const was=UI.mopen[d.dataset.sid];UI.mopen[d.dataset.sid]=d.open;if(d.open&&!was&&TAB==="materiais"&&!d.querySelector(".pdfrow"))render()}},true);
 document.addEventListener("dragstart",e=>{const c=e.target.closest&&e.target.closest(".cc[data-tid]");if(c){e.dataTransfer.setData("text/plain",c.dataset.tid);e.dataTransfer.effectAllowed="move";c.classList.add("drag")}});
 document.addEventListener("dragend",e=>{document.querySelectorAll(".cc.drag,.cd.over").forEach(x=>x.classList.remove("drag","over"))});
 document.addEventListener("dragover",e=>{const cd=e.target.closest&&e.target.closest(".cd[data-day]");if(cd&&(cd.dataset.day>=today()||cd.querySelector(".cc.drag"))){e.preventDefault();document.querySelectorAll(".cd.over").forEach(x=>x!==cd&&x.classList.remove("over"));cd.classList.add("over")}});
