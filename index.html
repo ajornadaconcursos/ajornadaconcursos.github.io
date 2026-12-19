@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612191600"></script>
-<script>const JX_BUILD="20261220050000";</script>
+<script>const JX_BUILD="20261220051500";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -20708,7 +20708,7 @@ html body .arq-dot.qdot.ok::after{content:"✓";position:absolute;inset:0;displa
 </script>
 <script>
 /* ===== Fluxo completo do assunto (módulo incremental, sem reescrever o ciclo) =====
-   1 estudo reverso · 2 teoria · 3 resumo do aluno · 4 mapeamento · 5 TEC · resumo final.
+   1º estudo reverso · teoria (separada) · 2º resumo do aluno · 3º mapeamento · 4º TEC · 5º resumo final.
    Só acrescenta: frequência no preestabelecido, PDF marcado importado, resumo final
    editável, aviso de revisão (plataforma + link WhatsApp preparado, sem envio automático),
    caminho dos flashcards e ligação com lei seca ao fechar o ciclo. */
@@ -20797,10 +20797,17 @@ function fxDue(){
  try{refs=allRefs().filter(x=>!x.done&&refLeft(x)<=5).length}catch(e){}
  return{rev,cards,refs,tot:rev+cards+refs};
 }
+function fxWaNum(){
+ const M=(typeof ME==="function")?ME():{};
+ let tel=String(M.tel||"").replace(/\D/g,"");
+ if(!M.waOk)return"";
+ if(tel.startsWith("55")&&(tel.length===12||tel.length===13))tel=tel.slice(2);
+ if(!/^[1-9][1-9](9\d{8}|[2-8]\d{7})$/.test(tel))return"";
+ return"55"+tel;
+}
 function fxWaLink(){
- const M=(typeof ME==="function")?ME():{},tel=String(M.tel||"").replace(/\D/g,"");
- if(!tel||!M.waOk)return"";
- const d=fxDue(),num=tel.startsWith("55")?tel:"55"+tel;
+ const num=fxWaNum();if(!num)return"";
+ const d=fxDue();
  const msg="A Jornada · hora de revisar: "+d.cards+" cards, "+d.rev+" revisões de assuntos e "+d.refs+" reforços perto do prazo (30 dias / abaixo de 75%). Abra Revisar na plataforma e siga a fila.";
  return"https://wa.me/"+num+"?text="+encodeURIComponent(msg);
 }
@@ -20821,20 +20828,20 @@ function fxPanel(){
  const lei=F.leiPendente;
  return`<section class="card" id="jxFluxo"><div class="card-h"><h2>Fluxo completo do assunto</h2><span class="r chip ${d.tot?"warn":"ok"}">${d.tot?d.tot+" para revisar":"em dia"}</span></div>
  <div class="card-b" style="display:grid;gap:14px">
- <ol style="margin:0;padding-left:20px;display:grid;gap:4px">
- <li><b>Resumo preestabelecido</b> — estudo reverso das questões do PDF com gabarito: ${rev.tot} questões, ${rev.assuntos.length} assuntos contados por repetição.</li>
- <li><b>Teoria</b> — sessões de 13–16 páginas de conteúdo (teto 18), sem quebrar assunto.</li>
- <li><b>Resumo do aluno</b> — das suas marcações por cor. ${F.aluno?F.aluno.n+" marcações lidas de "+fxEsc(F.aluno.nome)+".":"Envie o PDF marcado abaixo."}</li>
- <li><b>Mapeamento</b> — questões do PDF enumeradas, verde/vermelho; erradas vão para Erradas, reforço e resumo.</li>
- <li><b>TEC 22–30</b> — nível do concurso ou acima; erradas entram no resumo. Reforço abaixo de 75%, prazo de 30 dias.</li>
- <li><b>Resumo final</b> — o melhor de tudo, editável, com seus acréscimos e questões novas.</li></ol>
- ${lei?`<p class="muted" style="margin:0"><b>Ligação com a lei seca:</b> ciclo fechado${lei.lei?" · "+fxEsc(lei.lei):""}. Leia a lei bizurada, gere questões da lei e favorite as que quiser direcionar. <button class="btn sm pri" data-fx="lei">Abrir lei seca</button></p>`:""}
+ <div style="display:grid;gap:4px">
+ <div><b>1º passo · Resumo preestabelecido</b> — estudo reverso das questões do PDF com gabarito: ${rev.tot} questões, ${rev.assuntos.length} assuntos contados por repetição.</div>
+ <div><b>Teoria</b> (entre o 1º e o 2º passo) — sessões de 13–16 páginas de conteúdo (teto 18), sem quebrar assunto.</div>
+ <div><b>2º passo · Resumo do aluno</b> — das suas marcações por cor. ${F.aluno?F.aluno.n+" marcações lidas de "+fxEsc(F.aluno.nome)+".":"Envie o PDF marcado abaixo."}</div>
+ <div><b>3º passo · Mapeamento</b> — questões do PDF enumeradas, verde/vermelho; erradas vão para Erradas, reforço e resumo.</div>
+ <div><b>4º passo · TEC 22–30</b> — nível do concurso ou acima; erradas entram no resumo. Reforço abaixo de 75%, prazo de 30 dias.</div>
+ <div><b>5º passo · Resumo final</b> — o melhor de tudo, editável, com seus acréscimos e questões novas.</div></div>
+ ${lei?`<p class="muted" style="margin:0"><b>Ligação com a lei seca pendente:</b> ciclo fechado${lei.lei?" · "+fxEsc(lei.lei):""}. Leia a lei bizurada, gere questões da lei e favorite as que quiser direcionar. <button class="btn sm pri" data-fx="lei">Abrir lei seca</button>${lei.url?` <a class="btn sm" href="${fxEsc(lei.url)}" target="_blank" rel="noopener">Texto oficial</a>`:""} <button class="btn sm ghost" data-fx="leiDone">Já fiz a ligação</button></p>`:""}
  <div class="row" style="gap:8px;flex-wrap:wrap">
  <button class="btn sm" data-fx="reverso">Baixar estudo reverso</button>
  <label class="btn sm" style="cursor:pointer">Enviar PDF marcado<input type="file" accept="application/pdf" data-fx-file="marcado" hidden></label>
  ${F.aluno?`<button class="btn sm" data-fx="aluno">Baixar resumo do aluno</button><button class="btn sm" data-fx="alunoPdf">Resumo do aluno em PDF</button>`:""}
  <button class="btn sm" data-fx="final">Montar/baixar resumo final</button>
- ${wa?`<a class="btn sm" href="${fxEsc(wa)}" target="_blank" rel="noopener">Preparar aviso no WhatsApp</a>`:`<span class="chip">WhatsApp: cadastre número e aceite lembretes no perfil para preparar o aviso</span>`}
+ ${wa?`<a class="btn sm" href="${fxEsc(wa)}" target="_blank" rel="noopener">Preparar aviso no WhatsApp</a>`:`<span class="chip">WhatsApp: configure no perfil um número completo (DDD + 9 dígitos) e aceite os lembretes para preparar o aviso</span>`}
  </div>
  <div><b>Caminho dos flashcards (Anki)</b><p class="muted small" style="margin:4px 0">Trilha por matéria::assunto. ${deckList.length?deckList.map(([k,n])=>fxEsc(k)+" · "+n).join(" &nbsp;|&nbsp; "):"Nenhum card ativo ainda."}</p>
  <div class="row" style="gap:8px;flex-wrap:wrap;align-items:flex-end">
@@ -20849,13 +20856,27 @@ function fxPanel(){
  <div class="row" style="gap:8px"><button class="btn sm" data-fx="saveExtra">Salvar acréscimos</button></div></div>
  </div></section>`;
 }
+function fxRoute(){try{if(typeof TAB==="string"&&TAB)return TAB}catch(e){}return(location.hash||"").replace("#","")}
+let fxBusy=0;
 function fxInject(){
- try{const h=(location.hash||"").replace("#","");
-  if(h!=="revisoes"&&h!=="resumos")return;
-  const v=document.getElementById("view");if(!v||document.getElementById("jxFluxo"))return;
-  const wrap=document.createElement("div");wrap.innerHTML=fxPanel();
-  const sec=wrap.firstElementChild;if(sec)v.appendChild(sec);
- }catch(e){}
+ if(fxBusy)return;fxBusy=1;
+ try{const r=fxRoute(),v=document.getElementById("view");if(!v)return;
+  const old=document.getElementById("jxFluxo"),oldLei=document.getElementById("jxLeiPend");
+  if(r!=="revisoes"&&r!=="resumos"&&old)old.remove();
+  if(r!=="leiseca"&&oldLei)oldLei.remove();
+  if(r==="revisoes"||r==="resumos"){
+   if(!document.getElementById("jxFluxo")){
+    const wrap=document.createElement("div");wrap.innerHTML=fxPanel();
+    const sec=wrap.firstElementChild;if(sec)v.appendChild(sec);
+   }
+  }else if(r==="leiseca"&&!document.getElementById("jxLeiPend")){
+   const lei=FX().leiPendente;
+   if(lei){const wrap=document.createElement("div");
+    wrap.innerHTML=`<section class="card" id="jxLeiPend"><div class="card-b" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><b>Ligação com a lei seca pendente</b><span class="muted">${lei.lei?fxEsc(lei.lei)+" · ":""}ciclo fechado: leia a lei bizurada deste assunto, gere questões da lei e favorite as que quiser direcionar.</span>${lei.url?`<a class="btn sm" href="${fxEsc(lei.url)}" target="_blank" rel="noopener">Texto oficial</a>`:""}<button class="btn sm ghost" data-fx="leiDone">Já fiz a ligação</button></div></section>`;
+    const sec=wrap.firstElementChild;if(sec)v.insertBefore(sec,v.firstChild);
+   }
+  }
+ }catch(e){}finally{fxBusy=0}
 }
 document.addEventListener("click",async e=>{
  const el=e.target.closest&&e.target.closest("[data-fx]");if(!el)return;
@@ -20870,7 +20891,8 @@ document.addEventListener("click",async e=>{
    if(!f||!b){toast("Preencha frente e verso do card");return}
    addCard({sid,as,materia:(SUB(sid)||{}).n||"",f,b,src:"meu",deck:((SUB(sid)||{}).n||"Matéria")+"::"+(as||"geral"),tags:["meu"]});
    toast("Card adicionado à Trilha");const old=document.getElementById("jxFluxo");if(old)old.remove();fxInject()}
-  else if(k==="lei"){location.hash="#leiseca";try{render()}catch(err){}}
+  else if(k==="lei"){try{TAB="leiseca"}catch(err){}try{history.replaceState(null,"","#leiseca")}catch(err){}try{render()}catch(err){}window.scrollTo(0,0);setTimeout(fxInject,60)}
+  else if(k==="leiDone"){delete F.leiPendente;touch("core");toast("Ligação com a lei seca concluída");const a=document.getElementById("jxFluxo"),b=document.getElementById("jxLeiPend");if(a)a.remove();if(b)b.remove();fxInject()}
  }catch(err){toast("Não consegui concluir: "+String(err&&err.message||err).slice(0,120))}
 });
 document.addEventListener("change",async e=>{
@@ -20883,7 +20905,7 @@ document.addEventListener("change",async e=>{
 new MutationObserver(()=>fxInject()).observe(document.body,{childList:true,subtree:true});
 window.addEventListener("hashchange",()=>setTimeout(fxInject,60));
 setTimeout(fxInject,400);
-window.JX_FLUXO={reverso:fxReverso,pdfMarcado:fxPdfMarcado,resumoFinal:fxResumoFinal,waLink:fxWaLink,due:fxDue};
+window.JX_FLUXO={reverso:fxReverso,pdfMarcado:fxPdfMarcado,resumoFinal:fxResumoFinal,waLink:fxWaLink,waNum:fxWaNum,due:fxDue,inject:fxInject,route:fxRoute};
 })();
 
 </script>
