@@ -5684,7 +5684,7 @@ function planMeta(ctx,sim){
   /* tarefas de um passo do ciclo (R, M ou Q) para um conjunto de aulas da mesma matéria */
   const cyclePlan=(sid,cs,st)=>{const z=rmqSize(EDI[sid]),aus=cs.map(c=>auOf(sid,c)).filter(Boolean),k=1+.5*(cs.length-1),plan=[];
     if(st==="R")plan.push({ph:"R",sid,aula:cs[0],aulas:cs,min:clamp(r5(z.R*k),20,120)});
-    else if(st==="M"){const sem=[];aus.forEach(a=>{const p=pdfOfAula(sid,a.c);if(!p){sem.push(a.c);return}const ms=partsOf(sid,a.c).filter(q=>q.qc);(ms.length?ms:[p]).forEach(q=>plan.push({ph:"M",sid,aula:a.c,pdf:q.id,pa:q.qc||0,pb:q.qc?q.pages:0,min:z.M}))});
+    else if(st==="M"){const sem=[];aus.forEach(a=>{const p=pdfOfAula(sid,a.c)||(pdfForTopicAula(sid,a)||{}).p;if(!p){sem.push(a.c);return}const ms=partsOf(sid,a.c).filter(q=>q.qc);(ms.length?ms:[p]).forEach(q=>plan.push({ph:"M",sid,aula:a.c,pdf:q.id,pa:q.qc||0,pb:q.qc?q.pages:0,min:z.M}))});
       if(sem.length)plan.push({ph:"M",sid,aula:sem[0],aulas:sem,pdf:"",pa:0,pb:0,min:clamp(r5(z.M*k),25,120)})}
     else if(st==="Q"){const nq=QNQ(Math.round(z.nq*k));plan.push({ph:"Q",sid,aula:cs[0],aulas:cs,nq,min:nq*MINQ,quiz:aus.map(a=>a.q).filter(Boolean).join(", ")})}
     return plan};
@@ -5728,7 +5728,11 @@ function planMeta(ctx,sim){
       const au=L[pr.i],p=pdfOfAula(sid,au.c);
       if(aulaKnown(sid,au)){pr.i++;pr.pg=1;continue}
       if(au.f==="v"){mkT({ph:"T",sid,aula:au.c,whole:1,min:clamp(wmin,30,60)});n++;done(au);continue}
-      if(au.f==="t"&&!p){mkT({ph:"T",sid,aula:au.c,whole:1,min:wmin});n++;done(au);continue}
+      if(au.f==="t"&&!p){const sec=pdfForTopicAula(sid,au);
+        if(sec){let a=(pr.pg>=sec.a&&pr.pg<=sec.b)?pr.pg:sec.a;const r=chunkRange(sec.p,a,sec.b,tgt);
+          mkT(Object.assign({ph:"T",sid,aula:au.c,pdf:sec.p.id,pa:r.a,pb:r.b,min:r5(r.n*MINPG)},r.ya?{ya:r.ya}:{},r.yb!=null?{yb:r.yb}:{},r.fin?{fin:1}:{}));n++;
+          pr.pg=r.next;if(r.fin||pr.pg>sec.b)done(au);continue}
+        mkT({ph:"T",sid,aula:au.c,whole:1,min:wmin});n++;done(au);continue}
       if(p){
         const V=vParts(sid,au.c),loc=vAt(V,pr.pg);
         if(!loc){done(au);continue}
@@ -5787,7 +5791,7 @@ function applyPick(ctx,t){
   if(t.ph==="T"){
     ctx.cnt[sid]=(ctx.cnt[sid]||0)+1;
     if(t.whole){pr.i=idx+1;pr.pg=1;push(t.aula);return}
-    if(t.pdf){const p=pdf(t.pdf);if(p&&t.pb>=teoEnd(p)&&isLastPart(sid,t.aula,p.id)){pr.i=idx+1;pr.pg=1;push(t.aula)}else{pr.i=idx;pr.pg=(p?vOff(sid,t.aula,p.id):0)+tNextPos(t)}return}
+    if(t.pdf){const p=pdf(t.pdf);if(t.fin||(p&&t.pb>=teoEnd(p)&&isLastPart(sid,t.aula,p.id))){pr.i=idx+1;pr.pg=1;push(t.aula)}else{pr.i=idx;pr.pg=(p&&p.aula===t.aula?vOff(sid,t.aula,p.id):0)+tNextPos(t)}return}
     pr.i=idx;pr.pg=t.pb+1;return;
   }
   if(t.gen)return;
@@ -6723,6 +6727,60 @@ function pdfFit(p,code){const c=code||p.aula,au=c?auOf(p.sid,c):null,T=p.tcn;if(
 /* tópicos do edital que o PDF cobre, além do lugar principal (pela leitura do conteúdo) */
 const pdfTopics=p=>{const T=p.tcn,set=new Set(p.tp||[]);if(Array.isArray(T)){const mx=Math.max(0,...T);T.forEach((x,j)=>{if(x>=Math.max(6,mx*.5))set.add(j)})}return[...set]};
 const pdfTopicPg=(p,j)=>{const h=p.hits&&p.hits[EDI[p.sid]+":"+j];return h&&h.length?(h.find(g=>g>=(p.ts||1))||h[0]):(p.ts||1)};
+/* ===== PDF que cobre vários tópicos do edital =====
+   O lugar principal (p.aula) é só um deles: confirmar a ligação num tópico NÃO desliga os demais.
+   Cada tópico coberto (p.tp, contagem do conteúdo, hits com página e cov registrado) tem sua faixa
+   de páginas dentro do PDF e sua teoria dividida em partes de 10–16 páginas dentro dessa faixa. */
+function pdfCovTopics(p){const set=new Set(p.tp||[]);const i=EDI[p.sid];
+  pdfTopics(p).forEach(j=>set.add(j));
+  if(i!==undefined)Object.keys(p.hits||{}).forEach(k=>{const[a,b]=k.split(":");if(+a===i&&b!==undefined)set.add(+b)});
+  try{Object.entries(core().ed||{}).forEach(([k,e])=>{if(e&&e.cov&&e.cov.id===p.id){const[a,b]=k.split(":");if(+a===i)set.add(+b)}})}catch(e){}
+  const au=p.aula?auOf(p.sid,p.aula):null;(au?au.tp:[]).forEach(j=>set.add(j));
+  return[...set].filter(j=>Number.isFinite(j)&&j>=0)}
+function pdfHeadStart(p,sid,j){const S=ED[EDI[sid]];if(!S||!S.t[j])return 0;
+  const ks=kwOf(S.t[j]).map(k=>norm(k)).filter(k=>k.length>=6);if(!ks.length)return 0;
+  const H=[...((p.st&&p.st.hd)||[]),...(p.secs||[])].filter(h=>h&&h.p>=(p.ts||1)).sort((a,b)=>a.p-b.p);
+  const h=H.find(h=>{const t=norm(h.t||"");return ks.some(k=>t.includes(k))});
+  return h?h.p:0}
+const PTR_C=new Map();
+function pdfTopicRange(p,sid,j){const ck=p.id+"|"+sid+"|"+j+"|"+((p.st&&p.st.hd||[]).length)+"|"+(p.ts||1);if(PTR_C.has(ck))return PTR_C.get(ck);const R=pdfTopicRange0(p,sid,j);if(PTR_C.size>500)PTR_C.clear();PTR_C.set(ck,R);return R}
+function pdfTopicRange0(p,sid,j){const ts=(p.st&&p.st.ts)||p.ts||1,te=Math.max(ts,teoEnd(p));
+  const i=EDI[sid],h=((p.hits||{})[i+":"+j]||[]).filter(g=>g>=ts&&g<=te).sort((a,b)=>a-b);
+  let covPg=0;try{const e=(core().ed||{})[i+":"+j];if(e&&e.cov&&e.cov.id===p.id)covPg=+e.cov.pg||0}catch(e){}
+  const hs=pdfHeadStart(p,sid,j);
+  const a=Math.min(te,Math.max(ts,hs||(h.length?h[0]:(covPg>=ts?covPg:ts))));
+  /* fim: título de outro tópico coberto depois deste; senão última página em que o assunto aparece;
+     sem nenhum dos dois, o fim da teoria do PDF (estrutura conhecida, sem inventar página) */
+  let b=te,src="teoria";
+  const others=pdfCovTopics(p).filter(x=>x!==j).map(x=>pdfHeadStart(p,sid,x)).filter(x=>x>a).sort((x,y)=>x-y);
+  if(others.length){b=Math.min(te,others[0]-1);src="titulo"}
+  else if(h.length&&h[h.length-1]-a>=9){b=Math.max(a,Math.min(te,h[h.length-1]));src="conteudo"}
+  /* hits só marcam o começo (sem fim registrado): faixa vai até o fim da teoria, sem inventar página */
+  if(b<a)b=a;
+  return{a,b,src,hit:h.length?h[0]:0}}
+function pdfForTopicAula(sid,au){if(!au||au.f!=="t"||!(au.tp||[]).length)return null;const j=au.tp[0];
+  const prim=pdfOfAula(sid,au.c);if(prim)return{p:prim,...pdfTopicRange(prim,sid,j),sec:0};
+  const L=pdfsOf(sid).filter(p=>!p.pend&&!p.raw&&p.pages>0&&p.aula!==au.c&&pdfCovTopics(p).includes(j));
+  if(!L.length)return null;
+  L.sort((x,y)=>(((y.hits||{})[EDI[sid]+":"+j]||[]).length-((x.hits||{})[EDI[sid]+":"+j]||[]).length)||((y.tcn||[])[j]||0)-((x.tcn||[])[j]||0));
+  const p=L[0];return{p,...pdfTopicRange(p,sid,j),sec:1}}
+/* parte de 10–16 páginas (+1–2 p/ fechar assunto) dentro da faixa [a0,end] do tópico */
+function chunkRange(p,a0,end,tgt){const a=Math.max(a0,(p.st&&p.st.ts)||p.ts||1);end=Math.max(a,Math.min(end,teoEnd(p)));
+  if(end-a+1<=PG_ONE)return{a,b:end,ya:0,yb:null,n:end-a+1,next:end+1,fin:1};
+  let r=null;try{r=chunk15(p,a,tgt)}catch(e){}
+  if(!r||r.b< a)r={a,b:Math.min(end,a+12),ya:0,yb:null,n:13,next:a+13};
+  let b=Math.min(r.b,end);
+  if(end-b>0&&end-b<PG_MIN)b=end-a+1<=PG_ONE?end:a+Math.ceil((end-a+1)/2)-1; /* sobra <10: fecha a faixa ou divide o resto em duas partes */
+  if(b-a+1>PG_ONE)b=a+15;
+  return{a,b,ya:r.ya||0,yb:b>=end?null:(r.yb!=null?r.yb:null),n:b-a+1,next:b+1,fin:b>=end?1:0}}
+/* migração ao abrir: PDF já ligado mantém TODOS os tópicos cobertos (tp unido + cov restaurado) */
+function fixMultiTopicPdfs(){let ch=false;const E=core().ed||{};
+  PDFS().forEach(p=>{if(!p||p.pend||!p.aula||!p.pages)return;const cov=pdfCovTopics(p);
+    const tp=[...new Set([...(p.tp||[]),...cov])];
+    if(tp.length!==(p.tp||[]).length){p.tp=tp;ch=true;touch("pdf-"+p.id)}
+    cov.forEach(j=>{const kk=EDI[p.sid]+":"+j;if(EDI[p.sid]===undefined)return;
+      if(!E[kk]||!E[kk].cov){const r=pdfTopicRange(p,p.sid,j);E[kk]=Object.assign(E[kk]||{},{cov:{id:p.id,name:pdfDisp(p),pg:r.a}});ch=true}})});
+  if(ch)touch("core");return ch}
 const pdfOnde=(sid,aula,tops,no,ai)=>{const S=SUB(sid),nm=(tops||[]).map(j=>S.t&&S.t[j]?tShort(S.t[j][0]):"").filter(Boolean).slice(0,3);
   return"descoberto pelo conteúdo"+(ai?" com ajuda da IA":"")+(no?` (a capa diz ${no==="U"?"Aula Única":"Aula "+no})`:"")+(nm.length?`, assuntos: ${nm.join("; ")}`:"")};
 /* Conferência de identificação: confiança alta (2) liga sozinha; média/baixa (0-1) NUNCA liga em silêncio —
@@ -6740,8 +6798,8 @@ function pendHTML(p){const q=p.pend;if(!q)return"";const S=SUB(q.sid||p.sid),top
   <button class="btn sm ghost" data-a="pfix" data-id="${p.id}" data-k="drop">Descartar</button></div></div>`}
 /* liga de fato um PDF conferido: aula, tópicos cobertos (com página) e replanejamento preservando progresso */
 function linkPdf(p,sid,aula,tops){namePdf(p,sid,aula,p.title);const E=core().ed;Object.keys(E).forEach(kk=>{const e=E[kk];if(e&&e.cov&&e.cov.id===p.id){delete e.cov;if(!e.stud)delete E[kk]}});
-  p.sid=sid;p.aula=aula;p.tp=tops&&tops.length?tops:p.tp;delete p.pend;delete p.warn;delete p.fitOk;p.part=nextPart(sid,aula,p);
-  const au=auOf(sid,aula);[...new Set([...(au?au.tp:[]),...(p.tp||[])])].forEach(j=>{const kk=EDI[sid]+":"+j,pg=p.hits&&p.hits[kk]?p.hits[kk][0]:1;if(!E[kk]||!E[kk].cov)E[kk]=Object.assign(E[kk]||{},{cov:{id:p.id,name:pdfDisp(p),pg}})});
+  p.sid=sid;p.aula=aula;p.tp=[...new Set([...(p.tp||[]),...(tops||[]),...pdfTopics(p)])]; /* confirmar o principal não apaga os tópicos secundários */delete p.pend;delete p.warn;delete p.fitOk;p.part=nextPart(sid,aula,p);
+  const au=auOf(sid,aula);[...new Set([...(au?au.tp:[]),...(p.tp||[]),...pdfCovTopics(p)])].forEach(j=>{const kk=EDI[sid]+":"+j;if(!E[kk]||!E[kk].cov)E[kk]=Object.assign(E[kk]||{},{cov:{id:p.id,name:pdfDisp(p),pg:pdfTopicRange(p,sid,j).a}})});
   Object.entries(p.hits||{}).forEach(([kk,pgs])=>{if(!E[kk]||!E[kk].cov)E[kk]=Object.assign(E[kk]||{},{cov:{id:p.id,name:pdfDisp(p),pg:pgs[0]}})});
   touch("pdf-"+p.id);simCache.key="";const r=curMeta();if(r&&!r.done)replanCurrent()}
 /* organiza os PDFs que já estão no painel sem aula definida */
@@ -8601,7 +8659,7 @@ function render(){
   if(READY&&!(DB&&!PULLED))try{obApplyCursos()}catch(e){}
   if(READY&&!(DB&&!PULLED)&&!core().metas.length&&createMeta())toast("Meta 01 liberada. Toque numa atividade para ver os comandos.");
   syncMeta();
-  applySkin();if(READY){try{fixStalePdfs()}catch(e){console.error(e)}try{gjVidMig()}catch(e){console.error(e)}try{gjLinkAll()}catch(e){console.error(e)}try{alignTasks()}catch(e){console.error(e)}try{restdMeta()}catch(e){console.error(e)}try{fixStaleTheory()}catch(e){console.error(e)}try{nqMig()}catch(e){console.error(e)}if(!SCAN_BUSY)setTimeout(()=>rescanPdfs(),2500)}
+  applySkin();if(READY){try{fixStalePdfs()}catch(e){console.error(e)}try{gjVidMig()}catch(e){console.error(e)}try{gjLinkAll()}catch(e){console.error(e)}try{fixMultiTopicPdfs()}catch(e){console.error(e)}try{alignTasks()}catch(e){console.error(e)}try{restdMeta()}catch(e){console.error(e)}try{fixStaleTheory()}catch(e){console.error(e)}try{nqMig()}catch(e){console.error(e)}if(!SCAN_BUSY)setTimeout(()=>rescanPdfs(),2500)}
   renderNav();renderTimerSel();drawClock();
   if(UI.lastTab!==TAB){if(UI.lastTab&&!UI.navBack){(window.NAVH=window.NAVH||[]).push(UI.lastTab);if(NAVH.length>30)NAVH.shift()}UI.navBack=0;UI.lastTab=TAB;const v=$("view");if(v&&!matchMedia("(prefers-reduced-motion: reduce)").matches){v.classList.remove("tabin");void v.offsetWidth;v.classList.add("tabin");clearTimeout(UI.tabT);UI.tabT=setTimeout(()=>v.classList.remove("tabin"),700)}}
   const V={scribax:vScribax,meta:vMeta,jornada:vJornada,edital:vEdital,incidencia:vIncidencia,materiais:()=>vMateriais()+(VIS()?"":obSetupCard()),revisoes:vRevisoes,resumos:vResumos,desempenho:vDesempenho,mural:vMural,motivacao:vMotivacao,comparativo:vComparativo,esquemas:vEsquemas,rotina:()=>{const h=vRotina(),k=afCardHTML()+actCardHTML();if(!k)return h;const i=h.indexOf("</div>",h.indexOf('class="hello"'));return i>0?h.slice(0,i+6)+k+h.slice(i+6):k+h},erradas:vErradas,compat:vCompat,concurso:vConcurso,discursiva:vDiscursiva,mapas:vMapas,reforcos:vReforcos,simulados:vSimulados,tutorial:vTutorial,leiseca:vLeiseca,arquivo:vArquivo,arena:vArena,pontos:vPontos,assinatura:vAssinatura,provas:vProvas,gestao:vGestao}[TAB]||(TAB="meta",vMeta);
@@ -9041,7 +9099,7 @@ function checkinHTML(){const c=core(),td=today(),last=c.ck||"",due=!last||dbet(l
    <ul class="ck-l">${tips.map(t=>`<li>${t}</li>`).join("")}</ul>
    <div class="row" style="gap:8px"><button class="btn sm pri" data-a="ckMentor">${ic("bulb")} Ajustar a próxima semana</button></div></section>`}
 /* ---------- aviso de versão nova da plataforma ---------- */
-const JX_BUILD="20261218214500";
+const JX_BUILD="20261218220000";
 async function jxUpdCheck(){try{if(document.getElementById("jxUpd")||!/^https?:/.test(location.protocol))return;const t=await (await fetch("/index.html?v="+Date.now(),{cache:"no-store"})).text();const m=t.match(/const JX_BUILD="(\d{8,})"/);
   if(m&&/^\d+$/.test(JX_BUILD)&&m[1]>JX_BUILD){const b=document.createElement("div");b.id="jxUpd";b.innerHTML=`<span>Há uma versão nova da plataforma.</span><button class="btn sm pri">Atualizar</button>`;b.querySelector("button").onclick=()=>{try{flush()}catch(e){}setTimeout(()=>{try{const u=new URL(location.href);u.searchParams.set("v",Date.now());location.replace(u.toString())}catch(e){location.reload()}},500)};document.body.appendChild(b)}}catch(e){}}
 setTimeout(jxUpdCheck,6000);setInterval(jxUpdCheck,15*60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)jxUpdCheck()});
@@ -10908,8 +10966,10 @@ const platOfUrl=u=>/estrategia/i.test(u)?"Estratégia Concursos":/grancursos/i.t
 
 function tgtPages(){const cfg=core().cfg;return clamp(Math.round(cfg.hrs*cfg.dias*60/NT()/MINPG),3,15)}
 function aulaPlan(sid,c){const au=auOf(sid,c);if(!au)return null;const i=EDI[sid];if(i===undefined)return null;
-  const p=pdfOfAula(sid,c),z=rmqSize(i),tgt=tgtPages(),T=[],PS=partsOf(sid,c);let est=false;
-  if(p&&p.pages>0){PS.forEach((q,qi)=>{let a=q.ts||1;const e=teoEnd(q);let g=0;while(a<=e&&g<60){const r=chunk15(q,a,tgt);T.push({pdf:q.id,part:PS.length>1?qi+1:0,pa:r.a,pb:r.b,ya:r.ya||0,yb:r.yb,min:r5(r.n*MINPG)});a=r.next;g++}})}
+  const sec=!pdfOfAula(sid,c)?pdfForTopicAula(sid,au):null;
+  const p=pdfOfAula(sid,c)||(sec?sec.p:null),z=rmqSize(i),tgt=tgtPages(),T=[],PS=sec?[sec.p]:partsOf(sid,c);let est=false;
+  if(sec&&p.pages>0){let a=sec.a,g=0;while(a<=sec.b&&g<60){const r=chunkRange(p,a,sec.b,tgt);T.push({pdf:p.id,part:0,pa:r.a,pb:r.b,ya:r.ya||0,yb:r.yb,min:r5(r.n*MINPG)});a=r.next;g++}}
+  else if(p&&p.pages>0){PS.forEach((q,qi)=>{let a=q.ts||1;const e=teoEnd(q);let g=0;while(a<=e&&g<60){const r=chunk15(q,a,tgt);T.push({pdf:q.id,part:PS.length>1?qi+1:0,pa:r.a,pb:r.b,ya:r.ya||0,yb:r.yb,min:r5(r.n*MINPG)});a=r.next;g++}})}
   else if(au.f!=="v"){est=true;const n=Math.max(1,Math.round(EST_PG/Math.max(8,tgt+3)));for(let k=0;k<n;k++)T.push({est:1,min:r5(EST_PG/n*MINPG)})}
   else T.push({video:1,min:45});
   const MS=PS.filter(q=>q.qc).map(q=>({pdf:q.id,part:PS.length>1?PS.indexOf(q)+1:0,pa:q.qc,pb:q.pages,min:z.M}));
@@ -10968,7 +11028,13 @@ function fixStaleTheory(){const c=core();if(c.gj)return false;let any=false;
     if(p){if(t.whole||!t.pa)return;
       if(t.pa<(p.ts||1)||(n<10&&t.pb<teoEnd(p))){const r=chunk15(p,Math.max(t.pa,p.ts||1));t.pdf=p.id;t.pa=r.a;t.pb=r.b;if(r.ya)t.ya=r.ya;else delete t.ya;if(r.yb!=null)t.yb=r.yb;else delete t.yb;delete t.open;t.min=r5(r.n*MINPG);ch=true}
       return}
-    const tp=t.pdf?pdf(t.pdf):null,stalePdf=!!t.pdf&&(!tp||tp.sid!==t.sid||tp.aula!==t.aula);
+    const tp=t.pdf?pdf(t.pdf):null,sec=au.f==="t"?pdfForTopicAula(t.sid,au):null;
+    const stalePdf=!!t.pdf&&(!tp||tp.sid!==t.sid||(tp.aula!==t.aula&&!(sec&&sec.p.id===tp.id)));
+    if(au.f==="t"&&sec&&sec.sec){ /* tópico coberto por PDF ligado a outro tópico: volta a ter separação de páginas */
+      if(!t.whole&&t.pdf===sec.p.id&&t.pa>=sec.a&&t.pa<=sec.b&&t.pb>=t.pa)return;
+      const r=chunkRange(sec.p,sec.a,sec.b);t.pdf=sec.p.id;t.pa=r.a;t.pb=r.b;if(r.ya)t.ya=r.ya;else delete t.ya;
+      if(r.yb!=null)t.yb=r.yb;else delete t.yb;if(r.fin)t.fin=1;else delete t.fin;
+      delete t.whole;delete t.open;t.min=r5(r.n*MINPG);ch=true;return}
     if(au.f==="t"){if(t.whole&&!t.pa&&!stalePdf)return;
       t.whole=1;delete t.pa;delete t.pb;delete t.ya;delete t.yb;delete t.open;if(stalePdf)t.pdf="";
       if(!(t.min>=30))t.min=60;ch=true;return}
@@ -10986,7 +11052,7 @@ function nqMig(){const c=core();if((c.nqMig||0)>=2)return;const logged=new Set(L
   c.nqMig=2;touch("core");touch("ref")}
 function restdMeta(){const c=core();if(c.gj)return;const r=curMeta();if(!r||r.done)return;const md=metaDoc(r.n);if(!md||md.std>=2)return;
   const logged=new Set(LOGS().map(l=>l.t));const G={};let ch=false;
-  (md.tasks||[]).forEach(t=>{if(t.ph!=="T"||t.done||!t.pdf||!t.pa||t.xo||logged.has(t.id))return;(G[t.sid+"|"+t.aula+"|"+t.pdf]=G[t.sid+"|"+t.aula+"|"+t.pdf]||[]).push(t)});
+  (md.tasks||[]).forEach(t=>{if(t.ph!=="T"||t.done||!t.pdf||!t.pa||t.xo||logged.has(t.id))return;const pp=pdf(t.pdf);if(pp&&pp.aula!==t.aula)return; /* faixa de tópico secundário: não recortar até o fim do PDF */(G[t.sid+"|"+t.aula+"|"+t.pdf]=G[t.sid+"|"+t.aula+"|"+t.pdf]||[]).push(t)});
   Object.values(G).forEach(L=>{L.sort((a,b)=>a.pa-b.pa);const p=pdf(L[0].pdf);if(!p||p.raw)return;const oldNext=tNextPos(L[L.length-1]);let a=L[0].pa+(L[0].ya||0);
     L.forEach(t=>{if(a>teoEnd(p)){return}const x=chunk15(p,a);if(x.a!==t.pa||x.b!==t.pb||(x.ya||0)!==(t.ya||0)||(x.yb==null?null:x.yb)!==(t.yb==null?null:t.yb)){t.pa=x.a;t.pb=x.b;if(x.ya)t.ya=x.ya;else delete t.ya;if(x.yb!=null)t.yb=x.yb;else delete t.yb;t.min=r5(x.n*MINPG);ch=true}a=x.next});
     const pr=(c.prog||{})[L[0].sid],off=vOff(L[0].sid,L[0].aula,p.id);if(pr&&Math.abs(pr.pg-(off+oldNext))<.002&&AU(L[0].sid)[pr.i]&&AU(L[0].sid)[pr.i].c===L[0].aula){pr.pg=off+a;ch=true}
@@ -10995,7 +11061,7 @@ function restdMeta(){const c=core();if(c.gj)return;const r=curMeta();if(!r||r.do
 let alignKey="";
 function alignTasks(){const c=core();if(c.gj)return;const r=curMeta();if(!r||r.done)return;const key=r.n+"|"+PDFS().map(p=>p.id+p.aula+p.qc+p.pages).join(",")+"|"+tasksOf(r.n).length;if(key===alignKey)return;alignKey=key;
   let ch=false;const ts=tasksOf(r.n).filter(t=>!t.done&&!t.ref&&t.aula&&!String(t.aula).startsWith("x:"));const G={};
-  ts.forEach(t=>{const p=pdfOfAula(t.sid,t.aula);if(!p)return;if(t.ph==="T"&&t.whole&&!t.xo){(G[t.sid+"|"+t.aula]=G[t.sid+"|"+t.aula]||[]).push(t)}
+  ts.forEach(t=>{const au0=auOf(t.sid,t.aula),p=pdfOfAula(t.sid,t.aula)||(au0?(pdfForTopicAula(t.sid,au0)||{}).p:null);if(!p)return;if(t.ph==="T"&&t.whole&&!t.xo){(G[t.sid+"|"+t.aula]=G[t.sid+"|"+t.aula]||[]).push(t)}
     else if(t.ph==="M"&&!t.pdf&&p.qc){t.pdf=p.id;t.pa=p.qc;t.pb=p.pages;ch=true}
     else if((t.ph==="R"||t.ph==="Q")&&!t.pdf){t.pdf=p.id;ch=true}});
   Object.values(G).forEach(L=>{const t0=L[0],P=aulaPlan(t0.sid,t0.aula);if(!P||!P.p||!P.T.length||!P.T[0].pa)return;L.sort((a,b)=>(a.k||0)-(b.k||0));const n=P.T.length,g=L.length;
