@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612191600"></script>
-<script>const JX_BUILD="20261219170000";</script>
+<script>const JX_BUILD="20261219171500";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -6977,17 +6977,19 @@ function cadKey(sid,topic){return cadPlanId()+"|"+qbNorm(bancaAtual())+"|"+sid+"
 function cadEnsure(sid,topic,n,silent){const st=qbStore(),k=cadKey(sid,topic),S=SUB(sid)||{};let c=st.cad[k];
  if(!c){c=st.cad[k]={id:k,plan:cadPlanId(),concurso:(curPlan()||{}).name||"",banca:bancaAtual()||"",sid,materia:S.n||sid,assunto:topic?tShort(topic):"",n:Math.max(20,Math.min(30,n||30)),lotes:0,feitas:0,ok:0,err:0,criado:today(),ultimo:""};if(!silent)touch("core")}
  return c}
-function cadSync(){let mudou=0;(ED||[]).forEach(S=>{if(!S||!S.id)return;const antes=Object.keys(qbStore().cad).length;cadEnsure(S.id,"",30,1);(S.t||[]).forEach(t=>cadEnsure(S.id,Array.isArray(t)?t[0]:t,30,1));if(Object.keys(qbStore().cad).length!==antes)mudou=1});if(mudou)touch("core");return mudou}
+function cadTopics(S){const seen=new Set(),out=[];(S&&S.t||[]).forEach(t=>{const tp=Array.isArray(t)?t[0]:t;if(!tp)return;const k=qbNorm(tShort(tp)).slice(0,60);if(seen.has(k))return;seen.add(k);out.push(tp)});return out}
+function cadSync(){let mudou=0;const seenSub=new Set();(ED||[]).forEach(S=>{if(!S||!S.id||seenSub.has(S.id))return;seenSub.add(S.id);const antes=Object.keys(qbStore().cad).length;cadEnsure(S.id,"",30,1);cadTopics(S).forEach(tp=>cadEnsure(S.id,tp,30,1));if(Object.keys(qbStore().cad).length!==antes)mudou=1});if(mudou)touch("core");return mudou}
 function cadStats(sid,topic){const c=cadEnsure(sid,topic,30),st=qbStats(sid,topic);return{c,st}}
 function cadBtn(sid,topic,n){n=Math.max(20,Math.min(30,n||30));const{st}=cadStats(sid,topic);
  return`<button class="btn sm qb-go" data-qb="cadOpen" data-s="${sid}" data-topic="${esc(tShort(topic||""))}" data-n="${n}" title="Caderno da Jornada: abre aqui, em lote de ${n} sem repetir, com quadro e placar. Erro vai para Erradas, revisão e resumo."><span class="qb-ic">${phIc("Q")}</span> Abrir caderno · ${n}</button><span class="chip qb-ctl" title="Controle deste caderno">${st.feitas} feitas · ${st.ok} acertos · ${st.err} erros · faltam ${st.faltam} de ${st.total} no banco</span>`}
 function jxSafeSec(fn,label){try{return fn()}catch(e){console.error(label||"secao",e);return`<section class="card"><div class="card-b"><b>${label||"Esta seção"}</b><p class="muted small" style="margin:6px 0 0">Não consegui montar esta parte agora, mas o resto da plataforma segue normal. Recarregue a página; se continuar, me avise.</p></div></section>`}}
 function cadernosHTML(){try{return cadernosHTML0()}catch(e){console.error("cadernosHTML",e);return jxSafeSec(()=>{throw e},"Cadernos da Jornada")}}
 function cadernosHTML0(){cadSync();const b=bancaAtual(),P=curPlan()||{};
- const totCad=ED.reduce((a,S)=>a+1+(S.t||[]).length,0);
- const subs=ED.map(S=>{const open=!!(UI.cadOpen&&UI.cadOpen[S.id]);
-  const rows=open?(S.t||[]).map(t=>{const tp=Array.isArray(t)?t[0]:t;return`<div class="cad-row"><span class="cad-t">${esc(tShort(tp))}</span><span class="row" style="gap:6px;flex-wrap:wrap;align-items:center">${cadBtn(S.id,tp,30)}</span></div>`}).join(""):"";
-  return`<details class="cad-sub" ${open?"open":""}><summary><span class="code" style="border-color:${S.col||"var(--line2)"}">${esc(S.c||"")}</span><b>${esc(S.n)}</b><span class="muted small">${(S.t||[]).length} assuntos · ${(S.t||[]).length+1} cadernos</span><button class="btn sm ghost" data-qb="cadToggle" data-s="${S.id}">${open?"Fechar assuntos":"Ver cadernos dos assuntos"}</button></summary>
+ const seenSub=new Set(),EDU=(ED||[]).filter(S=>S&&S.id&&!seenSub.has(S.id)&&seenSub.add(S.id));
+ const totCad=EDU.reduce((a,S)=>a+1+cadTopics(S).length,0);
+ const subs=EDU.map(S=>{const open=!!(UI.cadOpen&&UI.cadOpen[S.id]),tops=cadTopics(S);
+  const rows=open?tops.map(tp=>`<div class="cad-row"><span class="cad-t">${esc(tShort(tp))}</span><span class="row" style="gap:6px;flex-wrap:wrap;align-items:center">${cadBtn(S.id,tp,30)}</span></div>`).join(""):"";
+  return`<details class="cad-sub" data-uopen="1" data-sid="${S.id}" ${open?"open":""}><summary data-qb="cadToggle" data-s="${S.id}"><span class="code" style="border-color:${S.col||"var(--line2)"}">${esc(S.c||"")}</span><b>${esc(S.n)}</b><span class="muted small">${tops.length} assuntos · ${tops.length+1} cadernos</span><button class="btn sm ghost" data-qb="cadToggle" data-s="${S.id}">${open?"Fechar assuntos":"Ver cadernos dos assuntos"}</button></summary>
   <div class="cad-row cad-mat"><span class="cad-t"><b>${esc(S.n)} · matéria inteira</b></span><span class="row" style="gap:6px;flex-wrap:wrap;align-items:center">${cadBtn(S.id,"",30)}</span></div>${rows}</details>`}).join("");
  return`<section class="card cad-card"><div class="card-b" style="display:grid;gap:10px">
   <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><span class="qb-ic">${phIc("Q")}</span><h2 style="margin:0">Cadernos da Jornada</h2><span class="chip">${esc(P.name||"Edital ativo")}${b?" · banca "+esc(b):""}</span><span class="chip qb-ctl">${totCad} cadernos · todas as matérias e assuntos</span></div>
