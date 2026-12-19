@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612191600"></script>
-<script>const JX_BUILD="20261220101500";</script>
+<script>const JX_BUILD="20261220103000";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -8361,8 +8361,8 @@ function rsCleanStored(txt){let sec="";return txtFragFix(String(txt||"").split("
   return m[1]+pre+qPtClean(body,ass)+suf}).join("\n"))}
 function qResData(sid,c){const PS=partsOf(sid,c),R0=resDoc(sid,c)||{},cf=hlCfg();let wait=0,nq=0;const G=new Map(),order=[],semQ=[],extra=[];
   const grp=(key,t,p)=>{if(!G.has(key)){G.set(key,{t,p,pts:[]});order.push(key)}return G.get(key)};
-  PS.forEach(p=>{const Z=qzDoc(p.id);if(!Z){if(!QZ_BUSY.has(p.id)&&!QB_TRIED.has(p.id)){QB_TRIED.add(p.id);setTimeout(()=>buildQuiz(p),30)}wait=1;return}
-    if(!Z.L.length)return;if(!qMapOk(p,Z)){if(!QMAP_FAIL.has(p.id)){setTimeout(()=>qMapAll(p),30);wait=1;return}}
+  PS.forEach(p=>{const Z=qzDoc(p.id);if(!Z||(Z.pv||0)<6){if(!QZ_BUSY.has(p.id)&&!QB_TRIED.has(p.id)){QB_TRIED.add(p.id);setTimeout(()=>buildQuiz(p,!!Z),30)}wait=1;if(!Z)return}
+    if(!Z.L.length)return;if(!qMapOk(p,Z)){if(!QMAP_FAIL.has(p.id)){setTimeout(()=>qMapAll(p),30);wait=1}}
     const S=stOk(p)?p.st:null,H=S?(S.hd||[]).filter(h=>h.l<3&&h.t.length>=6&&!/^(assim|para a prova|na prova|veja|vejamos|exemplo|resumindo|aten|importante|observa|cuidado|esquema|quadro|tabela|apenas|confira)/i.test(norm(h.t))).map(h=>({t:h.t.replace(/^\d+(\.\d+)*\s*[-–.]\s*/,""),p:h.p,x:psPos(h.p,h.y)})).sort((a,b)=>a.x-b.x):[];
     const used=new Set();
     Z.L.forEach(q=>{nq++;const m=Z.map&&Z.map.q[q.id],a=Z.ans[q.id],M=qMeta(q);let h=null;
@@ -8370,7 +8370,7 @@ function qResData(sid,c){const PS=partsOf(sid,c),R0=resDoc(sid,c)||{},cf=hlCfg()
       const auT=(auOf(sid,c)||{}).d,g=m?(h?grp(p.id+"|"+norm(h.t),h.t,h.p):grp(p.id+"|_",auT?String(auT).replace(/^Assunto:\s*/i,"").replace(/\.$/,""):SUB(sid).n,m.p)):grp("_outras","Outras questões da aula",9999);if(h)used.add(norm(h.t));
       const regra=qPtClean(m?m.s:String(q.c||"").split(/(?<=[.!?])\s+/).find(t=>t.length>40&&!/^(gabarito|letra|coment)/i.test(t))||"",h?h.t:(auOf(sid,c)||{}).d);
       let pt=g.pts.find(x=>x.s===regra);if(!pt){pt={s:regra,p:m?m.p:q.p||0,qs:[],src:"PDF"};g.pts.push(pt)}
-      pt.qs.push({n:q.n,src:"PDF",stem:txtCleanSym(M.stem).trim(),ans:qAns(q),peg:qPeg(q.c),err:!!(a&&!a.ok),done:!!a,banca:M.banca,ano:M.ano})});
+      pt.qs.push({n:q.n,src:"PDF",cat:q.cat||(q.c?"comentadas":"teoria"),cats:q.cats||[q.cat||(q.c?"comentadas":"teoria")],p:q.p||0,stem:txtCleanSym(M.stem).trim(),ans:qAns(q),gab:q.k||"",com:String(q.c||"").slice(0,1200),peg:qPeg(q.c),err:!!(a&&!a.ok),done:!!a,banca:M.banca,ano:M.ano})});
     H.forEach(h=>{if(!used.has(norm(h.t))&&!semQ.some(x=>norm(x.t)===norm(h.t)))semQ.push(h)})});
   /* questões do TEC: reforçam um ponto do PDF, entram no assunto certo ou ficam como "fora do material" */
   const tec=[...(R0.tecQs||[]).map(q=>({n:q.n,as:q.as,cob:q.cob,ans:q.r,why:q.pq,err:q.res==="erro",done:q.res!=="?"})),...(R0.tq||[]).map(q=>({n:q.n,as:q.as,cob:q.q,ans:q.gab,why:q.com,err:q.k==="err",done:true}))];
@@ -8382,7 +8382,7 @@ function qResData(sid,c){const PS=partsOf(sid,c),R0=resDoc(sid,c)||{},cf=hlCfg()
     if(hg){hg.g.pts.push({s:qPtClean(t.why||t.cob,hg.g.t),p:0,qs:[qq],src:"TEC"});return}
     const key="tec|"+norm(t.as||"Outros assuntos").slice(0,40);let e=extra.find(x=>x.key===key);if(!e){e={key,t:t.as||"Outros assuntos",pts:[]};extra.push(e)}e.pts.push({s:qPtClean(t.why||t.cob,e.t),p:0,qs:[qq],src:"TEC"})});
   const groups=order.map(k=>G.get(k)).filter(g=>g.pts.length).sort((a,b)=>a.p-b.p);groups.forEach(g=>g.pts.sort((a,b)=>(b.qs.some(q=>q.err)-a.qs.some(q=>q.err))||b.qs.length-a.qs.length||a.p-b.p));
-  const sig=[nq,...PS.map(p=>{const Z=qzDoc(p.id);return Z?Object.keys(Z.ans||{}).length+"/"+Object.values(Z.ans||{}).filter(a=>!a.ok).length:"-"}),tec.length].join(":");
+  const sig=[nq,...PS.map(p=>{const Z=qzDoc(p.id);return Z?Z.L.length+"/"+Z.L.filter(q=>q.k).length+"/"+Z.L.map(q=>(q.cats||[q.cat||""]).join("+")).join(",")+"/"+Object.keys(Z.ans||{}).length+"/"+Object.values(Z.ans||{}).filter(a=>!a.ok).length:"-"}),tec.length].join(":");
   const own=cf.on?hlAula(sid,c).filter(h=>h.c!=="q"):[];
   return{groups,extra,semQ:semQ.filter(h=>!groups.some(g=>norm(g.t)===norm(h.t))),wait,nq,sig,own}}
 const QB_TRIED=new Set();
@@ -8437,30 +8437,89 @@ const RS_GATE_MSG="O resumo completo por IA libera quando você fechar a teoria 
 function rsIncSuggestHTML(sid,c){try{const au=auOf(sid,c),S=ED[EDI[sid]];if(!S)return"";const P=incShow(sid)||[],has=incHas(sid);
   let js=(au&&au.tp&&au.tp.length?au.tp.slice():S.t.map((t,j)=>j)).filter(j=>S.t[j]).sort((a,b)=>(P[b]||0)-(P[a]||0)).slice(0,6);
   if(!js.length)return"";const mx=Math.max(1,...js.map(j=>P[j]||0)),closed=rsTheoryClosed(sid,c);
-  return`<div class="hlbox" style="display:grid;gap:8px"><div class="row" style="justify-content:space-between;gap:10px"><b>${ic("target")} Sugestão de partida · o que mais cai neste assunto</b><span class="chip ${closed?"ok":"warn"}">${closed?"teoria fechada · resumo liberado":"antes da teoria · sem IA"}</span></div>
-  <span class="muted small">${has?"Indícios pela incidência das questões da banca neste edital. Comece por estes pontos na leitura; o resumo completo por IA só é montado depois que você fechar a teoria toda da aula.":"Ainda não há incidência medida desta matéria: esta é a ordem sugerida dos assuntos do edital. O resumo completo por IA só é montado depois que você fechar a teoria toda da aula."}</span>
+  return`<div class="hlbox" style="display:grid;gap:8px"><div class="row" style="justify-content:space-between;gap:10px"><b>${ic("target")} Sugestão de partida · o que mais cai neste assunto</b><span class="chip ${closed?"ok":"warn"}">${closed?"teoria fechada · resumo liberado":"antes da teoria · estudo reverso do PDF"}</span></div>
+  <span class="muted small">${has?"Base inicial pelo estudo reverso de todas as questões do PDF (meio da teoria, comentadas e fixação), elencada pelas respostas corretas. O resumo completo libera depois da teoria toda.":"Ainda não há incidência medida desta matéria: esta é a ordem sugerida dos assuntos do edital. O resumo completo por IA só é montado depois que você fechar a teoria toda da aula."}</span>
   <div style="display:grid;gap:6px">${js.map((j,i)=>`<div class="row" style="gap:8px;align-items:center"><span class="chip">${i+1}</span><span style="flex:1 1 220px"><b>${esc(S.t[j][0])}</b></span>${has?`<span class="muted small">≈${pv1(P[j]||0)}% das questões</span><span style="flex:0 1 140px;height:6px;border-radius:99px;background:var(--line);overflow:hidden"><i style="display:block;height:100%;width:${Math.max(4,Math.round((P[j]||0)/mx*100))}%;background:var(--lime)"></i></span>`:""}</div>`).join("")}</div><div class="row" style="gap:8px"><button class="btn sm pri" data-a="rsPre" data-s="${sid}" data-c="${esc(c)}">${ic("bulb")} Gerar resumo preestabelecido</button></div></div>`}catch(e){return""}}
-/* Resumo preestabelecido: gerado pelo botão, sem IA, só com os indícios do que mais cai (incidência)
-   e os pontos que já caíram nas questões. É a primeira das duas entradas do resumo; a segunda é o
-   resumo completo por IA depois de fechar a teoria toda. Fica guardado e pode ser refeito. */
-function rsPreMd(sid,c){try{const S=ED[EDI[sid]],au=auOf(sid,c);if(!S)return"";const P=incShow(sid)||[],has=incHas(sid);
-  const js=(au&&au.tp&&au.tp.length?au.tp.slice():S.t.map((t,j)=>j)).filter(j=>S.t[j]).sort((a,b)=>(P[b]||0)-(P[a]||0));
-  const out=["## Resumo preestabelecido · "+SUB(sid).n+(au?" · "+auLabel(sid,c)+" – "+au.d:""),"",has?"Montado sem IA, pelos indícios do que mais cai na banca neste assunto. Use como mapa de leitura: comece pelo topo. O resumo completo por IA libera quando você fechar a teoria toda da aula.":"Ainda não há incidência medida desta matéria: esta é a ordem dos assuntos do edital. O resumo completo por IA libera quando você fechar a teoria toda da aula.","","## O que mais cai neste assunto"];
-  js.slice(0,10).forEach((j,i)=>out.push("- **"+(i+1)+". "+S.t[j][0]+"**"+(has?" · \u2248"+pv1(P[j]||0)+"% das questões da matéria":"")));
-  try{const X=qResData(sid,c),L=qPtFlat(X).sort((a,b)=>b.pt.qs.length-a.pt.qs.length).slice(0,8);
-    if(L.length){out.push("","## Pontos que já caíram nas questões");L.forEach(x=>out.push("- "+qPtClean(x.pt.s,x.g.t)+" ("+x.pt.qs.length+" quest"+(x.pt.qs.length>1?"ões":"ão")+(x.pt.p?" · p. "+x.pt.p:"")+")"))}
-    const er=L.filter(x=>x.pt.qs.some(q=>q.err));if(er.length){out.push("","## Atenção: você já errou aqui");er.forEach(x=>out.push("- "+qPtClean(x.pt.s,x.g.t)))}}catch(e){}
-  out.push("","## Como usar","- Leia a teoria começando pelos assuntos do topo da lista.","- Ao fechar a teoria toda, o resumo completo por IA é montado automaticamente.");
+/* Resumo preestabelecido = estudo reverso por IA de TODAS as questões do PDF da aula:
+   meio da teoria, comentadas, fixação e lista final. Assuntos e pontos são elencados
+   pela frequência real dessas questões e pela RESPOSTA CORRETA de cada uma (gabarito
+   do PDF + comentário), como base inicial antes da teoria. Incidência da banca NÃO é
+   a base e questão do TEC não entra aqui. Sem questão do PDF, não se inventa base. */
+const RS_CAT={teoria:"meio da teoria",comentadas:"comentadas",fixacao:"fixação",lista:"lista final"};
+const PRE_BUSY=new Set();
+function rsPreData(sid,c){const X=qResData(sid,c),pts=[];
+  (X.groups||[]).forEach(g=>(g.pts||[]).forEach(pt=>{const qs=(pt.qs||[]).filter(q=>q.src==="PDF");if(qs.length)pts.push({g:g.t,pt,qs})}));
+  const qs=pts.flatMap(x=>x.qs),cats={};qs.forEach(q=>(q.cats&&q.cats.length?q.cats:[q.cat||"teoria"]).forEach(k=>cats[k]=(cats[k]||0)+1));
+  const assuntos=[...new Map(pts.map(x=>[x.g,{t:x.g,n:0,pts:[]}])).values()];
+  pts.forEach(x=>{const a=assuntos.find(y=>y.t===x.g);a.n+=x.qs.length;a.pts.push(x)});
+  assuntos.sort((a,b)=>b.n-a.n);assuntos.forEach(a=>a.pts.sort((x,y)=>y.qs.length-x.qs.length));
+  return{X,pts,qs,cats,assuntos,n:qs.length,comGab:qs.filter(q=>q.ans).length,wait:!!X.wait,sig:X.sig}}
+const rsCatTxt=cats=>Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([k,n])=>(RS_CAT[k]||k)+" "+n).join(" · ");
+function rsPreBaseMd(sid,c,D){D=D||rsPreData(sid,c);const au=auOf(sid,c);
+  const out=["## Resumo preestabelecido · estudo reverso das questões do PDF · "+SUB(sid).n+(au?" · "+auLabel(sid,c)+" – "+au.d:""),""];
+  if(!D.n){out.push(D.wait?"Ainda estou lendo/separando todas as questões deste PDF (meio da teoria, comentadas e fixação). Aguarde a leitura terminar e gere de novo — a base nasce das respostas corretas dessas questões, não de incidência genérica.":"Ainda não há questões separadas do PDF desta aula. Envie/ligue o PDF em Materiais: o resumo preestabelecido é o estudo reverso de todas as questões dele (meio da teoria, comentadas e fixação), elencando assuntos e pontos pelas respostas corretas. Sem essas questões, não invento a base.");return out.join("\n")}
+  out.push("Base inicial montada por estudo reverso de **todas as "+D.n+" questões do PDF** ("+rsCatTxt(D.cats)+"), "+D.comGab+" com gabarito. Assuntos e pontos abaixo estão na ordem da frequência real nessas questões; a base de cada ponto é a resposta correta (gabarito/comentário do PDF), não incidência genérica nem TEC.","","## Assuntos elencados pelas questões do PDF (frequência)");
+  D.assuntos.forEach((a,i)=>out.push("- **"+(i+1)+". "+a.t+"** — "+a.n+" quest"+(a.n>1?"ões":"ão")+" ("+Math.round(a.n/D.n*100)+"%)"));
+  out.push("","## Base inicial por assunto e ponto (resposta correta)");
+  D.assuntos.forEach(a=>{out.push("","### "+a.t+" · "+a.n+"x");
+    a.pts.forEach(x=>{const ans=[...new Set(x.qs.map(q=>q.ans).filter(Boolean))],pgs=[...new Set(x.qs.map(q=>q.p).filter(Boolean))],ct={};
+      x.qs.forEach(q=>(q.cats||[q.cat]).forEach(k=>ct[k]=(ct[k]||0)+1));
+      out.push("- **"+qPtClean(x.pt.s,a.t)+"** ("+x.qs.length+"x · "+rsCatTxt(ct)+(pgs.length?" · p. "+pgs.join(", "):"")+")");
+      if(ans.length)out.push("  - Resposta correta que sustenta o ponto: "+ans.join(" | "));
+      else out.push("  - Sem gabarito legível no PDF para esta questão: ponto mantido pela frequência, sem inventar resposta.")})});
+  out.push("","## Como usar","- Comece a teoria pelos assuntos mais frequentes nas questões do próprio PDF.","- Depois da teoria, revisão, mapeamento e questões finais, este mapa vira o resumo final do assunto.");
+  return out.join("\n")}
+function rsPreMd(sid,c){try{return rsPreBaseMd(sid,c)}catch(e){return""}}
+function rsPreChunks(D){const chunks=[];let cur="";
+  D.assuntos.forEach(a=>{let sec="### Assunto: "+a.t+" · "+a.n+" questões\n";
+    a.pts.forEach(x=>{sec+="- Ponto ("+x.qs.length+"x): "+qPtClean(x.pt.s,a.t)+"\n";
+      x.qs.forEach(q=>{sec+="  - Questão "+(q.n||"")+" ["+(q.cats||[q.cat]).map(k=>RS_CAT[k]||k).join("+")+(q.p?" · p. "+q.p:"")+"]: "+String(q.stem||"").slice(0,500)+"\n    Resposta correta: "+(q.ans||"sem gabarito legível")+(q.com?"\n    Comentário do PDF: "+String(q.com).replace(/\s+/g," ").slice(0,700):"")+"\n"})});
+    if(cur&&cur.length+sec.length>34000){chunks.push(cur);cur=""}cur+=sec+"\n"});
+  if(cur)chunks.push(cur);return chunks}
+async function rsPreIA(sid,c,D,base){const chunks=rsPreChunks(D),parts=[];
+  for(const ch of chunks){const prompt=`Você monta o RESUMO PREESTABELECIDO de uma aula por ESTUDO REVERSO das questões do PDF (meio da teoria, comentadas e fixação).
+Abaixo estão TODAS as questões desta parte, já agrupadas por assunto/ponto, com frequência, resposta correta e comentário do PDF.
+Regras obrigatórias:
+- Elenque assuntos e pontos SOMENTE a partir destas questões e das respostas corretas delas. Não use incidência genérica, não acrescente assunto, artigo, prazo, número, lei ou conceito que não esteja abaixo.
+- Mantenha a ordem de frequência e os títulos "### Assunto: ..." com a contagem.
+- Para cada ponto: "- **Base inicial:** " com a regra que a resposta correta ensina, em 1 a 3 frases completas, terminando com a frequência; depois "  - **Como caiu:** " resumindo a cobrança e a resposta certa.
+- Se faltar gabarito/comentário, diga que falta; nunca invente a resposta.
+- Frases completas, sem reticências, sem fragmento solto, sem símbolo estranho.
+<questoes_do_pdf>
+${ch}
+</questoes_do_pdf>`;
+    const r=await SAMPLE(prompt,{modelTier:IA_LEVE});
+    parts.push(r&&r.text&&gOk(r.text,ch)?resClean(r.text):"");}
+  if(parts.some(x=>!x))return"";
+  const head=base.split("## Base inicial por assunto e ponto (resposta correta)")[0].trim();
+  return head+"\n\n## Base inicial por assunto e ponto (resposta correta)\n"+parts.join("\n\n")+"\n\n## Como usar\n- Comece a teoria pelos assuntos mais frequentes nas questões do próprio PDF.\n- Depois da teoria, revisão, mapeamento e questões finais, este mapa vira o resumo final do assunto."}
+async function rsPreGen(sid,c){const key=resKey(sid,c);if(PRE_BUSY.has(key))return;const D=rsPreData(sid,c),base=rsPreBaseMd(sid,c,D);
+  if(!D.n){const R0=resGet(sid,c);R0.pre={txt:base,at:Date.now(),v:2,src:"estudo-reverso-pdf",n:0,cats:{},sig:D.sig,ia:0};touch(key);toast(D.wait?"Ainda lendo todas as questões do PDF":"Sem questões do PDF ainda: não inventei a base");if(UI.openT)renderDrawer();if(TAB==="resumos"||TAB==="fluxo")render();return}
+  PRE_BUSY.add(key);toast("IA fazendo o estudo reverso de "+D.n+" questões do PDF…");if(TAB==="resumos"||TAB==="fluxo")render();
+  let txt=base,ia=0;
+  try{if(SAMPLE){const t=await rsPreIA(sid,c,D,base);if(t){txt=t;ia=1}}}catch(e){aiBgStop(e)}
+  finally{PRE_BUSY.delete(key)}
+  const R0=resGet(sid,c);R0.pre={txt,at:Date.now(),v:2,src:"estudo-reverso-pdf",n:D.n,cats:D.cats,sig:D.sig,ia};touch(key);
+  toast(ia?"Resumo preestabelecido pronto: estudo reverso de "+D.n+" questões do PDF":"Base do estudo reverso pronta ("+D.n+" questões); IA indisponível agora");
+  if(UI.openT)renderDrawer();if(TAB==="resumos"||TAB==="fluxo")render()}
+function rsPreMatData(sid){const all=AU(sid).map(a=>({a,D:rsPreData(sid,a.c)})),cats={};let n=0,comGab=0;
+  all.forEach(x=>{n+=x.D.n;comGab+=x.D.comGab;Object.entries(x.D.cats).forEach(([k,v])=>cats[k]=(cats[k]||0)+v)});
+  return{all,cats,n,comGab}}
+function rsPreMatMd(sid){try{const M=rsPreMatData(sid),out=["## Resumo preestabelecido da matéria · estudo reverso das questões dos PDFs · "+SUB(sid).n,""];
+  if(!M.n){out.push("Ainda não há questões separadas dos PDFs desta matéria. A base nasce de todas as questões dos PDFs (meio da teoria, comentadas e fixação), pelas respostas corretas — sem elas, não invento assuntos por incidência.");return out.join("\n")}
+  out.push("Base inicial por estudo reverso de **todas as "+M.n+" questões dos PDFs** ("+rsCatTxt(M.cats)+"), "+M.comGab+" com gabarito. Frequência real nas questões e resposta correta de cada uma; TEC e incidência genérica fora da base.","","## Aulas/assuntos por frequência nas questões do PDF");
+  M.all.filter(x=>x.D.n).sort((a,b)=>b.D.n-a.D.n).forEach((x,i)=>{out.push("- **"+(i+1)+". "+auLabel(sid,x.a.c)+" – "+x.a.d+"** — "+x.D.n+" questões ("+rsCatTxt(x.D.cats)+")");
+    x.D.assuntos.slice(0,8).forEach(a=>out.push("  - "+a.t+": "+a.n+"x"))});
   return out.join("\n")}catch(e){return""}}
-function rsPreGen(sid,c){const R0=resGet(sid,c);R0.pre={txt:rsPreMd(sid,c),at:Date.now()};touch(resKey(sid,c));toast("Resumo preestabelecido pronto: o que mais cai neste assunto");if(UI.openT)renderDrawer();if(TAB==="resumos")render()}
-function rsPreMatMd(sid){try{const S=ED[EDI[sid]];if(!S)return"";const P=incShow(sid)||[],has=incHas(sid);
-  const js=S.t.map((t,j)=>j).sort((a,b)=>(P[b]||0)-(P[a]||0));
-  const out=["## Resumo preestabelecido da matéria · "+SUB(sid).n,"",has?"Montado sem IA, pelos indícios do que mais cai na banca nesta matéria, do assunto mais cobrado ao menos cobrado.":"Ainda não há incidência medida desta matéria: esta é a ordem dos assuntos do edital.","","## Assuntos por incidência"];
-  js.slice(0,25).forEach((j,i)=>out.push("- **"+(i+1)+". "+S.t[j][0]+"**"+(has?" · \u2248"+pv1(P[j]||0)+"% das questões da matéria":"")));
-  if(js.length>25)out.push("- \u2026 e mais "+(js.length-25)+" assuntos do edital, com incidência menor.");
-  out.push("","## Como usar","- Priorize os assuntos do topo nas revisões e nas questões.","- O resumo completo da matéria junta os resumos das aulas conforme você fecha a teoria de cada uma.");
-  return out.join("\n")}catch(e){return""}}
-function rsPreMatGen(sid){const R=resmGet(sid);R.pre={txt:rsPreMatMd(sid),at:Date.now()};touch(resmKey(sid));UI.rsmV="pre";toast("Resumo preestabelecido da matéria pronto: o que mais cai");render()}
+async function rsPreMatGen(sid){const M=rsPreMatData(sid),base=rsPreMatMd(sid),key="premat:"+sid;
+  if(!M.n||!SAMPLE||PRE_BUSY.has(key)){const R=resmGet(sid);R.pre={txt:base,at:Date.now(),v:2,src:"estudo-reverso-pdf",n:M.n,cats:M.cats,ia:0};touch(resmKey(sid));UI.rsmV="pre";toast(M.n?"Base do estudo reverso da matéria pronta":"Sem questões dos PDFs ainda");render();return}
+  PRE_BUSY.add(key);toast("IA fazendo o estudo reverso de "+M.n+" questões dos PDFs…");render();let txt=base,ia=0;
+  try{const chunks=[];M.all.filter(x=>x.D.n).forEach(x=>rsPreChunks(x.D).forEach(ch=>chunks.push("## "+auLabel(sid,x.a.c)+" – "+x.a.d+"\n"+ch)));
+    const parts=[];for(const ch of chunks){const r=await SAMPLE("Monte a base inicial desta parte do resumo preestabelecido da matéria por estudo reverso das questões do PDF abaixo (meio da teoria, comentadas e fixação). Elenque assuntos/pontos só pela frequência e pela resposta correta/comentário de cada questão; não acrescente nada fora do texto, não invente gabarito. Mantenha títulos e contagens.\n<questoes_do_pdf>\n"+ch+"\n</questoes_do_pdf>",{modelTier:IA_LEVE});
+      parts.push(r&&r.text&&gOk(r.text,ch)?resClean(r.text):"")}
+    if(parts.length&&parts.every(Boolean)){txt=base+"\n\n## Base inicial detalhada por aula\n"+parts.join("\n\n");ia=1}}catch(e){aiBgStop(e)}
+  finally{PRE_BUSY.delete(key)}
+  const R=resmGet(sid);R.pre={txt,at:Date.now(),v:2,src:"estudo-reverso-pdf",n:M.n,cats:M.cats,ia};touch(resmKey(sid));UI.rsmV="pre";toast("Resumo preestabelecido da matéria pronto: "+M.n+" questões dos PDFs");render()}
 function qResSync(sid,c){if(!rsTheoryClosed(sid,c))return;const X=qResData(sid,c);if(X.wait&&!X.groups.length)return;const R0=resGet(sid,c);if(R0.qsig===X.sig&&R0.v>=4)return;
   if(!(R0.qai&&R0.qai.sig===X.sig))R0.txt=qResMd(sid,c,"full");else R0.txt=R0.qai.txt;R0.qsig=X.sig;R0.v=4;R0.upd=Date.now();touch(resKey(sid,c))}
 async function qResAI(sid,c,bg){if(!rsTheoryClosed(sid,c))return;const key=resKey(sid,c);if(!SAMPLE||RES_BUSY.has(key))return;const X=qResData(sid,c);if(!X.groups.length&&!X.extra.length)return;RES_BUSY.add(key);render();
@@ -8488,7 +8547,7 @@ ${md.slice(0,60000)}
   }catch(e){aiBgStop(e);if(!AI_OFF&&!bg)toast("Resumo: "+aiErrMsg(e))}finally{RES_BUSY.delete(key);if(!bg)render()}}
 /* separa as questões de todos os PDFs em segundo plano (sem IA), um por vez, para cada aula já ter o seu caderno */
 let QB_BG=0;async function qBgRun(){if(QB_BG)return;QB_BG=1;try{const W=scanWanted();for(const p of PDFS()){await jxWaitVisible();if(p.raw||!p.pages)continue;if(!W.has("id:"+p.id)&&!W.has(p.sid+"|"+p.aula))continue;
-    if(!qzDoc(p.id)&&!QZ_BUSY.has(p.id)&&!QB_TRIED.has(p.id)){QB_TRIED.add(p.id);try{await buildQuiz(p)}catch(e){}await new Promise(r=>setTimeout(r,800))}
+    const Z0=qzDoc(p.id);if((!Z0||(Z0.pv||0)<6)&&!QZ_BUSY.has(p.id)&&!QB_TRIED.has(p.id)){QB_TRIED.add(p.id);try{await buildQuiz(p,!!Z0)}catch(e){}await new Promise(r=>setTimeout(r,800))}
     const Z=qzDoc(p.id);if(Z&&Z.L.length&&!qMapOk(p,Z)&&!QMAP_FAIL.has(p.id)){try{await qMapAll(p)}catch(e){}await new Promise(r=>setTimeout(r,800))}}}finally{QB_BG=0}}
 jxIdle(()=>{try{qBgRun().finally(()=>jxIdle(aiBgRun,60000))}catch(e){}},45000);
 /* IA em segundo plano: para cada aula com PDF, uma por vez, monta o resumo com a IA, depois os cards e o mapa mental.
@@ -12839,7 +12898,8 @@ function parseQuiz(pages){
   const junk=l=>(!keep(l)&&freq[l.replace(/\d+/g,"#")]>=rep)||/^\d{1,4}$/.test(l)||/^==\w+==$/.test(l)||/^\d{11}\s*-\s/.test(l)||(/www\.[a-z]+\.com/i.test(l)&&l.length<70);
   const L=[];pages.forEach(pg=>pg.L.forEach(l=>{if(!junk(l))L.push({p:pg.p,t:l})}));
   const SEC=t=>{const n=norm(t).replace(/\s+/g," ").replace(/^q uestoes c omentadas/,"questoes comentadas").replace(/\b(\w) (?=\w{3,})/g,"$1");
-    return/^(lista\s+de\s+questoes|questoes\s+sem\s+coment|questoes\s+propostas)/.test(n)?"lista"
+    return/^(questoes|exercicios)\s+(de\s+)?fixacao\b|^fixacao\b/.test(n)?"fixacao"
+      :/^(lista\s+de\s+questoes|questoes\s+sem\s+coment|questoes\s+propostas)/.test(n)?"lista"
       :/^gabaritos?(\s+(das questoes|oficial))?\s*$/.test(n)?"gab"
       :/^(questoes\s+comentadas|questoes\s+de\s+concursos|exercicios\s+comentados|questoes)\s*$/.test(n)?"com":""};
   const ALT=/^\(?([a-eA-E])\s*[).\-–:]\s+(.*)$/;
@@ -12858,7 +12918,7 @@ function parseQuiz(pages){
   const Q=[];let cur=null,mode="",seq=0,last=0,gSeq=0,pendHead=null;const GAB={};let gNums=null;
   const close=()=>{if(cur){Q.push(cur);cur=null}};
   const start=(n,p,rest,head)=>{close();if(n===1&&last>0)seq++;last=n;
-    cur={n,seq,p,mode,st:[],op:[],cm:[],ans:"",part:"s"};
+    cur={n,seq,p,mode,cat:mode||"teoria",st:[],op:[],cm:[],ans:"",part:"s"};
     if(head)cur.st.push(head);if(rest)cur.st.push(rest);pendHead=null};
   for(let i=0;i<L.length;i++){const{p,t}=L[i];const sc=SEC(t);
     if(sc&&t.length<40){close();mode=sc;last=0;pendHead=null;if(sc!=="gab")seq++;else gSeq=seq;continue}
@@ -12880,8 +12940,8 @@ function parseQuiz(pages){
         /* lista numerada de teoria/resumo não é questão: número solto só vira questão com
            banca/ano, "Questão N", ou alternativas + gabarito/comentário por perto;
            dentro de seção de questões já confirmada, a sequência numerada vale */
-        const strong=!!me||bancaCtx||(la.alt>=3&&(la.gab||la.com))||((mode==="lista"||mode==="com")&&la.alt>=2&&(la.gab||la.com));
-        const plainList=(mode==="lista"||mode==="com")&&n===last+1&&rest.length>=18&&(la.alt>=2||la.gab||la.com);
+        const strong=!!me||bancaCtx||(la.alt>=3&&(la.gab||la.com))||((mode==="lista"||mode==="com"||mode==="fixacao")&&la.alt>=2&&(la.gab||la.com));
+        const plainList=(mode==="lista"||mode==="com"||mode==="fixacao")&&n===last+1&&rest.length>=8&&(la.alt>=2||la.gab||la.com);
         /* item numerado dentro do enunciado (1. ... 2. ...) não é questão nova: a atual ainda
            não tem alternativas nem gabarito e a candidata não traz banca nem "Questão N" */
         const itemInside=cur&&cur.part==="s"&&cur.op.length<2&&!cur.ans&&!me&&!bancaCtx;
@@ -12896,7 +12956,7 @@ function parseQuiz(pages){
       pendHead={t,p};continue}
     if(!cur)continue;
     const tn=norm(t);
-    if(isComLine(t)){cur.part="c";const r=t.replace(/^\S+(?:\s+\S+)?\s*:?\s*/,"");
+    if(isComLine(t)){cur.part="c";const r=t.replace(/^(coment[aá]rios?|resolu[çc][aã]o|gabarito\s+comentado)\s*:?\s*/i,"");
       const gm=tn.match(GABRE);if(gm)cur.ans=gm[1].toUpperCase();
       if(r&&!/^(comentarios?|resolucao|gabarito comentado):?$/i.test(norm(r))&&!isGabLine(r))cur.cm.push(r);continue}
     const g=tn.match(GABRE)||tn.match(GABCE)||tn.match(/^(?:resposta|alternativa correta)\s*[:.\-–]?\s*(?:letra\s*)?([a-e])\b/i);
@@ -12919,8 +12979,10 @@ function parseQuiz(pages){
   const key=q=>norm(q.st.join(" ").replace(/^\s*\([^)]*(19|20)\d{2}[^)]*\)\s*/,"")+" "+q.op.map(o=>o[1]).join(" ")).replace(/[^a-z0-9]/g,"").slice(0,900);
   const score=q=>(q.ans?4:0)+(q.cm.length?2:0)+Math.min(2,q.op.length/2)+Math.min(1,q.st.join(" ").length/600);
   const seen=new Map(),out=[];
-  Q.forEach(q=>{if(!q.st.length&&!q.op.length)return;const k=key(q),ex=k.length>40?seen.get(k):null;
-    if(ex){if(score(q)>score(ex)){ex.st=q.st;ex.op=q.op;ex.cm=q.cm.length?q.cm:ex.cm;ex.ans=q.ans||ex.ans;ex.p=Math.min(ex.p,q.p)}
+  Q.forEach(q=>{q.cat=q.cat==="com"?"comentadas":q.cat||"teoria";q.cats=[q.cat];if(q.cm.length&&!q.cats.includes("comentadas"))q.cats.push("comentadas");if(q.cats.includes("comentadas")&&q.cat==="teoria")q.cat="teoria";
+    if(!q.st.length&&!q.op.length)return;const k=key(q),ex=k.length>40?seen.get(k):null;
+    if(ex){ex.cats=[...new Set([...(ex.cats||[ex.cat]),...q.cats])];ex.cat=ex.cats[0];
+      if(score(q)>score(ex)){ex.st=q.st;ex.op=q.op;ex.cm=q.cm.length?q.cm:ex.cm;ex.ans=q.ans||ex.ans;ex.p=Math.min(ex.p,q.p)}
       else{if(!ex.ans&&q.ans)ex.ans=q.ans;if(!ex.cm.length&&q.cm.length)ex.cm=q.cm}return}
     if(k.length>40)seen.set(k,q);out.push(q)});
   /* buracos na numeração viram placeholder daquela questão (número + página), não somem do quadro */
@@ -12928,14 +12990,14 @@ function parseQuiz(pages){
   Object.values(bySeq).forEach(list=>{const ns=list.map(q=>q.n),mx=Math.max(...ns),mn2=Math.min(...ns);
     if(mx-mn2>400)return;
     for(let n=mn2;n<=mx;n++)if(!ns.includes(n)){const prev=[...list].filter(q=>q.n<n).pop(),next=list.find(q=>q.n>n);
-      out.push({n,seq:list[0].seq,p:(prev&&prev.p)||(next&&next.p)||1,mode:"com",st:[],op:[],cm:[],ans:"",part:"s",gap:1})}});
+      out.push({n,seq:list[0].seq,p:(prev&&prev.p)||(next&&next.p)||1,mode:list[0].mode,cat:list[0].cat||"comentadas",cats:list[0].cats||[list[0].cat||"comentadas"],st:[],op:[],cm:[],ans:"",part:"s",gap:1})}});
   for(let i=out.length-1;i>=0;i--){const q=out[i];if(!q.gap&&q.st.join(" ").length<35&&q.op.length<2&&!q.ans&&!q.cm.length)out.splice(i,1)}
   out.sort((a,b)=>a.seq-b.seq||a.n-b.n);
   return out.map((q,i)=>{const st=q.st.join(" ").replace(/\s+([,.;:])/g,"$1");const isCE=!q.op.length;
     const miss=(st.length<=20&&!q.op.length)?1:0;
     return{id:"q"+(i+1),n:q.n,seq:q.seq,p:q.p,s:miss?"":st.slice(0,2400),
       o:miss?[]:q.op.map(([k,v])=>[k,v.replace(/\s+/g," ").trim().slice(0,700)]),
-      ce:isCE?1:0,k:miss?"":q.ans||"",c:q.cm.join("\n").slice(0,1200),miss}})}
+      ce:isCE?1:0,k:miss?"":q.ans||"",c:q.cm.join("\n").slice(0,1200),cat:q.cat||"teoria",cats:q.cats||[q.cat||"teoria"],miss}})}
 function qcFromPages(pages){const e=psQEvidence(pages,[]);return e?e.p:0}
 /* PDF que não abriu neste aparelho não é tentado de novo sozinho: antes a tela tentava, falhava e redesenhava sem parar (piscava e desmontava a aba Estudar) */
 async function buildQuiz(p,force){if(QZ_BUSY.has(p.id))return;if(!force&&QZ_FAIL.has(p.id))return;if(qzDoc(p.id)&&!force)return;
@@ -12944,18 +13006,20 @@ async function buildQuiz(p,force){if(QZ_BUSY.has(p.id))return;if(!force&&QZ_FAIL
     if(QZ_TOK.get(p.id)!==tok)return;
     const ev=psQEvidence(R.pages,[]);
     const old=qzDoc(p.id);let ans=old&&old.ans||{},cx=old&&old.cx||undefined;
-    if(!ev){ /* sem evidência forte: não afirmar qc nem montar quadro falso */
+    /* TODAS as questões do PDF: meio da teoria, comentadas, fixação e lista final.
+       ev/qc só marca onde começa a seção final; não limita a extração. */
+    let L=parseQuiz(R.pages);
+    if(!ev&&!L.length){ /* sem evidência forte: não afirmar qc nem montar quadro falso */
       p.qc=0;if(p.st){p.st.qc=0;p.st.qconf=0}touch("pdf-"+p.id);
-      D["qz-"+p.id]={v:1,pv:5,pid:p.id,at:Date.now(),L:[],ans,cx,src:"pdf",uncertain:1};touch("qz-"+p.id);
+      D["qz-"+p.id]={v:1,pv:6,pid:p.id,at:Date.now(),L:[],ans,cx,src:"pdf",uncertain:1};touch("qz-"+p.id);
       toast("Não achei com certeza onde começam as questões deste PDF. Confira no PDF e toque em Tentar de novo — nada foi inventado");
       return}
-    if(ev.p!==p.qc){p.qc=ev.p;if(p.st){p.st.qc=ev.p;p.st.qconf=2;p.st.te=Math.max(p.st.ts||1,ev.p-1)}touch("pdf-"+p.id)}
-    let L=parseQuiz(R.pages.filter(x=>x.p>=ev.p));
+    if(ev&&ev.p!==p.qc){p.qc=ev.p;if(p.st){p.st.qc=ev.p;p.st.qconf=2;p.st.te=Math.max(p.st.ts||1,ev.p-1)}touch("pdf-"+p.id)}
     L=L.filter(q=>q.miss||q.s.length>=35&&(q.o.length>=2||q.k||q.c));
     L.sort((a,b)=>a.seq-b.seq||a.n-b.n);L.forEach((q,i)=>q.id="q"+(i+1));
     if(old&&old.L&&old.L.length){const rem={};old.L.forEach(o=>{const nw=L.find(x=>x.seq===o.seq&&x.n===o.n&&(!o.s||!x.s||norm(o.s).slice(0,80)===norm(x.s).slice(0,80)))||L.find(x=>x.seq===o.seq&&x.n===o.n);if(nw)rem[o.id]=nw.id});
       const ra={},rc={};Object.entries(ans).forEach(([k,v])=>{if(rem[k])ra[rem[k]]=v});Object.entries(cx||{}).forEach(([k,v])=>{if(rem[k])rc[rem[k]]=v});ans=ra;cx=Object.keys(rc).length?rc:undefined}
-    D["qz-"+p.id]={v:1,pv:5,pid:p.id,at:Date.now(),L,ans,cx,src:"pdf",qc:ev.p};touch("qz-"+p.id);
+    D["qz-"+p.id]={v:1,pv:6,pid:p.id,at:Date.now(),L,ans,cx,src:"pdf",qc:ev?ev.p:0};touch("qz-"+p.id);
     if(L.length&&!QMAP_BUSY.has(p.id))setTimeout(()=>qMapAll(p),60);
     toast(L.length?L.length+" questões prontas para resolver aqui ("+L.filter(q=>q.k).length+" com gabarito)":"Não consegui separar as questões deste PDF"+(SAMPLE?". Tente montar com a IA":""))}
   catch(e){if(QZ_TOK.get(p.id)!==tok)return;QZ_FAIL.add(p.id);
@@ -14614,7 +14678,7 @@ function vResumoMat(sid){const s=SUB(sid),k=resmKey(sid),R=resmDoc(sid)||{own:[]
   const old=R.fin&&R.fin.sig!==resmSig(sid),own=R.own||[];
   const tabs=[["res","Tudo"],["pre","Preestabelecido"],["cai","Só o que cai"],["err","Só o que errei"],["cad","Caderno em PDF"]];
   let main="";
-  if(vw==="pre")main=`<p class="muted small" style="margin:0">Resumo preestabelecido da matéria: sem IA, só os indícios do que mais cai na banca, assunto por assunto. Não espera fechar a teoria nem os resumos das aulas.</p>
+  if(vw==="pre")main=`<p class="muted small" style="margin:0">Resumo preestabelecido da matéria: estudo reverso por IA de todas as questões dos PDFs (meio da teoria, comentadas e fixação), assunto por assunto, pelas respostas corretas.</p>
     <div class="rsout" id="rsmPreOut">${R.pre?mdLite(rsCleanStored(R.pre.txt)):'<p class="muted" style="margin:0">Ainda não gerado. Toque em “Gerar resumo preestabelecido da matéria”.</p>'}</div>
     <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm pri" data-a="rsmPre">${ic("bulb")} ${R.pre?"Refazer resumo preestabelecido da matéria":"Gerar resumo preestabelecido da matéria"}</button>${R.pre?`<span class="muted small">Feito em ${dmt(R.pre.at)}</span>`:""}</div>`;
   else if(vw==="res")main=`<p class="muted small" style="margin:0">Junta a etapa mais nova do resumo de cada aula${own.length?" e o resumo que você enviou":""}, reorganizado pelos tópicos do edital, para a véspera. Não relê os PDFs, por isso sai barato.</p>
@@ -14674,7 +14738,7 @@ function vResumos(){
   UI.rsAula=c;const key=resKey(sid,c);UI.rsKey=key;
   try{qResSync(sid,c)}catch(e){}
   const R0=resDoc(sid,c)||{txt:"",tq:[]},p=pdfOfAula(sid,c),au=auOf(sid,c),X=qResData(sid,c),stg=rsStage(R0),busyQ=RES_BUSY.has(key);
-  if(R0.pre&&R0.pre.txt&&!X.wait&&/(\.\.\.|…|→|□|☐|�|questões comentadas|texto de apoio)/i.test(R0.pre.txt)){try{const nt=rsPreMd(sid,c);if(nt&&nt!==R0.pre.txt){const RR=resGet(sid,c);RR.pre={txt:nt,at:Date.now()};R0.pre=RR.pre;touch(key)}}catch(e){}}
+  if(R0.pre&&R0.pre.txt&&(R0.pre.v||0)<2&&!X.wait){try{const D=rsPreData(sid,c);if(D.n){const nt=rsPreBaseMd(sid,c,D),RR=resGet(sid,c);RR.pre={txt:nt,at:Date.now(),v:2,src:"estudo-reverso-pdf",n:D.n,cats:D.cats,sig:D.sig,ia:0};R0.pre=RR.pre;touch(key)}}catch(e){}}
   const aiOk=R0.qai&&R0.qai.txt,aiOld=aiOk&&R0.qai.sig!==X.sig,closed=rsTheoryClosed(sid,c);
   if(closed&&SAMPLE&&resAIOn()&&!busyQ&&(X.groups.length||X.extra.length)&&(!aiOk||aiOld)&&!X.wait)setTimeout(()=>qResAI(sid,c),50);
   const fl=["tudo","cai","err"].includes(UI.rsF)?UI.rsF:"tudo",sv=UI.rsSt&&UI.rsSt<=stg&&r3Of(R0,UI.rsSt)?UI.rsSt:stg,busyN=[3,2,1].find(n=>r3Busy(sid,c,n))||0;
@@ -15911,10 +15975,10 @@ function vFluxo(){
   <div class="field" style="flex:2 1 320px"><label for="fxA">Aula / assunto</label><select class="inp" id="fxA" data-c="rsAula">${aopt}</select></div>
  </div></section>
  ${step(1,"Estudo reverso → resumo preestabelecido",`
-  <p class="muted small" style="margin:0">${p?"PDF ligado: <b>"+esc(p.name||"material da aula")+"</b>.":"Sem PDF ligado nesta aula — envie em Materiais (curso inteiro ou matéria por matéria) ou cole o link do curso lá."} ${rev.qs.length} questões mapeadas com gabarito${rev.wait?" (ainda lendo o PDF…)":""}.</p>
+  <p class="muted small" style="margin:0">${p?"PDF ligado: <b>"+esc(p.name||"material da aula")+"</b>.":"Sem PDF ligado nesta aula — envie em Materiais (curso inteiro ou matéria por matéria) ou cole o link do curso lá."} ${rev.pdf.length} questões do PDF no estudo reverso (${esc(rsCatTxt(rsPreData(sid,c).cats)||"nenhuma ainda")}), elencadas pelas respostas corretas${rev.wait?" (ainda lendo o PDF…)":""}.</p>
   <b>Assuntos que mais se repetem</b>${li(rev.porAssunto.slice(0,10),x=>`<li>${esc(x.t)} — <b>${x.n}x</b></li>`)}
   <b>Pontos das respostas mais cobrados</b>${li(rev.porPonto.slice(0,10),x=>`<li>${esc(x.t)} <span class="muted">(${x.n}x${x.err?", "+x.err+" errada"+(x.err>1?"s":""):""})</span></li>`)}
-  <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm pri" data-a="goRes" data-s="${sid}" data-c="${esc(c)}">Abrir resumo preestabelecido</button><button class="btn sm" data-a="gtab" data-t="materiais">PDFs e link do curso</button></div>`)}
+  <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm pri" data-a="rsPre" data-s="${sid}" data-c="${esc(c)}">Gerar/refazer pela IA (todas do PDF)</button><button class="btn sm" data-a="goRes" data-s="${sid}" data-c="${esc(c)}">Abrir resumo preestabelecido</button><button class="btn sm" data-a="gtab" data-t="materiais">PDFs e link do curso</button></div>`)}
  ${step(null,"Teoria em sessões de 13–16 páginas (teto 18)",`
   ${teo.length?li(teo,t=>`<li>${esc(t.ti||t.label||"Sessão de teoria")}${t.pa?" · págs. "+t.pa+"–"+(t.pb||t.pa):""} ${t.done?"· <b>feita</b>":""}</li>`):`<p class="muted small">As sessões aparecem na meta quando o PDF está ligado, começando no conteúdo real (pág. 3–4), sem quebrar assunto no meio.</p>`}
   <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" data-a="gtab" data-t="meta">Ir para a meta de hoje</button></div>`)}
