@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612191600"></script>
-<script>const JX_BUILD="20261219231500";</script>
+<script>const JX_BUILD="20261220000000";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -6751,15 +6751,17 @@ function qbBaremaStore(){const st=qbStore();st.barema=st.barema||{stats:{},coort
 function qbStat(q,create){const id=typeof q==="string"?q:(q&&q.id);if(!id)return null;const B=qbBaremaStore();
  if(create&&!B.stats[id])B.stats[id]={n:0,ok:0};return B.stats[id]||{n:0,ok:0}}
 function qbIFClasse(v){return v>=.86?"MUITO_FACIL":v>=.61?"FACIL":v>=.41?"MEDIO":v>=.16?"DIFICIL":"MUITO_DIFICIL"}
-function qbIFInfo(q){const st=qbStat(q)||{n:0,ok:0},n=+st.n||0,ok=+st.ok||0,estimada=qbDifEst(q);
- const real=n>=QB_BAREMA_MIN,indice=n?ok/n:null;
- return{n,ok,indice,real,estimada,classe:real?qbIFClasse(indice):estimada,
+function qbIFInfo(q){const st=qbStat(q)||{n:0,ok:0},rm=st.remote||null;
+ let n=+st.n||0,ok=+st.ok||0,coorte=false;
+ if(rm&&+rm.n>=n){n=+rm.n||0;ok=+rm.ok||0;coorte=true}
+ const estimada=qbDifEst(q),real=n>=QB_BAREMA_MIN,indice=n?ok/n:null;
+ return{n,ok,indice,real,estimada,coorte,classe:real?qbIFClasse(indice):estimada,
   rotulo:real?QB_DIF_LABEL[qbIFClasse(indice)]:QB_DIF_LABEL[estimada]+" (estimada)",
-  fonte:real?"IF real":"cold start · dificuldade estimada"}}
+  fonte:real?(coorte?"IF real · coorte de alunos":"IF real"):"cold start · dificuldade estimada"}}
 function qbDifGrupo(classe){return classe==="MUITO_FACIL"||classe==="FACIL"?"FACIL":classe==="MEDIO"?"MEDIO":"DIFICIL"}
-function qbStatus(q){const st=qbStat(q)||{};if(st.status)return st.status;const D=st.d;
+function qbStatus(q){const st=qbStat(q)||{};if(st.remote&&st.remote.status)return st.remote.status;if(st.status)return st.status;const D=st.d;
  if(D==null||isNaN(D))return"ATIVA";if(D<0)return"BLOQUEADA";if(D<.20)return"QUARENTENA";if(D<.30)return"REVISAO";return"ATIVA"}
-function qbAuditInfo(q){const st=qbStat(q)||{},D=st.d,status=qbStatus(q);
+function qbAuditInfo(q){const st=qbStat(q)||{},D=st.d!=null?st.d:(st.remote?st.remote.d:null),status=qbStatus(q);
  const diag=D==null?"sem D medido":D>=.40?"excelente · peso alto":D>=.30?"bom":D>=.20?"marginal · revisar enunciado/distratores":D>=0?"defeituoso · quarentena":"crítico · bloqueada";
  return{D:D==null?null:+D,status,diag,peso:D!=null&&D>=.40?2:1}}
 function qbRecordBarema(q,ok,src){if(!q||!q.id)return null;const st=qbStat(q,1);st.n=(+st.n||0)+1;if(ok)st.ok=(+st.ok||0)+1;
@@ -6774,6 +6776,76 @@ function qbDiscApply(rows,src){const calc=qbDiscCalc(rows);if(!calc)return null;
  Object.entries(calc).forEach(([id,v])=>{const st=qbStat(id,1);st.d=Math.round(v.d*1000)/1000;st.discN=v.coorte;st.discGrupo=v.grupo;
   st.status=v.d<0?"BLOQUEADA":v.d<.20?"QUARENTENA":v.d<.30?"REVISAO":"ATIVA";st.discSrc=src||"";st.discEm=Date.now();n++});
  B.coortes=(B.coortes||0)+1;touch("core");return{questoes:n,coorte:Object.values(calc)[0].coorte,grupo:Object.values(calc)[0].grupo}}
+
+/* ===== Barema sincronizado (Supabase) =====
+   O cliente grava simulados/respostas pela RPC registrar_barema e lê o agregado
+   IF/D/status da view barema_agregado (sem gabarito). Tudo com fila local em
+   core.qbank.barema.sync: sem internet, sem login ou sem o SQL aplicado, o
+   barema local continua funcionando e a fila tenta de novo depois. Só questões
+   do banco da plataforma (QB_SEED) sobem: importadas não têm linha em questoes. */
+const QB_SEED_IDS=new Set(QB_SEED.map(q=>q.id));
+let QB_SYNC_BUSY=false,QB_SYNC_T=0;
+function qbUuid(){try{if(crypto.randomUUID)return crypto.randomUUID()}catch(e){}
+ return"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:(r&3|8)).toString(16)})}
+function qbSyncStore(){const B=qbBaremaStore();B.sync=B.sync||{fila:[],ultimo:0,agregadoEm:0,erro:""};
+ B.sync.fila=Array.isArray(B.sync.fila)?B.sync.fila:[];return B.sync}
+function qbSyncAuth(){try{const cfg=window.JORNADA_CONFIG||{},url=String(cfg.SUPABASE_URL||"").replace(/\/+$/,""),key=String(cfg.SUPABASE_ANON_KEY||"");
+ if(!url||!key)return null;
+ for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!/^sb-.*-auth-token$/.test(k||""))continue;
+  try{const v=JSON.parse(localStorage.getItem(k)||"{}"),tok=v.access_token||(v.currentSession&&v.currentSession.access_token),
+   uid=(v.user&&v.user.id)||(v.currentSession&&v.currentSession.user&&v.currentSession.user.id);
+   if(tok&&uid)return{url,key,token:tok,uid}}catch(e){}}
+ return null}catch(e){return null}}
+async function qbSyncFetch(auth,path,opts){opts=opts||{};const ac=typeof AbortController==="function"?new AbortController():null;
+ const tm=ac?setTimeout(()=>ac.abort(),25000):0;
+ try{const r=await fetch(auth.url+"/rest/v1/"+path,{method:opts.method||"GET",
+   headers:Object.assign({apikey:auth.key,Authorization:"Bearer "+auth.token,"Content-Type":"application/json"},opts.headers||{}),
+   body:opts.body!=null?JSON.stringify(opts.body):undefined,signal:ac?ac.signal:undefined});
+  const tx=await r.text();let j=null;try{j=tx?JSON.parse(tx):null}catch(e){}
+  if(!r.ok){const er=new Error((j&&(j.message||j.hint||j.code))||tx.slice(0,160)||("HTTP "+r.status));er.status=r.status;throw er}
+  return j}finally{if(tm)clearTimeout(tm)}}
+function qbSyncSoon(ms){clearTimeout(QB_SYNC_T);QB_SYNC_T=setTimeout(()=>{qbSyncNow(false)},ms||3000)}
+function qbEnqueueSim(p){try{if(!p||!(p.respostas||[]).length)return;const S=qbSyncStore();
+  if(S.fila.some(e=>e.id===p.id))return;S.fila.push(p);if(S.fila.length>200)S.fila=S.fila.slice(-200);
+  touch("core");qbSyncSoon(1200)}catch(e){}}
+function qbEnqueueCaderno(q,ok,alt){try{if(!q||!QB_SEED_IDS.has(q.id))return;const S=qbSyncStore(),dia=today();
+  let e=S.fila.find(x=>x.origem==="caderno"&&x.dia===dia);
+  if(!e){e={id:qbUuid(),origem:"caderno",dia,titulo:"Caderno da Jornada",banca:bancaAtual()||"",grupo_coorte:"",
+    matriz:{},penalidade_erro:0,questoes:[],pontos:null,theta:null,erro_padrao:null,incoerente:false,respostas:[]};S.fila.push(e)}
+  if(e.respostas.some(r=>r.questao_id===q.id))return;
+  e.questoes.push(q.id);e.respostas.push({questao_id:q.id,alternativa:alt||null,correta:!!ok,tempo_ms:null});
+  touch("core");qbSyncSoon(9000)}catch(err){}}
+async function qbSyncPush(auth){const S=qbSyncStore();let enviados=0;
+ for(const e of[...S.fila]){const sim={id:e.id,titulo:e.titulo||"",banca:e.banca||"",grupo_coorte:e.grupo_coorte||"",
+   matriz:e.matriz||{},penalidade_erro:e.penalidade_erro||0,questoes:e.questoes||[],pontos:e.pontos!=null?e.pontos:null,
+   theta:e.theta!=null?e.theta:null,erro_padrao:e.erro_padrao!=null?e.erro_padrao:null,incoerente:!!e.incoerente,
+   origem:e.origem||"simulado",concluido_em:new Date().toISOString()};
+  await qbSyncFetch(auth,"rpc/registrar_barema",{method:"POST",body:{p_simulado:sim,p_respostas:e.respostas||[]}});
+  S.fila=S.fila.filter(x=>x.id!==e.id);enviados++}
+ return enviados}
+async function qbSyncPull(auth){const cols="id,dificuldade_estimada,dificuldade_real,indice_facilidade,indice_discriminacao,total_respostas,total_acertos,tri_a,tri_b,status";
+ let de=0,total=0;const B=qbBaremaStore();
+ for(;;){const rows=await qbSyncFetch(auth,"barema_agregado?select="+cols+"&order=id.asc&limit=1000&offset="+de);
+  (rows||[]).forEach(r=>{const st=qbStat(r.id,1);st.remote={n:+r.total_respostas||0,ok:+r.total_acertos||0,
+   if:r.indice_facilidade!=null?+r.indice_facilidade:null,d:r.indice_discriminacao!=null?+r.indice_discriminacao:null,
+   status:r.status||"ATIVA",dificuldade_real:r.dificuldade_real||null,
+   triA:r.tri_a!=null?+r.tri_a:null,triB:r.tri_b!=null?+r.tri_b:null};total++});
+  if(!rows||rows.length<1000)break;de+=rows.length}
+ B.sync.agregadoEm=Date.now();return total}
+async function qbSyncNow(manual){if(QB_SYNC_BUSY)return null;const auth=qbSyncAuth(),S=qbSyncStore();
+ if(!auth){S.erro="sem login neste aparelho";if(manual)toast("Entre na sua conta para sincronizar o barema");return null}
+ QB_SYNC_BUSY=true;
+ try{const enviados=await qbSyncPush(auth),questoes=await qbSyncPull(auth);
+  S.ultimo=Date.now();S.erro="";touch("core");
+  if(manual){toast("Barema sincronizado: "+enviados+" envio(s) e agregado de "+questoes+" questões");render()}
+  return{enviados,questoes}}
+ catch(e){const m=String(e&&e.message||e);
+  S.erro=/registrar_barema|barema_agregado|schema cache|does not exist|404/i.test(m)
+   ?"falta aplicar supabase-barema.sql + supabase-barema-seed.sql no Supabase"
+   :/401|jwt|token/i.test(m)?"sessão expirada — saia e entre de novo":"sem conexão agora; a fila fica guardada";
+  touch("core");if(manual)toast("Barema local segue valendo. "+S.erro);return null}
+ finally{QB_SYNC_BUSY=false}}
+try{addEventListener("online",()=>qbSyncSoon(1500));setTimeout(()=>qbSyncNow(false),6000)}catch(e){}
 function qbBancaKey(nome){const s=qbNorm(nome||"").toUpperCase();
  if(/CEBRASPE|CESPE/.test(s))return"CEBRASPE";if(/CESGRANRIO/.test(s))return"CESGRANRIO";
  if(/VUNESP/.test(s))return"VUNESP";if(/IBFC/.test(s))return"IBFC";if(/FGV/.test(s))return"FGV";if(/FCC/.test(s))return"FCC";return""}
@@ -6799,6 +6871,7 @@ function qbSimPick(nome,n,pool){const quota=qbQuota(n,nome),by={FACIL:[],MEDIO:[
    e alerta de incoerência (person-fit: errar o fácil e acertar o difícil além do esperado). */
 function qbTRIParams(q){const st=qbStat(q)||{},info=qbIFInfo(q);
  if(st.triA>0&&isFinite(st.triB))return{a:+st.triA,b:+st.triB};
+ if(st.remote&&st.remote.triA>0&&isFinite(st.remote.triB))return{a:+st.remote.triA,b:+st.remote.triB};
  const base={MUITO_FACIL:-1.6,FACIL:-.8,MEDIO:0,DIFICIL:.8,MUITO_DIFICIL:1.6}[info.classe]||0;
  let b=base;if(info.indice!=null&&info.n>=10){const p=Math.min(.97,Math.max(.03,info.indice));b=-Math.log(p/(1-p))}
  const a=st.d!=null?Math.min(2.2,Math.max(.4,.7+st.d*1.8)):1;return{a,b}}
@@ -6835,6 +6908,8 @@ function qbBaremaPanelHTML(){try{
    <div class="field"><label for="brN">Questões</label><select class="inp" id="brN"><option>20</option><option selected>50</option><option>70</option><option>100</option></select></div>
    <button class="btn pri" data-barema="sim">Montar estratificado (só ativas)</button>
   </div>
+  ${(()=>{const S=qbSyncStore(),fmt=t=>t?new Date(t).toLocaleString("pt-BR"):"nunca";
+   return`<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><span class="chip">Coorte Supabase · ${S.fila.length} envio(s) na fila</span><span class="muted small">Última sincronização: ${fmt(S.ultimo)} · agregado lido: ${fmt(S.agregadoEm)}${S.erro?" · "+esc(S.erro):""}</span><button class="btn sm" data-barema="sync">Sincronizar barema agora</button></div>`})()}
   <details><summary style="cursor:pointer"><b class="small">Calcular discriminação D de uma coorte</b> <span class="muted small">JSON de resultados de um simulado</span></summary>
    <p class="muted small">Cole uma lista com pelo menos 10 alunos: <code>[{"score":80,"ans":{"id-da-questao":1,"outra":0}}]</code>. Os 27% melhores e os 27% piores geram o D de cada questão; D &lt; 0,20 vai para quarentena e D &lt; 0 bloqueia, sem apagar nada.</p>
    <textarea class="inp" id="brCohort" rows="4" placeholder='[{"score":80,"ans":{"qb-dcon-01":1}}]'></textarea>
@@ -6853,6 +6928,7 @@ function qbBankSimCreate(nome,n){const m=qbMatriz(nome);if(!m){toast("Banca fora
  x.tot=qs.length;touch("sim-"+x.id);touch("simx");UI.smOpen=x.id;TAB="simulados";render();window.scrollTo(0,0);
  toast(qs.length+" questões ativas montadas no padrão "+m.banca+" (fácil "+pick.got.FACIL+" · médio "+pick.got.MEDIO+" · difícil "+pick.got.DIFICIL+")")}
 document.addEventListener("click",e=>{const el=e.target.closest&&e.target.closest("[data-barema]");if(!el)return;
+ if(el.dataset.barema==="sync"){qbSyncNow(true);return}
  if(el.dataset.barema==="sim"){qbBankSimCreate(($("brBanca")||{}).value||"FGV",+(($("brN")||{}).value||50));return}
  if(el.dataset.barema==="disc"){let rows=null;try{rows=JSON.parse(($("brCohort")||{}).value||"")}catch(err){}
   const r=Array.isArray(rows)?qbDiscApply(rows,"coorte importada"):null;
@@ -7077,7 +7153,7 @@ function qbModal(){const X=UI.qb;if(!X)return;const S=SUB(X.sid)||{},st=qbStats(
   <label class="btn sm ghost" style="cursor:pointer">Importar arquivo<input type="file" id="qbFile" accept=".json,.csv,.txt" hidden></label>
   <button class="btn sm ghost" data-qb="tpl">Copiar modelo JSON</button></div></details>`;
  const __qh=`<div class="modal" data-qbm="1" role="dialog" aria-modal="true" aria-label="Questões do banco próprio"><div class="box cs qbm" style="display:grid;gap:12px">${head}${qbBoard()}${body}${imp}</div></div>`;const __l3=$("layer3");if(!(__l3.__jxH===__qh&&__l3.querySelector("[data-qbm]"))){__l3.__jxH=__qh;__l3.innerHTML=__qh}}
-function qbRecord(q,ok){try{qbRecordBarema(q,ok,"caderno")}catch(e){}const X=UI.qb,R=qbReg(X.sid,X.topic,1);
+function qbRecord(q,ok){try{qbRecordBarema(q,ok,"caderno");qbEnqueueCaderno(q,ok,UI.qb&&UI.qb.ans&&UI.qb.ans[q.id]?UI.qb.ans[q.id].k:null)}catch(e){}const X=UI.qb,R=qbReg(X.sid,X.topic,1);
  if(!R.ids.includes(q.id))R.ids.push(q.id);
  Object.keys(qbStore().done||{}).forEach(k=>{if(k.indexOf(X.sid+"|")!==0)return;const R0=qbStore().done[k];if(R0){R0.ok=(R0.ok||[]).filter(id=>id!==q.id);R0.err=(R0.err||[]).filter(id=>id!==q.id)}});
  (ok?R.ok:R.err).push(q.id);if(X.cad){const c=cadEnsure(X.sid,X.topic,X.n);c.feitas=(R.ids||[]).length;c.ok=(R.ok||[]).length;c.err=(R.err||[]).length;c.ultimo=today()}touch("core");
@@ -8894,6 +8970,12 @@ function smFinish(id,auto){const x=smGet(id),d=smDoc(id);if(!x||!d||x.st==="done
   let tri=null;try{if(x.kind!=="prova")tri=qbTRI((d.qs||[]).map((q,i)=>d.ans[i]?{q:{id:q.qid||("simq-"+id+"-"+i),q:q.en,alts:q.alt,dificuldade_estimada:q.dif},ok:d.ans[i]==="ABCDE"[q.ok]}:null).filter(Boolean))}catch(e){}
   try{if(x.kind!=="prova"&&!x.baremaGravado){(d.qs||[]).forEach((q,i)=>{if(q.qid&&d.ans[i])qbRecordBarema({id:q.qid,q:q.en,alts:q.alt,dificuldade_estimada:q.dif},d.ans[i]==="ABCDE"[q.ok],"simulado")});x.baremaGravado=1}}catch(e){}
   Object.assign(x,{st:"done",done:today(),ac,tot,pct:Math.round(pontos/tot*1000)/10,by,secs:Math.round(d.el||0),pontos,penalidade:pen,erradas:errResp,brancos,tri});
+ try{if(x.kind!=="prova"){const resp=(d.qs||[]).map((q,i)=>q.qid&&QB_SEED_IDS.has(q.qid)
+   ?{questao_id:q.qid,alternativa:d.ans[i]||null,correta:d.ans[i]?d.ans[i]==="ABCDE"[q.ok]:null,tempo_ms:null}:null).filter(Boolean);
+  qbEnqueueSim({id:qbUuid(),origem:"simulado",titulo:x.title||SMK[x.kind]||"Simulado",
+   banca:x.bancaEstilo||dsBanca()||"",grupo_coorte:x.bancaEstilo?("banco-"+x.bancaEstilo+"-"+tot):"",
+   matriz:x.quota||{},penalidade_erro:pen,questoes:resp.map(r=>r.questao_id),pontos,
+   theta:tri?tri.theta:null,erro_padrao:tri?tri.erroPadrao:null,incoerente:!!(tri&&tri.incoerente),respostas:resp})}}catch(e){}
   let nr=0;Object.entries(by).forEach(([sid,[a,t]])=>{if(EDI[sid]===undefined||t<3)return;const p=Math.round(a/t*100);if(p>=REF_T())return;const src="sim:"+id+":"+sid;if(REFS().some(r=>r.src===src))return;
     const W=wrongTp[sid]||[],aulas=[...new Set(W.map(q=>q.aula).filter(Boolean))],tps=[...new Set(W.map(q=>tShort(ED[EDI[sid]].t[q.tp][0])))];
     const grau=p<50?3:2,nq=grau>=3?20:10;REFS().push({id:uid(),ref:1,ph:"Q",sid,aula:aulas[0]||"",aulas,src,grau,pct:p,from:(SMK[x.kind]+" de "+dm(today())+(tps.length?" · "+tps.slice(0,3).join("; "):"")).slice(0,90),nq,min:nq*MINQ,created:today(),due:addDays(today(),30),done:null,k:0});nr++});
