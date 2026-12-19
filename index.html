@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612191600"></script>
-<script>const JX_BUILD="20261220104500";</script>
+<script>const JX_BUILD="20261220110000";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -6305,17 +6305,19 @@ function taskTitle(t){
     if(t.aula){if(t.whole)return a&&a.f==="t"?d+" · tópico inteiro":lab+" · "+d+" (videoaula)";return lab+" · "+d+" – págs. "+t.pa+" a "+t.pb}
     return t.pdf?pdfName(t.pdf)+" – págs. "+t.pa+" a "+t.pb:topicName(t.topic);
   }
-  if(t.rvFinal||+t.rv===1)return "Reforço · revisão do resumo final (7 dias) "+daLabel(t.sid,t.aula)+(d?" · "+d:"");
-  if(t.rv)return t.rvLab+" "+daLabel(t.sid,t.aula)+(d?" · "+d:"");
-  if(t.sum)return"Resumo de direcionamento "+daLabel(t.sid,t.aula)+(d?" · "+d:"");
-  if(t.ph==="R"&&t.acc)return"Revisão acumulada "+(aSet(t).length>1?grpDa(t):daLabel(t.sid,t.aula))+(aSet(t).length>1?"":" · "+d);
-  if(t.ph==="R")return t.gen?"Revisão geral de "+s.n:aSet(t).length>1?"Revisão "+grpDa(t):t.aula?"Revisão "+daLabel(t.sid,t.aula)+" · "+d:"Revisão ativa: "+refTitle(t);
-  const bk=bancaAtual(),nq=QNQ(t.nq||25),qLab=nq+" questões"+(bk?" "+bk:" do TEC");
-  if(t.ph==="M")return aSet(t).length>1?"Mapeamento "+grpDa(t):t.aula?"Mapeamento "+daLabel(t.sid,t.aula)+" · "+d+(t.pa?" (págs. "+t.pa+" a "+t.pb+")":""):t.pdf?"Questões comentadas de "+pdfName(t.pdf)+" (págs. "+t.pa+" a "+t.pb+")":"Como a "+(bk||"banca")+" cobra: "+refTitle(t);
-  if(t.gen)return qLab+" de "+s.n;
-  if(t.ref)return"Reforço · "+qLab+" · "+(t.aula?(aSet(t).length>1?grpLabel(t.sid,aSet(t)):auLabel(t.sid,t.aula)+" · "+(auOf(t.sid,t.aula)||{d:""}).d):TECN[t.sid]||SUB(t.sid).n);
-  if(t.aula)return(t.quiz?"Quiz "+t.quiz+" + ":"")+qLab+" · "+(aSet(t).length>1?grpLabel(t.sid,aSet(t)):lab+" · "+d);
-  return qLab+" de "+s.n;
+  /* Título = só o conteúdo: a fase (Teoria/Revisão/Mapeamento/Questões/Reforço) já vem no ícone/coluna Tipo.
+     A identificação interna (ph/ref/rv/sum) não muda. Só ficam os descritores que não são a fase:
+     resumo final de 7 dias, resumo de direcionamento e o prazo das revisões agendadas. */
+  const ct=aSet(t).length>1?grpLabel(t.sid,aSet(t)):t.aula?lab+(d?" · "+d:""):s.n;
+  if(t.rvFinal||+t.rv===1)return "Resumo final (7 dias) · "+ct;
+  if(t.rv){const dd=String(t.rvLab||"").match(/(\d+) dias/);return ct+(dd?" · "+dd[1]+" dias":"")}
+  if(t.sum)return"Resumo de direcionamento · "+ct;
+  if(t.ph==="R")return t.gen?s.n:aSet(t).length>1||t.aula?ct:refTitle(t);
+  if(t.ph==="M")return aSet(t).length>1||t.aula?ct+(t.pa?" (págs. "+t.pa+" a "+t.pb+")":""):t.pdf?pdfName(t.pdf)+" (págs. "+t.pa+" a "+t.pb+")":refTitle(t);
+  if(t.gen)return s.n;
+  if(t.ref)return t.aula?ct:(TECN[t.sid]||s.n);
+  if(t.aula)return ct;
+  return s.n;
 }
 const taskMeta=t=>{for(const k of metaKeys())if((D[k].tasks||[]).includes(t))return D[k].n;return 0};
 /* Código da atividade, no mesmo formato do Guruja: SIGLA.PROGRAMA.ATIVIDADE
@@ -10409,7 +10411,7 @@ function rowsHTML(ts,locks,mbt,preview,all){
   list.forEach(t=>{
     const s=SUB(t.sid),lk=locks[t.id],sp=mbt[t.id]||t.gsp||0,pf=t.q&&t.q.f?Math.round(t.q.a/t.q.f*100)+"%":"–",st0=core().gj&&t.rel?{n:t.rel,tip:"Relevância "+t.rel+" de 5 (Guruja)"}:relInfo(t),st=st0.n;
     const pfx=t.q&&t.q.f?Math.round(t.q.a/t.q.f*100)+"%":(()=>{try{const z=t.ph==="Q"||t.ph==="M"?qzTask(t):null;return z&&z.f?z.pct+"%":"-"}catch(e){return"-"}})();
-    h+=`<div class="arow ${t.done?"done":""} ${lk?"lock":""}" data-v2="1" ${preview?"":`data-a="openT" data-id="${t.id}" tabindex="0" role="button"`} aria-label="Tarefa ${t.k}: ${esc(taskTitle(t))}${t.done?", cumprida":lk?", bloqueada":""}">
+    h+=`<div class="arow ${t.done?"done":""} ${lk?"lock":""}" data-v2="1" ${preview?"":`data-a="openT" data-id="${t.id}" tabindex="0" role="button"`} aria-label="Tarefa ${t.k}, ${t.ref?"Reforço":PHN[t.ph]}: ${esc(taskTitle(t))}${t.done?", cumprida":lk?", bloqueada":""}">
       <button type="button" class="sdot qdot" data-a="qfOpen" data-id="${t.id}" ${preview?"disabled":""} title="${t.done?"Editar desempenho":lk?"Ver por que está bloqueada":"Finalizar sem abrir a tarefa"}" aria-label="${t.done?"Editar desempenho da tarefa":lk?"Ver por que a tarefa está bloqueada":"Finalizar a tarefa pela bolinha"} ${t.k}: ${esc(taskTitle(t))}"></button><span class="num">${t.k}</span>
       <span class="ac-dn" title="${esc(s.c?s.c+" · "+s.n:s.n)}">${esc(s.n||s.c)}</span>
       <span class="ac-tp"><span class="tpc ${t.ref?"F":t.ph}">${phIc(t.ref?"F":t.ph)}${t.ref?"Reforço":PHN[t.ph]}</span>${t.grau?" "+grauBars(t.grau):""}</span>
@@ -11096,7 +11098,7 @@ function arqTaskRows(ts){const mbt=minutesByTask();
 function vArquivo(){const c=core(),q=norm(UI.arqQ||""),ms=[...(c.metas||[])].sort((a,b)=>b.n-a.n),open=UI.arqOpen;
   const hello=`<div class="hello"><h1>Arquivo de metas</h1><p>Acesse seus planejamentos e metas anteriores — e a Meta 01 inteira, sempre que quiser.</p></div><div class="arq-tools"><button class="btn pri" data-a="arqGo" data-n="1">${ic("meta")} Ver a Meta 01 toda</button><button class="btn" data-a="arqGo" data-n="${c.cur||1}">Meta atual</button><span class="sp"></span><span class="muted small">${ms.length} meta${ms.length===1?"":"s"} no arquivo</span></div>`;
   const search=`<div class="arq-s"><input class="inp" id="arqQ" value="${esc(UI.arqQ||"")}" placeholder="Buscar pelo código da atividade" data-c="arqQ"></div>`;
-  if(q){const hits=[];ms.forEach(m=>tasksOf(m.n).forEach(t=>{if(norm(tcode(t)).includes(q)||norm(taskTitle(t)).includes(q))hits.push(t)}));
+  if(q){const hits=[];ms.forEach(m=>tasksOf(m.n).forEach(t=>{if(norm(tcode(t)).includes(q)||norm(taskTitle(t)+" "+(t.ref?"Reforço":PHN[t.ph]||"")+" "+SUB(t.sid).n).includes(q))hits.push(t)}));
     return hello+search+`<section class="card"><div class="card-h"><h2>Resultado da busca</h2><span class="r muted small">${hits.length} atividade${hits.length===1?"":"s"}</span></div><div class="card-b">${hits.length?arqTaskRows(hits.slice(0,200)):`<p class="muted" style="margin:0">Nenhuma atividade com esse código ou título.</p>`}</div></section>`}
   if(!ms.length)return hello+`<div class="empty">Ainda não há metas. A primeira aparece em Hoje.</div>`;
   const card=m=>{const T=metaTag(m),N=metaNums(m),cur=m.n===c.cur&&!m.done,sel=open===m.n,dv=N.dev>0?"+ "+dias(N.dev):N.dev<0?"- "+dias(-N.dev):"0 dias";
@@ -15891,8 +15893,8 @@ function makeErrRef(sid){const P=errItems().filter(x=>x.sid===sid&&!x.fixed);if(
   else{r={id:uid(),ref:1,errRef:1,ph:"Q",sid,aula:aulas[0]||"",aulas,src:"err:"+sid,grau:P.length>=5?3:2,pct:null,from,nq,min:nq*MINQ,created:today(),due:addDays(today(),30),done:null,k:0,errs:P.map(x=>x.src+":"+x.id),errTopics:top.slice(0,6)};REFS().push(r)}
   REFS().forEach((x,i)=>{x.k=i+1});touch("ref");return r}
 function rvaCard(){if(core().gj)return"";const td=today(),L=RVA().filter(x=>!x.done).sort((a,b)=>a.due>b.due?1:-1),D1=RVA().filter(x=>x.done).length;
-  const row=x=>{const s=SUB(x.sid),lab=x.step===1?RV7_LAB:x.step?["","1ª","2ª","3ª"][x.step]+" revisão":"Revisão rápida"+(x.pct!=null?" ("+x.pct+"%)":"");
-    return`<div class="rva-r"><span class="code" style="border-color:${s.col}">${esc(s.c)}</span><span class="t"><b>${lab} · ${esc(auLabel(x.sid,x.aula))}</b><small>${esc(((auOf(x.sid,x.aula)||{}).d||"").slice(0,80))}</small></span><span class="d">${x.step===1?`<span class="chip">em Reforços · ${dm(x.due)}</span>`:x.meta?`<span class="chip">na Meta ${pad(x.meta)}</span>`:x.due<=td?`<span class="chip">entra na próxima meta</span>`:`em ${dm(x.due)}`}</span></div>`};
+  const row=x=>{const s=SUB(x.sid),lab=x.step===1?"Resumo final (7 dias)":x.step?RV_OFF[x.step-1]+" dias":(x.pct!=null?"acerto de "+x.pct+"%":"");
+    return`<div class="rva-r"><span class="code" style="border-color:${s.col}">${esc(s.c)}</span><span class="t"><b>${esc(auLabel(x.sid,x.aula))}${lab?" · "+lab:""}</b><small>${esc(((auOf(x.sid,x.aula)||{}).d||"").slice(0,80))}</small></span><span class="d">${x.step===1?`<span class="chip">em Reforços · ${dm(x.due)}</span>`:x.meta?`<span class="chip">na Meta ${pad(x.meta)}</span>`:x.due<=td?`<span class="chip">entra na próxima meta</span>`:`em ${dm(x.due)}`}</span></div>`};
   return`<section class="card"><div class="card-h"><h2>Revisões das aulas</h2><span class="r muted small">${L.length} agendadas${D1?" · "+D1+" feitas":""}</span></div>
    <div class="card-b" style="display:grid;gap:6px">${L.length?L.slice(0,40).map(row).join(""):`<p class="muted small" style="margin:0">Quando uma aula fecha o ciclo (teoria, revisão, mapeamento e questões), as revisões dela são agendadas aqui: a de 7 dias vem como reforço do resumo final, fora da lista comum; as de 30 e 60 dias entram sozinhas nas metas, no máximo 3 por meta.</p>`}</div></section>`}
 const arNowN=()=>{try{return arCounts().now}catch(e){return 0}};
