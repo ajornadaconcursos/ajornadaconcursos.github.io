@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612191600"></script>
-<script>const JX_BUILD="20261220143000";</script>
+<script>const JX_BUILD="20261220144500";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -8499,7 +8499,7 @@ function qResData(sid,c){const PS=partsOf(sid,c),R0=resDoc(sid,c)||{},cf=hlCfg()
       else{g.reasons=g.reasons||{};const mot=qOutrasMotivo(TAX,F,m?m.p:0,q);g.reasons[mot]=(g.reasons[mot]||0)+1}
       const regra=qPtClean(m?m.s:String(q.c||"").split(/(?<=[.!?])\s+/).find(t=>t.length>40&&!/^(gabarito|letra|coment)/i.test(t))||"",hT||(auOf(sid,c)||{}).d);
       let pt=g.pts.find(x=>x.s===regra);if(!pt){pt={s:regra,p:m?m.p:q.p||0,qs:[],src:"PDF"};g.pts.push(pt)}
-      pt.qs.push({id:q.id,n:q.n,src:"PDF",cat:q.cat||(q.c?"comentadas":"teoria"),cats:q.cats||[q.cat||(q.c?"comentadas":"teoria")],p:q.p||0,stem:txtCleanSym(M.stem).trim(),ans:qAns(q),gab:q.k||"",com:String(q.c||"").slice(0,6000),trecho:m?txtCleanSym(m.s).trim():"",trechoP:m?m.p:0,peg:qPeg(q.c),err:!!(a&&!a.ok),done:!!a,banca:M.banca,ano:M.ano})});
+      pt.qs.push({id:q.id,n:q.n,src:"PDF",sub:cls?cls.sub:"",conf:cls?cls.conf:"",cat:q.cat||(q.c?"comentadas":"teoria"),cats:q.cats||[q.cat||(q.c?"comentadas":"teoria")],p:q.p||0,stem:txtCleanSym(M.stem).trim(),ans:qAns(q),gab:q.k||"",com:String(q.c||"").slice(0,6000),trecho:m?txtCleanSym(m.s).trim():"",trechoP:m?m.p:0,peg:qPeg(q.c),err:!!(a&&!a.ok),done:!!a,banca:M.banca,ano:M.ano})});
     TAX.filter(nd=>nd.src==="teoria"&&!used.has(norm(nd.t))&&!semQ.some(x=>norm(x.t)===norm(nd.t))).forEach(nd=>semQ.push({t:nd.t,p:nd.p||0}))});
   /* questões do TEC: reforçam um ponto do PDF, entram no assunto certo ou ficam como "fora do material" */
   const tec=[...(R0.tecQs||[]).map(q=>({n:q.n,as:q.as,cob:q.cob,ans:q.r,why:q.pq,err:q.res==="erro",done:q.res!=="?"})),...(R0.tq||[]).map(q=>({n:q.n,as:q.as,cob:q.q,ans:q.gab,why:q.com,err:q.k==="err",done:true}))];
@@ -8580,6 +8580,106 @@ function rsIncSuggestHTML(sid,c){try{const au=auOf(sid,c),S=ED[EDI[sid]];if(!S)r
    a base e questão do TEC não entra aqui. Sem questão do PDF, não se inventa base. */
 const RS_CAT={teoria:"meio da teoria",comentadas:"comentadas",fixacao:"fixação",lista:"lista final"};
 const PRE_BUSY=new Set();
+
+/* Rótulo de cada ponto/questão do estudo reverso: ASSUNTO > SUBTÓPICO (ponto
+   jurídico específico cobrado). Quem manda é a RESPOSTA CORRETA (depois o
+   apontamento no PDF, o subassunto da taxonomia, o comentário e só então o
+   enunciado): comentário que explica alternativa errada não rotula a questão.
+   Ex.: norma estadual que impõe adesão dos municípios limítrofes a estrutura
+   territorial = Organização político-administrativa > Regiões metropolitanas,
+   aglomerações urbanas e microrregiões (art. 25, § 3º); proteção do meio
+   ambiente como competência comum (art. 23, VI) só rotula se for o ponto da
+   resposta. Ponto sem título não entra: sem padrão/subassunto, vale o artigo
+   citado ou a cláusula da própria resposta correta. */
+const RS_SUB_PATTERNS=[
+ [/regioes metropolitanas|aglomeracoes urbanas|microrregioes|municipios limitrofes[^.]{0,140}(estrutura territorial|regiao|aglomeracao|microrregiao)|(estrutura territorial|regiao metropolitana)[^.]{0,140}municipios limitrofes/,"Regiões metropolitanas, aglomerações urbanas e microrregiões (art. 25, § 3º)"],
+ [/(competencia comum|art\.?\s*23\b)[^.]{0,160}meio ambiente|meio ambiente[^.]{0,160}(competencia comum|art\.?\s*23\b)/,"Competência comum — proteção do meio ambiente (art. 23, VI)"],
+ [/competencia privativa[^.]{0,160}(delegacao|lei complementar|estados legislem|legislar sobre materias)|delegacao[^.]{0,120}competencia privativa/,"Competência privativa da União e delegação aos Estados (art. 22, parágrafo único)"],
+ [/competencia privativa/,"Competência privativa da União (art. 22)"],
+ [/competencia concorrente[^.]{0,200}suplement|suplement[^.]{0,160}interesse local/,"Competência concorrente e suplementação municipal (arts. 24 e 30, II)"],
+ [/competencia concorrente/,"Competência concorrente (art. 24)"],
+ [/competencia suplementar|suplementar a legislacao|interesse local/,"Competência municipal — interesse local e suplementação (art. 30, I e II)"],
+ [/competencias comuns|competencia comum/,"Competências comuns (art. 23)"],
+ [/competencia residual|competencias remanescentes|poderes remanescentes/,"Competência residual dos Estados (art. 25, § 1º)"],
+ [/bens da uniao|art\.?\s*20\b[^.]{0,80}(uniao|bens|terras|mar territorial|faixa de fronteira)/,"Bens da União (art. 20)"],
+ [/terras devolutas/,"Terras devolutas (art. 20, II)"],
+ [/faixa de fronteira/,"Faixa de fronteira (art. 20, § 2º)"],
+ [/bens de uso comum|bens dominicais|bens de uso especial|classificacao dos bens publicos/,"Classificação dos bens públicos"],
+ [/vedacoes federativas|art\.?\s*19\b[^.]{0,100}(vedado|uniao|estados|municipios|distrito federal)/,"Vedações federativas (art. 19)"],
+ [/territorios federais|territorios nao sao autonomos|territorio federal/,"Territórios federais (arts. 18 e 33)"],
+ [/formacao de municipios|criacao de municipios|incorporacao|fusao|desmembramento[^.]{0,80}municipios|municipios[^.]{0,80}desmembramento/,"Formação de Municípios (art. 18, § 4º)"],
+ [/subdivisao|desmembramento[^.]{0,80}estados|incorporacao[^.]{0,80}estados|formacao de estados|novos estados/,"Formação de Estados (art. 18, § 3º)"],
+ [/distrito federal[^.]{0,120}(autonomia|lei organica|governador|camara legislativa)|autonomia do distrito federal/,"Distrito Federal (art. 32)"],
+ [/intervencao federal/,"Intervenção federal (arts. 34 a 36)"],
+ [/intervencao[^.]{0,80}municipios|intervencao estadual/,"Intervenção nos Municípios (art. 35)"],
+ [/subsidio[^.]{0,80}vereadores|vereadores[^.]{0,80}subsidio/,"Subsídio dos Vereadores (art. 29, VI)"],
+ [/numero de vereadores|composicao da camara municipal|limites[^.]{0,60}vereadores/,"Número de Vereadores (art. 29, IV)"],
+ [/lei organica[^.]{0,80}municipio|lei organica municipal/,"Lei Orgânica municipal (art. 29)"],
+ [/prefeito[^.]{0,120}(mandato|posse|eleicao|vice)|mandato do prefeito/,"Prefeito e Vice-Prefeito (art. 29, I a III)"],
+ [/constituicoes estaduais|poder constituinte decorrente/,"Constituições estaduais (art. 25)"],
+ [/autonomia[^.]{0,100}(entes federativos|uniao|estados|municipios|distrito federal)|entes federativos[^.]{0,80}autonomos|autoadministracao|autolegislacao|autogoverno/,"Autonomia dos entes federativos (art. 18)"],
+ [/organizacao politico-administrativa/,"Organização político-administrativa (art. 18)"],
+ [/direitos e garantias fundamentais|direitos fundamentais/,"Direitos e garantias fundamentais (art. 5º)"],
+ [/habeas corpus|habeas data|mandado de seguranca|mandado de injuncao|acao popular/,"Remédios constitucionais (art. 5º)"],
+ [/nacionalidade|brasileiro nato|brasileiro naturalizado|perda da nacionalidade/,"Nacionalidade (art. 12)"],
+ [/direitos politicos|inelegibilidade|alistamento eleitoral|voto obrigatorio|voto facultativo/,"Direitos políticos (arts. 14 a 16)"],
+ [/partidos politicos/,"Partidos políticos (art. 17)"],
+ [/principios da administracao publica|legalidade, impessoalidade|impessoalidade, moralidade|publicidade e eficiencia/,"Princípios da Administração Pública (art. 37)"],
+ [/servidores publicos|estabilidade[^.]{0,80}servidor|concurso publico[^.]{0,100}(cargo|emprego|validade)/,"Servidores públicos (arts. 37 a 41)"],
+ [/medida provisoria|medidas provisorias/,"Medidas provisórias (art. 62)"],
+ [/processo legislativo|emenda constitucional[^.]{0,120}(proposta|promulgacao|votacao)|lei complementar[^.]{0,100}maioria absoluta/,"Processo legislativo (arts. 59 a 69)"],
+ [/controle de constitucionalidade|acao direta de inconstitucionalidade|arguicao de descumprimento|acao declaratoria de constitucionalidade/,"Controle de constitucionalidade"],
+ [/ministerio publico/,"Ministério Público (arts. 127 a 130)"],
+ [/tribunal de contas/,"Tribunal de Contas (arts. 70 a 75)"],
+ [/orcamento|lei orcamentaria|plano plurianual|lei de diretrizes orcamentarias/,"Orçamento público (arts. 165 a 169)"],
+ [/seguridade social/,"Seguridade social (art. 194)"],
+ [/ordem economica|livre iniciativa|funcao social da propriedade/,"Ordem econômica (art. 170)"],
+ [/licitacao|pregao|dispensa de licitacao|inexigibilidade/,"Licitações e contratos administrativos"],
+ [/ato administrativo|atributos do ato|presuncao de legitimidade|autoexecutoriedade/,"Atos administrativos"],
+ [/poder de policia/,"Poder de polícia"],
+ [/responsabilidade civil do estado|responsabilidade objetiva[^.]{0,80}(estado|administracao|pessoas juridicas de direito publico)/,"Responsabilidade civil do Estado (art. 37, § 6º)"],
+ [/improbidade administrativa/,"Improbidade administrativa"],
+ [/concessao[^.]{0,80}servico publico|permissao[^.]{0,80}servico publico|servicos publicos/,"Serviços públicos"],
+ [/desapropriacao/,"Desapropriação"],
+ [/imunidade tributaria|imunidades tributarias/,"Imunidades tributárias"],
+ [/principio da anterioridade|anterioridade tributaria|noventena/,"Anterioridade tributária"],
+ [/fato gerador/,"Fato gerador da obrigação tributária"],
+ [/credito tributario|lancamento tributario/,"Crédito tributário e lançamento"],
+ [/competencia tributaria/,"Competência tributária"],
+ [/simples nacional/,"Simples Nacional (LC nº 123/2006)"]];
+function rsAssuntoCurto(t){let c=String(t||"").replace(/\s+/g," ").trim();
+  const parte=c.split(/:\s+/)[0].trim();if(parte.length>=12)c=parte;
+  c=c.replace(/^(da|do|das|dos|de)\s+/i,"").trim();
+  return c?c.charAt(0).toUpperCase()+c.slice(1):"Assunto"}
+function rsSubLabel(assunto,q,pt){
+  const casa=txt=>{const f=norm(txt||"");if(!f)return"";
+    for(const [re,lab] of RS_SUB_PATTERNS)if(re.test(f))return lab;return""};
+  let lab=casa(q.ans)||casa(q.trecho)||casa(pt&&pt.s);if(lab)return lab;
+  let sub=String(q.sub||"").replace(/\s+/g," ").trim().replace(/\s*\(art[^)]*\)\s*$/i,"").trim();
+  if(sub){const parts=sub.split(/\s+[-–—:]\s+/);
+    if(parts.length>1&&(norm(parts[0])===norm(rsAssuntoCurto(assunto))||norm(assunto).startsWith(norm(parts[0]))))sub=parts.slice(1).join(" - ").trim();
+    if(sub&&sub.length>=4&&norm(sub)!==norm(assunto)&&norm(sub)!==norm(rsAssuntoCurto(assunto)))return sub}
+  lab=casa(q.com)||casa(q.stem);if(lab)return lab;
+  const fonte=[q.ans,q.com,q.trecho].filter(Boolean).join(" ");
+  const art=fonte.match(/\bart\.?\s*(\d+)[ºo]?(?:\s*,\s*(§\s*\d+[ºo]?|[IVXLC]+))?/i);
+  if(art)return "Ponto cobrado do art. "+art[1]+(art[2]?", "+art[2].replace(/\s+/g," "):"");
+  const ans=txtCleanSym(q.ans||"").replace(/\s+/g," ").trim()
+    .replace(/^(errado|certo)\s*\|\s*letra\s*[a-e]\s*:\s*/i,"").replace(/^letra\s*[a-e]\s*:\s*/i,"");
+  const claus=(ans.split(/[.;]/)[0]||"").trim();
+  const seg=(claus.split(/,/)[0]||"").trim();
+  const cand=seg.split(/\s+/).length>=4?seg:claus.split(/\s+/).slice(0,9).join(" ");
+  if(cand.split(/\s+/).length>=4&&cand.length<=78&&!/\.\.\.|…/.test(cand))
+    return cand.charAt(0).toUpperCase()+cand.slice(1);
+  return "Ponto específico desta questão"}
+/* entradas da síntese: um título por subtópico, sem agrupar pontos diferentes;
+   o mesmo subtópico em trechos diferentes vira entradas separadas, rotuladas */
+function rsSubEntries(a){
+  const tot={},entries=[];
+  (a.pts||[]).forEach(x=>{const byLab=new Map();
+    (x.qs||[]).forEach(q=>{const lab=q.subTop||rsSubLabel(a.t,q,x.pt);q.subTop=lab;
+      if(!byLab.has(lab))byLab.set(lab,[]);byLab.get(lab).push(q);tot[lab]=(tot[lab]||0)+1});
+    byLab.forEach((qs,label)=>entries.push({x,label,qs}))});
+  return entries.sort((u,v)=>(tot[v.label]-tot[u.label])||u.label.localeCompare(v.label)||v.qs.length-u.qs.length)}
 function rsPreData(sid,c){const X=qResData(sid,c),pts=[],seenQ=new Map();
   (X.groups||[]).forEach(g=>(g.pts||[]).forEach(pt=>{const qs=[];
     (pt.qs||[]).filter(q=>q.src==="PDF").forEach(q=>{const stem=norm(q.stem||"").replace(/\s+/g," ").trim();
@@ -8598,6 +8698,7 @@ function rsPreData(sid,c){const X=qResData(sid,c),pts=[],seenQ=new Map();
   (X.groups||[]).forEach(g=>{const a=assuntos.find(y=>qHeadNorm(y.t)===qHeadNorm(g.t));if(a){if(g.subs)a.subs=g.subs;if(g.conf)a.conf=g.conf;if(g.reasons)a.reasons=g.reasons}});
   assuntos.sort((a,b)=>(/^Outras questões/.test(a.t)-/^Outras questões/.test(b.t))||b.n-a.n||a.t.localeCompare(b.t));
   assuntos.forEach(a=>a.pts.sort((x,y)=>y.qs.length-x.qs.length));
+  assuntos.forEach(a=>{a.subs={};a.pts.forEach(x=>x.qs.forEach(q=>{q.subTop=rsSubLabel(a.t,q,x.pt);a.subs[q.subTop]=(a.subs[q.subTop]||0)+1}))});
   const comGab=qs.filter(q=>q.ans).length,comCom=qs.filter(q=>q.com).length;return{X,pts,qs,cats,catsGab,catsCom,assuntos,n:qs.length,comGab,comCom,semGab:qs.length-comGab,wait:!!X.wait,sig:X.sig}}
 const rsCatTxt=(cats,gab,com)=>Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([k,n])=>(RS_CAT[k]||k)+" "+n+(gab?" ("+(gab[k]||0)+" com gabarito"+(com?", "+(com[k]||0)+" com comentário":"")+")":"")).join(" · ");
 
@@ -8669,7 +8770,9 @@ function rsAssuntoQs(a){
 function rsQuestaoMd(item,i,total,assunto){
   const q=item.q,pt=item.pt,out=[];
   const cats=(q.cats||[q.cat]).filter(Boolean).map(k=>RS_CAT[k]||k).join(" + ");
-  out.push("","#### Questão "+i+" de "+total+" neste assunto"+(q.n?" · questão "+q.n+" do PDF":"")+(cats?" · "+cats:"")+(q.p?" · p. "+q.p:"")+(q.banca?" · "+q.banca+(q.ano?" "+q.ano:""):""));
+  const rot=rsAssuntoCurto(assunto)+" > "+(q.subTop||rsSubLabel(assunto,q,pt));
+  out.push("","#### Questão "+i+" de "+total+" neste assunto · "+rot+(q.n?" · questão "+q.n+" do PDF":"")+(cats?" · "+cats:"")+(q.p?" · p. "+q.p:"")+(q.banca?" · "+q.banca+(q.ano?" "+q.ano:""):""));
+  out.push("- **Assunto > subtópico:** "+rot+".");
   if(q.stem)out.push("- **Enunciado:** "+txtCleanSym(q.stem).replace(/\s+/g," ").trim());
   out.push(q.ans?"- **Resposta correta:** "+txtCleanSym(q.ans).replace(/\s+/g," ").trim():"- **Resposta correta:** sem gabarito legível no PDF — não inventei resposta.");
   const trecho=txtCleanSym(q.trecho||"").replace(/\s+/g," ").trim();
@@ -8690,7 +8793,13 @@ function rsBaseOk(txt,ch){ /* rejeita IA que despeja lei crua ou inventa formato
   for(let i=0;i<want.length;i++){if(qHeadNorm(want[i][1])!==qHeadNorm(got[i][1]))return false;
     if(got[i][2]&&got[i][2]!==want[i][2])return false}
   const secs=t.split(/^### Assunto: /m).slice(1);
+  const chN=norm(ch);
   for(const sec of secs){if(!/\*\*Frequência:\*\*/.test(sec)||!/\*\*Regra jurídica/.test(sec))return false;
+    const pontoLines=sec.split("\n").filter(l=>/\*\*Ponto/.test(l));
+    if(!pontoLines.length)return false; /* síntese sem ponto rotulado não entra */
+    for(const l of pontoLines){const m=l.match(/\*\*Ponto: (.+?) \(\d+x\):\*\*/);if(!m)return false;
+      const sub=m[1].split(" > ").slice(1).join(" > ").trim();
+      if(!sub||!chN.includes(norm(sub)))return false} /* rótulo tem que ser o das questões */
     for(const linha of sec.split("\n")){if(linha.length>700)return false;
       if((linha.match(/;/g)||[]).length>=6&&linha.length>420)return false}} /* enumeração crua de incisos */
   const artsCh=new Set([...ch.matchAll(/\bart\.?\s*(\d+)/gi)].map(m=>m[1]));
@@ -8700,11 +8809,11 @@ function rsPreBaseMd(sid,c,D){D=D||rsPreData(sid,c);const au=auOf(sid,c);
   const out=["## Resumo preestabelecido · estudo reverso das questões do PDF · "+SUB(sid).n+(au?" · "+auLabel(sid,c)+" – "+au.d:""),""];
   if(!D.n){out.push(D.wait?"Ainda estou lendo/separando todas as questões deste PDF (meio da teoria, comentadas e fixação). Aguarde a leitura terminar e gere de novo — a base nasce das respostas corretas dessas questões, não de incidência genérica.":"Ainda não há questões separadas do PDF desta aula. Envie/ligue o PDF em Materiais: o resumo preestabelecido é o estudo reverso de todas as questões dele (meio da teoria, comentadas e fixação), elencando assuntos e pontos pelas respostas corretas. Sem essas questões, não invento a base.");return out.join("\n")}
   out.push("Base inicial montada por estudo reverso de **todas as "+D.n+" questões do PDF** ("+rsCatTxt(D.cats,D.catsGab,D.catsCom)+"). No total: "+D.comGab+" com gabarito ("+D.comCom+" com comentário do próprio PDF"+(D.cats.lista?"; as da lista final entram só com o gabarito da página final, sem comentário":"")+") e "+D.semGab+" sem gabarito legível no PDF (para essas, não inventei resposta). Assuntos e pontos abaixo estão na ordem da frequência real nessas questões; a base de cada ponto é a resposta correta (gabarito/comentário do PDF), não incidência genérica nem TEC.","","## Assuntos elencados pelas questões do PDF (frequência)");
-  D.assuntos.forEach((a,i)=>{const subs=Object.entries(a.subs||{}).sort((x,y)=>y[1]-x[1]).slice(0,4);
+  D.assuntos.forEach((a,i)=>{const subs=Object.entries(a.subs||{}).sort((x,y)=>y[1]-x[1]).slice(0,6);
     out.push("- **"+(i+1)+". "+a.t+"** — "+a.n+" quest"+(a.n>1?"ões":"ão")+" ("+Math.round(a.n/D.n*100)+"%)"+(subs.length?" · subassuntos: "+subs.map(([t,n])=>t+" ("+n+"x)").join(", "):""))});
   out.push("","Classificação pelo ponto cobrado na resposta correta de cada questão, na taxonomia do edital/teoria (subassunto agrupado no assunto). Sem confiança suficiente, a questão fica em “Outras questões da aula”. Soma dos assuntos: "+D.assuntos.reduce((t,a)=>t+a.n,0)+" de "+D.n+" questões.");
-  out.push("","## Estudo reverso por assunto, questão por questão","Na ordem pedida: primeiro o assunto/tópico, depois quantas vezes ele apareceu nas questões e, em cada questão desse assunto, a resposta correta e o apontamento no próprio PDF que embasa a resposta. Quando o embasamento é lei seca, o texto legal completo localizado no PDF vem junto. Depois, o próximo assunto, até acabarem as questões do PDF.");
-  D.assuntos.forEach(a=>{const pct=Math.round(a.n/D.n*100),subs=Object.entries(a.subs||{}).sort((x,y)=>y[1]-x[1]).slice(0,4);
+  out.push("","## Estudo reverso por assunto, questão por questão","Na ordem pedida: primeiro o assunto > subtópico de cada ponto e de cada questão, depois quantas vezes o assunto e cada subtópico apareceram nas questões e, em cada questão, a resposta correta e o apontamento no próprio PDF que embasa a resposta. Nenhum ponto vem sem título e pontos de subtópicos diferentes não são agrupados. Quando o embasamento é lei seca, o texto legal completo localizado no PDF vem junto. Depois, o próximo assunto, até acabarem as questões do PDF.");
+  D.assuntos.forEach(a=>{const pct=Math.round(a.n/D.n*100),subs=Object.entries(a.subs||{}).sort((x,y)=>y[1]-x[1]).slice(0,6);
     out.push("","### Assunto: "+a.t+" · "+a.n+" quest"+(a.n>1?"ões":"ão")+" ("+pct+"%)");
     out.push("- **Frequência:** apareceu "+a.n+"x nas questões do PDF ("+pct+"% de "+D.n+")"+(subs.length?"; subassuntos: "+subs.map(([t,n])=>t+" ("+n+"x)").join(", "):"")+".");
     const confs=Object.entries(a.conf||{}).sort((x,y)=>y[1]-x[1]);
@@ -8712,21 +8821,25 @@ function rsPreBaseMd(sid,c,D){D=D||rsPreData(sid,c);const au=auOf(sid,c);
     const mots=Object.entries(a.reasons||{}).sort((x,y)=>y[1]-x[1]);
     if(mots.length)out.push("- **Por que ficou em Outras:** "+mots.map(([t,n])=>n+"x "+t).join("; ")+". Cargo, órgão e banca não são assunto — sem ponto jurídico claro na taxonomia do edital/teoria, prefiro declarar a dúvida a inventar um tópico.");
     /* síntese jurídica do assunto (a IA pode refiná-la; as questões abaixo são determinísticas e completas) */
-    out.push("- **Síntese jurídica do assunto:**");
-    a.pts.forEach(x=>{const R=rsCondensaPonto(x,a.t),uq=rsAssuntoQs({pts:[x]}).length;
-      out.push("  - **Ponto cobrado ("+uq+"x):** "+R.regra);
+    out.push("- **Síntese jurídica do assunto (cada ponto com seu subtópico):**");
+    rsSubEntries(a).forEach(en=>{const R=rsCondensaPonto({pt:en.x.pt,qs:en.qs},a.t);
+      out.push("  - **"+rsAssuntoCurto(a.t)+" > "+en.label+" ("+en.qs.length+"x):** "+R.regra);
       if(R.exc)out.push("    - **Exceção/ressalva:** "+R.exc);
       if(R.nums.length)out.push("    - **Números essenciais:** "+R.nums.join(" · ")+".");
       if(R.fund)out.push("    - **Fundamento:** "+R.fund+".")});
-    const itens=rsAssuntoQs(a);
-    itens.forEach((item,i)=>out.push(...rsQuestaoMd(item,i+1,itens.length,a.t)))});
+    const itens=rsAssuntoQs(a);let qi=0;const byLab=new Map();
+    itens.forEach(item=>{const lab=item.q.subTop||rsSubLabel(a.t,item.q,item.pt);item.q.subTop=lab;
+      if(!byLab.has(lab))byLab.set(lab,[]);byLab.get(lab).push(item)});
+    [...byLab.entries()].sort((u,v)=>v[1].length-u[1].length||u[0].localeCompare(v[0])).forEach(([lab,items])=>{
+      out.push("","#### Subtópico: "+rsAssuntoCurto(a.t)+" > "+lab+" ("+items.length+" quest"+(items.length>1?"ões":"ão")+")");
+      items.forEach(item=>{qi++;out.push(...rsQuestaoMd(item,qi,itens.length,a.t))})})});
   out.push("","## Como usar","- Comece a teoria pelos assuntos mais frequentes nas questões do próprio PDF.","- Depois da teoria, revisão, mapeamento e questões finais, este mapa vira o resumo final do assunto.");
   return out.join("\n")}
 function rsPreMd(sid,c){try{return rsPreBaseMd(sid,c)}catch(e){return""}}
 function rsPreChunks(D){const chunks=[];let cur="";
   D.assuntos.forEach(a=>{let sec="### Assunto: "+a.t+" · "+a.n+" questões\n";
-    a.pts.forEach(x=>{sec+="- Ponto ("+x.qs.length+"x): "+rsCondensaPonto(x,a.t).regra+"\n";
-      x.qs.forEach(q=>{const lei=rsLeiSeca(q,x.pt);sec+="  - Questão "+(q.n||"")+" ["+(q.cats||[q.cat]).map(k=>RS_CAT[k]||k).join("+")+(q.p?" · p. "+q.p:"")+"]: "+String(q.stem||"").slice(0,500)+"\n    Resposta correta: "+(q.ans||"sem gabarito legível")+(q.trecho?"\n    Apontamento no PDF"+(q.trechoP?" (p. "+q.trechoP+" da teoria)":"")+": "+String(q.trecho).replace(/\s+/g," ").slice(0,1200):"")+(q.com?"\n    Comentário do PDF: "+String(q.com).replace(/\s+/g," ").slice(0,1200):"")+(lei?"\n    Lei seca localizada no PDF: "+lei.slice(0,1600):"")+"\n"})});
+    rsSubEntries(a).forEach(en=>{sec+="- Ponto: "+rsAssuntoCurto(a.t)+" > "+en.label+" ("+en.qs.length+"x): "+rsCondensaPonto({pt:en.x.pt,qs:en.qs},a.t).regra+"\n";
+      en.qs.forEach(q=>{const lei=rsLeiSeca(q,en.x.pt);sec+="  - Questão "+(q.n||"")+" ["+rsAssuntoCurto(a.t)+" > "+en.label+" · "+(q.cats||[q.cat]).map(k=>RS_CAT[k]||k).join("+")+(q.p?" · p. "+q.p:"")+"]: "+String(q.stem||"").slice(0,500)+"\n    Resposta correta: "+(q.ans||"sem gabarito legível")+(q.trecho?"\n    Apontamento no PDF"+(q.trechoP?" (p. "+q.trechoP+" da teoria)":"")+": "+String(q.trecho).replace(/\s+/g," ").slice(0,1200):"")+(q.com?"\n    Comentário do PDF: "+String(q.com).replace(/\s+/g," ").slice(0,1200):"")+(lei?"\n    Lei seca localizada no PDF: "+lei.slice(0,1600):"")+"\n"})});
     if(cur&&cur.length+sec.length>34000){chunks.push(cur);cur=""}cur+=sec+"\n"});
   if(cur)chunks.push(cur);return chunks}
 
@@ -8764,10 +8877,10 @@ Regras obrigatórias:
 - Mantenha a ordem de frequência e os títulos \"### Assunto: ... · N questões\" exatamente como estão, com a mesma contagem. Nunca renomeie, reagrupe ou crie assunto.
 - Para CADA assunto, nesta ordem:
   - "- **Frequência:** apareceu Nx nas questões do PDF" + o que isso significa para a prioridade de estudo, em 1 frase.
-  - "- **Pontos cobrados:** " os pontos que as questões cobraram, do mais frequente ao menos, em frases curtas.
-  - "- **Regra jurídica (resumo):** " a regra que a resposta correta ensina, RESUMIDA em 2 a 4 frases próprias e diretas, com **negrito** no essencial. É resumo para fixar, não transcrição.
-  - "- **Exceções/números essenciais:** " só se houver exceção, ressalva, prazo, percentual ou número nas questões abaixo; liste de forma compacta (ex.: faixas e percentuais em sequência curta). Se não houver, omita a linha.
-  - "- **Fundamento:** " artigo/lei citados abaixo, quando houver. Se citar a Constituição ou lei conhecida, indique o texto oficial do Planalto. Nunca invente artigo.
+  - Um bullet por ponto cobrado, do mais frequente ao menos, SEMPRE rotulado exatamente como nas questões abaixo: "- **Ponto: Assunto > Subtópico (Nx):** " + o ponto em frase curta. Nunca agrupe pontos de subtópicos diferentes num bullet só, nunca deixe ponto sem o rótulo "Assunto > Subtópico" e nunca crie subtópico novo.
+  - Dentro de cada bullet de ponto, "**Regra jurídica:** " + a regra que a resposta correta daquele subtópico ensina, RESUMIDA em 1 a 3 frases próprias e diretas, com **negrito** no essencial. É resumo para fixar, não transcrição.
+  - "- **Exceções/números essenciais (Assunto > Subtópico):** " só se houver exceção, ressalva, prazo, percentual ou número nas questões abaixo, sempre dizendo de qual subtópico é; liste de forma compacta. Se não houver, omita a linha.
+  - "- **Fundamento (Assunto > Subtópico):** " artigo/lei citados abaixo, quando houver, sempre dizendo de qual subtópico é. Se citar a Constituição ou lei conhecida, indique o texto oficial do Planalto. Nunca invente artigo.
   - "- **Como caiu:** " 1 frase resumindo a cobrança típica e a resposta certa.
 - PROIBIDO despejar lei crua: nada de copiar inciso, parágrafo ou enumeração longa da norma, nada de bullet com mais de 4 frases, nada de repetir a mesma estrutura de faixa em frase corrida longa — condense números em sequência compacta.
 - Se faltar gabarito/comentário, diga que falta; nunca invente a resposta.
@@ -8781,7 +8894,7 @@ ${ch}
   if(parts.some(x=>!x))return"";
   return rsPreMergeIA(base,parts)}
 async function rsPreGen(sid,c){const key=resKey(sid,c);if(PRE_BUSY.has(key))return;let D=rsPreData(sid,c),base=rsPreBaseMd(sid,c,D);
-  if(!D.n){const R0=resGet(sid,c);R0.pre={txt:base,at:Date.now(),v:9,src:"estudo-reverso-pdf",n:0,cats:{},sig:D.sig,ia:0};touch(key);toast(D.wait?"Ainda lendo todas as questões do PDF":"Sem questões do PDF ainda: não inventei a base");if(UI.openT)renderDrawer();if(TAB==="resumos"||TAB==="fluxo")render();return}
+  if(!D.n){const R0=resGet(sid,c);R0.pre={txt:base,at:Date.now(),v:10,src:"estudo-reverso-pdf",n:0,cats:{},sig:D.sig,ia:0};touch(key);toast(D.wait?"Ainda lendo todas as questões do PDF":"Sem questões do PDF ainda: não inventei a base");if(UI.openT)renderDrawer();if(TAB==="resumos"||TAB==="fluxo")render();return}
   PRE_BUSY.add(key);toast("IA fazendo o estudo reverso de "+D.n+" questões do PDF…");if(TAB==="resumos"||TAB==="fluxo")render();
   /* 2ª passagem por IA só para Outras: lista fechada de assuntos reais, pelo ponto
      jurídico cobrado; cargo/órgão/banca ignorados; incerteza continua em Outras. */
@@ -8800,7 +8913,7 @@ async function rsPreGen(sid,c){const key=resKey(sid,c);if(PRE_BUSY.has(key))retu
   let txt=base,ia=0;
   try{if(SAMPLE){const t=await rsPreIA(sid,c,D,base);if(t){txt=t;ia=1}}}catch(e){aiBgStop(e)}
   finally{PRE_BUSY.delete(key)}
-  const R0=resGet(sid,c);R0.pre={txt,at:Date.now(),v:9,src:"estudo-reverso-pdf",n:D.n,cats:D.cats,sig:D.sig,ia};touch(key);
+  const R0=resGet(sid,c);R0.pre={txt,at:Date.now(),v:10,src:"estudo-reverso-pdf",n:D.n,cats:D.cats,sig:D.sig,ia};touch(key);
   toast(ia?"Resumo preestabelecido pronto: estudo reverso de "+D.n+" questões do PDF":"Base do estudo reverso pronta ("+D.n+" questões); IA indisponível agora");
   if(UI.openT)renderDrawer();if(TAB==="resumos"||TAB==="fluxo")render()}
 function rsPreMatData(sid){const all=AU(sid).map(a=>({a,D:rsPreData(sid,a.c)})),cats={},catsGab={},catsCom={};let n=0,comGab=0,comCom=0;
@@ -8814,7 +8927,7 @@ function rsPreMatMd(sid){try{const M=rsPreMatData(sid),out=["## Resumo preestabe
   M.all.filter(x=>x.D.n).sort((a,b)=>b.D.n-a.D.n).forEach(x=>{out.push("","## "+auLabel(sid,x.a.c)+" – "+x.a.d);out.push(rsPreBaseMd(sid,x.a.c,x.D))});
   return out.join("\n")}catch(e){return""}}
 async function rsPreMatGen(sid){const M=rsPreMatData(sid),base=rsPreMatMd(sid);
-  const R=resmGet(sid);R.pre={txt:base,at:Date.now(),v:9,src:"estudo-reverso-pdf",n:M.n,cats:M.cats,ia:0};touch(resmKey(sid));UI.rsmV="pre";
+  const R=resmGet(sid);R.pre={txt:base,at:Date.now(),v:10,src:"estudo-reverso-pdf",n:M.n,cats:M.cats,ia:0};touch(resmKey(sid));UI.rsmV="pre";
   toast(M.n?"Estudo reverso da matéria pronto: "+M.n+" questões, assunto por assunto, questão por questão":"Sem questões dos PDFs ainda");render()}
 function qResSync(sid,c){if(!rsTheoryClosed(sid,c))return;const X=qResData(sid,c);if(X.wait&&!X.groups.length)return;const R0=resGet(sid,c);if(R0.qsig===X.sig&&R0.v>=4)return;
   if(!(R0.qai&&R0.qai.sig===X.sig))R0.txt=qResMd(sid,c,"full");else R0.txt=R0.qai.txt;R0.qsig=X.sig;R0.v=4;R0.upd=Date.now();touch(resKey(sid,c))}
@@ -14857,7 +14970,7 @@ function r3InlineHTML(sid,c,n){
   if(sv&&r3Of(R0,sv)&&r3Of(R0,sv).txt){label="Etapa "+sv+" de 3 · "+RS_ST[sv-1][1];body=`<div class="rsout">${mdLite(rsCleanStored(r3Of(R0,sv).txt))}</div>`}
   else if(closed&&R0.qai&&R0.qai.txt)body=`<div class="rsout">${mdLite(rsCleanStored(R0.qai.txt))}</div>`;
   else if(closed&&R0.txt)body=`<div class="rsout">${mdLite(rsCleanStored(R0.txt))}</div>`;
-  else if(R0.pre&&R0.pre.txt){if((R0.pre.v||0)<9){try{const D=rsPreData(sid,c);if(D.n&&!D.wait){const RR=resGet(sid,c);RR.pre={txt:rsPreBaseMd(sid,c,D),at:Date.now(),v:9,src:"estudo-reverso-pdf",n:D.n,cats:D.cats,sig:D.sig,ia:0};R0.pre=RR.pre;touch(resKey(sid,c))}}catch(e){}}
+  else if(R0.pre&&R0.pre.txt){if((R0.pre.v||0)<10){try{const D=rsPreData(sid,c);if(D.n&&!D.wait){const RR=resGet(sid,c);RR.pre={txt:rsPreBaseMd(sid,c,D),at:Date.now(),v:10,src:"estudo-reverso-pdf",n:D.n,cats:D.cats,sig:D.sig,ia:0};R0.pre=RR.pre;touch(resKey(sid,c))}}catch(e){}}
     label="Resumo preestabelecido · o que mais cai";body=`<div class="rsout">${mdLite(rsCleanStored(R0.pre.txt))}</div>`}
   else if(!closed){label="Sugestão de partida · o que mais cai";body=rsIncSuggestHTML(sid,c)||`<p class="muted" style="margin:0">${RS_GATE_MSG}</p><div><button class="btn sm pri" data-a="rsPre" data-s="${sid}" data-c="${esc(c)}">${ic("bulb")} Gerar resumo preestabelecido</button></div>`}
   else{let X=null;try{X=qResData(sid,c)}catch(e){}
@@ -14994,7 +15107,7 @@ function resmAggHTML(sid,vw){const out=[];AU(sid).forEach(a=>{let X;try{X=qResDa
   if(vw==="err"){const RM=resmDoc(sid),L=(RM&&RM.errTec)||[];if(L.length)out.push(`<div class="rsm-au"><h3>Questões do TEC erradas (sem aula ligada)</h3>${L.map(e=>`<div class="rse"><div><b>${esc(e.tema||"Questão")}</b>${e.motivo?`<p><b>Por que errei:</b> ${esc(e.motivo)}</p>`:""}<p><b>Regra:</b> ${esc(e.regra||"")}</p>${e.link?`<p><a href="${esc(e.link)}" target="_blank" rel="noopener">Refazer no TEC ↗</a></p>`:""}</div></div>`).join("")}</div>`)}
   return out.length?out.join(""):`<p class="muted" style="margin:0">${vw==="err"?"Você ainda não errou questões nesta matéria (ou ainda não registrou). 👏":"Ainda não há questões nas aulas desta matéria. Elas aparecem aqui conforme você resolve as questões de cada aula."}</p>`}
 function vResumoMat(sid){const s=SUB(sid),k=resmKey(sid),R=resmDoc(sid)||{own:[]};
-  if(R.pre&&R.pre.txt&&(R.pre.v||0)<9){try{const M=rsPreMatData(sid);if(M.n){const RR=resmGet(sid);RR.pre={txt:rsPreMatMd(sid),at:Date.now(),v:9,src:"estudo-reverso-pdf",n:M.n,cats:M.cats,ia:0};R.pre=RR.pre;touch(k)}}catch(e){}}busy=RESM_BUSY.has(k),C=resmCaderno(sid),vw=["res","pre","cad","cai","err"].includes(UI.rsmV)?UI.rsmV:"res";
+  if(R.pre&&R.pre.txt&&(R.pre.v||0)<10){try{const M=rsPreMatData(sid);if(M.n){const RR=resmGet(sid);RR.pre={txt:rsPreMatMd(sid),at:Date.now(),v:10,src:"estudo-reverso-pdf",n:M.n,cats:M.cats,ia:0};R.pre=RR.pre;touch(k)}}catch(e){}}busy=RESM_BUSY.has(k),C=resmCaderno(sid),vw=["res","pre","cad","cai","err"].includes(UI.rsmV)?UI.rsmV:"res";
   const old=R.fin&&R.fin.sig!==resmSig(sid),own=R.own||[];
   const tabs=[["res","Tudo"],["pre","Preestabelecido"],["cai","Só o que cai"],["err","Só o que errei"],["cad","Caderno em PDF"]];
   let main="";
@@ -15058,7 +15171,7 @@ function vResumos(){
   UI.rsAula=c;const key=resKey(sid,c);UI.rsKey=key;
   try{qResSync(sid,c)}catch(e){}
   const R0=resDoc(sid,c)||{txt:"",tq:[]},p=pdfOfAula(sid,c),au=auOf(sid,c),X=qResData(sid,c),stg=rsStage(R0),busyQ=RES_BUSY.has(key);
-  if(R0.pre&&R0.pre.txt&&(R0.pre.v||0)<9&&!X.wait){try{const D=rsPreData(sid,c);if(D.n){const nt=rsPreBaseMd(sid,c,D),RR=resGet(sid,c);RR.pre={txt:nt,at:Date.now(),v:9,src:"estudo-reverso-pdf",n:D.n,cats:D.cats,sig:D.sig,ia:0};R0.pre=RR.pre;touch(key)}}catch(e){}}
+  if(R0.pre&&R0.pre.txt&&(R0.pre.v||0)<10&&!X.wait){try{const D=rsPreData(sid,c);if(D.n){const nt=rsPreBaseMd(sid,c,D),RR=resGet(sid,c);RR.pre={txt:nt,at:Date.now(),v:10,src:"estudo-reverso-pdf",n:D.n,cats:D.cats,sig:D.sig,ia:0};R0.pre=RR.pre;touch(key)}}catch(e){}}
   const aiOk=R0.qai&&R0.qai.txt,aiOld=aiOk&&R0.qai.sig!==X.sig,closed=rsTheoryClosed(sid,c);
   if(closed&&SAMPLE&&resAIOn()&&!busyQ&&(X.groups.length||X.extra.length)&&(!aiOk||aiOld)&&!X.wait)setTimeout(()=>qResAI(sid,c),50);
   const fl=["tudo","cai","err"].includes(UI.rsF)?UI.rsF:"tudo",sv=UI.rsSt&&UI.rsSt<=stg&&r3Of(R0,UI.rsSt)?UI.rsSt:stg,busyN=[3,2,1].find(n=>r3Busy(sid,c,n))||0;
