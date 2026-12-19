@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612191600"></script>
-<script>const JX_BUILD="20261220071500";</script>
+<script>const JX_BUILD="20261220073000";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -7578,12 +7578,12 @@ const elapsed=()=>TM.acc+(TM.run?Date.now()-TM.t0:0);
 function drawClock(){
   const pomo=TM.mode==="pomo",lim=core().cfg.pomo*60000,e=elapsed();
   const ms=pomo?Math.max(0,lim-e):e,s=Math.floor(ms/1000);
-  {const txt=pomo&&s<3600?pad(Math.floor(s/60))+":"+pad(s%60):pad(Math.floor(s/3600))+":"+pad(Math.floor(s/60)%60)+":"+pad(s%60),ck=$("clock"),U=ck.querySelectorAll("u");
+  const txt=pomo&&s<3600?pad(Math.floor(s/60))+":"+pad(s%60):pad(Math.floor(s/3600))+":"+pad(Math.floor(s/60)%60)+":"+pad(s%60),ck=$("clock"),U=ck.querySelectorAll("u");
    if(U.length!==txt.length){ck.innerHTML=[...txt].map((c,i)=>`<u class="${c===":"?"c":i>=txt.length-2?"s":""}">${c}</u>`).join("")}
    else [...txt].forEach((c,i)=>{const u=U[i];if(u.textContent!==c){u.textContent=c;if(!RMO()){u.classList.remove("roll");void u.offsetWidth;u.classList.add("roll")}}});
    ck.classList.toggle("run",TM.run);const cap=$("tCap");if(cap){cap.dataset.m=pomo?"pomo":"crono";cap.classList.toggle("run",TM.run)}
    const rg=$("tRing");if(rg){const f=pomo?Math.min(1,e/lim):(s%60)/60;rg.setAttribute("stroke-dasharray",(163.4*f).toFixed(1)+" 164")}
-   const ph=$("tPh");if(ph)try{ph.hidden=!pomo;if(pomo){const C=pfCfg(),k=PF.n%C.k;const h=`<small>${PF.ph==="foco"?"FOCO":PF.ph==="longa"?"PAUSA LONGA":"PAUSA"}</small><b>ciclo ${k+1} de ${C.k}</b><span class="tdots">${[...Array(C.k)].map((_,i)=>`<em class="${i<k?"f":""}"></em>`).join("")}</span>`;if(ph.dataset.h!==h){ph.innerHTML=h;ph.dataset.h=h}}}catch(x){}}
+   const ph=$("tPh");if(ph)try{ph.hidden=!pomo;if(pomo){const C=pfCfg(),k=PF.n%C.k;const h=`<small>${PF.ph==="foco"?"FOCO":PF.ph==="longa"?"PAUSA LONGA":"PAUSA"}</small><b>ciclo ${k+1} de ${C.k}</b><span class="tdots">${[...Array(C.k)].map((_,i)=>`<em class="${i<k?"f":""}"></em>`).join("")}</span>`;if(ph.dataset.h!==h){ph.innerHTML=h;ph.dataset.h=h}}}catch(x){}
   jxSetHTML($("tGo"),ic(TM.run?"pause":"play"));$("tGo").setAttribute("aria-label",TM.run?"Pausar":"Iniciar");
   jxSetHTML($("tStop"),ic("stop"));$("tStop").disabled=e<1000;
   $("mCrono").setAttribute("aria-pressed",String(!pomo));$("mPomo").setAttribute("aria-pressed",String(pomo));
