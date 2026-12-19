@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612180200"></script>
-<script>const JX_BUILD="20261219133000";</script>
+<script>const JX_BUILD="20261219134500";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -6670,7 +6670,7 @@ function qbModal(){const X=UI.qb;if(!X)return;const S=SUB(X.sid)||{},st=qbStats(
   <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn sm" data-qb="import">Importar colado</button>
   <label class="btn sm ghost" style="cursor:pointer">Importar arquivo<input type="file" id="qbFile" accept=".json,.csv,.txt" hidden></label>
   <button class="btn sm ghost" data-qb="tpl">Copiar modelo JSON</button></div></details>`;
- $("layer3").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Questões do banco próprio"><div class="box cs qbm" style="max-width:760px;display:grid;gap:12px">${head}${qbBoard()}${body}${imp}</div></div>`}
+ $("layer3").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Questões do banco próprio"><div class="box cs qbm" style="display:grid;gap:12px">${head}${qbBoard()}${body}${imp}</div></div>`}
 function qbRecord(q,ok){const X=UI.qb,R=qbReg(X.sid,X.topic,1);
  if(!R.ids.includes(q.id))R.ids.push(q.id);
  R.ok=(R.ok||[]).filter(id=>id!==q.id);R.err=(R.err||[]).filter(id=>id!==q.id);
@@ -18962,12 +18962,18 @@ details>summary,details>summary::after,.sec>summary::after{transition:none!impor
 .qb-ic{display:inline-grid;place-items:center;width:24px;height:24px;flex:none;color:var(--qb-acc)}
 .qb-ic svg.i{display:block;width:21px;height:21px;flex:none}
 .btn.pri .qb-ic{color:var(--lime-ink)}
+.modal .box.qbm{width:min(880px,100%);max-width:880px;grid-template-columns:minmax(0,1fr)}
 .qbm{border-top:1px solid var(--qb-acc);font-family:var(--f-body);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-.qbm .vh h3{display:flex;align-items:center;gap:10px;font:700 21px/1.1 var(--f-display);letter-spacing:.045em;text-transform:uppercase;color:var(--fg)}
+.qbm>*{min-width:0;width:100%}
+.qbm .vh{position:relative;justify-content:center}
+.qbm .vh h3{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 auto;text-align:center;font:700 21px/1.1 var(--f-display);letter-spacing:.045em;text-transform:uppercase;color:var(--fg)}
+.qbm .vh .ibtn{position:absolute;right:0;top:50%;transform:translateY(-50%)}
+.qbm .vh+p{text-align:center}
 .qbm .qb-hic{height:34px;padding:0 14px 0 10px;gap:7px;border-radius:99px;font:600 13px var(--f-display);letter-spacing:.05em;text-transform:uppercase;background:color-mix(in srgb,var(--qb-acc) 12%,transparent);border:1px solid color-mix(in srgb,var(--qb-acc) 45%,transparent)}
 .qbm .qb-hic svg.i{display:block;width:21px;height:21px;flex:none;color:var(--qb-acc)}
-.qbm .qz-s{font:400 16.5px/1.62 var(--f-body);color:var(--fg)}
-.qbm .qz-o{border:1px solid var(--line);border-radius:var(--r-m);background:var(--raise);font:400 14.5px/1.55 var(--f-body);padding:12px 14px}
+.qbm .qz-s{width:100%;max-width:none;margin:0;font:400 16.5px/1.62 var(--f-body);color:var(--fg);text-align:left}
+.qbm .qz-os{width:100%}
+.qbm .qz-o{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:var(--r-m);background:var(--raise);font:400 14.5px/1.55 var(--f-body);padding:12px 14px}
 .qbm .qz-k{font:700 15px var(--f-display);letter-spacing:.03em;color:var(--fg2)}
 .qbm .qz-o:hover:not([disabled]){border-color:var(--qb-acc)}
 .qbm .qz-o.sel{border-color:var(--lime);background:var(--lime-soft);box-shadow:inset 1px 0 0 var(--lime)}
