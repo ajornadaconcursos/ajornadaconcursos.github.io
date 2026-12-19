@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612191600"></script>
-<script>const JX_BUILD="20261219193000";</script>
+<script>const JX_BUILD="20261219195000";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -6829,7 +6829,7 @@ function qbRecord(q,ok){const X=UI.qb,R=qbReg(X.sid,X.topic,1);
  try{const ent={id:uid(),qk:key,tema:String(q.assunto||X.topic).slice(0,80),motivo:"",regra:("Gabarito: Letra "+q.k+". "+(q.com||"")).slice(0,800),base:q.fonte||"",q:String(q.q||"").slice(0,240),link:"",at:Date.now()};
   if(aula){const R0=resGet(X.sid,aula);R0.err=R0.err||[];if(!R0.err.some(e=>e.qk===key)){R0.err.push(ent);touch(resKey(X.sid,aula))}}
   else{const RM=resmGet(X.sid);RM.errTec=RM.errTec||[];if(!RM.errTec.some(e=>e.qk===key)){RM.errTec.push(ent);touch(resmKey(X.sid))}}}catch(e){}
- addCard({sid:X.sid,aula,f:"["+(q.assunto||X.topic)+"] "+String(q.q||"").slice(0,600)+"\n\nQual é a resposta e qual regra a banca cobrou?",b:"Gabarito: Letra "+q.k+". "+(q.com||""),src:"qbank",rid})}
+ addCard({sid:X.sid,aula,f:"["+(q.assunto||X.topic)+"] "+String(q.q||"").slice(0,600)+"\n\nQual é a resposta?",b:"Gabarito: Letra "+q.k+". "+(q.com||""),src:"qbank",rid})}
 function qbParseCSV(tx){const lines=tx.split(/\r?\n/).filter(l=>l.trim());if(lines.length<2)return[];
  const sep=lines[0].includes(";")?";":",",split=l=>{const out=[];let cur="",inQ=false;for(let i=0;i<l.length;i++){const c=l[i];if(c==='"'){if(inQ&&l[i+1]==='"'){cur+='"';i++}else inQ=!inQ}else if(c===sep&&!inQ){out.push(cur);cur=""}else cur+=c}out.push(cur);return out.map(x=>x.trim())};
  const hd=split(lines[0]).map(h=>qbNorm(h));return lines.slice(1).map(l=>{const v=split(l),o={};hd.forEach((h,i)=>o[h]=v[i]||"");return o})}
@@ -10379,8 +10379,30 @@ const AR_F={con:.8,bal:1,agr:1.35},AR_NEW={con:10,eq:20,abr:35};
 const AR_INT=[["con","Conservador","Mais revisões, maior retenção. Ideal para quem está perto da prova."],["bal","Balanceado","Equilíbrio entre volume de revisões e retenção. Recomendado."],["agr","Agressivo","Menos revisões, intervalos maiores. Para quem tem muito conteúdo."]];
 const AR_PACE=[["con","Conservador","Até 10 cards novos por dia. Foco em fixar o que já está na fila."],["eq","Equilibrado","Até 20 cards novos por dia, conforme as suas atividades."],["abr","Abrangente","Até 35 cards novos por dia. Bom para cobrir o edital rápido."]];
 const AR_ST={new:["Partida","nw"],learn:["Na trilha","lr"],rev:["Checkpoint","rv"],arch:["Arquivado","ar"]};
+/* frente do flashcard: só a pergunta de conteúdo/resposta, sem perguntar qual regra a banca cobrou */
+function cardFrontClean(f){let t=String(f||"").trim(),artQ=false;
+ const suf=/\s*(?:\n\s*)?(?:qual é a resposta\s*(?:\?\s*)?(?:e\s+)?qual regra a banca cobrou|qual regra a banca cobrou|qual era o ponto cobrado)\?\s*$/i;
+ if(suf.test(t)){t=t.replace(suf,"").trim();if(!t)return"Qual é a resposta?";if(!/\?\s*$/.test(t))t+="\n\nQual é a resposta?"}
+ /* pergunta de artigo/referência com tema vira pergunta de conteúdo sobre o tema */
+ t=t.replace(/(^|[\n.!?]\s*|\[[^\]]+\]\s*)(?:certo ou errado\?\s*)?(?:o que\s+(?:diz|prevê|estabelece|dispõe|determina|trata)|qual(?:es)?\s+(?:é|são)\s+a\s+regra\s+(?:do|no|prevista\s+no|prevista\s+na))\s+(?:o\s+|a\s+)?(?:art\.?|artigo|dispositivo)\b[^?\n]*?\bsobre\s+([^?\n]+)\?/gi,(m,pre,tema)=>{artQ=true;return pre+"Qual é a regra sobre "+tema.trim()+"?"});
+ t=t.replace(/(^|[\n.!?]\s*|\[[^\]]+\]\s*)em\s+qual\s+(?:artigo|dispositivo)\b[^?\n]*?\bprevist[ao]s?\s+(?:a\s+|o\s+)?([^?\n]{3,80})\?/gi,(m,pre,tema)=>{artQ=true;return pre+"Qual é a regra sobre "+tema.trim()+"?"});
+ t=t.replace(/(^|[\n.!?]\s*|\[[^\]]+\]\s*)(?:quais?\s+(?:são\s+)?(?:os\s+|as\s+)?(?:artigos?|dispositivos?|referências?)(?:\s+de\s+referência)?|qual\s+(?:é\s+o\s+|é\s+a\s+)?(?:artigo|dispositivo|base legal|fundamento legal|referência legal)|em\s+qual\s+(?:artigo|dispositivo)|qual\s+(?:artigo|dispositivo)\s+(?:trata|prevê|dispõe|fundamenta|regula))\b[^?\n]*?\b(?:sobre|de|do|da|para)\s+(?!referência\b)([^?\n]{3,80})\?/gi,(m,pre,tema)=>{artQ=true;return pre+"Qual é a regra sobre "+tema.trim()+"?"});
+ /* pergunta só de artigo/referência sai da frente (o artigo fica no verso) */
+ t=t.replace(/(^|[\n.!?]\s*|\[[^\]]+\]\s*)(?:certo ou errado\?\s*)?(?:quais?\s+(?:são\s+)?(?:os\s+|as\s+)?(?:artigos?|dispositivos?|referências?)(?:\s+de\s+referência)?|qual\s+(?:é\s+o\s+|é\s+a\s+)?(?:artigo|dispositivo|base legal|fundamento legal|referência legal)|em\s+qual\s+(?:artigo|dispositivo)|de\s+qual\s+(?:artigo|dispositivo)|qual\s+(?:artigo|dispositivo)\s+(?:trata|prevê|dispõe|fundamenta|regula)|o que\s+(?:diz|prevê|estabelece|dispõe|determina|trata)\s+(?:o\s+|a\s+)?(?:art\.?|artigo|dispositivo))\b[^?\n]*\?/gi,(m,pre)=>{artQ=true;return pre});
+ /* citação de artigo também não fica na frente */
+ t=t.replace(/^\s*(?:referência|base legal|fundamento legal)\s*:[^\n]*(?:\n+|$)/i,"")
+  .replace(/^\s*(?:art\.?|artigo)\s*\d+[^\n:·-]{0,60}[:·-]\s*/i,"")
+  .replace(/\b(?:segundo|nos termos d[oe]|conforme|de acordo com|à luz d[oe])\s+(?:o\s+|a\s+)?(?:art\.?|artigo|dispositivo)\s*[^,;:?\n]{0,80}[,;:]\s*/gi,"")
+  .replace(/\s*\([^)]*\b(?:art\.?|artigo|dispositivo)\b[^)]*\)/gi,"")
+  .replace(/\s*[,;]?\s*(?:conforme|segundo|nos termos d[oe]|à luz d[oe])\s+(?:o\s+|a\s+)?(?:art\.?|artigo|dispositivo)\b[^?\n]*?(?=\?|$)/gi,"")
+  .replace(/[ \t]{2,}/g," ").replace(/\s+([,;:?])/g,"$1").trim();
+ if(!t)return"Qual é a regra deste ponto?";
+ if(/^\[[^\]]+\]$/.test(t))return t+"\n\nQual é a regra deste ponto?";
+ if(artQ&&!/\?/.test(t))t+="\n\nQual é a resposta?";
+ if(t&&t[0]!=="[")t=t[0].toUpperCase()+t.slice(1);
+ return t}
 const arCE=c=>/^Certo ou errado\?/i.test(c.f||"");
-const arStmt=c=>String(c.f||"").replace(/^Certo ou errado\?\s*/i,"");
+const arStmt=c=>cardFrontClean(String(c.f||"").replace(/^Certo ou errado\?\s*/i,""));
 const arAns=c=>/^\s*CERTO\b/i.test(c.b||"");
 const arExp=c=>String(c.b||"").replace(/^\s*(CERTO|ERRADO)\s*[.:–-]?\s*/i,"");
 const arAuto=c=>c.src!=="meu";
@@ -10451,7 +10473,7 @@ function arSession(){const S=UI.ar;if(S.i>=S.q.length)return arEnd();const c=CAR
     body=`<div class="ar-lb">CERTO OU ERRADO?</div><p class="ar-q">${esc(arStmt(c))}</p>
      ${pk==null?`<div class="ar-ce"><button data-a="arPick" data-v="1" class="ok">${ic("check")} Certo</button><button data-a="arPick" data-v="0" class="bad">${ic("close")} Errado</button></div><p class="ar-tip">Julgue antes de ver o gabarito.</p>`
       :`<div class="ar-ans ${ok?"ok":"bad"}"><div class="ar-lb">${ok?"VOCÊ ACERTOU":"VOCÊ ERROU"} · GABARITO: ${arAns(c)?"CERTO":"ERRADO"}</div><p>${esc(arExp(c))}</p></div>${ok?rate([2,3]):rate([1])}`}`}
-  else body=`<div class="ar-lb">PERGUNTA</div><p class="ar-q">${esc(c.f)}</p>
+  else body=`<div class="ar-lb">PERGUNTA</div><p class="ar-q">${esc(cardFrontClean(c.f))}</p>
      ${S.show?`<div class="ar-ans"><div class="ar-lb">RESPOSTA</div><p>${esc(c.b).replace(/(^|\n)(Base legal|Explicação):/g,'$1<b class="ar-k">$2:</b>')}${c.link?` <a href="${esc(c.link)}" target="_blank" rel="noopener">Abrir no TEC ↗</a>`:""}</p></div>${rate()}`
       :`<button class="ar-show" data-a="arShow">Mostrar resposta <kbd>espaço</kbd></button><p class="ar-tip">Tente lembrar antes: o esforço de recuperar é o que grava.</p>`}`;
   return`<div class="ar-ses">${arEye(S.mode==="gap"?"TRECHOS DIFÍCEIS":"NA TRILHA")}
@@ -10469,7 +10491,7 @@ function arCardsV(){const F=UI.arF||(UI.arF={q:"",st:"",tp:"",sid:""}),q=norm(F.
   return arBack("Cards")+`<div class="ar-flt"><input class="inp" id="arQ" placeholder="Buscar card" value="${esc(F.q||"")}">${sel("st",[["","Status"],["new","Novo"],["learn","Aprendendo"],["rev","Em revisão"],["arch","Arquivado"]])}${sel("tp",[["","Tipo"],["m","Manual"],["a","Automático"]])}${sel("sid",[["","Disciplina"],...ED.map(s=>[s.id,s.n])])}</div>
    <p class="muted small">Mostrando ${Math.min(L.length,300)} de ${CARDS().length}${F.sid&&SAMPLE?` · <button class="lnk" data-a="cAudit" data-s="${F.sid}" ${UI.cAud?"disabled":""}>${UI.cAud?"Conferindo…":"Conferir com a IA se estes cards são de "+esc(SUB(F.sid).n)}</button>`:""}</p>
    ${L.length?`<div class="ar-tw"><table class="ar-tb"><thead><tr><th>Card</th><th>Disciplina</th><th>Tipo</th><th>Revisão programada</th><th>Status</th><th></th></tr></thead><tbody>${L.slice(0,300).map(c=>{const s=c.sid?SUB(c.sid):null,S=AR_ST[c.st]||AR_ST.new;
-    return`<tr class="${c.st==="arch"?"off":""}"><td class="ar-cf" data-l="Card"><span>${arCE(c)?`<em>C/E</em> `:""}${esc(arCE(c)?arStmt(c):c.f)}</span></td><td data-l="Disciplina">${s?esc(s.c):"–"}</td><td data-l="Tipo">${arAuto(c)?"Automático":"Manual"}</td><td data-l="Revisão">${rp(c)}</td><td data-l="Status"><span class="ar-stc ${S[1]}">${S[0]}</span></td>
+    return`<tr class="${c.st==="arch"?"off":""}"><td class="ar-cf" data-l="Card"><span>${arCE(c)?`<em>C/E</em> `:""}${esc(arCE(c)?arStmt(c):cardFrontClean(c.f))}</span></td><td data-l="Disciplina">${s?esc(s.c):"–"}</td><td data-l="Tipo">${arAuto(c)?"Automático":"Manual"}</td><td data-l="Revisão">${rp(c)}</td><td data-l="Status"><span class="ar-stc ${S[1]}">${S[0]}</span></td>
      <td class="ar-ac"><button class="btn sm" data-a="arArch" data-id="${c.id}">${c.st==="arch"?"Restaurar":"Arquivar"}</button><button class="ibtn" data-a="arDel" data-id="${c.id}" aria-label="Excluir">${ic("trash")}</button></td></tr>`}).join("")}</tbody></table></div>`:`<div class="empty">Nenhum card com esses filtros.</div>`}`}
 function arDiscV(){const off=new Set(UI.arOff||ARC().off||[]),cnt={};CARDS().forEach(c=>{if(c.sid)cnt[c.sid]=(cnt[c.sid]||0)+1});
   const L=ED.filter(s=>cnt[s.id]||!UI.arDq).sort((a,b)=>(cnt[b.id]||0)-(cnt[a.id]||0)||a.n.localeCompare(b.n));
@@ -10970,7 +10992,7 @@ function cardsSec(t,op){
   const cs=CARDS().filter(c=>c.tid===t.id),busy=CARD_BUSY.has(t.id);
   return`<details class="sec" data-k="F" id="avK" open><summary>${ic("list")} Cards de revisão <span class="n">${cs.length}</span></summary><div class="sb">
     ${busy?`<p class="muted"><span class="spin"></span> Montando os cards desta atividade…</p>`:""}
-    ${cs.length?`<div class="cgrid">${cs.map(c=>`<details class="fc"><summary>${esc(c.f)}</summary><div class="bk">${esc(c.b)}${c.link?` <a href="${esc(c.link)}" target="_blank" rel="noopener">Abrir no TEC</a>`:""}</div><div class="fm"><span>${c.src==="ia"?(c.pdf?"Gerado do seu PDF":"Gerado pela IA · confira no material"):c.src==="tec"?"Questão do TEC":c.src==="meu"?"Seu card":"Card simples"} · revisão ${c.done?"concluída":"em "+dm(cardDue(c))}</span><button class="lnk" data-a="cDel" data-id="${c.id}">Excluir</button></div></details>`).join("")}</div>`:`<p class="muted small" style="margin:0">${t.done?"Nenhum card ainda.":"Os cards são montados quando você finaliza a atividade."}</p>`}
+    ${cs.length?`<div class="cgrid">${cs.map(c=>`<details class="fc"><summary>${esc(cardFrontClean(c.f))}</summary><div class="bk">${esc(c.b)}${c.link?` <a href="${esc(c.link)}" target="_blank" rel="noopener">Abrir no TEC</a>`:""}</div><div class="fm"><span>${c.src==="ia"?(c.pdf?"Gerado do seu PDF":"Gerado pela IA · confira no material"):c.src==="tec"?"Questão do TEC":c.src==="meu"?"Seu card":"Card simples"} · revisão ${c.done?"concluída":"em "+dm(cardDue(c))}</span><button class="lnk" data-a="cDel" data-id="${c.id}">Excluir</button></div></details>`).join("")}</div>`:`<p class="muted small" style="margin:0">${t.done?"Nenhum card ainda.":"Os cards são montados quando você finaliza a atividade."}</p>`}
     <div class="row">${SAMPLE&&!busy?`<button class="btn sm" data-a="cGen" data-id="${t.id}">${ic("bulb")} ${cs.length?"Gerar mais cards":"Gerar cards agora"}</button>`:""}</div>
     <div class="row" style="align-items:flex-end"><div class="field" style="flex:1 1 220px"><label for="cF">Frente (pergunta)</label><input class="inp" id="cF" placeholder="Ex.: Prazo da contestação?"></div><div class="field" style="flex:1 1 220px"><label for="cB">Verso (resposta)</label><input class="inp" id="cB" placeholder="Ex.: 15 dias (CPC, art. 335)"></div><button class="btn" data-a="cAdd" data-id="${t.id}">${ic("plus")} Criar card</button></div>
   </div></details>`;
@@ -12741,7 +12763,7 @@ setInterval(()=>{try{if(document.hidden)return;const p=document.querySelector(".
 /* ---------- Revisar: acampamento + fila, números e modo revisão ---------- */
 function jxRevCards(){let ep=0,rf=0,sm=0,mu=0;try{ep=errPend();rf=allRefs().filter(x=>!x.done).length;sm=SMX().filter(x=>x.st!=="done").length;mu=MUR().length}catch(e){}
   const C=[["erradas","Erradas",ep,"questões para refazer","#ffb3cc","#34142a"],["reforcos","Reforços",rf,"assuntos com acerto abaixo de 75%","#ffcf9a","#33230f"],["simulados","Simulados",sm,"simulados para fazer","#9fd0ff","#10283a"],["mural","Mural de lembretes",mu,"lembretes fixados","#d7b3ff","#1a1240"]];
-  let fl="";try{const td=today(),c=arPool().find(x=>x.st!=="new"&&(x.due||td)<=td)||arPool()[0];if(c&&c.f&&c.b){const s=c.sid?SUB(c.sid):null;fl=`<section class="card jx-fl"><div class="jx-fc"><div class="jx-fi"><div class="jx-ff"><small style="color:${s?s.col:"#2fd3bd"}">${esc(s?s.c||s.n:"Card")} · frente</small><b>${esc(String(c.f).slice(0,140))}</b></div><div class="jx-fb"><small>verso</small><b>${esc(String(c.b).slice(0,160))}</b></div></div></div><div class="jx-ft"><small>Modo revisão</small><b>O card vira sozinho; você marca o quanto lembrou</b><div class="jx-fg"><span>Esqueci</span><span>Difícil</span><span>Bom</span><span>Fácil</span></div><button class="btn pri sm" data-a="arGo" ${arNowN()?"":"disabled"}>Revisar agora</button></div></section>`}}catch(e){}
+  let fl="";try{const td=today(),c=arPool().find(x=>x.st!=="new"&&(x.due||td)<=td)||arPool()[0];if(c&&c.f&&c.b){const s=c.sid?SUB(c.sid):null;fl=`<section class="card jx-fl"><div class="jx-fc"><div class="jx-fi"><div class="jx-ff"><small style="color:${s?s.col:"#2fd3bd"}">${esc(s?s.c||s.n:"Card")} · frente</small><b>${esc(cardFrontClean(c.f).slice(0,140))}</b></div><div class="jx-fb"><small>verso</small><b>${esc(String(c.b).slice(0,160))}</b></div></div></div><div class="jx-ft"><small>Modo revisão</small><b>O card vira sozinho; você marca o quanto lembrou</b><div class="jx-fg"><span>Esqueci</span><span>Difícil</span><span>Bom</span><span>Fácil</span></div><button class="btn pri sm" data-a="arGo" ${arNowN()?"":"disabled"}>Revisar agora</button></div></section>`}}catch(e){}
   return fl}
 
 /* ---------- Trilha: montanha da memória ---------- */
@@ -14372,15 +14394,15 @@ function rvDone(t){const x=RVA().find(z=>z.id===t.rva);if(x&&!x.done){x.done=tod
 function rvUndo(t){const x=RVA().find(z=>z.id===t.rva);if(x&&x.done){x.done=null;touch("rva")}}
 const refLeft=r=>dbet(today(),r.due);
 /* flashcard é para lembrar o CONTEÚDO: frente = pergunta/situação da regra; artigo só como referência no verso */
-function cardClozeFromBack(b){let t=String(b||"").split(/\n\n(Base legal|Explicação|Referência|Bizu):/i)[0].replace(/^(CERTO|ERRADO|Gabarito:[^.]*)\.\s*/i,"").trim();if(t.length<40)return"";const sent=t.split(/(?<=[.;])\s+/).filter(x=>x.length>35)[0]||t.slice(0,220);let out=sent.slice(0,260);const key=out.match(/\b\d+(?:[.,]\d+)?\s*(dias|anos|meses|%|horas)\b/)||out.match(/\b(vedado|permitido|obrigatório|facultativo|exclusivamente|preferencialmente|salvo|ressalvado)\b/i);if(key)out=out.replace(key[0],"_____");return"Recorde o conteúdo e complete:\n"+out}
-function cardCleanFB(f,b){f=String(f||"").trim();b=String(b||"").trim();const refs=[];const pushRef=r=>{r=String(r||"").replace(/\s+/g," ").trim().replace(/[,;:]$/,"");if(r&&!refs.includes(r))refs.push(r)};
+function cardClozeFromBack(b){let t=String(b||"").split(/\n\n(Base legal|Explicação|Referência|Bizu):/i)[0].replace(/^(CERTO|ERRADO|Gabarito:[^.]*)\.\s*/i,"").trim();if(t.length<40)return"";const sent=t.split(/(?<=[.;])\s+/).filter(x=>x.length>35)[0]||t.slice(0,220);let out=sent.slice(0,260);const key=out.match(/\b\d+(?:[.,]\d+)?\s*(dias|anos|meses|%|horas)\b/)||out.match(/\b(vedado|permitido|obrigatório|facultativo|exclusivamente|preferencialmente|salvo|ressalvado)\b/i);if(key)out=out.replace(key[0],"_____");return"Recorde o conteúdo e complete:\n"+cardFrontClean(out)}
+function cardCleanFB(f,b){const rawF=String(f||"");f=cardFrontClean(rawF);b=String(b||"").trim();const refs=[];const pushRef=r=>{r=String(r||"").replace(/\s+/g," ").trim().replace(/[,;:]$/,"");if(r&&!refs.includes(r))refs.push(r)};(rawF.match(/\b(?:art\.?|artigo)\s*\d+[ºo°]?(?:\s*,\s*(?:[IVXLCDM]+(?![a-zà-ÿ])|§\s*\d+[ºo°]?|inciso\s+[IVXLCDM]+(?![a-zà-ÿ])|alínea\s+\w))*(?:\s*,\s*d[aeo]\s+(?:(?!\s+sobre\s)[^,;:?\n]){2,50}|\s+d[aeo]\s+(?:(?!\s+sobre\s)[^,;:?\n]){2,50})?/gi)||[]).forEach(pushRef);
   let m=f.match(/^\(([^)]*\bart\.?\s*[^)]*)\)\s*/i);if(m){pushRef(m[1]);f=f.slice(m[0].length).trim()}
   m=f.match(/^((?:art\.?|artigo)\s*[^\n·]{0,40}·[^\n]{0,80})\n/i);if(m){pushRef(m[1]);f=f.slice(m[0].length).trim()}
   f=f.replace(/\b(segundo|nos termos d[oe]|conforme|de acordo com|à luz d[oe])\s+(o\s+)?(art\.?|artigo)\s*\d+[ºo°]?(?:\s*,\s*(?:[IVXLCDM]+|§\s*\d+[ºo°]?|inciso\s+[IVXLCDM]+|alínea\s+\w))*\s*,?\s*(d[aeo]\s+[^,;:?]{2,60})?[,;:]\s*/gi,x=>{pushRef(x.replace(/[,;:]$/,""));return""});
   f=f.replace(/^(certo ou errado\?\s*)?o que\s+(diz|prevê|estabelece|dispõe|determina|trata)\s+(o\s+)?(art\.?|artigo)\s*\d+[ºo°]?(?:\s*,\s*(?:[IVXLCDM]+|§\s*\d+[ºo°]?|inciso\s+[IVXLCDM]+|alínea\s+\w))*\s*,?\s*(d[aeo]\s+(?:(?!\ssobre\s)[^?]){2,60}?)?(\s+sobre\s+([^?]+))?\?/i,(x,ce,v,o,a,lei,sobre,tema)=>{pushRef(x.replace(/\?$/,""));return(ce||"")+(tema?"Qual é a regra sobre "+tema.trim()+"?":"Qual é a regra deste ponto?")});
-  f=f.replace(/\b(qual|quais)\s+(é|são)\s+o\s+(artigo|dispositivo)\b[^?]*\?/gi,"Qual é a regra deste ponto?");
+  f=f.replace(/\b(quais?|em qual|de qual)\s+(é|são)?\s*(os|as|o|a)?\s*(artigos?|dispositivos?|referências?|base legal|fundamento legal)\b[^?]*\?/gi,"Qual é a regra deste ponto?");
   f=f.replace(/[ \t]{2,}/g," ").trim();if(f)f=f[0].toUpperCase()+f.slice(1);
-  if(/^(qual é a regra (deste|desse) (dispositivo|ponto)|o que diz.*)\??$/i.test(f)||f.length<18){const cz=cardClozeFromBack(b);if(cz)f=cz}
+  if(/^(\[[^\]]+\]\s*)?(qual é a regra (deste|desse) (dispositivo|ponto)|qual é a resposta|o que diz.*)\??$/i.test(f)||f.length<18){const cz=cardClozeFromBack(b);if(cz)f=cz}
   if(refs.length&&!/referência:/i.test(b))b=(b?b+"\n\n":"")+"Referência: "+refs.join("; ");
   return{f,b}}
 /* prioridade do card: o que mais cai na matéria (peso na prova) e no assunto (incidência), + inc marcado na geração */
@@ -14389,9 +14411,9 @@ function cardIncScore(c){try{const S=ED[EDI[c.sid]];if(!S)return +c.inc||0;const
   else if(c.tp!=null&&incHas(c.sid)){const P=incOf(c.sid);top=(P[c.tp]||0)/(100/Math.max(1,P.length))}
   return Math.round((mat*2+Math.min(3,top)+(+c.inc||0))*100)/100}catch(e){return +c.inc||0}}
 /* conserta os cards existentes que perguntam o artigo, sem tocar em progresso (step/due/st/hist) */
-function cardsFixArtigo(){let n=0;try{CARDS().forEach(c=>{if(c.fxArt||c.src==="anki"||(c.src==="meu"&&c.from!=="scribax"))return;const cl=cardCleanFB(c.f,c.b);if(cl.f!==c.f||cl.b!==c.b){c.f=cl.f;c.b=cl.b;n++}c.fxArt=1})}catch(e){}
+function cardsFixArtigo(){let n=0;try{CARDS().forEach(c=>{if(c.src!=="anki"&&!(c.src==="meu"&&c.from!=="scribax")){const nf=cardFrontClean(c.f);if(nf!==c.f){c.f=nf;n++}}if((c.fxArt||0)>=2||c.src==="anki"||(c.src==="meu"&&c.from!=="scribax"))return;const cl=cardCleanFB(c.f,c.b);if(cl.f!==c.f||cl.b!==c.b){c.f=cl.f;c.b=cl.b;n++}c.fxArt=2})}catch(e){}
   if(n){touch("cards");if(typeof TAB!=="undefined"&&TAB==="arena"&&!UI.ar)render()}return n}
-const CARD_RULE="REGRA DOS CARDS: a frente é pergunta ou situação sobre o CONTEÚDO (a regra, o prazo, a exceção, quem pode, a consequência) — flashcard é para lembrar o conteúdo. NUNCA pergunte pelo artigo nem cite número de artigo na frente (nada de 'o que diz o art. X'); o artigo vai só no verso, como referência. Priorize o que mais cai nesta matéria e neste assunto: ordene os cards do de maior para o de menor incidência e marque \"inc\":3 no que mais cai, 2 no intermediário e 1 no que menos cai.";
+const CARD_RULE="REGRA DOS CARDS: a frente é pergunta ou situação sobre o CONTEÚDO (a regra, o prazo, a exceção, quem pode, a consequência) — flashcard é para lembrar o conteúdo. NUNCA pergunte pelo artigo nem cite número de artigo na frente (nada de 'o que diz o art. X', 'qual é o artigo', 'quais são os artigos de referência' ou 'qual é a base legal'); o artigo vai só no verso, como referência. Nunca pergunte qual regra a banca cobrou: a frente traz só a pergunta de conteúdo e pede a resposta. Priorize o que mais cai nesta matéria e neste assunto: ordene os cards do de maior para o de menor incidência e marque \"inc\":3 no que mais cai, 2 no intermediário e 1 no que menos cai.";
 function addCard(o){if(o&&o.f&&(o.src!=="meu"||o.from==="scribax")&&o.src!=="anki"){const cl=cardCleanFB(o.f,o.b);o.f=cl.f;o.b=cl.b}if(o&&o.src!=="meu"&&o.src!=="anki"&&o.b){o.b=String(o.b).replace(/\s*\(?\b(veja|consulte|busque|confira|procure|ver)\b[^.()]{0,40}\b(p[áa]g(ina)?s?\.?|material|pdf)\s*\d*[^.()]{0,20}\)?\.?/gi,"").trim()}const c=Object.assign({id:uid(),d0:today(),step:0,done:false,st:"new"},o);if(c.src!=="meu"&&c.src!=="anki"&&!ARC().auto){c.st="arch";c.held=1}CARDS().push(c);touch("cards");return c}
 const cardDue=c=>c.st&&c.st!=="new"&&c.due?c.due:addDays(c.d0,OFF[c.step]||1);
 /* texto do PDF sem palavras espaçadas: junta os pedaços que o PDF parte no meio da palavra e as letras soltas ("D I R E I T O") */
@@ -14505,7 +14527,7 @@ function addTecQ(o){
   if(o.as&&num){const R=tecTopReg(o.sid,o.as,1);R.done=[...new Set([...(R.done||[]),num])].slice(-500);if(o.k==="err")R.err=[...new Set([...(R.err||[]),num])].slice(-500);touch("core")}
   tecErrResumo(Object.assign({},o,{aula}),rid);
   const st=String(o.q||"").replace(/\s+/g," ").trim();/* com o enunciado colado, o card dá para responder sem abrir o TEC */
-  addCard({sid:o.sid,tid:o.tid||"",aula,f:(o.as?"["+o.as+"] ":"")+(st?(st.length>700?st.slice(0,700)+"…":st)+"\n\nQual é a resposta e qual regra a banca cobrou?":"Questão do TEC que você "+(o.k==="err"?"errou":o.k==="chu"?"chutou":"acertou com dúvida")+": qual era o ponto cobrado?"),b:(o.gab?"Gabarito: "+o.gab+". ":"")+(o.note&&o.gab&&o.note.startsWith("Gabarito:")?o.note.replace(/^Gabarito:[^.]*\.\s*/,""):o.note||"")||"Abra a questão no TEC e anote a regra cobrada.",src:"tec",link:tecQUrl(o.n),rid});
+  addCard({sid:o.sid,tid:o.tid||"",aula,f:(o.as?"["+o.as+"] ":"")+(st?(st.length>700?st.slice(0,700)+"…":st)+"\n\nQual é a resposta?":"Questão do TEC que você "+(o.k==="err"?"errou":o.k==="chu"?"chutou":"acertou com dúvida")+": qual é a resposta?"),b:(o.gab?"Gabarito: "+o.gab+". ":"")+(o.note&&o.gab&&o.note.startsWith("Gabarito:")?o.note.replace(/^Gabarito:[^.]*\.\s*/,""):o.note||"")||"Abra a questão no TEC e anote a regra cobrada.",src:"tec",link:tecQUrl(o.n),rid});
 }
 function tqForm(sid,tid,ass,pre){pre=pre||"tq";
   const asOpts=(ass||[]).map(x=>`<option value="${esc(tShort(x))}">`).join("");
@@ -14540,7 +14562,7 @@ function cardsReview(){
     <div class="card-b" style="display:grid;gap:12px">
     <div class="row" style="gap:6px"><button class="btn sm ${!F?"pri":""}" data-a="cFilt" data-s="">Todas · ${due.length}</button>${subs.map(id=>`<button class="btn sm ${F===id?"pri":""}" data-a="cFilt" data-s="${id}">${SUB(id).c} · ${due.filter(c=>c.sid===id).length}</button>`).join("")}</div>
     ${list.length?`<div class="cgrid">${list.slice(0,40).map(c=>{const s=c.sid?SUB(c.sid):null;return`<div class="fc2"><div class="fh">${s?`<span class="code" style="border-color:${s.col}">${s.c}</span>`:""}<span class="muted small">${c.aula?esc(auLabel(c.sid,c.aula))+" · ":""}revisão ${c.step+1} de 5</span></div>
-      <p class="ff">${esc(c.f)}</p>${sh[c.id]?`<p class="fb">${esc(c.b)}${c.link?` <a href="${esc(c.link)}" target="_blank" rel="noopener">Abrir no TEC ↗</a>`:""}</p><div class="row"><button class="btn sm fin" data-a="cOk" data-id="${c.id}">${ic("check")} Lembrei</button><button class="btn sm skip" data-a="cBad" data-id="${c.id}">Esqueci</button></div>`:`<button class="btn sm" data-a="cShow" data-id="${c.id}">Mostrar resposta</button>`}</div>`}).join("")}</div>`:`<div class="empty">${act.length?"Nenhum card para hoje. Próximo em "+dm(act.map(cardDue).sort()[0])+".":"Os cards aparecem aqui quando você conclui atividades ou anota questões do TEC."}</div>`}
+      <p class="ff">${esc(cardFrontClean(c.f))}</p>${sh[c.id]?`<p class="fb">${esc(c.b)}${c.link?` <a href="${esc(c.link)}" target="_blank" rel="noopener">Abrir no TEC ↗</a>`:""}</p><div class="row"><button class="btn sm fin" data-a="cOk" data-id="${c.id}">${ic("check")} Lembrei</button><button class="btn sm skip" data-a="cBad" data-id="${c.id}">Esqueci</button></div>`:`<button class="btn sm" data-a="cShow" data-id="${c.id}">Mostrar resposta</button>`}</div>`}).join("")}</div>`:`<div class="empty">${act.length?"Nenhum card para hoje. Próximo em "+dm(act.map(cardDue).sort()[0])+".":"Os cards aparecem aqui quando você conclui atividades ou anota questões do TEC."}</div>`}
     <p class="muted small" style="margin:0">${all.length} cards no total · ${all.filter(c=>c.done).length} dominados. Cada card volta em 1, 7, 14, 30 e 60 dias; se esquecer, recomeça amanhã.</p></div></section>`;
 }
 
@@ -14676,7 +14698,7 @@ function erCards(x){if(!x)return[];const C=CARDS();if(x.src==="fix")return C.fil
 function errItems0(){return jxMemo("errItems0",errItems00)} function errItems00(){const L=[];
   REV().filter(r=>r.tq).forEach(r=>L.push({src:"tec",id:r.id,sid:r.sid,as:r.as||"",aula:r.aula||"",label:r.label,note:r.note||"",kind:r.kind||"err",link:r.link||"",d:r.d0,fixed:r.fixed||"",again:r.again||0}));
   PDFS().forEach(p=>(p.qs||[]).forEach(q=>{if(q.st==="err")L.push({src:"pdf",id:p.id+":"+q.n,sid:p.sid,as:"",aula:p.aula||"",label:(p.aula?auLabel(p.sid,p.aula):pdfName(p.id))+" · questão "+q.n+" (p. "+q.p+")",note:q.t||"",kind:"err",link:"",d:q.d||"",fixed:q.fixed||"",again:q.again||0,pid:p.id,qn:q.n})}));
-  CARDS().filter(c=>c.src==="fix").forEach(c=>L.push({src:"fix",id:c.id,sid:c.sid,as:"",aula:c.aula||"",label:String(c.f||"").replace(/^Certo ou errado\?\s*/,""),note:c.b||"",kind:"fix",link:"",d:c.d0,fixed:c.fixed||"",again:c.again||0}));
+  CARDS().filter(c=>c.src==="fix").forEach(c=>L.push({src:"fix",id:c.id,sid:c.sid,as:"",aula:c.aula||"",label:cardFrontClean(String(c.f||"").replace(/^Certo ou errado\?\s*/,"")),note:c.b||"",kind:"fix",link:"",d:c.d0,fixed:c.fixed||"",again:c.again||0}));
   try{smErrs().forEach(x=>L.push(x))}catch(e){console.error(e)}
   try{pvErrs().forEach(x=>L.push(x))}catch(e){console.error(e)}
   try{lqErrs().forEach(x=>L.push(x))}catch(e){console.error(e)}
