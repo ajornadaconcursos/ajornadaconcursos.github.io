@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612191600"></script>
-<script>const JX_BUILD="20261220154500";</script>
+<script>const JX_BUILD="20261220161500";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -5535,14 +5535,25 @@ async function qMapAll(p){const Z=qzDoc(p.id);if(!Z||!Z.L.length||QMAP_BUSY.has(
       if(pi&&pi%24===0)await yieldUI()}
     const N=pages.length||1,idf=w=>Math.log((N+1)/((df[w]||0)+.5)),out={},H=(()=>{try{return qHeads(p)||[]}catch(e){return[]}})();
     for(let qi=0;qi<Z.L.length;qi++){const q=Z.L[qi];if(qi&&qi%2===0)await yieldUI();const right=q.k&&q.o?((q.o.find(o=>o[0]===q.k)||[])[1]||""):"",Q=new Set(pvTok(q.s+" "+right+" "+String(q.c||"").slice(0,900))),QS=new Set(pvTok(q.s+" "+(q.o||[]).map(o=>o[1]).join(" ")));let best=null;
-      pages.forEach(pg=>S[pg].forEach(x=>{if(x.k.size>=6){let c=0;x.k.forEach(w=>{if(QS.has(w))c++});if(c/x.k.size>.8)return}let v=0,n=0;x.k.forEach(w=>{if(Q.has(w)){v+=idf(w);n++}});if(n>=3&&(!best||v>best.v))best={v,p:pg,s:x.s}}));
-      if(best&&best.v>=3.5)out[q.id]={p:best.p,s:best.s};
+      const qArts=new Set();(q.s+" "+right+" "+String(q.c||"")+" "+(q.o||[]).map(o=>o[1]).join(" ")).replace(/\barts?\.?\s*(\d{1,3})/gi,(m,a)=>{qArts.add(a);return m});
+      pages.forEach(pg=>S[pg].forEach(x=>{if(x.k.size>=6){let c=0;x.k.forEach(w=>{if(QS.has(w))c++});if(c/x.k.size>.8)return}let v=0,n=0;x.k.forEach(w=>{if(Q.has(w)){v+=idf(w);n++}});
+        if(qArts.size){const sArts=new Set();x.s.replace(/\barts?\.?\s*(\d{1,3})/gi,(m,a)=>{sArts.add(a);return m});qArts.forEach(a=>{if(sArts.has(a))v+=2.5})}
+        if(n>=3&&(!best||v>best.v))best={v,n,p:pg,s:x.s}}));
+      if(best&&(best.v>=3.5||(best.n>=4&&best.v>=2.6)))out[q.id]={p:best.p,s:best.s};
+      else{/* sem frase casada: apontamento no título real da teoria que a questão
+          cobra (frase da página do título, ou o próprio título com a página) */
+        const qTxt=norm(q.s+" "+(q.o||[]).map(o=>o[1]).join(" "));
+        let bh=null;H.forEach(h=>{const hk=[...new Set(pvTok(h.t))];if(hk.length<2)return;
+          const ov=hk.filter(w=>QS.has(w)||qTxt.includes(w)).length;
+          if(ov>=2&&ov/hk.length>=.6&&(!bh||ov>bh.ov))bh={h,ov}});
+        if(bh){const cands=(S[bh.h.p]||[]).map(x=>{let v=0;x.k.forEach(w=>{if(Q.has(w)||QS.has(w))v+=idf(w)});return{v,s:x.s}}).sort((a,b)=>b.v-a.v);
+          out[q.id]={p:bh.h.p,s:cands.length&&cands[0].v>0?cands[0].s:bh.h.t}}}
       /* assunto mesmo sem trecho exato: título da teoria com mais palavras em comum com a questão;
          com trecho, o assunto é o título vigente na página do trecho */
       q.as=""} /* assunto é classificado depois, pelo conteúdo, na taxonomia canônica */
-    Z.map={v:3,n:Z.L.length,q:out};touch("qz-"+p.id)}catch(e){QMAP_FAIL.add(p.id)}finally{QMAP_BUSY.delete(p.id)}
+    Z.map={v:4,n:Z.L.length,q:out};touch("qz-"+p.id)}catch(e){QMAP_FAIL.add(p.id)}finally{QMAP_BUSY.delete(p.id)}
   if(UI.openT)renderDrawer();else if(TAB==="resumos")render()}
-const qMapOk=(p,Z)=>Z&&Z.map&&Z.map.v===3&&Z.map.n===Z.L.length;
+const qMapOk=(p,Z)=>Z&&Z.map&&Z.map.v===4&&Z.map.n===Z.L.length;
 function pdfQsFor(t){const p=t.pdf?pdf(t.pdf):null;if(!p||t.ph!=="T"||!t.pa)return null;const Z=qzDoc(p.id);
   if(!Z){if(!QZ_BUSY.has(p.id)&&p.pages&&!p.raw)setTimeout(()=>buildQuiz(p),40);return{p,L:[],wait:1}}
   if(qMapOk(p,Z))return{p,L:Z.L.map((q,i)=>({q,i,m:Z.map.q[q.id]})).filter(x=>x.m&&x.m.p>=t.pa&&x.m.p<=t.pb)};
@@ -8420,7 +8431,7 @@ function qHeadMatch(H,txt){const Q=new Set(pvTok(txt));let best=null;
    reais da teoria, subassunto agrupado no assunto-pai). Sem confiança, a questão
    vai para "Outras questões da aula" — nunca para um fragmento de frase. Assim a
    frequência é estável e reconcilia: soma dos assuntos = total de questões. */
-const Q_TAX_V=8;
+const Q_TAX_V=9;
 const qStemTok=w=>w.replace(/(oes|aes)$/,"ao").replace(/s$/,"");
 const qToks=t=>[...new Set(pvTok(t).map(qStemTok))];
 function qTax(sid,c,heads){
@@ -8435,9 +8446,11 @@ function qTax(sid,c,heads){
     for(const nd of order){const shortKey=key.length<nd.key.length?key:nd.key;
       if(key!==nd.key&&shortKey.split(" ").length>=2&&(key.startsWith(nd.key+" ")||nd.key.startsWith(key+" "))){
         nd.aliases.add(clean);nd.subs.set(key,clean);(kwPhrases||[]).forEach(k=>nd.phrases.add(norm(k)));
+        (clean.match(/\barts?\.?\s*(\d{1,3})/gi)||[]).forEach(a=>nd.arts.add(a.replace(/\D/g,"")));
         if(canon)nd.t=canon.t;else if(clean.length>nd.t.length&&key.startsWith(nd.key+" "))nd.t=clean;
         if(src==="edital")nd.src="edital";if(p&&(!nd.p||p<nd.p))nd.p=p;return nd}}
     if(nodes.has(key)){const nd=nodes.get(key);nd.aliases.add(clean);
+      (clean.match(/\barts?\.?\s*(\d{1,3})/gi)||[]).forEach(a=>nd.arts.add(a.replace(/\D/g,"")));
       if(clean!==nd.t)nd.subs.set(qHeadNorm(clean),clean); /* variação vira subtópico, não assunto novo */
       if(canon)nd.t=canon.t;else if(clean.length>nd.t.length&&key.startsWith(qHeadNorm(nd.t)+" "))nd.t=clean;
       (kwPhrases||[]).forEach(k=>nd.phrases.add(norm(k)));if(src==="edital")nd.src="edital";if(p&&(!nd.p||p<nd.p))nd.p=p;return nd}
@@ -8456,6 +8469,8 @@ function qTax(sid,c,heads){
       parent.aliases.add(h.t);parent.subs.set(qHeadNorm(h.t),h.t);if(!parent.p||h.p<parent.p)parent.p=h.p}
     else if(parent){parent=addNode(base,"teoria",h.p);if(parent&&h.t!==base){parent.aliases.add(h.t);parent.subs.set(qHeadNorm(h.t),h.t)}}
     else addNode(base,"teoria",h.p)});
+  order.forEach(nd=>{[...nd.aliases,...nd.subs.values(),nd.t].forEach(a=>
+    (String(a).match(/\barts?\.?\s*(\d{1,3})/gi)||[]).forEach(x=>nd.arts.add(x.replace(/\D/g,""))))});
   /* palavras-chave e frequência entre nós (token comum a muitos assuntos pesa pouco) */
   const df={};
   order.forEach(nd=>{nd.kw=new Set();nd.aliases.forEach(a=>qToks(a).forEach(w=>nd.kw.add(w)));
@@ -8468,7 +8483,7 @@ function qScoreTax(nodes,F,excerptPage,relax){
   /* F: {ans,com,stem,trecho,alts} — resposta correta manda; enunciado sozinho não classifica */
   const fields=[[F.ans||"",3],[F.com||"",2],[F.trecho||"",2.5],[F.stem||"",1],[F.alts||"",relax?.7:0]].filter(x=>x[1]>0);
   const normF=fields.map(([t,w])=>[norm(t),w,new Set(qToks(t))]);
-  const arts=new Set();((F.ans||"")+" "+(F.com||"")).replace(/\barts?\.?\s*(\d{1,3})/gi,(m,a)=>{arts.add(a);return m});
+  const arts=new Set();((F.ans||"")+" "+(F.com||"")+" "+(F.stem||"")).replace(/\barts?\.?\s*(\d{1,3})/gi,(m,a)=>{arts.add(a);return m});
   const scored=nodes.map(nd=>{
     let score=0,phraseHit=0;
     const phrases=[...nd.aliases].map(a=>norm(a)).concat([...nd.phrases]).filter(ph=>ph.length>=8);
@@ -8504,7 +8519,7 @@ function qResData(sid,c){const PS=partsOf(sid,c),R0=resDoc(sid,c)||{},cf=hlCfg()
   const grp=(key,t,p)=>{if(!G.has(key)){G.set(key,{t,p,pts:[]});order.push(key)}return G.get(key)};
   const TAX=qTax(sid,c,PS.flatMap(p=>qHeads(p)));
   const TAXIA=(R0.taxIA&&R0.taxIA.map)||{}; /* 2ª passagem por IA, só p/ quem ficou em Outras */
-  PS.forEach(p=>{const Z=qzDoc(p.id);if(!Z||(Z.pv||0)<8){if(!QZ_BUSY.has(p.id)&&!QB_TRIED.has(p.id)){QB_TRIED.add(p.id);setTimeout(()=>buildQuiz(p,!!Z),30)}wait=1;if(!Z)return}
+  PS.forEach(p=>{const Z=qzDoc(p.id);if(!Z||(Z.pv||0)<9){if(!QZ_BUSY.has(p.id)&&!QB_TRIED.has(p.id)){QB_TRIED.add(p.id);setTimeout(()=>buildQuiz(p,!!Z),30)}wait=1;if(!Z)return}
     if(!Z.L.length)return;if(!qMapOk(p,Z)){if(!QMAP_FAIL.has(p.id)){setTimeout(()=>qMapAll(p),30);wait=1}}
     const H=qHeads(p);
     const used=new Set();
@@ -8513,6 +8528,18 @@ function qResData(sid,c){const PS=partsOf(sid,c),R0=resDoc(sid,c)||{},cf=hlCfg()
          Título vigente na página e q.as antigo NÃO classificam sozinhos. */
       const F={ans:qAns(q),com:String(q.c||"").slice(0,4000),stem:M.stem,trecho:m?m.s:"",alts:(q.o||[]).map(o=>o[1]).join(" ")};
       let cls=qClassify(TAX,F,m?m.p:0)||qClassify(TAX,F,m?m.p:0,1); /* 2ª passagem: taxonomia da teoria + alternativas */
+      if(!cls){/* 3ª passagem: subtópico identificado na evidência da questão
+          (ex.: "Organização político-administrativa (art. 18)") entra no assunto
+          correspondente da taxonomia, nunca em Outras com subtópico conhecido */
+        const lab=rsSubLabel("",{ans:F.ans,com:F.com,trecho:F.trecho,stem:F.stem+" "+F.alts,sub:""},null);
+        if(lab&&RS_SUB_PATTERNS.some(x=>x[1]===lab)){
+          const lt=qToks(lab.replace(/\(arts?[^)]*\)/gi,""));
+          const cand=TAX.map(nd=>{const nt=new Set([...qToks(nd.t),...[...nd.aliases].flatMap(a=>qToks(a))]);
+            const ov=lt.filter(w=>nt.has(w)).length;
+            return{nd,ov,ratio:lt.length?ov/lt.length:0}}).filter(x=>x.ov>=2&&x.ratio>=.6)
+            .sort((a,b)=>b.ov-a.ov||b.ratio-a.ratio||(b.nd.src==="edital")-(a.nd.src==="edital")||b.nd.aliases.size-a.nd.aliases.size||(a.nd.p||9999)-(b.nd.p||9999));
+          if(cand.length&&(!cand[1]||cand[0].ov>cand[1].ov||cand[0].nd.src==="edital"))
+            cls={node:cand[0].nd,sub:lab,conf:"baixa · subtópico identificado"}}}
       if(!cls&&TAXIA[q.id]){const nd=TAX.find(x=>x.key===TAXIA[q.id]||qHeadNorm(x.t)===TAXIA[q.id]||(qCanonAssunto(x.t)&&qCanonAssunto(x.t).key===TAXIA[q.id]));if(nd)cls={node:nd,sub:"",conf:"IA · 2ª passagem"}}
       const hT=cls?cls.node.t:"";
       const g=cls?grp("tax|"+cls.node.key,hT,cls.node.p||(m?m.p:9998)):grp("_outras","Outras questões da aula",9999);
@@ -8954,7 +8981,7 @@ ${ch}
   const merged=rsPreMergeIA(base,parts);
   return rsPreCompleto(merged,D)?merged:""}
 async function rsPreGen(sid,c){const key=resKey(sid,c);if(PRE_BUSY.has(key))return;let D=rsPreData(sid,c),base=rsPreBaseMd(sid,c,D);
-  if(!D.n){const R0=resGet(sid,c);R0.pre={txt:base,at:Date.now(),v:13,src:"estudo-reverso-pdf",n:0,cats:{},sig:D.sig,ia:0};touch(key);toast(D.wait?"Ainda lendo todas as questões do PDF":"Sem questões do PDF ainda: não inventei a base");if(UI.openT)renderDrawer();if(TAB==="resumos"||TAB==="fluxo")render();return}
+  if(!D.n){const R0=resGet(sid,c);R0.pre={txt:base,at:Date.now(),v:14,src:"estudo-reverso-pdf",n:0,cats:{},sig:D.sig,ia:0};touch(key);toast(D.wait?"Ainda lendo todas as questões do PDF":"Sem questões do PDF ainda: não inventei a base");if(UI.openT)renderDrawer();if(TAB==="resumos"||TAB==="fluxo")render();return}
   PRE_BUSY.add(key);toast("IA fazendo o estudo reverso de "+D.n+" questões do PDF…");if(TAB==="resumos"||TAB==="fluxo")render();
   /* 2ª passagem por IA só para Outras: lista fechada de assuntos reais, pelo ponto
      jurídico cobrado; cargo/órgão/banca ignorados; incerteza continua em Outras. */
@@ -8974,7 +9001,7 @@ async function rsPreGen(sid,c){const key=resKey(sid,c);if(PRE_BUSY.has(key))retu
   try{if(SAMPLE){const t=await rsPreIA(sid,c,D,base);if(t){txt=t;ia=1}}}catch(e){aiBgStop(e)}
   finally{PRE_BUSY.delete(key)}
   if(!rsPreCompleto(txt,D)){txt=base;ia=0}
-  const R0=resGet(sid,c);R0.pre={txt,at:Date.now(),v:13,src:"estudo-reverso-pdf",n:D.n,cats:D.cats,sig:D.sig,ia};touch(key);
+  const R0=resGet(sid,c);R0.pre={txt,at:Date.now(),v:14,src:"estudo-reverso-pdf",n:D.n,cats:D.cats,sig:D.sig,ia};touch(key);
   toast(ia?"Resumo preestabelecido pronto: estudo reverso de "+D.n+" questões do PDF":"Base do estudo reverso pronta ("+D.n+" questões); IA indisponível agora");
   if(UI.openT)renderDrawer();if(TAB==="resumos"||TAB==="fluxo")render()}
 function rsPreMatData(sid){const all=AU(sid).map(a=>({a,D:rsPreData(sid,a.c)})),cats={},catsGab={},catsCom={};let n=0,comGab=0,comCom=0;
@@ -8988,7 +9015,7 @@ function rsPreMatMd(sid){try{const M=rsPreMatData(sid),out=["## Resumo preestabe
   M.all.filter(x=>x.D.n).sort((a,b)=>b.D.n-a.D.n).forEach(x=>{out.push("","## "+auLabel(sid,x.a.c)+" – "+x.a.d);out.push(rsPreBaseMd(sid,x.a.c,x.D))});
   return out.join("\n")}catch(e){return""}}
 async function rsPreMatGen(sid){const M=rsPreMatData(sid),base=rsPreMatMd(sid);
-  const R=resmGet(sid);R.pre={txt:base,at:Date.now(),v:13,src:"estudo-reverso-pdf",n:M.n,cats:M.cats,ia:0};touch(resmKey(sid));UI.rsmV="pre";
+  const R=resmGet(sid);R.pre={txt:base,at:Date.now(),v:14,src:"estudo-reverso-pdf",n:M.n,cats:M.cats,ia:0};touch(resmKey(sid));UI.rsmV="pre";
   toast(M.n?"Estudo reverso da matéria pronto: "+M.n+" questões, assunto por assunto, questão por questão":"Sem questões dos PDFs ainda");render()}
 function qResSync(sid,c){if(!rsTheoryClosed(sid,c))return;const X=qResData(sid,c);if(X.wait&&!X.groups.length)return;const R0=resGet(sid,c);if(R0.qsig===X.sig&&R0.v>=4)return;
   if(!(R0.qai&&R0.qai.sig===X.sig))R0.txt=qResMd(sid,c,"full");else R0.txt=R0.qai.txt;R0.qsig=X.sig;R0.v=4;R0.upd=Date.now();touch(resKey(sid,c))}
@@ -9017,7 +9044,7 @@ ${md.slice(0,60000)}
   }catch(e){aiBgStop(e);if(!AI_OFF&&!bg)toast("Resumo: "+aiErrMsg(e))}finally{RES_BUSY.delete(key);if(!bg)render()}}
 /* separa as questões de todos os PDFs em segundo plano (sem IA), um por vez, para cada aula já ter o seu caderno */
 let QB_BG=0;async function qBgRun(){if(QB_BG)return;QB_BG=1;try{const W=scanWanted();for(const p of PDFS()){await jxWaitVisible();if(p.raw||!p.pages)continue;if(!W.has("id:"+p.id)&&!W.has(p.sid+"|"+p.aula))continue;
-    const Z0=qzDoc(p.id);if((!Z0||(Z0.pv||0)<8)&&!QZ_BUSY.has(p.id)&&!QB_TRIED.has(p.id)){QB_TRIED.add(p.id);try{await buildQuiz(p,!!Z0)}catch(e){}await new Promise(r=>setTimeout(r,800))}
+    const Z0=qzDoc(p.id);if((!Z0||(Z0.pv||0)<9)&&!QZ_BUSY.has(p.id)&&!QB_TRIED.has(p.id)){QB_TRIED.add(p.id);try{await buildQuiz(p,!!Z0)}catch(e){}await new Promise(r=>setTimeout(r,800))}
     const Z=qzDoc(p.id);if(Z&&Z.L.length&&!qMapOk(p,Z)&&!QMAP_FAIL.has(p.id)){try{await qMapAll(p)}catch(e){}await new Promise(r=>setTimeout(r,800))}}}finally{QB_BG=0}}
 jxIdle(()=>{try{qBgRun().finally(()=>jxIdle(aiBgRun,60000))}catch(e){}},45000);
 /* IA em segundo plano: para cada aula com PDF, uma por vez, monta o resumo com a IA, depois os cards e o mapa mental.
@@ -13426,18 +13453,25 @@ function parseQuiz(pages){
     if(m=tn.match(/\bgabarito(?:\s+(?:oficial|preliminar|definitivo|comentado))?\s*[:.\-\u2013\u2014]\s*(?:(?:e|eh)\s+)?(?:a\s+)?(?:letra|alternativa|opcao|resposta)?\s*\(?([a-e])\b/))return gabVal(m[1]);
     if(m=tn.match(/^gabarito(?:\s+(?:oficial|preliminar|definitivo|comentado))?\s+(?:letra\s*)?\(?([a-e])\b/))return gabVal(m[1]);
     if(m=tn.match(/\bgabarito\s*[:.\-\u2013\u2014]?\s*(?:o item (?:esta|e)\s*)?(certo|errado|correto|correta|errada|incorreto|anulada)\b/))return gabVal(m[1]);
-    if(m=tn.match(/\b(?:alternativa|resposta|letra)\s+correta\s*(?:e|eh|:|\-|\u2013)?\s*(?:a\s+)?(?:letra\s*)?\(?([a-e])\b/))return gabVal(m[1]);
+    if(m=tn.match(/\b(?:alternativa|resposta|letra|opcao|assertiva)\s+correta\s*(?:e|eh|:|\-|\u2013)?\s*(?:a\s+)?(?:letra\s*|alternativa\s*)?\(?([a-e])\b/))return gabVal(m[1]);
+    if(m=tn.match(/\bcorreta\s+(?:e|eh)\s+(?:a\s+)?(?:letra|alternativa|opcao)\s*\(?([a-e])\b/))return gabVal(m[1]);
+    if(m=tn.match(/\bresposta\s+(?:e|eh)\s+(?:a\s+)?(?:letra\s*|alternativa\s*)?\(?([a-e]|certo|errado)\b/))return gabVal(m[1]);
+    if(m=tn.match(/\bgabarito\s+(?:da|de|do)\s+(?:questao\s*)?\d{1,3}\s*[:.\-\u2013]\s*(?:letra\s*)?\(?([a-e]|certo|errado)\b/))return gabVal(m[1]);
     if(m=tn.match(/(?:^|[;.\u2013\-]\s*)resposta\s*[:.\-\u2013]\s*(?:letra\s*)?\(?([a-e]|certo|errado|correto|correta|errada|anulada)\b/))return gabVal(m[1]);
     if(com){const hits=new Set();let mm;const re=/(?:^|[\s;.])\(?([a-e])\s*[).\-\u2013:]\s*(?:esta\s+)?correta\b/g;
       while((mm=re.exec(tn)))hits.add(mm[1].toUpperCase());
       const re2=/\bletra\s+\(?([a-e])\b[^.;]{0,20}?\bcorreta\b/g;
       while((mm=re2.exec(tn)))hits.add(mm[1].toUpperCase());
+      const re3=/\b(?:alternativa|letra|opcao|assertiva)\s+\(?([a-e])\b\s*(?:esta|e|eh)\s+correta\b/g;
+      while((mm=re3.exec(tn)))hits.add(mm[1].toUpperCase());
+      const re4=/\besta\s+correta\s+(?:a\s+)?(?:alternativa|letra|opcao)\s*\(?([a-e])\b/g;
+      while((mm=re4.exec(tn)))hits.add(mm[1].toUpperCase());
       if(hits.size===1)return[...hits][0];
       if(hits.size>1)return"";
-      if(m=tn.match(/\bitem\s+(?:esta\s+)?(correto|errado)\b/))return gabVal(m[1])}
+      if(m=tn.match(/\b(?:item|assertiva|afirmativa)\s+(?:esta\s+|e\s+)?(certo|correto|errado|incorreto)\b/))return gabVal(m[1])}
     return""};
   const isGabLine=t=>{const tn=norm(t);return!!gabIn(tn,false)||/^gabarito(?:\s+(?:oficial|preliminar|definitivo|comentado))?\s*:?\s*$/.test(tn)};
-  const isComLine=t=>/^(comentarios?( do professor)?|resolucao( comentada)?|gabarito comentado|analise (das alternativas|da questao)|comentario da questao)\b\s*:?/.test(norm(t));
+  const isComLine=t=>/^(comentarios?( do professor)?|resolucao( comentada)?|gabarito comentado|analise( das alternativas| da questao)?|comentario da questao|explicacao|justificativa)\b\s*:?/.test(norm(t));
   /* olha adiante: esta candidata tem alternativas/gabarito/comentário de questão de verdade? */
   const look=i=>{let alt=0,gab=0,com=0;const seen=new Set();
     for(let j=i+1;j<Math.min(L.length,i+90);j++){const t=L[j].t;
@@ -13488,14 +13522,16 @@ function parseQuiz(pages){
       pendHead={t,p};continue}
     if(!cur)continue;
     const tn=norm(t);
-    if(isComLine(t)){cur.part="c";const r=t.replace(/^(coment[aá]rios?(\s+do\s+professor)?|resolu[çc][aã]o(\s+comentada)?|gabarito\s+comentado|an[aá]lise (das alternativas|da quest[aã]o)|coment[aá]rio da quest[aã]o)\s*:?\s*/i,"");
+    if(isComLine(t)){cur.part="c";const r=t.replace(/^(coment[aá]rios?(\s+do\s+professor)?|resolu[çc][aã]o(\s+comentada)?|gabarito\s+comentado|an[aá]lise(\s+das alternativas|\s+da quest[aã]o)?|coment[aá]rio da quest[aã]o|explica[çc][aã]o|justificativa)\s*:?\s*/i,"");
       const gv=gabIn(tn,true);if(gv)cur.ans=gv;
-      if(r&&!/^(comentarios?( do professor)?|resolucao( comentada)?|gabarito comentado|analise (das alternativas|da questao)|comentario da questao):?$/i.test(norm(r))&&!(isGabLine(r)&&r.length<40))cur.cm.push(r);continue}
+      if(r&&!/^(comentarios?( do professor)?|resolucao( comentada)?|gabarito comentado|analise( das alternativas| da questao)?|comentario da questao|explicacao|justificativa):?$/i.test(norm(r))&&!(isGabLine(r)&&r.length<40))cur.cm.push(r);continue}
     if(pendGab){pendGab=false;const pm=tn.match(/^\(?([a-e])\b/)||tn.match(/^(?:letra\s*)\(?([a-e])\b/)||tn.match(/^(certo|errado|correto|correta|errada|anulada)\b/);
       if(pm){cur.ans=gabVal(pm[1]);if(cur.part!=="c")cur.part="g";continue}}
     if(/^(gabarito(?:\s+(?:oficial|preliminar|definitivo|comentado))?|resposta)\s*:?\s*$/.test(tn)){pendGab=true;continue}
     const gv=gabIn(tn,cur.part==="c");
     if(gv){cur.ans=gv;if(cur.part==="c"&&t.length>40)cur.cm.push(t);else if(cur.part!=="c")cur.part="g";continue}
+    {const pairs=[...tn.matchAll(/(?:questao\s*)?(\d{1,3})\s*[-–:=.)]\s*(?:letra\s*)?\(?([a-e]|certo|errado)\b/g)];
+     if((pairs.length>=3||(pairs.length>=2&&/^(gabaritos?|respostas)\b/.test(tn)))&&tn.length<160){const G=GAB[seq]=GAB[seq]||{};pairs.forEach(m2=>{if(+m2[1]>=1&&+m2[1]<=400)G[+m2[1]]=gabVal(m2[2])});continue}}
     if(cur.part==="s"){
       /* alternativas todas numa linha só: "a) ... b) ... c) ..." */
       if(/(?:^|\s)\(?[aA]\)\s/.test(t)&&/(?:^|\s)\(?[bB]\)\s/.test(t)){
@@ -13546,7 +13582,7 @@ async function buildQuiz(p,force){if(QZ_BUSY.has(p.id))return;if(!force&&QZ_FAIL
     let L=parseQuiz(R.pages);
     if(!ev&&!L.length){ /* sem evidência forte: não afirmar qc nem montar quadro falso */
       p.qc=0;if(p.st){p.st.qc=0;p.st.qconf=0}touch("pdf-"+p.id);
-      D["qz-"+p.id]={v:1,pv:8,pid:p.id,at:Date.now(),L:[],ans,cx,src:"pdf",uncertain:1};touch("qz-"+p.id);
+      D["qz-"+p.id]={v:1,pv:9,pid:p.id,at:Date.now(),L:[],ans,cx,src:"pdf",uncertain:1};touch("qz-"+p.id);
       toast("Não achei com certeza onde começam as questões deste PDF. Confira no PDF e toque em Tentar de novo — nada foi inventado");
       return}
     if(ev&&ev.p!==p.qc){p.qc=ev.p;if(p.st){p.st.qc=ev.p;p.st.qconf=2;p.st.te=Math.max(p.st.ts||1,ev.p-1)}touch("pdf-"+p.id)}
@@ -13554,7 +13590,7 @@ async function buildQuiz(p,force){if(QZ_BUSY.has(p.id))return;if(!force&&QZ_FAIL
     L.sort((a,b)=>a.seq-b.seq||a.n-b.n);L.forEach((q,i)=>q.id="q"+(i+1));
     if(old&&old.L&&old.L.length){const rem={};old.L.forEach(o=>{const nw=L.find(x=>x.seq===o.seq&&x.n===o.n&&(!o.s||!x.s||norm(o.s).slice(0,80)===norm(x.s).slice(0,80)))||L.find(x=>x.seq===o.seq&&x.n===o.n);if(nw)rem[o.id]=nw.id});
       const ra={},rc={};Object.entries(ans).forEach(([k,v])=>{if(rem[k])ra[rem[k]]=v});Object.entries(cx||{}).forEach(([k,v])=>{if(rem[k])rc[rem[k]]=v});ans=ra;cx=Object.keys(rc).length?rc:undefined}
-    D["qz-"+p.id]={v:1,pv:8,pid:p.id,at:Date.now(),L,ans,cx,src:"pdf",qc:ev?ev.p:0};touch("qz-"+p.id);
+    D["qz-"+p.id]={v:1,pv:9,pid:p.id,at:Date.now(),L,ans,cx,src:"pdf",qc:ev?ev.p:0};touch("qz-"+p.id);
     if(L.length&&!QMAP_BUSY.has(p.id))setTimeout(()=>qMapAll(p),60);
     toast(L.length?L.length+" questões prontas para resolver aqui ("+L.filter(q=>q.k).length+" com gabarito)":"Não consegui separar as questões deste PDF"+(SAMPLE?". Tente montar com a IA":""))}
   catch(e){if(QZ_TOK.get(p.id)!==tok)return;QZ_FAIL.add(p.id);
@@ -13640,7 +13676,7 @@ function quizHTML(p,ctx,only){const Z=qzDoc(p.id),busy=QZ_BUSY.has(p.id);ctx=ctx
   if(p.stUnc){if(pdfHere(p)&&!busy&&!PDF_FIX_TRIED.has(p.id)){PDF_FIX_TRIED.add(p.id);setTimeout(async()=>{const ok=await rereadPdf(p,true);if(ok)try{await buildQuiz(p,true)}catch(e){}render()},60)}
     return`<div class="qz"><div class="qz-h"><b>Questões do PDF</b></div><p class="muted small" style="margin:0">A estrutura deste PDF está <b>incerta</b>: a leitura antiga apontava a teoria começando na capa/sumário${p.qc?" e as questões na p. "+p.qc:""}. ${pdfHere(p)?"O arquivo já está na sua conta — <b>não precisa reenviar</b>. Estou relendo o PDF da conta para re-detectar onde a teoria começa (depois da capa, apresentação e sumário) e onde as questões realmente começam.":"O arquivo não está neste aparelho nem chegou à sua conta, então não consigo reler daqui. Escolha o mesmo arquivo neste aparelho para re-detectar onde a teoria e as questões realmente começam."} Não vou montar quadro com página errada.</p><div class="row">${busy||(pdfHere(p)&&PDF_FIX_TRIED.has(p.id)&&!QZ_FAIL.has(p.id))?`<span class="muted small"><span class="spin"></span> Relendo o PDF da sua conta…</span>`:`${pdfFixBtn(p)}${pdfHere(p)?`<button class="btn sm ghost" data-a="qzBuild" data-id="${p.id}" data-f="1">${ic("reset")} Tentar de novo</button>`:""}`}</div></div>`}
   /* questões montadas com a leitura antiga: monta de novo para pegar os gabaritos da página "Gabarito" (as respostas ficam) */
-  if(Z&&Z.src==="pdf"&&(Z.pv||0)<8&&!busy&&!p.raw&&p.pages&&!QZ_RE.has(p.id)){QZ_RE.add(p.id);setTimeout(()=>buildQuiz(p,true),60)}
+  if(Z&&Z.src==="pdf"&&(Z.pv||0)<9&&!busy&&!p.raw&&p.pages&&!QZ_RE.has(p.id)){QZ_RE.add(p.id);setTimeout(()=>buildQuiz(p,true),60)}
   if(!Z){if(!busy&&!p.ai&&p.pages&&!p.raw&&!QZ_FAIL.has(p.id))setTimeout(()=>buildQuiz(p),30);
     return`<div class="qz"><div class="qz-h"><b>Questões do PDF</b></div><p class="muted small" style="margin:0">Separando todas as questões do PDF, já enumeradas no quadro, com a página e o trecho da teoria que cada uma cobra.</p>
     <div class="row">${busy||(!p.ai&&p.pages&&!p.raw&&!QZ_FAIL.has(p.id))?`<span class="muted small"><span class="spin"></span> Separando as questões do PDF…</span>`:`<button class="btn pri sm" data-a="qzBuild" data-id="${p.id}">${ic("list")} Montar as questões</button>`}</div></div>`}
@@ -15073,7 +15109,7 @@ function r3InlineHTML(sid,c,n){
   if(sv&&r3Of(R0,sv)&&r3Of(R0,sv).txt){label="Etapa "+sv+" de 3 · "+RS_ST[sv-1][1];body=`<div class="rsout">${mdLite(rsCleanStored(r3Of(R0,sv).txt))}</div>`}
   else if(closed&&R0.qai&&R0.qai.txt)body=`<div class="rsout">${mdLite(rsCleanStored(R0.qai.txt))}</div>`;
   else if(closed&&R0.txt)body=`<div class="rsout">${mdLite(rsCleanStored(R0.txt))}</div>`;
-  else if(R0.pre&&R0.pre.txt){if((R0.pre.v||0)<13){try{const D=rsPreData(sid,c);if(D.n&&!D.wait){const RR=resGet(sid,c);RR.pre={txt:rsPreBaseMd(sid,c,D),at:Date.now(),v:13,src:"estudo-reverso-pdf",n:D.n,cats:D.cats,sig:D.sig,ia:0};R0.pre=RR.pre;touch(resKey(sid,c))}}catch(e){}}
+  else if(R0.pre&&R0.pre.txt){if((R0.pre.v||0)<14){try{const D=rsPreData(sid,c);if(D.n&&!D.wait){const RR=resGet(sid,c);RR.pre={txt:rsPreBaseMd(sid,c,D),at:Date.now(),v:14,src:"estudo-reverso-pdf",n:D.n,cats:D.cats,sig:D.sig,ia:0};R0.pre=RR.pre;touch(resKey(sid,c))}}catch(e){}}
     label="Resumo preestabelecido · o que mais cai";body=`<div class="rsout">${mdLite(rsCleanStored(R0.pre.txt))}</div>`}
   else if(!closed){label="Sugestão de partida · o que mais cai";body=rsIncSuggestHTML(sid,c)||`<p class="muted" style="margin:0">${RS_GATE_MSG}</p><div><button class="btn sm pri" data-a="rsPre" data-s="${sid}" data-c="${esc(c)}">${ic("bulb")} Gerar resumo preestabelecido</button></div>`}
   else{let X=null;try{X=qResData(sid,c)}catch(e){}
@@ -15210,7 +15246,7 @@ function resmAggHTML(sid,vw){const out=[];AU(sid).forEach(a=>{let X;try{X=qResDa
   if(vw==="err"){const RM=resmDoc(sid),L=(RM&&RM.errTec)||[];if(L.length)out.push(`<div class="rsm-au"><h3>Questões do TEC erradas (sem aula ligada)</h3>${L.map(e=>`<div class="rse"><div><b>${esc(e.tema||"Questão")}</b>${e.motivo?`<p><b>Por que errei:</b> ${esc(e.motivo)}</p>`:""}<p><b>Regra:</b> ${esc(e.regra||"")}</p>${e.link?`<p><a href="${esc(e.link)}" target="_blank" rel="noopener">Refazer no TEC ↗</a></p>`:""}</div></div>`).join("")}</div>`)}
   return out.length?out.join(""):`<p class="muted" style="margin:0">${vw==="err"?"Você ainda não errou questões nesta matéria (ou ainda não registrou). 👏":"Ainda não há questões nas aulas desta matéria. Elas aparecem aqui conforme você resolve as questões de cada aula."}</p>`}
 function vResumoMat(sid){const s=SUB(sid),k=resmKey(sid),R=resmDoc(sid)||{own:[]};
-  if(R.pre&&R.pre.txt&&(R.pre.v||0)<13){try{const M=rsPreMatData(sid);if(M.n){const RR=resmGet(sid);RR.pre={txt:rsPreMatMd(sid),at:Date.now(),v:13,src:"estudo-reverso-pdf",n:M.n,cats:M.cats,ia:0};R.pre=RR.pre;touch(k)}}catch(e){}}busy=RESM_BUSY.has(k),C=resmCaderno(sid),vw=["res","pre","cad","cai","err"].includes(UI.rsmV)?UI.rsmV:"res";
+  if(R.pre&&R.pre.txt&&(R.pre.v||0)<14){try{const M=rsPreMatData(sid);if(M.n){const RR=resmGet(sid);RR.pre={txt:rsPreMatMd(sid),at:Date.now(),v:14,src:"estudo-reverso-pdf",n:M.n,cats:M.cats,ia:0};R.pre=RR.pre;touch(k)}}catch(e){}}busy=RESM_BUSY.has(k),C=resmCaderno(sid),vw=["res","pre","cad","cai","err"].includes(UI.rsmV)?UI.rsmV:"res";
   const old=R.fin&&R.fin.sig!==resmSig(sid),own=R.own||[];
   const tabs=[["res","Tudo"],["pre","Preestabelecido"],["cai","Só o que cai"],["err","Só o que errei"],["cad","Caderno em PDF"]];
   let main="";
@@ -15274,7 +15310,7 @@ function vResumos(){
   UI.rsAula=c;const key=resKey(sid,c);UI.rsKey=key;
   try{qResSync(sid,c)}catch(e){}
   const R0=resDoc(sid,c)||{txt:"",tq:[]},p=pdfOfAula(sid,c),au=auOf(sid,c),X=qResData(sid,c),stg=rsStage(R0),busyQ=RES_BUSY.has(key);
-  if(R0.pre&&R0.pre.txt&&(R0.pre.v||0)<13&&!X.wait){try{const D=rsPreData(sid,c);if(D.n){const nt=rsPreBaseMd(sid,c,D),RR=resGet(sid,c);RR.pre={txt:nt,at:Date.now(),v:13,src:"estudo-reverso-pdf",n:D.n,cats:D.cats,sig:D.sig,ia:0};R0.pre=RR.pre;touch(key)}}catch(e){}}
+  if(R0.pre&&R0.pre.txt&&(R0.pre.v||0)<14&&!X.wait){try{const D=rsPreData(sid,c);if(D.n){const nt=rsPreBaseMd(sid,c,D),RR=resGet(sid,c);RR.pre={txt:nt,at:Date.now(),v:14,src:"estudo-reverso-pdf",n:D.n,cats:D.cats,sig:D.sig,ia:0};R0.pre=RR.pre;touch(key)}}catch(e){}}
   const aiOk=R0.qai&&R0.qai.txt,aiOld=aiOk&&R0.qai.sig!==X.sig,closed=rsTheoryClosed(sid,c);
   if(closed&&SAMPLE&&resAIOn()&&!busyQ&&(X.groups.length||X.extra.length)&&(!aiOk||aiOld)&&!X.wait)setTimeout(()=>qResAI(sid,c),50);
   const fl=["tudo","cai","err"].includes(UI.rsF)?UI.rsF:"tudo",sv=UI.rsSt&&UI.rsSt<=stg&&r3Of(R0,UI.rsSt)?UI.rsSt:stg,busyN=[3,2,1].find(n=>r3Busy(sid,c,n))||0;
