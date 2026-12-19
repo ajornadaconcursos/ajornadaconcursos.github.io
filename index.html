@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612191600"></script>
-<script>const JX_BUILD="20261220020000";</script>
+<script>const JX_BUILD="20261220021500";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -6489,11 +6489,9 @@ function tecAulaItem(sid,c){const S=SUB(sid),a=auOf(sid,c);if(!a||String(c).star
   const al=[...new Set([...X.ga,...X.spec].filter(x=>x&&x.length>=3))].slice(0,6);
   const GX=tecGx(sid,c);return al.length?Object.assign({k:sid+"|"+c,m:tecMatName(sid)||TECN[sid]||S.n,t:String(a.d||c).slice(0,160),a:al,ga:X.ga.slice(0,6),kw:[]},GX?{gi:GX.slice(0,10).map(i=>[i,TECXN[i]||String(i)])}:{}):null}
 function tecAsLbl(sid,c){const a=auOf(sid,c),S=SUB(sid),ga=tecGa(sid,c);const x=(core().tecAuto||{})[sid+"|"+c];const L=x&&x.as&&!x.g&&tecAutoOk(sid,c,x)?String(x.as).split(/;\s*/):ga.length?ga:a?tecSpecPieces(a.d).slice(0,2):[];return{m:TECN[sid]||S.n,a:L.filter(Boolean).slice(0,3)}}
-function tecAulaBtn(sid,c,cls,nq,tid){const n=tecCycleN(nq),u=tecAulaDirect(sid,c),L=tecAsLbl(sid,c),X=(core().tecAuto||{})[sid+"|"+c]||{},bk=X.b||"";let lb=`${ic("target")} Questões${bk?" "+esc(bk):""}: <b>${esc(L.m)}</b>${L.a.length?" › "+esc(L.a.slice(0,2).map(x=>x.replace(/\s*\((arts?\.|art\.)[^)]*\)/i,"")).join(" / "))+(L.a.length>2?" +"+(L.a.length-2):""):""}${X.ob?` <small class="tec-ob">a ${esc(tecBanca()||"sua banca")} não tem questões deste assunto: caderno com outras bancas</small>`:""}`;
-  /* banca até esgotar: quando ela tem poucas questões do assunto, o aluno faz todas e depois completa com outras bancas */
-  const C2=(core().tecAuto||{})[sid+"|"+c+"|ob"],it2=X.pb&&!C2?tecAulaItem(sid,c):null;
-  lb=lb.replace("</b>",`</b> · ${n} questões`);const comp=X.pb?`<small class="tec-ob">a ${esc(X.b||tecBanca()||"banca")} tem só ${X.pb} questões deste assunto: faça todas primeiro${C2?"":"; depois"}</small>${C2&&C2.id?`<a class="btn sm ghost" href="${TB}/questoes/cadernos/${C2.id}" target="_blank" rel="noopener">${ic("ext")} Outras bancas (${C2.n||""})</a>`:it2?`<a class="btn sm ghost" href="${esc(tecJobUrl([Object.assign({},it2,{k:sid+"|"+c+"|ob",ob:1})]))}" target="_blank" rel="noopener" data-tecjob="1">${ic("plus")} Completar com outras bancas</a>`:""}`:"";if(u)return`<a class="btn sm tecas ${cls||"pri"}" href="${esc(u)}" target="_blank" rel="noopener" data-tecgo="1" data-s="${sid}" data-topic="${esc(tShort(L.a[0]||L.m))}" data-tid="${esc(tid||"")}" data-n="${n}" title="Caderno na sua conta do TEC só com a matéria ${esc(L.m)} e o assunto ${esc(L.a.join("; "))}">${lb}</a>${comp}<button class="btn sm ghost" data-a="tecFix" data-s="${sid}" data-c="${esc(c)}" title="O caderno trouxe questões de outro assunto? Diga o assunto certo e o TEC cria outro">Assunto errado?</button>`;
-  const it=tecAulaItem(sid,c);if(!it)return"";const tp=(L.a[0]||it.a[0]||"");return`<a class="btn sm tecas ${cls||"pri"}" href="${esc(tecFilterUrl())}" target="_blank" rel="noopener" data-tecgo="1" data-s="${sid}" data-topic="${esc(tShort(tp))}" data-tid="${esc(tid||"")}" data-n="${n}" data-f="${esc(tecFtxt(sid,it.a,n))}" title="Um clique: abre só o TEC em Filtrar questões, com o filtro exato copiado — banca ${esc(tecBanca()||"do edital")}, matéria ${esc(it.m)}, assunto ${esc(it.a.join("; "))}, ${n} questões. Ao voltar, finalize aqui.">${lb}</a>`}
+function tecAulaBtn(sid,c,cls,nq,tid){const n=tecCycleN(nq),L=tecAsLbl(sid,c),tp=tShort(L.a[0]||L.m),st=qbStats(sid,tp),b=bancaAtual()||"FGV";
+  const verbo=st.faltam>=n?"Abrir caderno":st.faltam>0?"Completar caderno":"Gerar caderno";
+  return`<button class="btn sm tecas ${cls||"pri"}" data-qb="genOpen" data-cad="1" data-s="${sid}" data-topic="${esc(tp)}" data-tid="${esc(tid||"")}" data-n="${n}" title="${verbo} aqui na Jornada: questões inéditas no estilo ${esc(b)}, só de ${esc(L.m)} › ${esc(tp)}, em nível igual ou mais difícil, com gabarito, comentário e embasamento. O caderno fica guardado e reabre direto nas questões.">${ic("target")} Questões: <b>${esc(L.m)}</b> · ${n} questões${L.a.length?" › "+esc(L.a.slice(0,2).map(x=>x.replace(/\s*\((arts?\.|art\.)[^)]*\)/i,"")).join(" / ")):""}</button><span class="chip qb-ctl" title="Controle deste caderno">${qbCtl(st," no caderno")}</span>`}
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[data-tecjob],a[data-tecgo]");if(!a)return;
   const now=Date.now(),n=tecCycleN(a.dataset.n);
   tecPendSet({sid:a.dataset.s||"",topic:a.dataset.topic||"",tid:a.dataset.tid||"",n,startedAt:now,offered:0});
@@ -6530,7 +6528,7 @@ function tecUrl(sid){
   if(!sid)return c.tec||TECL.guia;
   const m=tecMatCad(sid);if(m)return m.url;
   if(TECL.sub[sid])return TECL.sub[sid];
-  return tecMatPage(sid)||tecFilterUrl();
+  return tecMatPage(sid)||"";
 }
 /* ================= Cadernos prontos do TEC por aula (compartilhados, como o Guruja) =================
    Cada caderno foi gerado no TEC com 22 a 30 questões dos assuntos da aula e compartilhado: o aluno abre o link,
@@ -6949,7 +6947,7 @@ function qbStats(sid,topic){const R=qbReg(sid,topic),pool=qbMatch(sid,topic),U=q
  return{total:pool.length,feitas:inPool.filter(id=>U.ids.has(id)).length,ok:inPool.filter(id=>U.ok.has(id)).length,err:inPool.filter(id=>U.err.has(id)).length,faltam:pool.filter(q=>!U.ids.has(q.id)).length,lote:(R.lotes||0)+1}}
 function qbCtl(st,extra){return `${st.feitas} ${st.feitas===1?"feita":"feitas"} · ${st.ok} ${st.ok===1?"acerto":"acertos"} · ${st.err} ${st.err===1?"erro":"erros"} · faltam ${st.faltam} de ${st.total}${extra||""}`}
 function qbBtn(sid,topic){const S=qbStats(sid,topic);
- return`<button class="btn sm qb-go" data-qb="open" data-n="30" data-s="${sid}" data-topic="${esc(tShort(topic))}" title="Questões do banco próprio da A Jornada neste assunto, em lotes de 30 sem repetir. Acerto e erro alimentam Erradas, revisão e resumo."><span class="qb-ic">${phIc("Q")}</span> Questões aqui · lote de 30</button><span class="chip qb-ctl" title="Controle do banco próprio neste assunto">${qbCtl(S)}</span>`}
+ return`<button class="btn sm qb-go" data-qb="genOpen" data-n="30" data-s="${sid}" data-topic="${esc(tShort(topic))}" title="Questões do banco próprio da A Jornada neste assunto, em lotes de 30 sem repetir. Acerto e erro alimentam Erradas, revisão e resumo."><span class="qb-ic">${phIc("Q")}</span> Questões aqui · lote de 30</button><span class="chip qb-ctl" title="Controle do banco próprio neste assunto">${qbCtl(S)}</span>`}
 
 /* ===== Cadernos da Jornada =====
    Caderno próprio por matéria e por assunto do edital ativo (começando pelo
@@ -6962,13 +6960,13 @@ function qbBtn(sid,topic){const S=qbStats(sid,topic);
 function cadPlanId(){try{return (curPlan()||{}).id||ACTIVE||""}catch(e){return ""}}
 function cadKey(sid,topic){return cadPlanId()+"|"+qbNorm(bancaAtual())+"|"+sid+"|"+qbNorm(tShort(topic||"")).slice(0,60)}
 function cadEnsure(sid,topic,n,silent){const st=qbStore(),k=cadKey(sid,topic),S=SUB(sid)||{};let c=st.cad[k];
- if(!c){c=st.cad[k]={id:k,plan:cadPlanId(),concurso:(curPlan()||{}).name||"",banca:bancaAtual()||"",sid,materia:S.n||sid,assunto:topic?tShort(topic):"",n:Math.max(20,Math.min(30,n||30)),lotes:0,feitas:0,ok:0,err:0,criado:today(),ultimo:""};if(!silent)touch("core")}
+ if(!c){c=st.cad[k]={id:k,plan:cadPlanId(),concurso:(curPlan()||{}).name||"",banca:bancaAtual()||"",sid,materia:S.n||sid,assunto:topic?tShort(topic):"",n:Math.max(20,Math.min(30,n||30)),lotes:0,feitas:0,ok:0,err:0,criado:today(),ultimo:"",caminho:"banco-jornada",geradas:0,ultimaGeracao:"",nivel:""};if(!silent)touch("core")}
  return c}
 function cadTopics(S){const seen=new Set(),out=[];(S&&S.t||[]).forEach(t=>{const tp=Array.isArray(t)?t[0]:t;if(!tp)return;const k=qbNorm(tShort(tp)).slice(0,60);if(seen.has(k))return;seen.add(k);out.push(tp)});return out}
 function cadSync(){let mudou=0;const seenSub=new Set();(ED||[]).forEach(S=>{if(!S||!S.id||seenSub.has(S.id))return;seenSub.add(S.id);const antes=Object.keys(qbStore().cad).length;cadEnsure(S.id,"",30,1);cadTopics(S).forEach(tp=>cadEnsure(S.id,tp,30,1));if(Object.keys(qbStore().cad).length!==antes)mudou=1});if(mudou)touch("core");return mudou}
 function cadStats(sid,topic){const c=cadEnsure(sid,topic,30),st=qbStats(sid,topic);return{c,st}}
 function cadBtn(sid,topic,n){n=Math.max(20,Math.min(30,n||30));const{st}=cadStats(sid,topic);
- return`<button class="btn sm qb-go" data-qb="cadOpen" data-s="${sid}" data-topic="${esc(tShort(topic||""))}" data-n="${n}" title="Caderno da Jornada: abre aqui, em lote de ${n} sem repetir, com quadro e placar. Erro vai para Erradas, revisão e resumo."><span class="qb-ic">${phIc("Q")}</span> Abrir caderno · ${n}</button><span class="chip qb-ctl" title="Controle deste caderno">${qbCtl(st," no banco")}</span>`}
+ return`<button class="btn sm qb-go" data-qb="genOpen" data-cad="1" data-s="${sid}" data-topic="${esc(tShort(topic||""))}" data-n="${n}" title="Caderno da Jornada: abre aqui, em lote de ${n} sem repetir, com quadro e placar. Erro vai para Erradas, revisão e resumo."><span class="qb-ic">${phIc("Q")}</span> Abrir caderno · ${n}</button><span class="chip qb-ctl" title="Controle deste caderno">${qbCtl(st," no banco")}</span>`}
 function jxSafeSec(fn,label){try{return fn()}catch(e){console.error(label||"secao",e);return`<section class="card"><div class="card-b"><b>${label||"Esta seção"}</b><p class="muted small" style="margin:6px 0 0">Não consegui montar esta parte agora, mas o resto da plataforma segue normal. Recarregue a página; se continuar, me avise.</p></div></section>`}}
 function cadernosHTML(){try{return cadernosHTML0()}catch(e){console.error("cadernosHTML",e);return jxSafeSec(()=>{throw e},"Cadernos da Jornada")}}
 function cadernosHTML0(){cadSync();const b=bancaAtual(),P=curPlan()||{};
@@ -6985,9 +6983,107 @@ function cadernosHTML0(){cadSync();const b=bancaAtual(),P=curPlan()||{};
 function qbPick(sid,topic,mode,n){n=Math.max(1,Math.min(30,n||30));const pool=qbMatch(sid,topic).filter(q=>!["QUARENTENA","BLOQUEADA"].includes(qbStatus(q))),U=qbUnion(sid);
  if(mode==="err"){return pool.filter(q=>U.err.has(q.id)).slice(0,n)}
  return pool.filter(q=>!U.ids.has(q.id)).slice(0,n)}
-function qbOpen(sid,topic,mode,n,cad){n=Math.max(1,Math.min(30,n||20));const list=qbPick(sid,topic,mode,n);UI.qb={sid,topic,mode:mode||"",n,list,i:0,ans:{},sel:null,xs:{},started:Date.now(),cad:cad?cadKey(sid,topic):""};
+function qbOpen(sid,topic,mode,n,cad,tid){n=Math.max(1,Math.min(30,n||20));const list=qbPick(sid,topic,mode,n);UI.qb={sid,topic,mode:mode||"",n,list,i:0,ans:{},sel:null,xs:{},started:Date.now(),cad:cad?cadKey(sid,topic):"",tid:tid||""};
  if(cad){const c=cadEnsure(sid,topic,n);c.n=n;c.ultimo=today();if(list.length&&mode!=="err")c.lotes=(c.lotes||0)+1;touch("core")}
  if(list.length&&mode!=="err"){const R=qbReg(sid,topic,1);R.lotes=(R.lotes||0)+1;touch("core")}qbModal()}
+
+/* ===== Caderno gerado pela IA (substitui o filtro do TEC neste fluxo) =====
+   Ao gerar questões, a IA monta questões INÉDITAS no estilo da banca do edital
+   (FGV no Analista-Tributário), só da matéria/assunto correspondente, em nível
+   igual ou mais difícil (matriz do barema deslocada para cima: sem cota fácil),
+   sem depender do cargo. As questões entram no banco próprio (core.qbank.imp)
+   ligadas ao caderno do assunto (cadKey): criado uma vez, o caderno vira o
+   caminho — reabrir reaproveita as não feitas e só gera as que faltam para
+   fechar o lote. Gabarito, comentário de professor, fonte/embasamento no
+   padrão Planalto e dificuldade_estimada do barema em todas. Nada é copiado
+   do TEC, de provas ou de cursos. */
+function qbGenSeq(n,banca){
+ /* matriz da banca deslocada um degrau: FÁCIL->MÉDIO, MÉDIO->DIFÍCIL,
+    DIFÍCIL->MUITO_DIFÍCIL (nível igual ou mais difícil, nunca abaixo) */
+ const up={FACIL:"MEDIO",MEDIO:"DIFICIL",DIFICIL:"MUITO_DIFICIL"};
+ return qbBaremaSeq(n,banca||bancaAtual()||"FGV").map(g=>up[g]||"DIFICIL")}
+function qbGenKey(q){return qbNorm(q&&q.q).replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim().slice(0,180)}
+function qbGenNormalize(raw,ctx,seq,seen){
+ const out=[],L="ABCDE";
+ (Array.isArray(raw)?raw:[]).forEach((o,j)=>{
+  if(!o||typeof o!=="object")return;
+  const en=String(o.enunciado||o.en||o.q||o.questao||"").replace(/\s+/g," ").trim();
+  let alts=Array.isArray(o.alternativas)?o.alternativas:(Array.isArray(o.alt)?o.alt:(Array.isArray(o.alts)?o.alts:[]));
+  alts=alts.map(a=>String(a&&typeof a==="object"?(a.t||a.texto||""):a||"").replace(/^\s*\(?[A-Ea-e][).:\-]\s+/,"").replace(/\s+/g," ").trim());
+  const k=String(o.gabarito||o.ok||o.k||"").trim().toUpperCase().replace(/^(LETRA|ALTERNATIVA)\s*/,"").slice(0,1);
+  const com=String(o.comentario||o.com||o.exp||"").replace(/\s+/g," ").trim();
+  const fonte=String(o.fonte||"").replace(/\s+/g," ").trim();
+  const base=String(o.embasamento||o.base||o.fundamento||"").replace(/\s+/g," ").trim();
+  const dif=qbDifNorm(o.dificuldade_estimada||o.dificuldade||o.dif)||seq[out.length]||seq[seq.length-1]||"DIFICIL";
+  if(en.length<35||alts.length!==5||alts.some(a=>a.length<2)||new Set(alts.map(a=>qbNorm(a))).size!==5)return;
+  if(!L.includes(k)||com.length<180||fonte.length<4||base.length<35)return;
+  const key=qbGenKey({q:en});if(!key||seen.has(key))return;seen.add(key);
+  /* embaralha as alternativas para o gabarito não cair sempre na mesma letra */
+  const ord=[0,1,2,3,4].sort(()=>Math.random()-.5),ki=L.indexOf(k);
+  out.push({id:"ia-"+ctx.sid+"-"+Date.now().toString(36)+"-"+Math.abs([...key].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)).toString(36)+"-"+j,
+   sid:ctx.sid,materia:ctx.materia,assunto:ctx.assunto,banca:"Autoral · estilo "+ctx.banca,
+   fonte,q:en.slice(0,2500),alts:ord.map(i=>alts[i].slice(0,700)),k:L[ord.indexOf(ki)],
+   com:com.slice(0,2400),base:base.slice(0,1200),dificuldade_estimada:dif,
+   gerada:1,geradaEm:today(),caderno:ctx.cad||""})});
+ return out}
+async function qbGenBatch(ctx,seq,seen){
+ const banca=ctx.banca,lista=seq.map((d,i)=>(i+1)+". dificuldade "+d+" — "+qbBloomTxt(qbDifGrupo(d))).join("\n");
+ const prompt=`Você é examinador da ${banca} e vai escrever questões INÉDITAS de múltipla escolha para treino, no estilo ${banca}.
+Matéria: ${ctx.materia}
+Assunto (só este assunto, sem sair dele): ${ctx.assunto}
+Escreva exatamente ${seq.length} questões, uma para cada item, nesta ordem de dificuldade (nível igual ou mais difícil que o da prova; não precisa ser do cargo do aluno, é do assunto):
+${lista}
+Regras obrigatórias:
+- Questões novas, autorais: não reproduza nem adapte questões do TEC, de provas anteriores ou de cursos/professores.
+- Cinco alternativas (A a E), uma única correta, distratores plausíveis com as pegadinhas típicas da ${banca} (troca de prazo, competência, exceção, sujeito ou consequência).
+- Gabarito conferido duas vezes: a alternativa certa tem de ser a única defensável.
+- "comentario": comentário de professor robusto (mínimo de 180 caracteres), ensinando de novo mesmo quem acertou: por que a certa está certa, por que as principais erradas falham e a pegadinha da banca.
+- "fonte": havendo norma, a lei oficial do Planalto com artigo (ex.: "CF/88, art. 18" ou "Lei nº 9.784/1999, art. 50"); sem norma única, a referência doutrinária/técnica específica. Nunca invente artigo, número ou jurisprudência.
+- "embasamento": a regra/trecho que corrobora a assertiva correta, em palavras próprias (mínimo de 35 caracteres). Doutrina/professor de curso só como referência de entendimento, sem copiar texto.
+- "dificuldade_estimada": repita a dificuldade do item (MEDIO, DIFICIL ou MUITO_DIFICIL).
+Responda só com JSON: {"questoes":[{"enunciado":"...","alternativas":["A","B","C","D","E"],"gabarito":"letra","comentario":"...","fonte":"...","embasamento":"...","dificuldade_estimada":"DIFICIL"}]}`;
+ const o=await SAMPLE.json(prompt,{modelTier:"default",maxTokens:12000});
+ return qbGenNormalize(typeof lqArr==="function"?lqArr(o):(o&&o.questoes)||[],ctx,seq,seen)}
+async function qbGenFill(sid,topic,n,cad,tid){
+ const S=SUB(sid)||{},banca=(bancaAtual()||"FGV").toUpperCase(),assunto=topic?tShort(topic):S.n;
+ const ctx={sid,materia:S.n||sid,assunto,banca,cad:cad?cadKey(sid,topic):""};
+ const faltam=Math.max(0,n-qbPick(sid,topic,"",n).length);
+ if(!faltam)return{geradas:0,faltam:0};
+ if(!SAMPLE)throw new Error("A geração de questões precisa da IA ativa nesta conta. As questões que já estão no caderno continuam disponíveis.");
+ const seq=qbGenSeq(faltam,banca),seen=new Set(qbAll().map(qbGenKey));
+ const lotes=[];for(let i=0;i<seq.length;i+=5)lotes.push(seq.slice(i,i+5));
+ let geradas=0,feitos=0,ultimoErro=null;
+ const X=UI.qb;if(X){X.gen={tot:lotes.length,done:0,faltam};qbModal()}
+ const fila=lotes.map((lote,idx)=>({lote,idx}));let cursor=0;
+ const run=async()=>{while(cursor<fila.length){const {lote}=fila[cursor++];
+   let qs=[];
+   for(let t=0;t<2&&!qs.length;t++){try{qs=await qbGenBatch(ctx,lote,seen)}catch(e){ultimoErro=e;
+     if(e&&(e.code==="rate_limited"||e.code==="forbidden"||e.status===401||e.status===403||e.status===429))t=2}}
+   if(qs.length){const st=qbStore();st.imp.push(...qs);geradas+=qs.length;
+     const c=cadEnsure(sid,topic,n,1);c.caminho="banco-jornada";c.geradas=(c.geradas||0)+qs.length;
+     c.ultimaGeracao=today();c.nivel="igual ou mais difícil · estilo "+banca;touch("core")}
+   feitos++;if(UI.qb&&UI.qb.gen){UI.qb.gen.done=feitos;qbModal()}}};
+ await Promise.all([run(),run(),run()]);
+ if(geradas<n-qbPick(sid,topic,"",n).length&&ultimoErro&&!geradas)throw ultimoErro;
+ return{geradas,faltam}}
+async function qbOpenGen(sid,topic,n,cad,tid){
+ n=Math.max(1,Math.min(30,n||30));topic=topic?tShort(topic):"";
+ const list=qbPick(sid,topic,"",n);
+ UI.qb={sid,topic,mode:"",n,list,i:0,ans:{},sel:null,xs:{},started:Date.now(),cad:cad?cadKey(sid,topic):"",tid:tid||"",gen:null,genErr:""};
+ if(list.length>=n){qbOpen(sid,topic,"",n,cad,tid);return}
+ qbModal();
+ try{const r=await qbGenFill(sid,topic,n,cad,tid);
+   const list2=qbPick(sid,topic,"",n);
+   UI.qb={sid,topic,mode:"",n,list:list2,i:0,ans:{},sel:null,xs:{},started:Date.now(),cad:cad?cadKey(sid,topic):"",tid:tid||"",gen:null,
+     genErr:list2.length<n?"A IA montou "+r.geradas+" questão(ões) novas neste caderno; ainda faltam "+(n-list2.length)+" para fechar o lote. Toque em Gerar as que faltam para completar.":""};
+   if(cad){const c=cadEnsure(sid,topic,n);c.n=n;c.ultimo=today();if(list2.length)c.lotes=(c.lotes||0)+1;touch("core")}
+   if(list2.length){const R=qbReg(sid,topic,1);R.lotes=(R.lotes||0)+1;touch("core")}
+   qbModal();
+   if(r.geradas)toast(r.geradas+" questão(ões) estilo "+(bancaAtual()||"FGV")+" geradas e guardadas neste caderno — da próxima vez ele abre direto nelas.")}
+ catch(e){console.error("qbOpenGen",e);
+   UI.qb.gen=null;UI.qb.genErr=(typeof aiErrMsg==="function"?aiErrMsg(e):"")||"Não consegui gerar as questões agora. Toque em Gerar as que faltam para tentar de novo.";
+   qbModal()}}
+
 function qbBoard(){const X=UI.qb;if(!X||!X.list.length)return"";
  const N=X.list.length,ok=X.list.filter(q=>X.ans[q.id]&&X.ans[q.id].ok).length,er=X.list.filter(q=>X.ans[q.id]&&!X.ans[q.id].ok).length,pe=N-ok-er,feitas=ok+er;
  const pct=feitas?Math.round(ok/feitas*100):null;
@@ -7135,13 +7231,15 @@ function qbModal(){const X=UI.qb;if(!X)return;const S=SUB(X.sid)||{},st=qbStats(
  const head=`<div class="vh"><h3><span class="tpc Q qb-hic">${phIc("Q")}<span class="qb-hic-txt">Questões</span></span> ${X.cad?"Caderno da Jornada":"Banco próprio"}</h3><button class="ibtn" data-qb="close" aria-label="Fechar">${ic("close")}</button></div>
  <div class="qb-meta"><span class="qb-chip qb-chip-mat">${esc(S.n||"")}</span><span class="qb-chip">${esc(X.topic?tShort(X.topic):"Matéria inteira")}</span>${b?`<span class="qb-chip">Banca do edital · ${esc(b)}</span>`:""}<span class="qb-chip">Lote de até ${X.n||20} · sem repetir</span><span class="qb-chip qb-chip-ctl">${qbCtl(st," no banco")}</span></div>`;
  let body="";
- if(!X.list.length){body=`<div class="qb-state"><p style="margin:0">${st.total?"Você já fez todas as questões deste assunto no banco próprio. Refaça as erradas ou importe questões novas para continuar em lotes de 30.":"Ainda não há questão do banco próprio para esta matéria/assunto. Importe questões abaixo (JSON ou CSV) e elas entram nos lotes de 20 deste assunto."}</p>
-  <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn" data-qb="errs">Refazer erradas do assunto</button><button class="btn ghost" data-qb="reset">Recomeçar o assunto</button></div></div>`}
+ if(X.gen){body=`<div class="qb-state"><p style="margin:0"><span class="spin"></span> <b>Montando o caderno deste assunto…</b></p>
+   <p class="muted small" style="margin:6px 0 0">A IA está escrevendo ${X.gen.faltam} questão(ões) inéditas no estilo ${esc(b||"FGV")}, só de ${esc(X.topic||S.n||"")}, em nível igual ou mais difícil — com gabarito, comentário de professor e embasamento. Elas ficam guardadas neste caderno: da próxima vez, ele abre direto nelas, sem gerar de novo. Bloco ${Math.min(X.gen.done+1,X.gen.tot)} de ${X.gen.tot}.</p></div>`}
+  else if(!X.list.length){body=`<div class="qb-state"><p style="margin:0">${X.genErr?esc(X.genErr):st.total?"Você já fez todas as questões deste assunto no caderno. Gere um lote novo no estilo da banca ou refaça as erradas.":"Ainda não há questão neste caderno. Gere o lote agora, no estilo da banca, só deste assunto."}</p>
+   <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn pri" data-qb="genRetry">Gerar as que faltam</button><button class="btn" data-qb="errs">Refazer erradas do assunto</button><button class="btn ghost" data-qb="reset">Recomeçar o assunto</button></div></div>`}
  else if(X.i>=X.list.length){const ac=X.list.filter(q=>X.ans[q.id]&&X.ans[q.id].ok).length;
   body=`<div class="qb-state"><p style="margin:0"><b>Lote concluído: ${ac} de ${X.list.length} acertos.</b> As erradas já estão em Erradas, na revisão e no resumo do assunto.</p>
-  <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn pri" data-qb="next">Próximo lote de ${X.n||20}</button><button class="btn" data-qb="errs">Refazer erradas</button><button class="btn ghost" data-qb="close">Fechar</button></div></div>`}
+   <div class="row" style="gap:6px;flex-wrap:wrap">${X.tid?`<button class="btn pri" data-qb="finishTask">Finalizar a tarefa com este lote</button>`:""}<button class="btn ${X.tid?"":"pri"}" data-qb="next">Próximo lote de ${X.n||20}</button><button class="btn" data-qb="errs">Refazer erradas</button><button class="btn ghost" data-qb="close">Fechar</button></div></div>`}
  else{const q=X.list[X.i],A=X.ans[q.id],L="ABCDE",xs=(X.xs&&X.xs[q.id])||[];
-  body=`<div class="qb-kick"><span class="qb-kick-n">Questão ${X.i+1}<small> de ${X.list.length}</small></span><span class="qb-kick-s">${esc(q.assunto||"")}${q.banca?" · "+esc(q.banca):""}</span>${qbBaremaChip(q)}</div>
+  body=`${X.genErr?`<div class="qb-state" style="margin-bottom:10px"><p style="margin:0">${esc(X.genErr)}</p><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn sm pri" data-qb="genRetry">Gerar as que faltam</button></div></div>`:""}<div class="qb-kick"><span class="qb-kick-n">Questão ${X.i+1}<small> de ${X.list.length}</small></span><span class="qb-kick-s">${esc(q.assunto||"")}${q.banca?" · "+esc(q.banca):""}</span>${qbBaremaChip(q)}</div>
   <p class="qz-s" style="font-size:1.02em">${esc(q.q)}</p>
   <div class="qz-os">${q.alts.map((a,j)=>{const k=L[j],x=xs.includes(k),sel=!A&&X.sel===k;
    let cl="";if(A){if(q.k===k)cl="right";else if(A.k===k)cl="wrong"}
@@ -7176,12 +7274,13 @@ function qbImport(tx){let arr=null;tx=String(tx||"").trim();if(!tx)return 0;
  try{const j=JSON.parse(tx);arr=Array.isArray(j)?j:(j.questoes||j.questions||[])}catch(e){arr=qbParseCSV(tx)}
  const st=qbStore(),have=new Set(qbAll().map(q=>q.id));let n=0;
  (arr||[]).forEach((o,i)=>{const alts=Array.isArray(o.alternativas)?o.alternativas:String(o.alternativas||"").split("|").map(x=>x.trim()).filter(Boolean);
-  const q={id:String(o.id||("imp-"+Date.now()+"-"+i)),materia:String(o.materia||o.disciplina||""),assunto:String(o.assunto||o.topico||""),banca:String(o.banca||""),fonte:String(o.fonte||""),q:String(o.enunciado||o.q||o.questao||""),alts,k:String(o.gabarito||o.k||"").toUpperCase().slice(0,1),com:String(o.comentario||o.com||""),base:String(o.base||o.fundamento||o.embasamento||""),dificuldade_estimada:qbDifNorm(o.dificuldade_estimada||o.dificuldade||o.dif||o.nivel)||undefined};
+  const q={id:String(o.id||("imp-"+Date.now()+"-"+i)),sid:String(o.sid||""),materia:String(o.materia||o.disciplina||""),assunto:String(o.assunto||o.topico||""),banca:String(o.banca||""),fonte:String(o.fonte||""),q:String(o.enunciado||o.q||o.questao||""),alts,k:String(o.gabarito||o.k||"").toUpperCase().slice(0,1),com:String(o.comentario||o.com||""),base:String(o.base||o.fundamento||o.embasamento||""),dificuldade_estimada:qbDifNorm(o.dificuldade_estimada||o.dificuldade||o.dif||o.nivel)||undefined,gerada:o.gerada?1:undefined,caderno:String(o.caderno||"")};
   if(q.q&&q.alts.length>=2&&"ABCDE".includes(q.k)&&!have.has(q.id)){st.imp.push(q);have.add(q.id);n++}});
  if(n)touch("core");return n}
 document.addEventListener("click",e=>{const el=e.target.closest&&e.target.closest("[data-qb]");if(!el)return;const a=el.dataset.qb,X=UI.qb;
  if(a==="open"){qbOpen(el.dataset.s,el.dataset.topic||"",el.dataset.mode||"",+el.dataset.n||30);return}
  if(a==="cadOpen"){qbOpen(el.dataset.s,el.dataset.topic||"","",Math.max(20,Math.min(30,+el.dataset.n||30)),1);return}
+ if(a==="genOpen"){qbOpenGen(el.dataset.s,el.dataset.topic||"",Math.max(1,Math.min(30,+el.dataset.n||30)),el.dataset.cad?1:0,el.dataset.tid||"");return}
  if(a==="cadToggle"){e.preventDefault();UI.cadOpen=UI.cadOpen||{};UI.cadOpen[el.dataset.s]=!UI.cadOpen[el.dataset.s];render();return}
  if(!X)return;
  if(a==="close"){UI.qb=null;$("layer3").innerHTML="";try{render()}catch(err){}}
@@ -7195,7 +7294,16 @@ document.addEventListener("click",e=>{const el=e.target.closest&&e.target.closes
  else if(a==="solve"){const q=X.list[X.i];if(!q||X.ans[q.id])return;if(!X.sel){toast("Selecione uma alternativa primeiro");return}const ok=X.sel===q.k;X.ans[q.id]={k:X.sel,ok};X.sel=null;qbRecord(q,ok);try{fxVib(ok?12:[20,40,20])}catch(err){}qbModal()}
  else if(a==="jump"){const j=+el.dataset.i;if(j>=0&&j<X.list.length){X.i=j;X.sel=null;qbModal()}}
  else if(a==="go"){X.i++;X.sel=null;qbModal()}
- else if(a==="next"){qbOpen(X.sid,X.topic,"",X.n,!!X.cad)}
+ else if(a==="next"){qbOpenGen(X.sid,X.topic,X.n,!!X.cad,X.tid||"")}
+ else if(a==="genRetry"){qbOpenGen(X.sid,X.topic,X.n,!!X.cad,X.tid||"")}
+ else if(a==="finishTask"){const f=X.tid&&typeof findTask==="function"?findTask(X.tid):null;
+   if(!f){toast("Tarefa não encontrada para finalizar");return}
+   const F=X.list.length,Ac=X.list.filter(q=>X.ans[q.id]&&X.ans[q.id].ok).length,pc=F?Math.round(Ac/F*100):0;
+   f.t.q=Object.assign({},f.t.q,{f:F,a:Ac,err:F-Ac});f.t.grau=pc<50?3:pc<75?2:1;touch("m-"+f.n);
+   UI.qb=null;$("layer3").innerHTML="";
+   if(pc<REF_T()&&!f.t.done){const r0=f.t.ref?null:makeRef(f.t,f.t.grau,pc),w=rvQuick(f.t,pc);
+     setTimeout(()=>toast("Você acertou "+pc+"% (abaixo de "+REF_T()+"%): "+(r0?"reforço de "+r0.nq+" questões na próxima meta e ":"")+"revisão rápida "+(w==="meta"?"já nesta meta":"na próxima meta")),900)}
+   finishTask(f.t);render()}
  else if(a==="errs"){qbOpen(X.sid,X.topic,"err",X.n,!!X.cad)}
  else if(a==="reset"){const st=qbStore();Object.keys(st.done||{}).forEach(k=>{if(k.indexOf(X.sid+"|")===0)delete st.done[k]});if(X.cad){const c=cadEnsure(X.sid,X.topic,X.n);c.feitas=0;c.ok=0;c.err=0}touch("core");qbOpen(X.sid,X.topic,"",X.n,!!X.cad)}
  else if(a==="import"){const n=qbImport(($("qbImp")||{}).value);toast(n?n+" questão(ões) importada(s) para o banco próprio":"Nada importado: confira o formato JSON/CSV");if(n)qbOpen(X.sid,X.topic,"",X.n,!!X.cad)}
@@ -7215,10 +7323,10 @@ function tecBancaOk(b){const w=tecBancaNorm(tecBanca()),x=tecBancaNorm(b);return
 function tecCadTopicOk(as,topic){if(!as||!topic)return true;const T=nTok(tShort(topic));return String(as).split(/;\s*/).some(n=>{const nn=norm(n).replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim(),nt=norm(tShort(topic)).replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();return nn===nt||cdice(nTok(n),T)>=.62})}
 function tecGoUrl(sid,topic,nq){const x=tecTopicCad(sid,topic);if(x&&(x.ob||tecBancaOk(x.b))&&tecCadTopicOk(x.as,topic))return TB+"/questoes/cadernos/"+x.id;
   const k=tecAsCad(sid,topic);if(k&&tecBancaOk(k.b))return TB+"/questoes/cadernos/"+k.cad;
-  return tecFilterUrl()}
-function tecTopicBtn(sid,topic,cls,nq,tid){const n=tecCycleN(nq),x=tecTopicCad(sid,topic),b=tecBanca(),tp=tShort(topic),S=tecTopicStats(sid,topic);
-  const f=tecFtxt(sid,[topic],n);
-  return`<a class="btn sm ${cls||"ghost"}" href="${esc(tecGoUrl(sid,topic,n))}" target="_blank" rel="noopener" data-tecgo="1" data-s="${sid}" data-topic="${esc(tp)}" data-tid="${esc(tid||"")}" data-n="${n}" data-f="${esc(f)}" title="Um clique: abre só o TEC ${x?"direto nas questões deste assunto":"em Filtrar questões, com o filtro exato copiado"} — banca ${esc(b||"do edital")}, matéria ${esc(tecMatName(sid)||(SUB(sid)||{}).n||"")}, assunto ${esc(tp)}, ${n} questões. Cronômetro roda aqui; ao voltar, finalize nesta tela.">${ic("target")} TEC · ${n} questões${x?"":" do assunto"}</a>${tecStatsChip(sid,topic)}<button class="btn sm ghost" data-a="tecQuick" data-s="${sid}" data-topic="${esc(tp)}" data-tid="${esc(tid||"")}" data-n="${n}" title="Terminou no TEC? Finalize aqui: tempo, feitas, acertos e erradas">${ic("check")} Finalizar</button>${qbBtn(sid,topic)}`}
+  return ""}
+function tecTopicBtn(sid,topic,cls,nq,tid){const n=tecCycleN(nq),tp=tShort(topic),st=qbStats(sid,tp),b=bancaAtual()||"FGV";
+  const verbo=st.faltam>=n?"Abrir caderno":st.faltam>0?"Completar caderno":"Gerar caderno";
+  return`<button class="btn sm ${cls||"ghost"}" data-qb="genOpen" data-cad="1" data-s="${sid}" data-topic="${esc(tp)}" data-tid="${esc(tid||"")}" data-n="${n}" title="${verbo} aqui na Jornada: ${n} questões inéditas no estilo ${esc(b)}, só de ${esc((SUB(sid)||{}).n||"")} › ${esc(tp)}, em nível igual ou mais difícil, com gabarito, comentário e embasamento. Criado uma vez, o caderno reabre direto nas questões.">${ic("target")} ${verbo} · ${n} questões</button><span class="chip qb-ctl" title="Controle deste caderno">${qbCtl(st," no caderno")}</span>`}
 function taskEdTopics(t){
   const S=ED[EDI[t.sid]];if(!S)return[];
   if(t.gen)return S.t.map(x=>x[0]);
@@ -7261,8 +7369,8 @@ function refErrHTML(t){const L=refErrQs(t);if(!L.length)return"";const num=r=>(S
    <div class="row" style="gap:6px;margin-top:6px">${ns.length?`<button class="btn sm" data-a="refErrCopy" data-n="${esc(ns.join(" "))}">Copiar os números</button>`:""}<button class="btn sm ghost" data-a="gtab" data-t="erradas">Marcar em Erradas</button></div></div>`}
 function tecBlock(t){
   const tps=taskEdTopics(t),mat=TECN[t.sid]||SUB(t.sid).n;
-  return`<div class="tecb">${refErrHTML(t)}<div class="tecb-h">${ic("target")} <b>Questões no TEC</b><span class="muted small">${esc(bancaAtual()||"banca do edital")} · ${esc(mat)}${tps.length?" › "+tps.map(x=>esc(tShort(x))).join(" / "):""} · ${t.nq||25} questões</span></div>
-    <div class="row" style="gap:6px;flex-wrap:wrap">${t.aula?tecAulaBtn(t.sid,t.aula,"pri",t.nq,t.id):tecTopicBtn(t.sid,tps[0]||mat,"pri",t.nq,t.id)}<button class="btn sm" data-a="tecQuick" data-id="${t.id}" data-s="${t.sid}" data-topic="${esc(tShort(tps[0]||mat))}" data-n="${tecCycleN(t.nq)}" title="Terminou no TEC? Finalize aqui: tempo, feitas, acertos e erradas">${ic("check")} Finalizar</button>${t.aula?`<button class="btn sm ghost" data-a="goRes" data-s="${t.sid}" data-c="${t.aula}">${ic("resumos")} Resumo</button>`:""}</div></div>`;
+  return`<div class="tecb">${refErrHTML(t)}<div class="tecb-h">${ic("target")} <b>Questões da Jornada</b><span class="muted small">estilo ${esc(bancaAtual()||"banca do edital")} · ${esc(mat)}${tps.length?" › "+tps.map(x=>esc(tShort(x))).join(" / "):""} · ${t.nq||25} questões · nível igual ou mais difícil</span></div>
+    <div class="row" style="gap:6px;flex-wrap:wrap">${t.aula?tecAulaBtn(t.sid,t.aula,"pri",t.nq,t.id):tecTopicBtn(t.sid,tps[0]||mat,"pri",t.nq,t.id)}${t.aula?`<button class="btn sm ghost" data-a="goRes" data-s="${t.sid}" data-c="${t.aula}">${ic("resumos")} Resumo</button>`:""}</div></div>`;
 }
 function markStudied(t){
   const E=core().ed,td=today();
@@ -11522,7 +11630,7 @@ function guide(t){
     G.steps.push({h:`MAPEAMENTO – analise as questões comentadas da aula${t.pa?" (págs. "+t.pa+" a "+t.pb+")":", ao final do PDF "+E(grpDa(t))}, buscando identificar como as bancas cobram os pontos abaixo, tendo como limite o tempo de ${fmtM(t.min)}:`,items:tp.length?li(tp):[E(d||s.n)]});
     G.steps.push({h:"Registre o que mais cai, as pegadinhas recorrentes e os artigos citados nos enunciados."});
   }else{
-    G.intro.push("Olá, futuro servidor! Tudo tranquilo?",`Agora que já tivemos o nosso primeiro momento com ${gjVidLab(t)?"o conteúdo":"as questões do PDF"}${au?" <b>"+E(grpDa(t))+"</b>":""}, vamos resolver questões da ${bancaAtual()||"banca"} e ver como está o nosso entendimento do assunto que acabamos de ver.`,"Para isso, use a plataforma de questões do <b>TEC Concursos</b>. Além dos comentários de professores, boa parte das questões tem comentários de outros concurseiros, que mostram a visão deles sobre a questão.","Mantenha-se atento aos detalhes e às formas de cobrança. Vamos começar?");
+    G.intro.push("Olá, futuro servidor! Tudo tranquilo?",`Agora que já tivemos o nosso primeiro momento com ${gjVidLab(t)?"o conteúdo":"as questões do PDF"}${au?" <b>"+E(grpDa(t))+"</b>":""}, vamos resolver questões da ${bancaAtual()||"banca"} e ver como está o nosso entendimento do assunto que acabamos de ver.`,"Para isso, use o <b>caderno da Jornada</b> desta atividade: a IA monta questões inéditas no estilo da banca, só da matéria e do assunto, em nível igual ou mais difícil, com gabarito, comentário de professor e embasamento. Criado uma vez, o caderno fica guardado e reabre direto nas questões.","Mantenha-se atento aos detalhes e às formas de cobrança. Vamos começar?");
     G.steps.push({h:'1) <span class="opt">(OPCIONAL)</span> Faça uma revisão rápida dos assuntos abordados nesta atividade.'});
     const etp=taskEdTopics(t);let n=2;
     /* Oficial de Justiça TJ SP: as questões da atividade vêm de duas fontes, sempre nesta ordem:
@@ -11533,9 +11641,9 @@ function guide(t){
     if(t.quiz){G.steps.push({h:t.quiz.includes(",")?`${n++}) QUIZ – resolva os Quizzes Estratégicos ${E(t.quiz)} (aulas extras, somente PDF).`:`${n++}) QUIZ – resolva o Quiz Estratégico da Aula ${E(t.quiz)} (aula extra, somente PDF).`})}
     const cadG=tecGuiaCad(t.sid),GA0=tecGA(t),CDA=tecCadFor(t);
     if(CDA)G.steps.push({h:`${n++}) QUESTÕES – resolva no TEC o caderno desta aula: ${CDA.n} questões de ${E(TECN[t.sid]||s.n)} sobre ${E(CDA.l||tShort(etp[0]||""))}.`,html:tecCadCard(CDA,t)});
-    else if(!IS_TJ&&aSet(t).length)G.steps.push({h:`${n++}) QUESTÕES – crie no TEC os cadernos das suas aulas (25 questões por aula, com os assuntos do edital):`,html:`<div class="row" style="margin:8px 0"><button class="btn pri sm" data-a="tcaOpen">${ic("target")} Criar os cadernos de todas as aulas no TEC</button></div>`});
+    else if(!IS_TJ&&aSet(t).length)G.steps.push({h:`${n++}) QUESTÕES – abra o caderno da Jornada desta atividade (${QNQ(t.nq||25)} questões no estilo da banca, só do assunto, nível igual ou mais difícil):`,html:`<div class="row" style="margin:8px 0">${tecTopicBtn(t.sid,etp[0]||s.n,"pri",t.nq,t.id)}</div>`});
     if(CDA||(!IS_TJ&&aSet(t).length)){}else if(GA0.length)G.steps.push({h:`${n++}) NO TEC – resolva uma bateria de ${QNQ(t.nq||25)} questões da ${E(bancaAtual()||"banca")} no <a href="${E(GA0[0].cad)}" target="_blank" rel="noopener">caderno do Guia Oficial de Justiça (TJ SP)</a>: toque em Índice e vá até ${GA0.length>1?"estes assuntos":"este assunto"}:`,items:GA0.map(x=>`<b>${E(x.n)}</b> (${x.q} ${x.q>1?"questões":"questão"}${x.cad!==GA0[0].cad?", no caderno de "+E(x.mat):""})`)});
-    else G.steps.push({h:`${n++}) ${IS_TJ?"NO TEC – resolva uma bateria":"QUESTÕES – resolva no TEC uma bateria"} de ${QNQ(t.nq||25)} questões da ${E(bancaAtual()||"banca")} de ${E(TECN[t.sid]||s.n)}${cadG?`, no <a href="${E(cadG)}" target="_blank" rel="noopener">caderno do Guia Oficial de Justiça (TJ SP)</a>`:""}, filtrando pelos assuntos da aula:`,items:etp.length?etp.map(x=>`<a href="${E(tecTopicUrl(t.sid,x))}" target="_blank" rel="noopener">${E(tShort(x))}</a>`):(tp.length?li(tp):null)});
+    else G.steps.push({h:`${n++}) QUESTÕES – resolva no caderno da Jornada uma bateria de ${QNQ(t.nq||25)} questões no estilo da ${E(bancaAtual()||"banca")} de ${E(TECN[t.sid]||s.n)}, só dos assuntos da aula, em nível igual ou mais difícil:`,items:etp.length?etp.map(x=>`<button class="btn sm" data-qb="genOpen" data-cad="1" data-s="${t.sid}" data-topic="${E(tShort(x))}" data-tid="${E(t.id||"")}" data-n="${tecCycleN(t.nq)}">${E(tShort(x))}</button>`):(tp.length?li(tp):null)});
     G.steps.push({h:`${n++}) Confira o comentário das questões que errou e, se necessário, aprimore seu material de revisão.`});
     G.steps.push({h:`${n++}) Ao finalizar, ${CDA?"toque em Registrar desempenho e informe":"registre"} quantas questões fez, quantas acertou e os assuntos que errou: eles entram nas revisões de 1, 7, 14, 30 e 60 dias.`});
   }
@@ -11592,10 +11700,9 @@ function leiDoTema(sid,txt){txt=String(txt||"");const S=SUB(sid).n||"";if(typeof
   if(m)return{n:m[0],u:"https://www.lexml.gov.br/busca/search?keyword="+encodeURIComponent(m[0])};
   return null}
 function semCursoBox(t,a,au){const tema=String((au&&au.d)||"").trim(),L=leiDoTema(t.sid,tema),curto=tema.split(/[:;,(]|\s[-–]\s/)[0].split(/\s+/).slice(0,5).join(" ");
-  const tq=tema?tecGoUrl(t.sid,tema,t.nq):tecUrl(t.sid);
   return`<div class="tsb" style="gap:6px"><b>${ic("materiais")} Sem curso nesta matéria? Estude assim</b>
-   <span class="small">${L?`1. Leia a lei seca${tema?" de <b>"+esc(curto)+"</b>":""} no texto oficial (artigos citados no edital primeiro). 2. Logo depois, resolva questões do TEC do mesmo assunto e anote as erradas.`:`1. Estude o assunto${tema?" <b>"+esc(curto)+"</b>":""} pelo seu material. 2. Logo depois, resolva questões do TEC do mesmo assunto e anote as erradas.`}</span>
-   <div class="row" style="gap:8px;flex-wrap:wrap">${L?`<a class="btn sm" href="${esc(L.u)}" target="_blank" rel="noopener">${ic("ext")} Lei seca: ${esc(L.n.length>48?L.n.slice(0,46)+"…":L.n)}</a>`:""}<a class="btn sm" href="${esc(tq)}" target="_blank" rel="noopener" data-tecgo="1" data-s="${t.sid}" data-topic="${esc(curto)}" data-tid="${esc(t.id||"")}" data-n="${tecCycleN(t.nq)}" data-f="${esc(tecFtxt(t.sid,tema?[tema]:[],t.nq))}">${ic("ext")} Questões do TEC${curto?": "+esc(curto):""}</a></div></div>`}
+   <span class="small">${L?`1. Leia a lei seca${tema?" de <b>"+esc(curto)+"</b>":""} no texto oficial (artigos citados no edital primeiro). 2. Logo depois, resolva o caderno gerado aqui do mesmo assunto e anote as erradas.`:`1. Estude o assunto${tema?" <b>"+esc(curto)+"</b>":""} pelo seu material. 2. Logo depois, resolva o caderno gerado aqui do mesmo assunto e anote as erradas.`}</span>
+   <div class="row" style="gap:8px;flex-wrap:wrap">${L?`<a class="btn sm" href="${esc(L.u)}" target="_blank" rel="noopener">${ic("ext")} Lei seca: ${esc(L.n.length>48?L.n.slice(0,46)+"…":L.n)}</a>`:""}<button class="btn sm" data-qb="genOpen" data-cad="1" data-s="${t.sid}" data-topic="${esc(curto)}" data-tid="${esc(t.id||"")}" data-n="${tecCycleN(t.nq)}">${ic("target")} Questões da Jornada${curto?": "+esc(curto):""}</button></div></div>`}
 function platBox(t){const c=courseOfTask(t)||{},a=t.aula&&!t.ref?t.aula:(aSet(t)[0]||""),au=a?auOf(t.sid,a):null,p=t.pdf?pdf(t.pdf):(a?pdfOfAula(t.sid,a):null);
   const lk=a?aLink(t.sid,a):"",lab=a?auLabel(t.sid,a):"",srch=!lk&&!c.url&&(/estrat/i.test(c.plat||"")||(!c.plat&&usesEst()));
   if(srch){c.plat="Estratégia Concursos";c.nome="Minhas Matrículas · "+concQ()}
@@ -13919,11 +14026,10 @@ function tecFiltro(t){const R=qaiRanges(t),tit=[];R.forEach(r=>secsIn(r.pdf,r.a,
   const eds=taskEdTopics(t).map(tShort),mat=TECN[t.sid]||SUB(t.sid).n,banca=IS_TJ?"VUNESP":(PLAN.banca||""),cargo=IS_TJ?"Oficial de Justiça":(PLAN.cargo||"");
   const txt=["Banca: "+(banca||"a do concurso"),cargo?"Cargo: "+cargo:"","Disciplina: "+mat,"Assuntos: "+[...eds,...tit].slice(0,14).join("; "),"Quantidade: "+(t.nq||25)+" questões"].filter(Boolean).join("\n");
   return{tit:tit.slice(0,12),eds,txt}}
-function tecFiltroHTML(t){const F=tecFiltro(t);if(!F.tit.length&&!F.eds.length)return"";
-  return`<div class="tecb"><div class="tecb-h">${ic("target")} <b>Filtro pronto para o TEC</b><span class="muted small">os assuntos das páginas que você estudou</span></div>
-   <pre class="small" style="white-space:pre-wrap;margin:0;font-family:inherit" id="tf${t.id}">${esc(F.txt)}</pre>
-   <div class="row">${F.tit.slice(0,8).map(x=>`<a class="btn sm" href="${esc(tecTopicUrl(t.sid,x,t.nq))}" target="_blank" rel="noopener" data-tecf="${esc(tecFtxt(t.sid,[x],t.nq))}">${ic("ext")} ${esc(x.length>40?x.slice(0,38)+"…":x)}</a>`).join("")}<button class="btn sm ghost" data-a="tfCopy" data-id="${t.id}">Copiar o filtro</button></div>
-   <span class="muted small">No TEC, monte o caderno com esses filtros (o app não entra na sua conta). Depois guarde o link do caderno abaixo.</span></div>`}
+function tecFiltroHTML(t){const F=tecFiltro(t),tops=[...new Set([...F.eds,...F.tit])].slice(0,8);if(!tops.length)return"";
+  return`<div class="tecb"><div class="tecb-h">${ic("target")} <b>Cadernos dos assuntos estudados</b><span class="muted small">gerados aqui, no estilo da banca, sem abrir filtro externo</span></div>
+   <div class="row" style="gap:6px;flex-wrap:wrap">${tops.map(x=>`<button class="btn sm" data-qb="genOpen" data-cad="1" data-s="${t.sid}" data-topic="${esc(x)}" data-tid="${esc(t.id||"")}" data-n="${tecCycleN(t.nq)}">${ic("target")} ${esc(x.length>40?x.slice(0,38)+"…":x)}</button>`).join("")}</div>
+   <span class="muted small">Um clique monta (ou reabre) o caderno do assunto, em nível igual ou mais difícil, com gabarito, comentário e embasamento.</span></div>`}
 /* ---------- Questões do TEC do bloco (acertos e erros) ----------
    O app não entra no TEC (exige o login do aluno). O aluno envia o PDF do caderno ou cola a página inteira;
    a IA separa cada questão (acertou, errou ou sem marcação) e o resumo da aula é direcionado por todas elas. */
