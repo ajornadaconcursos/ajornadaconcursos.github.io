@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612191600"></script>
-<script>const JX_BUILD="20261220034500";</script>
+<script>const JX_BUILD="20261220040000";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -14078,7 +14078,7 @@ function vEdital(){
       const src=e.stud?(e.man?"Marcado por você em "+dm(e.stud):"Estudado em "+dm(e.stud))+(e.cov?" · material: "+esc(e.cov.name):""):e.cov?"Riscado pelo material "+esc(e.cov.name)+(e.cov.pg?", a partir da p. "+e.cov.pg:""):"";
       return`<div class="tprow"><button class="tp ${cls}" data-a="topic" data-k="${k}" aria-pressed="${!!e.stud}"><span class="bx">${e.stud?ic("check"):""}</span><span><span class="tt">${esc(tp[0])}</span>${src?`<div class="src">${src}</div>`:""}</span></button><span class="row" style="gap:6px;flex-wrap:wrap">${tecTopicBtn(s.id,tp[0],"ghost")}</span></div>`}).join("");
     const a=st/s.t.length*100,b=(st+cv)/s.t.length*100;
-    return`<section class="card"><div class="ed-top"><div class="ring" style="--a:${a};--b:${b}"><span>${Math.round(b)}%</span></div><div style="min-width:0"><h3>${esc(s.n)}</h3><span class="muted small">${st} estudados · ${cv} no material · ${s.t.length} tópicos<br>${s.b===2?"Bloco II":s.b===1?"Bloco I · "+s.w+" questões":"Bloco III · "+s.w+" questões"}</span></div><span class="code" style="margin-left:auto;border-color:${s.col}">${s.c}</span></div><div class="ed-all"><button class="btn sm" data-a="topicAll" data-i="${i}">${ic("check")} ${st===s.t.length?"Desmarcar a matéria":"Já estudei a matéria toda"}</button></div>${rows}</section>`}).join("");
+    return`<section class="card ed-card"><div class="ed-top"><div class="ring" style="--a:${a};--b:${b}"><span>${Math.round(b)}%</span></div><div style="min-width:0"><h3>${esc(s.n)}</h3><span class="muted small">${st} estudados · ${cv} no material · ${s.t.length} tópicos<br>${s.b===2?"Bloco II":s.b===1?"Bloco I · "+s.w+" questões":"Bloco III · "+s.w+" questões"}</span></div><span class="code" style="margin-left:auto;border-color:${s.col}">${s.c}</span></div><div class="ed-all"><button class="btn sm" data-a="topicAll" data-i="${i}">${ic("check")} ${st===s.t.length?"Desmarcar a matéria":"Já estudei a matéria toda"}</button></div>${rows}</section>`}).join("");
   return`<div class="hello"><h1>Edital verticalizado</h1><p>${IS_TJ?"Edital 01/2026 de Oficial de Justiça":"Edital de "+esc(PLAN.name)+(PLAN.banca?" · "+esc(PLAN.banca):"")}. Quando você envia um PDF, os tópicos que ele aborda são riscados. Quando cumpre a teoria, eles ficam marcados como estudados.</p></div>${tecLinkCard()}
   ${edThinHTML()}  <section class="card"><div class="card-b" style="display:grid;gap:14px">
    <div class="row" style="justify-content:space-between;align-items:baseline"><b style="font:600 18px var(--f-display)">${es.st} de ${TOT_TOP} tópicos estudados</b><span class="muted small">${es.cov} riscados pelo material, ainda sem teoria cumprida</span></div>
@@ -20445,6 +20445,26 @@ html:root[data-lav="1"] .wk-mode button[aria-pressed="true"],html:root[data-lav=
 html:root[data-lav="1"] .wk-mode button[aria-pressed="true"] svg{color:#fff!important;stroke:currentColor!important}
 </style>
 
+<style id="jx-edital-cards">/* Edital: cards enquadrados, ações alinhadas e títulos longos contidos */
+.ed-grid{align-items:stretch}
+.ed-card{display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.ed-card .ed-top{min-height:92px;box-sizing:border-box}
+.ed-card .ed-top>div:nth-child(2){flex:1 1 auto;min-width:0}
+.ed-card .ed-top h3{margin:0 0 3px;line-height:1.25;overflow-wrap:anywhere}
+.ed-card .ed-top .muted{display:block;line-height:1.45;overflow-wrap:anywhere}
+.ed-card .ed-top .code{flex:none;align-self:flex-start}
+.ed-card .ed-all{padding:0 16px 14px}
+.ed-card .ed-all .btn{width:100%;min-height:40px;white-space:normal;text-align:center}
+.ed-card .tprow{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:start;padding:14px 16px;border-top:1px solid var(--line);box-sizing:border-box}
+.ed-card .tprow .tp{width:100%;min-width:0;padding:0;border-top:0;box-sizing:border-box}
+.ed-card .tp .tt{display:block;line-height:1.38;overflow-wrap:anywhere}
+.ed-card .tp .src{line-height:1.45;overflow-wrap:anywhere}
+.ed-card .tprow>.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;min-width:0;box-sizing:border-box}
+.ed-card .tprow>.row>.btn{width:100%;min-width:0;min-height:40px;padding:7px 10px;white-space:normal;text-align:center;line-height:1.25;box-sizing:border-box}
+.ed-card .tprow>.row:not(:has(>a))>.btn{grid-column:1/-1}
+.ed-card .tprow>.row>.chip.qb-ctl{grid-column:1/-1;width:100%;min-height:36px;padding:7px 10px;justify-content:center;text-align:center;box-sizing:border-box}
+@media(max-width:560px){.ed-card .ed-top{gap:12px;padding:14px}.ed-card .ed-all{padding:0 14px 12px}.ed-card .tprow{padding:13px 14px}.ed-card .tprow>.row{grid-template-columns:minmax(0,1fr)}.ed-card .tprow>.row>.btn,.ed-card .tprow>.row>.chip.qb-ctl{grid-column:1/-1}}
+</style>
 <style id="jx-lista-titulos-alinhados">/* títulos da lista de tarefas exatamente sobre as colunas */
 @container al (min-width:901px){
  html body .alist .ahead,html body .alist .arow{box-sizing:border-box!important;width:100%!important;margin-left:0!important;margin-right:0!important;padding-left:18px!important;padding-right:18px!important;grid-template-columns:16px 32px 198px 118px minmax(0,1fr) 112px 74px 80px!important;column-gap:10px!important}
