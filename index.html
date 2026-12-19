@@ -5720,7 +5720,7 @@ function planMeta(ctx,sim){
         pr.pg=loc.off+r.next;if(!vAt(V,pr.pg))done(au);
       }else{
         if(pr.pg>EST_PG){done(au);continue}
-        const fst=m85Fast(sid,au.c),a=pr.pg,sp=fst?16:13,b=Math.min(a+sp-1,EST_PG); /* sem PDF: parte de 10–16 págs, sem assumir onde o conteúdo começa */
+        const fst=m85Fast(sid,au.c);let a=pr.pg<=3?1:pr.pg;if(EST_PG-a+1<10)a=Math.max(1,EST_PG-12);const sp=fst?16:13;let b=Math.min(a+sp-1,EST_PG);if(EST_PG-b>0&&EST_PG-b<10)b=EST_PG-a+1<=18?EST_PG:EST_PG-10; /* sem PDF: parte estimada de 10–16 págs de conteúdo, sem herdar página de capa/sumário nem deixar sobra menor que 10 */
         mkT({ph:"T",sid,aula:au.c,pa:a,pb:b,open:1,min:r5((b-a+1)*MINPG)});n++;
         pr.pg=b+1;if(pr.pg>EST_PG)done(au);
       }
@@ -5957,7 +5957,7 @@ function taskTitle(t){
   const s=SUB(t.sid),a=t.aula?auOf(t.sid,t.aula):null,lab=t.aula?auLabel(t.sid,t.aula):"",d=a?a.d:"";
   if(t.ph==="T"){
     if(t.xo)return"Outro olhar · "+lab+" · "+d;
-    if(t.aula){if(t.whole)return a&&a.f==="t"?d:lab+" · "+d+" (videoaula)";return lab+" · "+d+" – págs. "+t.pa+" a "+t.pb}
+    if(t.aula){if(t.whole)return a&&a.f==="t"?d+" · tópico inteiro":lab+" · "+d+" (videoaula)";return lab+" · "+d+" – págs. "+t.pa+" a "+t.pb}
     return t.pdf?pdfName(t.pdf)+" – págs. "+t.pa+" a "+t.pb:topicName(t.topic);
   }
   if(t.rv)return t.rvLab+" "+daLabel(t.sid,t.aula)+(d?" · "+d:"");
@@ -8583,7 +8583,7 @@ function render(){
   if(READY&&!(DB&&!PULLED))try{obApplyCursos()}catch(e){}
   if(READY&&!(DB&&!PULLED)&&!core().metas.length&&createMeta())toast("Meta 01 liberada. Toque numa atividade para ver os comandos.");
   syncMeta();
-  applySkin();if(READY){try{fixStalePdfs()}catch(e){console.error(e)}try{gjVidMig()}catch(e){console.error(e)}try{gjLinkAll()}catch(e){console.error(e)}try{alignTasks()}catch(e){console.error(e)}try{restdMeta()}catch(e){console.error(e)}try{nqMig()}catch(e){console.error(e)}if(!SCAN_BUSY)setTimeout(()=>rescanPdfs(),2500)}
+  applySkin();if(READY){try{fixStalePdfs()}catch(e){console.error(e)}try{gjVidMig()}catch(e){console.error(e)}try{gjLinkAll()}catch(e){console.error(e)}try{alignTasks()}catch(e){console.error(e)}try{restdMeta()}catch(e){console.error(e)}try{fixStaleTheory()}catch(e){console.error(e)}try{nqMig()}catch(e){console.error(e)}if(!SCAN_BUSY)setTimeout(()=>rescanPdfs(),2500)}
   renderNav();renderTimerSel();drawClock();
   if(UI.lastTab!==TAB){if(UI.lastTab&&!UI.navBack){(window.NAVH=window.NAVH||[]).push(UI.lastTab);if(NAVH.length>30)NAVH.shift()}UI.navBack=0;UI.lastTab=TAB;const v=$("view");if(v&&!matchMedia("(prefers-reduced-motion: reduce)").matches){v.classList.remove("tabin");void v.offsetWidth;v.classList.add("tabin");clearTimeout(UI.tabT);UI.tabT=setTimeout(()=>v.classList.remove("tabin"),700)}}
   const V={scribax:vScribax,meta:vMeta,jornada:vJornada,edital:vEdital,incidencia:vIncidencia,materiais:()=>vMateriais()+(VIS()?"":obSetupCard()),revisoes:vRevisoes,resumos:vResumos,desempenho:vDesempenho,mural:vMural,motivacao:vMotivacao,comparativo:vComparativo,esquemas:vEsquemas,rotina:()=>{const h=vRotina(),k=afCardHTML()+actCardHTML();if(!k)return h;const i=h.indexOf("</div>",h.indexOf('class="hello"'));return i>0?h.slice(0,i+6)+k+h.slice(i+6):k+h},erradas:vErradas,compat:vCompat,concurso:vConcurso,discursiva:vDiscursiva,mapas:vMapas,reforcos:vReforcos,simulados:vSimulados,tutorial:vTutorial,leiseca:vLeiseca,arquivo:vArquivo,arena:vArena,pontos:vPontos,assinatura:vAssinatura,provas:vProvas,gestao:vGestao}[TAB]||(TAB="meta",vMeta);
@@ -9023,7 +9023,7 @@ function checkinHTML(){const c=core(),td=today(),last=c.ck||"",due=!last||dbet(l
    <ul class="ck-l">${tips.map(t=>`<li>${t}</li>`).join("")}</ul>
    <div class="row" style="gap:8px"><button class="btn sm pri" data-a="ckMentor">${ic("bulb")} Ajustar a próxima semana</button></div></section>`}
 /* ---------- aviso de versão nova da plataforma ---------- */
-const JX_BUILD="20261218210000";
+const JX_BUILD="20261218213000";
 async function jxUpdCheck(){try{if(document.getElementById("jxUpd")||!/^https?:/.test(location.protocol))return;const t=await (await fetch("/index.html?v="+Date.now(),{cache:"no-store"})).text();const m=t.match(/const JX_BUILD="(\d{8,})"/);
   if(m&&/^\d+$/.test(JX_BUILD)&&m[1]>JX_BUILD){const b=document.createElement("div");b.id="jxUpd";b.innerHTML=`<span>Há uma versão nova da plataforma.</span><button class="btn sm pri">Atualizar</button>`;b.querySelector("button").onclick=()=>{try{flush()}catch(e){}setTimeout(()=>{try{const u=new URL(location.href);u.searchParams.set("v",Date.now());location.replace(u.toString())}catch(e){location.reload()}},500)};document.body.appendChild(b)}}catch(e){}}
 setTimeout(jxUpdCheck,6000);setInterval(jxUpdCheck,15*60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)jxUpdCheck()});
@@ -10225,14 +10225,14 @@ function guide(t){
       G.steps.push(att("Os fatos com maior repercussão nacional e em São Paulo."));
     }else if(au&&t.whole){
       G.intro.push(`Hoje vamos estudar <b>${E(d)}</b>, tópico do edital de ${E(s.n)}.`,"Vamos decolar!");
-      G.steps.push({h:"1) TEORIA – estude o assunto indicado a seguir:",items:[`<b>${E(d)}</b> – use a aula do seu curso sobre o tema. Quando tiver o PDF, envie em Estudar › Aulas e PDFs para as metas indicarem as páginas.`]});
+      G.steps.push({h:"1) TEORIA – estude o assunto indicado a seguir:",items:[`<b>${E(d)}</b> – tópico inteiro, pelo material do seu curso (sem PDF ligado a este tópico, por isso sem páginas inventadas). Pule capa, sumário e apresentação: conte só páginas de conteúdo e, se o material for longo, estude em partes de 10 a 16 páginas de conteúdo até fechar o tópico. Quando tiver o PDF, envie em Estudar › Aulas e PDFs para as metas indicarem as páginas exatas.`]});
       G.steps.push(att("Os conceitos, as fórmulas e as exceções do tópico."));
     }else if(au){
       const p=t.pdf?pdf(t.pdf):null,s0=p?secAt(t.pdf,t.pa):"",nx=p?secNext(t.pdf,t.pb):null;
       const dd=String(d).replace(/[\s.;:,]+$/,"");G.intro.push((!t.pa||t.pa<=((p&&p.ts)||3))?`Hoje vamos iniciar a <b>${E(lab)}</b> – <b>${E(dd)}</b>. Fique atento, pois esse conteúdo ajuda a entender bastante assunto que veremos lá na frente.`:`Hoje vamos continuar o estudo da <b>${E(lab)}</b> (${E(dd)})${s0?", a partir de <b>"+E(s0)+"</b>":""}.`,"Vamos lá!");
       if(p)G.steps.push({h:"1) TEORIA – estude os assuntos indicados a seguir:",items:[stDesc(p,t,lab)||`<b>${E(lab)}</b> – Estude da pág. ${t.pa}${s0?" (tópico <b>"+E(s0)+"</b>)":""} até a pág. ${t.pb}${nx?" (pare antes do tópico <b>"+E(nx.t)+"</b>)":""}.`]});
       else if(!t.pa)G.steps.push({h:"1) TEORIA – estude os assuntos indicados a seguir:",items:[`<b>${E(lab)}</b> – ${E(dd)}. Estude a teoria desta aula no material do seu curso até o início da lista de questões. Envie o PDF da aula em Materiais para o painel indicar as páginas exatas (partes de 10 a 16 páginas).`]});
-      else G.steps.push({h:"1) TEORIA – estude os assuntos indicados a seguir:",items:[`<b>${E(lab)}</b> – Estude da pág. ${t.pa} até a pág. ${t.pb} do PDF da aula. Não pare no meio de um assunto nem de uma questão: se for preciso, avance até o fim dele. Se a teoria acabar antes (quando começarem as questões comentadas), pare ali.`]});
+      else G.steps.push({h:"1) TEORIA – estude os assuntos indicados a seguir:",items:[t.open?`<b>${E(lab)}</b> – parte estimada de ${t.pb-t.pa+1} páginas de conteúdo do material da aula (sem PDF ligado, as páginas são uma estimativa). Pule capa, sumário e apresentação e conte a partir de onde o conteúdo começa; não pare no meio de um assunto. Envie o PDF em Materiais para as páginas exatas.`:`<b>${E(lab)}</b> – Estude da pág. ${t.pa} até a pág. ${t.pb} do PDF da aula. Não pare no meio de um assunto nem de uma questão: se for preciso, avance até o fim dele. Se a teoria acabar antes (quando começarem as questões comentadas), pare ali.`]});
       G.steps.push(att(d));
       {const X=pdfQsFor(t);if(X&&X.L&&X.L.length)G.steps.push({h:"3) Questões do PDF sobre este trecho:",items:["Logo depois da leitura, resolva na caixa de questões abaixo: ela traz só as questões do próprio PDF que cobram estas páginas."]})}
       if(t.open)G.steps.push({h:"3) Ao finalizar, informe a página em que parou e se a teoria da aula terminou.",items:["Quando a teoria da aula termina, a revisão, o mapeamento das questões e as questões da aula entram na meta seguinte.","Envie o PDF desta aula em Materiais para as metas cortarem a teoria por assunto, em partes de 10 a 16 páginas."]});
@@ -10286,9 +10286,9 @@ function cardsSec(t,op){
 function readInfo(t){
   const gv=gjVidLab(t),a=t.aula?auOf(t.sid,t.aula):null,lab=gv?gv.replace(/^./,c=>c.toUpperCase()):t.aula?auLabel(t.sid,t.aula):"",d=gv?"":a?a.d:(t.topic?topicName(t.topic):"");
   let pg="";
-  if(t.ph==="T"&&t.pa&&t.pb)pg=`págs. ${t.pa} a ${t.pb} (${t.pb-t.pa+1} pág${t.pb>t.pa?"s":""}.)`;
+  if(t.ph==="T"&&t.pa&&t.pb)pg=`págs. ${t.pa} a ${t.pb} (${t.pb-t.pa+1} pág${t.pb>t.pa?"s":""}.)${t.open?" · parte estimada, sem PDF ligado":""}`;
   else if(t.ph==="M"&&t.pa&&t.pb)pg=`questões das págs. ${t.pa} a ${t.pb}`;
-  else if(t.ph==="T"&&t.whole)pg=a&&a.f==="v"?"videoaula":t.xo?"aula do outro olhar":"aula inteira";
+  else if(t.ph==="T"&&t.whole)pg=a&&a.f==="v"?"videoaula":t.xo?"aula do outro olhar":a&&a.f==="t"?"tópico inteiro, pelo seu material (sem PDF ligado)":"aula inteira";
   else if(t.ph==="Q")pg=(t.nq||0)+" questões";
   return{lab,d,pg};
 }
@@ -10542,7 +10542,7 @@ function asMake(ph,sid,aula,keep,prg){const i=EDI[sid],z=rmqSize(i),au=aula?auOf
   if(ph==="T"){let x=null;const pr=(prg&&prg[sid])||progOf(sid),L=AU(sid);
     if(au&&L[pr.i]&&L[pr.i].c===aula){const loc=vAt(vParts(sid,aula),pr.pg);if(loc){const r=chunk15(loc.p,loc.a,tgtPages());x=Object.assign({pdf:loc.p.id,pa:r.a,pb:r.b,_n:r.n},r.ya?{ya:r.ya}:{},r.yb!=null?{yb:r.yb}:{})}}
     if(!x&&P&&P.T.length&&P.T[0].pa)x={pdf:P.T[0].pdf||(P.p&&P.p.id),pa:P.T[0].pa,pb:P.T[0].pb};
-    if(x){const nn=x._n;delete x._n;Object.assign(t,x);t.min=r5((nn||t.pb-t.pa+1)*MINPG)}else if(au&&(au.f==="v"||au.f==="t")){t.whole=1;t.min=au.f==="v"?45:60}else{t.pa=3;t.pb=18;t.open=1;t.min=r5(16*MINPG)}}
+    if(x){const nn=x._n;delete x._n;Object.assign(t,x);t.min=r5((nn||t.pb-t.pa+1)*MINPG)}else if(au&&(au.f==="v"||au.f==="t")){t.whole=1;t.min=au.f==="v"?45:60}else{t.pa=1;t.pb=13;t.open=1;t.min=r5(13*MINPG)} /* sem PDF: parte estimada de 13 págs de conteúdo, sem assumir capa/sumário */}
   else if(ph==="R"){t.min=au&&au.f==="v"?20:z.R;if(P&&P.p)t.pdf=P.p.id}
   else if(ph==="M"){t.min=z.M;if(P&&P.M&&P.M.pa){t.pdf=P.M.pdf||P.p.id;t.pa=P.M.pa;t.pb=P.M.pb}}
   else{t.nq=z.nq;t.min=z.Q;if(au&&au.q)t.quiz=au.q}
@@ -10938,6 +10938,30 @@ function gjLink(t,grp){if(!t.gcode||t.gman)return false;const sid=t.sid,L=AU(sid
 /* Metas já em andamento: as partes de teoria ainda não começadas (sem tempo registrado) passam para o padrão de 10 a 16 páginas,
    em sequência, e o ponto de onde a próxima meta continua acompanha a mudança. Roda uma vez por meta. */
 /* Todo concurso: atividades de questões ainda não feitas passam para 22 a 30 questões. Roda uma vez por versão. */
+/* Teoria pendente com trecho inválido de estrutura antiga (ex.: tópico sem PDF mostrando "págs. 2 a 3", resíduo do
+   sumário de um PDF que depois foi ligado a outro tópico): corrige ao abrir, sem tocar em concluídas nem no tempo
+   registrado. Tópico do edital sem PDF vira "tópico inteiro" (sem inventar páginas); aula sem PDF vira parte
+   estimada de 10–16 páginas de conteúdo; com PDF ligado, o trecho é recalculado pela divisão atual. */
+function fixStaleTheory(){const c=core();if(c.gj)return false;let any=false;
+  metaKeys().forEach(k=>{let ch=false;(D[k].tasks||[]).forEach(t=>{
+    if(!t||t.ph!=="T"||t.done||t.xo||t.gt||t.gcode||!t.aula||String(t.aula).startsWith("x:"))return;
+    const au=auOf(t.sid,t.aula);if(!au||au.f==="v")return;
+    const n=t.pa&&t.pb?t.pb-t.pa+1:0,p=pdfOfAula(t.sid,t.aula);
+    if(p){if(t.whole||!t.pa)return;
+      if(t.pa<(p.ts||1)||(n<10&&t.pb<teoEnd(p))){const r=chunk15(p,Math.max(t.pa,p.ts||1));t.pdf=p.id;t.pa=r.a;t.pb=r.b;if(r.ya)t.ya=r.ya;else delete t.ya;if(r.yb!=null)t.yb=r.yb;else delete t.yb;delete t.open;t.min=r5(r.n*MINPG);ch=true}
+      return}
+    const tp=t.pdf?pdf(t.pdf):null,stalePdf=!!t.pdf&&(!tp||tp.sid!==t.sid||tp.aula!==t.aula);
+    if(au.f==="t"){if(t.whole&&!t.pa&&!stalePdf)return;
+      t.whole=1;delete t.pa;delete t.pb;delete t.ya;delete t.yb;delete t.open;if(stalePdf)t.pdf="";
+      if(!(t.min>=30))t.min=60;ch=true;return}
+    const bad=stalePdf||!t.pa||!t.pb||n<10||n>18||(t.pa<=3&&!t.open);
+    if(!bad)return;
+    let a=t.open&&t.pa>3?t.pa:1;if(EST_PG-a+1<10)a=Math.max(1,EST_PG-12);
+    let b=Math.min(a+12,EST_PG);if(EST_PG-b>0&&EST_PG-b<10)b=EST_PG;
+    t.pa=a;t.pb=b;t.open=1;delete t.whole;delete t.ya;delete t.yb;if(stalePdf)t.pdf="";
+    t.min=r5((b-a+1)*MINPG);ch=true});
+    if(ch){touch(k);any=true}});
+  if(any)simCache.key="";return any}
 function nqMig(){const c=core();if((c.nqMig||0)>=2)return;const logged=new Set(LOGS().map(l=>l.t));
   metaKeys().forEach(k=>{let ch=false;(D[k].tasks||[]).forEach(t=>{if(t.ph!=="Q"||t.done||t.rv||logged.has(t.id))return;const n=QNQ(t.nq||25);if(n!==t.nq){t.nq=n;t.min=n*MINQ;ch=true}});if(ch)touch(k)});
   REFS().forEach(t=>{if(!t.done&&!logged.has(t.id)){const n=QNQ(t.nq||25);if(n!==t.nq){t.nq=n;t.min=n*MINQ}}});
@@ -16377,7 +16401,7 @@ const A={
     if(pc<REF_T()){const r0=t.ref?null:makeRef(t,t.grau,pc),w=rvQuick(t,pc);setTimeout(()=>toast("Você acertou "+pc+"% (abaixo de "+REF_T()+"%): "+(r0?"reforço de "+r0.nq+" questões na próxima meta e ":"")+"revisão rápida "+(w==="meta"?"já nesta meta":"na próxima meta")),900)}
     else toast("Desempenho registrado: "+Ac+" de "+F+" ("+pc+"%)");
     finishTask(t);render()},
-  reopen(el){const f=findTask(el.dataset.id);if(!f)return;if(f.t.rv)rvUndo(f.t);f.t.done=null;pxUnTask(f.t);delete f.t.skip;touch("m-"+f.n);toast("Atividade reaberta");render()},
+  reopen(el){const f=findTask(el.dataset.id);if(!f)return;if(f.t.rv)rvUndo(f.t);f.t.done=null;try{fixStaleTheory()}catch(e){}pxUnTask(f.t);delete f.t.skip;touch("m-"+f.n);toast("Atividade reaberta");render()},
   _x(){},
   timeT(el){TM.tid=el.dataset.id;if(!TM.run){TM.run=true;TM.t0=Date.now()}saveTM();startTick();toast("Cronômetro iniciado nesta atividade");render()},
   read(el){openReader(el.dataset.id,+el.dataset.pa,+el.dataset.pb)},
