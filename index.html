@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612191600"></script>
-<script>const JX_BUILD="20261219163000";</script>
+<script>const JX_BUILD="20261219164500";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -6138,6 +6138,7 @@ function aulaDone(sid,c){
   const C=core(),au=auOf(sid,c);C.adone=C.adone||{};if(C.adone[sid+":"+c])return;
   C.adone[sid+":"+c]=today();
   if(au)au.tp.forEach(j=>{const k=EDI[sid]+":"+j;C.ed[k]=Object.assign(C.ed[k]||{},{stud:today()})});
+  try{setTimeout(()=>{try{aiBgRun()}catch(e){}},800)}catch(e){} /* teoria fechada: libera resumo/cards/mapa por IA */
 }
 
 /* ================= Ciclo das metas ================= */
@@ -7638,15 +7639,15 @@ function renderUpResult(){
     <div class="upm-l">${RES.map(r=>{const P=r.pid?pdf(r.pid):null,ws=P&&P.warn||[];return`<div class="upm-r ${r.ok&&!ws.length?"ok":r.ok||r.raw?"warn":"bad"}"><span class="d">${ic(r.ok&&!ws.length?"check":r.ok?"check":"close")}</span><div><b>${esc(r.name)}</b>${r.orig?`<small>arquivo enviado: ${esc(r.orig)}</small>`:""}${P?`<small>${esc(SUB(P.sid).n+(P.aula?" · "+auLabel(P.sid,P.aula):""))}</small>`:r.where?`<small>${esc(r.where)}</small>`:""}<span>${esc(r.msg)}</span>${r.cloud?(r.cloud.ok?`<small class="cl-ok">${ic("check")} Guardado na sua conta: abre no computador, no celular e no tablet</small>`:`<small class="cl-bad">Ficou só neste aparelho (${esc(upErrTx(r.cloud.why))}). O painel tenta enviar de novo sozinho — deixe-o aberto com internet, ou toque em "Enviar para a conta" em Materiais.</small>`):""}
       ${P&&P.pend?pendHTML(P):""}
       ${ws.length?`<div class="pwarn"><b>${ic("target")} Confira antes de estudar:</b>${ws.map(w=>`<span>${esc(w.msg)}</span>`).join("")}<div class="row">${ws.map(w=>w.k==="sid"?`<button class="btn sm pri" data-a="pfix" data-id="${P.id}" data-k="sid" data-v="${w.v}">Mover para ${esc(SUB(w.v).c)}</button>`:w.v?`<button class="btn sm pri" data-a="pfix" data-id="${P.id}" data-k="aula" data-v="${w.v}">Mover para ${esc(auLabel(P.sid,w.v))}</button>`:"").join("")}<button class="btn sm" data-a="pfix" data-id="${P.id}" data-k="keep">Está certo, manter</button></div></div>`:""}</div></div>`}).join("")}</div>
-    ${NEWP.length&&SAMPLE?`<p class="muted small" style="margin:0">${ic("resumos")} O resumo ${NEWP.length>1?"destas aulas":"desta aula"} está sendo montado a partir da lista de questões. Veja na aba Resumos.</p>`:""}
+    ${NEWP.length&&SAMPLE?`<p class="muted small" style="margin:0">${ic("resumos")} Em Resumos você já vê a sugestão do que mais cai; o resumo completo por IA libera ao fechar a teoria toda da aula.</p>`:""}
     <div class="row" style="justify-content:center"><button class="btn pri" data-a="cfNo">OK</button></div>`);
   if(!renderUpResult.auto){renderUpResult.auto=1}
 }
 async function autoResumos(L){if(!SAMPLE)return;const sids=new Set();
-  for(const x of L){sids.add(x.sid);if(String(x.aula).startsWith("x:"))continue;const d=resDoc(x.sid,x.aula);if(d&&d.txt&&d.fromPdf)continue;await genResumo(x.sid,x.aula,null,true)}
+  for(const x of L){sids.add(x.sid);if(String(x.aula).startsWith("x:")||!rsTheoryClosed(x.sid,x.aula))continue;const d=resDoc(x.sid,x.aula);if(d&&d.txt&&d.fromPdf)continue;await genResumo(x.sid,x.aula,null,true)}
   /* material secundário novo ou PDF chegando depois: completa os resumos que já existem */
   for(const sid of sids){for(const k of Object.keys(D).filter(k=>k.startsWith("res-"+sid+"-"))){const R=D[k];if(!R||!R.txt||!R.aula)continue;
-    const p=pdfOfAula(sid,R.aula);if(!p)continue;const names=secSources(sid,R.aula,useRes).map(x=>cName(x.a.course)+" · Aula "+x.a.c);
+    const p=pdfOfAula(sid,R.aula);if(!p||!rsTheoryClosed(sid,R.aula))continue;const names=secSources(sid,R.aula,useRes).map(x=>cName(x.a.course)+" · Aula "+x.a.c);
     if(names.some(n=>!(R.secs||[]).includes(n))||!R.fromPdf){toast("Completando o resumo de "+SUB(sid).c+" · "+auLabel(sid,R.aula)+" com o material novo…");await genResumo(sid,R.aula,null,true)}}}}
 /* Releitura de PDFs que ficaram "páginas não lidas" */
 async function rereadPdf(p,quiet){
@@ -7953,9 +7954,20 @@ function qResHTML(sid,c,view){const X=qResData(sid,c);
     ${X.wait?'<p class="muted small"><span class="spin"></span> Ainda separando questões de parte desta aula…</p>':""}</div>`}
 /* guarda o resumo atual em R0.txt (usado no PDF, mapa mental e resumão) sempre que entram questões ou respostas novas */
 const resAIOn=()=>true; /* dez/2026: a IA dos resumos trabalha sozinha conforme o plano; o aluno não decide custo */
-function qResSync(sid,c){const X=qResData(sid,c);if(X.wait&&!X.groups.length)return;const R0=resGet(sid,c);if(R0.qsig===X.sig&&R0.v>=4)return;
+/* Trava dos resumos por IA (pedido do Raphael): só duas entradas —
+   1) sugestão preestabelecida, sem IA, com os indícios do que mais cai no assunto;
+   2) resumo completo por IA (e cards/mapa de fundo) só depois de fechar a teoria toda da aula. */
+const rsTheoryClosed=(sid,c)=>{try{if(!sid||!c)return false;if((core().adone||{})[sid+":"+c])return true;return typeof teoDone==="function"&&!!teoDone(sid,c)}catch(e){return false}};
+const RS_GATE_MSG="O resumo completo por IA libera quando você fechar a teoria toda desta aula. Por enquanto, use a sugestão do que mais cai.";
+function rsIncSuggestHTML(sid,c){try{const au=auOf(sid,c),S=ED[EDI[sid]];if(!S)return"";const P=incShow(sid)||[],has=incHas(sid);
+  let js=(au&&au.tp&&au.tp.length?au.tp.slice():S.t.map((t,j)=>j)).filter(j=>S.t[j]).sort((a,b)=>(P[b]||0)-(P[a]||0)).slice(0,6);
+  if(!js.length)return"";const mx=Math.max(1,...js.map(j=>P[j]||0)),closed=rsTheoryClosed(sid,c);
+  return`<div class="hlbox" style="display:grid;gap:8px"><div class="row" style="justify-content:space-between;gap:10px"><b>${ic("target")} Sugestão de partida · o que mais cai neste assunto</b><span class="chip ${closed?"ok":"warn"}">${closed?"teoria fechada · resumo liberado":"antes da teoria · sem IA"}</span></div>
+  <span class="muted small">${has?"Indícios pela incidência das questões da banca neste edital. Comece por estes pontos na leitura; o resumo completo por IA só é montado depois que você fechar a teoria toda da aula.":"Ainda não há incidência medida desta matéria: esta é a ordem sugerida dos assuntos do edital. O resumo completo por IA só é montado depois que você fechar a teoria toda da aula."}</span>
+  <div style="display:grid;gap:6px">${js.map((j,i)=>`<div class="row" style="gap:8px;align-items:center"><span class="chip">${i+1}</span><span style="flex:1 1 220px"><b>${esc(S.t[j][0])}</b></span>${has?`<span class="muted small">≈${pv1(P[j]||0)}% das questões</span><span style="flex:0 1 140px;height:6px;border-radius:99px;background:var(--line);overflow:hidden"><i style="display:block;height:100%;width:${Math.max(4,Math.round((P[j]||0)/mx*100))}%;background:var(--lime)"></i></span>`:""}</div>`).join("")}</div></div>`}catch(e){return""}}
+function qResSync(sid,c){if(!rsTheoryClosed(sid,c))return;const X=qResData(sid,c);if(X.wait&&!X.groups.length)return;const R0=resGet(sid,c);if(R0.qsig===X.sig&&R0.v>=4)return;
   if(!(R0.qai&&R0.qai.sig===X.sig))R0.txt=qResMd(sid,c,"full");else R0.txt=R0.qai.txt;R0.qsig=X.sig;R0.v=4;R0.upd=Date.now();touch(resKey(sid,c))}
-async function qResAI(sid,c,bg){const key=resKey(sid,c);if(!SAMPLE||RES_BUSY.has(key))return;const X=qResData(sid,c);if(!X.groups.length&&!X.extra.length)return;RES_BUSY.add(key);render();
+async function qResAI(sid,c,bg){if(!rsTheoryClosed(sid,c))return;const key=resKey(sid,c);if(!SAMPLE||RES_BUSY.has(key))return;const X=qResData(sid,c);if(!X.groups.length&&!X.extra.length)return;RES_BUSY.add(key);render();
   try{const md=qResMd(sid,c,"full"),prompt=`Você é professor de cursinho para concursos (${IS_TJ?"Oficial de Justiça do TJSP, banca VUNESP":[PLAN.cargo||PLAN.name,PLAN.banca?"banca "+PLAN.banca:""].filter(Boolean).join(", ")}).
 Abaixo está o resumo de uma aula montado a partir das QUESTÕES que cobraram cada ponto (do PDF da aula e do TEC). Reescreva de forma didática e clara para revisão.
 Regras obrigatórias:
@@ -7986,7 +7998,7 @@ jxIdle(()=>{try{qBgRun().finally(()=>jxIdle(aiBgRun,60000))}catch(e){}},45000);
    Só faz o que ainda falta; o que falhar não é tentado de novo até recarregar a página. */
 const AIBG_FAIL=new Set();let AIBG=0;
 function aiLessons(){const seen=new Set(),L=[];for(const p of PDFS()){if(p.raw||!p.sid||!p.aula)continue;const k=p.sid+"|"+p.aula;if(seen.has(k))continue;seen.add(k);L.push({sid:p.sid,c:p.aula,p})}return L}
-async function lessonCards(sid,c){const R0=resDoc(sid,c),txt=String(R0&&R0.txt||"").slice(0,14000);if(!txt.trim())throw{code:"vazio"};const s=SUB(sid),a=auOf(sid,c);
+async function lessonCards(sid,c){if(!rsTheoryClosed(sid,c))return 0;const R0=resDoc(sid,c),txt=String(R0&&R0.txt||"").slice(0,14000);if(!txt.trim())throw{code:"vazio"};const s=SUB(sid),a=auOf(sid,c);
   const arr=await SAMPLE.json(`Você prepara cards de revisão (flashcards) para um candidato a ${dsCargo()} (banca ${dsBanca()}).
 Matéria: ${s.n}. ${a?"Aula: "+auLabel(sid,c)+" – "+a.d+".":""}
 Use SOMENTE o resumo abaixo, que foi montado a partir das questões e do PDF da aula. Não invente artigos, prazos ou números.
@@ -7999,7 +8011,7 @@ Responda só com um array JSON: [{"f":"pergunta","b":"resposta"},{"t":"ce","f":"
   let n=0;if(Array.isArray(arr))arr.slice(0,16).forEach(x=>{if(x&&x.f&&x.b&&gOk(x.f+" "+x.b,txt)){const ce=x.t==="ce";addCard({sid,tid:"",aula:c,f:(ce?"Certo ou errado? ":"")+String(x.f).slice(0,400),b:(ce?(x.v===false||x.v==="false"?"ERRADO. ":"CERTO. "):"")+String(x.b).slice(0,900),src:"ia",pdf:true,lesson:1});n++}});
   if(!n)throw{code:"formato"};return n}
 async function aiBgRun(){if(AIBG||AI_BG_STOP||!SAMPLE||AI_OFF||!resAIOn())return;AIBG=1;let made={r:0,c:0,m:0};
-  try{const W=scanWanted();for(const L of aiLessons()){await jxWaitVisible();if(!SAMPLE||AI_OFF||AI_BG_STOP)break;const{sid,c}=L;if(!W.has(sid+"|"+c))continue;const k=sid+"|"+c,lab=SUB(sid).n+" · "+auLabel(sid,c);
+  try{const W=scanWanted();for(const L of aiLessons()){await jxWaitVisible();if(!SAMPLE||AI_OFF||AI_BG_STOP)break;const{sid,c}=L;if(!W.has(sid+"|"+c)||!rsTheoryClosed(sid,c))continue;const k=sid+"|"+c,lab=SUB(sid).n+" · "+auLabel(sid,c);
     try{qResSync(sid,c)}catch(e){}
     const X=qResData(sid,c);if(X.wait||(!X.groups.length&&!X.extra.length))continue;
     const R0=resDoc(sid,c);
@@ -12391,7 +12403,7 @@ function bizuLocal(t,noTop){const M=mentorOf(t),p=t.pdf&&pdf(t.pdf);if(!M)return
   if(!noTop&&M.top.length){out.push("## Assuntos do trecho");out.push("- "+M.top.slice(0,7).map(x=>String(x).replace(/\s*\(p\. \d+\)/,"")).join(" · "))}
   return out.length>1?out.join("\n"):""}
 let BZ_WARN=0;
-async function genBizu(t){
+async function genBizu(t){try{const cs=aSet(t).filter(c=>c&&!String(c).startsWith("x:"));if(cs.length&&!cs.every(c=>rsTheoryClosed(t.sid,c)))return}catch(e){}
   if(AUX_BUSY.has("b"+t.id))return;AUX_BUSY.add("b"+t.id);renderDrawer();
   try{const C=auxCtx(t);let txt="";
     const mat0=SAMPLE?await srcText(t,30000):"",rd0=t.aula?resDoc(t.sid,t.aula):null;
@@ -13545,7 +13557,7 @@ const r3Bk=(sid,c,n)=>resKey(sid,c)+":"+(n===3?"fin":"r"+n);
 const r3Busy=(sid,c,n)=>n===3?RES_BUSY.has(r3Bk(sid,c,n)):R3_BUSY.has(r3Bk(sid,c,n));
 function r3Paint(){try{if(UI.openT)renderDrawer();if(TAB==="resumos")render()}catch(e){}}
 function r3Live(bk){return({text})=>{const o=$("r3Out");if(o&&o.dataset.k===bk)o.innerHTML=mdLite(text)}}
-async function res1Gen(sid,c,opt){opt=opt||{};const bk=r3Bk(sid,c,1);if(R3_BUSY.has(bk))return;if(!SAMPLE){toast("Esta etapa do resumo precisa da IA");return}
+async function res1Gen(sid,c,opt){opt=opt||{};if(!rsTheoryClosed(sid,c)){if(!opt.auto)toast(RS_GATE_MSG);return}const bk=r3Bk(sid,c,1);if(R3_BUSY.has(bk))return;if(!SAMPLE){toast("Esta etapa do resumo precisa da IA");return}
   const p=pdfOfAula(sid,c),L=hlAula(sid,c).filter(h=>h.c!=="q"),useHl=opt.hl!==false&&L.length>0;
   if(!p&&!useHl&&!esqOfAula(sid,c).length){if(!opt.auto)toast("Envie o PDF desta aula em Materiais (ou marque trechos) para montar a etapa 1 do resumo");return}
   R3_BUSY.add(bk);r3Paint();
@@ -13564,7 +13576,7 @@ ${marks?"<marcacoes_do_aluno>\n"+marks+"\n</marcacoes_do_aluno>":""}${(()=>{cons
     if(r&&r.text){const R0=resGet(sid,c);R0.r1={txt:resClean(r.text).trim(),at:Date.now(),nq:rsQCount(R0),hl:useHl,nhl:useHl?L.length:0};touch(resKey(sid,c));toast("Resumo de "+s.c+" · "+auLabel(sid,c)+": etapa 1 (Teoria) pronta")}}
   catch(e){if(!opt.auto)toast(e&&e.code==="not_granted"?"Você não permitiu usar a IA.":e&&e.code==="vazio"?"Não achei a teoria desta aula no PDF para montar a etapa 1 do resumo.":"Não consegui montar a etapa 1 do resumo agora. Tente de novo.")}
   finally{R3_BUSY.delete(bk);r3Paint()}}
-async function res2Gen(sid,c,opt){opt=opt||{};const bk=r3Bk(sid,c,2);if(R3_BUSY.has(bk))return;if(!SAMPLE){toast("Esta etapa do resumo precisa da IA");return}
+async function res2Gen(sid,c,opt){opt=opt||{};if(!rsTheoryClosed(sid,c)){if(!opt.auto)toast(RS_GATE_MSG);return}const bk=r3Bk(sid,c,2);if(R3_BUSY.has(bk))return;if(!SAMPLE){toast("Esta etapa do resumo precisa da IA");return}
   let R0=resDoc(sid,c);if(!(R0&&R0.r1)){await res1Gen(sid,c,{auto:opt.auto,hl:opt.hl});R0=resDoc(sid,c)}
   const X=qResData(sid,c);if(!X.groups.length&&!X.extra.length){if(!opt.auto)toast("Ainda não há questões ligadas a esta aula. Faça o caderno de questões da aula no mapeamento.");return}
   const md=qResMd(sid,c,"full"),base=R0&&R0.r1?R0.r1.txt:"";
@@ -13596,7 +13608,7 @@ function r3Box(t){if(t.ref||t.rv)return"";const n=t.ph==="R"?1:t.ph==="M"?2:t.ph
    ${cs.map(c=>{const R0=resDoc(sid,c),st=rsStage(R0),busy=r3Busy(sid,c,n);return`<div class="r3r"><span><b>${esc(auLabel(sid,c))}</b><small class="muted">${busy?'<span class="spin"></span> Montando…':st?"Etapa "+st+" de 3 · "+RS_ST[st-1][1]:"Ainda sem etapa pronta"}</small></span>
      <button class="btn sm" data-a="r3Open" data-s="${sid}" data-c="${esc(c)}" data-n="${st}">${ic("resumos")} Abrir</button><button class="btn sm ghost" data-a="adOpen" data-s="${sid}" data-c="${esc(c)}" data-k="meu">${ic("plus")} Adicionar</button></div>`}).join("")}
    ${n===1&&k?`<label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-c="rsMk" ${rsMkOn()?"checked":""}> Usar minhas marcações no resumo (${k})</label>`:""}</div>`}
-async function genFinal(sid,c,auto){const key=resKey(sid,c),bk=key+":fin";if(RES_BUSY.has(bk))return;const R0=resDoc(sid,c);
+async function genFinal(sid,c,auto){if(!rsTheoryClosed(sid,c)){if(!auto)toast(RS_GATE_MSG);return}const key=resKey(sid,c),bk=key+":fin";if(RES_BUSY.has(bk))return;const R0=resDoc(sid,c);
   const B0=R0&&(R0.r2||R0.r1)?(R0.r2||R0.r1).txt:(R0&&R0.txt)||"";if(!B0){if(!auto)toast("Monte primeiro a etapa 1 ou 2 do resumo desta aula");return}if(!SAMPLE){toast("A reta final do resumo precisa da IA");return}
   RES_BUSY.add(bk);r3Paint();
   try{const s=SUB(sid),au=auOf(sid,c),perf=rsPerf(sid,c),biz=aulaTasks(sid,c).filter(t=>t.bizu&&t.bizu.txt).map(t=>"### "+taskTitle(t)+"\n"+t.bizu.txt).join("\n\n").slice(0,12000);
@@ -13641,7 +13653,7 @@ ${esq?"<esquemas_enviados_pelo_aluno>\n"+esq.slice(0,20000)+"</esquemas_enviados
 
 /* o resumo agora nasce das questões: qualquer pedido antigo de "gerar resumo" só atualiza o resumo pelas questões
    (sem custo); a IA reescreve quando o aluno pede ou quando a opção "Sempre melhorar com a IA" está ligada */
-async function genResumo(sid,c,newQ,auto){try{const R0=resGet(sid,c);R0.qsig="";qResSync(sid,c)}catch(e){}
+async function genResumo(sid,c,newQ,auto){if(!rsTheoryClosed(sid,c)){if(!auto)toast(RS_GATE_MSG);if(TAB==="resumos")render();return}try{const R0=resGet(sid,c);R0.qsig="";qResSync(sid,c)}catch(e){}
   if(SAMPLE&&resAIOn()&&!AI_OFF){try{await qResAI(sid,c)}catch(e){}}if(TAB==="resumos")render()}
 let DL_P=null;const getDL=()=>DL_P||(DL_P=(window.claude&&window.claude.use?window.claude.use("downloads"):Promise.resolve(null)).catch(()=>null));
 async function saveFile(name,blob){
@@ -13769,7 +13781,7 @@ function vResumos(){
   const MAT=UI.rsAula==="__mat",sopt=ED.map(s=>`<option value="${s.id}" ${s.id===sid?"selected":""}>${esc(s.n)}</option>`).join("");
   const c=MAT?"":(UI.rsAula&&L.some(a=>a.c===UI.rsAula)?UI.rsAula:(L.find(a=>pdfOfAula(sid,a.c))||L[Math.min(progOf(sid).i,L.length-1)]||L[0]).c);
   const aopt=L.map(a=>`<option value="${a.c}" ${a.c===c?"selected":""}>${esc(auLabel(sid,a.c))} · ${esc(a.d.slice(0,60))}${pdfOfAula(sid,a.c)?"":" · sem PDF"}</option>`).join("");
-  const head=`<div class="hello"><h1>Resumos</h1><p>${MAT?"O resumo da matéria inteira junta os resumos das aulas pelos tópicos do edital, para a véspera. Os filtros são os mesmos da aula.":"Um resumo por aula. Ele cresce sozinho a cada etapa do seu estudo: a teoria na revisão, o que já caiu no mapeamento e a reta final depois das questões."}</p></div>
+  const head=`<div class="hello"><h1>Resumos</h1><p>${MAT?"O resumo da matéria inteira junta os resumos das aulas pelos tópicos do edital, para a véspera. Os filtros são os mesmos da aula.":"Um resumo por aula, em duas entradas: antes, a sugestão do que mais cai no assunto; o resumo completo por IA só depois que você fechar a teoria toda da aula."}</p></div>
   <section class="card"><div class="card-b" style="display:grid;gap:8px"><div class="row" style="align-items:flex-end">
     <div class="field" style="flex:1 1 220px"><label for="rsS">Matéria</label><select class="inp" id="rsS" data-c="rsSid">${sopt}</select></div>
     ${MAT?"":`<div class="field" style="flex:2 1 320px"><label for="rsA">Aula</label><select class="inp" id="rsA" data-c="rsAula">${aopt}</select></div>`}</div>
@@ -13778,8 +13790,8 @@ function vResumos(){
   UI.rsAula=c;const key=resKey(sid,c);UI.rsKey=key;
   try{qResSync(sid,c)}catch(e){}
   const R0=resDoc(sid,c)||{txt:"",tq:[]},p=pdfOfAula(sid,c),au=auOf(sid,c),X=qResData(sid,c),stg=rsStage(R0),busyQ=RES_BUSY.has(key);
-  const aiOk=R0.qai&&R0.qai.txt,aiOld=aiOk&&R0.qai.sig!==X.sig;
-  if(SAMPLE&&resAIOn()&&!busyQ&&(X.groups.length||X.extra.length)&&(!aiOk||aiOld)&&!X.wait)setTimeout(()=>qResAI(sid,c),50);
+  const aiOk=R0.qai&&R0.qai.txt,aiOld=aiOk&&R0.qai.sig!==X.sig,closed=rsTheoryClosed(sid,c);
+  if(closed&&SAMPLE&&resAIOn()&&!busyQ&&(X.groups.length||X.extra.length)&&(!aiOk||aiOld)&&!X.wait)setTimeout(()=>qResAI(sid,c),50);
   const fl=["tudo","cai","err"].includes(UI.rsF)?UI.rsF:"tudo",sv=UI.rsSt&&UI.rsSt<=stg&&r3Of(R0,UI.rsSt)?UI.rsSt:stg,busyN=[3,2,1].find(n=>r3Busy(sid,c,n))||0;
   const nE=qPtFlat(X).filter(x=>x.pt.qs.some(q=>q.err)).length+(R0.err||[]).length,nv=rsNew(R0);
   const steps=`<div class="r3tabs" role="group" aria-label="Etapas do resumo">${RS_ST.map(([n,t,sub])=>{const ok=!!r3Of(R0,n),b=r3Busy(sid,c,n),on=fl==="tudo"&&sv===n;return`<button data-a="rsSt" data-v="${n}" class="${ok?"dn":""}" aria-pressed="${on}" ${ok?"":"disabled"}><i>${n}</i><span><b>${t}${ok?ic("check"):""}</b><small>${b?"montando…":ok?sub:"sai "+sub}</small></span></button>`}).join("")}</div>`;
@@ -13788,14 +13800,15 @@ function vResumos(){
   if(fl==="cai")body=`<p class="muted small" style="margin:0">Os pontos desta aula que já caíram nas questões, do que mais cai para o que menos cai, com a página da teoria.</p><div class="rsout" id="rsOut">${qResHTML(sid,c,"cai")}</div>`;
   else if(fl==="err")body=`${resErrHTML(sid,c)}<div class="rsout" id="rsOut">${qResHTML(sid,c,"err")}</div>`;
   else if(sv){const D0=r3Of(R0,sv);body=`${sv<stg?`<p class="muted small" style="margin:0">Você está vendo a etapa ${sv}, guardada em ${new Date(D0.at).toLocaleDateString("pt-BR")}. <button class="lnk" data-a="rsSt" data-v="${stg}">Voltar para a versão mais nova</button></p>`:""}<div class="rsout" id="rsOut" data-k="${r3Bk(sid,c,sv)}">${mdLite(D0.txt)}</div>`}
+  else if(!closed)body=`<p class="muted small" style="margin:0">🔒 ${RS_GATE_MSG}</p>`;
   else body=`<p class="muted small" style="margin:0">${busyN?'<span class="spin"></span> A IA está montando a etapa '+busyN+" do resumo…":"Prévia montada das questões e do PDF desta aula. A etapa 1 (Teoria) sai sozinha quando você finalizar a revisão desta aula."}</p><div class="rsout" id="rsOut">${busyQ&&!aiOk?'<p class="muted"><span class="spin"></span> A IA está escrevendo…</p>':aiOk?mdLite(R0.qai.txt):qResHTML(sid,c,"full")}</div>`;
-  const upd=SAMPLE?(stg?`<button class="btn sm ${nv?"pri":"ghost"}" data-a="r3Gen" data-s="${sid}" data-c="${esc(c)}" data-n="${stg}" ${busyN?"disabled":""}>${ic("bulb")} ${nv?"Atualizar o resumo":"Refazer esta etapa"}</button>`:`<button class="btn sm pri" data-a="r3Gen" data-s="${sid}" data-c="${esc(c)}" data-n="1" ${busyN?"disabled":""}>${ic("bulb")} Montar a etapa 1 agora</button>`):"";
-  const nxt=SAMPLE&&stg&&stg<3?`<button class="btn sm ghost" data-a="r3Gen" data-s="${sid}" data-c="${esc(c)}" data-n="${stg+1}" ${busyN?"disabled":""}>Adiantar a etapa ${stg+1}</button>`:"";
+  const upd=closed&&SAMPLE?(stg?`<button class="btn sm ${nv?"pri":"ghost"}" data-a="r3Gen" data-s="${sid}" data-c="${esc(c)}" data-n="${stg}" ${busyN?"disabled":""}>${ic("bulb")} ${nv?"Atualizar o resumo":"Refazer esta etapa"}</button>`:`<button class="btn sm pri" data-a="r3Gen" data-s="${sid}" data-c="${esc(c)}" data-n="1" ${busyN?"disabled":""}>${ic("bulb")} Montar a etapa 1 agora</button>`):"";
+  const nxt=closed&&SAMPLE&&stg&&stg<3?`<button class="btn sm ghost" data-a="r3Gen" data-s="${sid}" data-c="${esc(c)}" data-n="${stg+1}" ${busyN?"disabled":""}>Adiantar a etapa ${stg+1}</button>`:"";
   const pdfB=sv&&fl==="tudo"?`<button class="btn sm" data-a="r3Pdf" data-n="${sv}">${ic("dl")} PDF</button>`:R0.txt?`<button class="btn sm" data-a="rsPdf">${ic("dl")} PDF</button>`:"";
   const main=`<section class="card"><div class="card-h"><h2>${esc(auLabel(sid,c))}${au?" · "+esc(au.d.slice(0,70)):""}</h2><span class="r muted small">${stg?"etapa "+stg+" de 3":"ainda sem etapa"}</span></div>
-    <div class="card-b" style="display:grid;gap:12px">${steps}${filt}${body}
+    <div class="card-b" style="display:grid;gap:12px">${closed?"":rsIncSuggestHTML(sid,c)}${steps}${closed||sv?filt:""}${body}
       ${nv&&fl==="tudo"?`<p class="rs-new">Entraram ${nv} novidade${nv>1?"s":""} desde a última versão (questões, erros ou anotações).</p>`:""}
-      <div class="row" style="gap:8px;flex-wrap:wrap">${upd}${pdfB}${SAMPLE&&(R0.txt||stg)?`<button class="btn sm ghost" data-a="mmFromRes" data-s="${sid}" data-c="${c}" ${UI.mmBusy?"disabled":""}>${ic("brain")} Mapa mental</button>`:""}${SAMPLE?`<button class="btn sm ghost" data-a="duvOpen" data-s="${sid}" data-c="${esc(c||"")}">🎓 Tirar dúvida</button>`:""}${p?`<button class="btn sm ghost" data-a="rsQz">${ic("list")} Resolver as questões desta aula</button>`:""}${nxt}</div>
+      <div class="row" style="gap:8px;flex-wrap:wrap">${upd}${pdfB}${closed&&SAMPLE&&(R0.txt||stg)?`<button class="btn sm ghost" data-a="mmFromRes" data-s="${sid}" data-c="${c}" ${UI.mmBusy?"disabled":""}>${ic("brain")} Mapa mental</button>`:""}${SAMPLE?`<button class="btn sm ghost" data-a="duvOpen" data-s="${sid}" data-c="${esc(c||"")}">🎓 Tirar dúvida</button>`:""}${p?`<button class="btn sm ghost" data-a="rsQz">${ic("list")} Resolver as questões desta aula</button>`:""}${nxt}</div>
     </div></section>`;
   return head+qGerHTML(sid)+`<div class="grid2 rsg">${main}${rsInHTML(sid,c,R0)}</div>`}
 /* "O que já entrou neste resumo": contadores clicáveis, a chave das marcações e a porta única de entrada */
