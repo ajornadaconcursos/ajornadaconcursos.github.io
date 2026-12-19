@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612180200"></script>
-<script>const JX_BUILD="20261219073000";</script>
+<script>const JX_BUILD="20261219080000";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -18373,18 +18373,34 @@ html[data-tdah] #view,html[data-tdah] .pj{grid-template-columns:minmax(0,1fr)}
    - Sequência com folga: 1 dia sem revisar por semana não quebra a sequência.
    O motor da Trilha (intervalos de "Me perdi", "Quase lá" e "Dominei") não muda. */
 (function(){
-let TDON_C=null;const TDON=()=>{if(TDON_C===null){try{TDON_C=localStorage.getItem("jx-tdah")==="1"}catch(e){TDON_C=false}}return TDON_C};
-window.TDON=TDON;
-/* em teste: o método só aparece para quem já usou ou recebeu o link de acesso (?tdah=1); para abrir a todos, trocar por ()=>true */
-const TDOK=()=>{try{if(TDON())return true;const u=PLANS.ui||{};return u.tdah!=null||!!u.tdBeta||localStorage.getItem("jx-tdbeta")==="1"}catch(e){return false}};
+/* ===== TRAVA DO MÉTODO TDAH: só as contas do Raphael (3 contas) =====
+   Lista única de contas autorizadas: resumo SHA-256 do e-mail (minúsculo, sem espaços),
+   para não expor os endereços no código público. Nenhum outro caminho libera:
+   link ?tdah=1, já ter usado, PLANS.ui.tdBeta e localStorage não valem mais. */
+const TD_CONTAS_AUTORIZADAS=[
+ "16e9f700a45dd8579262c3a04419c44499b038b7216ca84dd6704eb83dd0b9ca", /* conta 1 do Raphael (já liberada antes) */
+ "12415faaed00c8f3361670c5eaa350843a8ba749f85bd5fd13bfec9aa6ab947f", /* conta 2 do Raphael (já liberada antes) */
+ "48b740b8d6f537e61d90fa10700bc118cb367a140fa74b4437915e673aab63af" /* conta 3 do Raphael */
+];
+let TD_AUTH=null; /* null = conferindo a conta logada; true/false = resultado */
+const TDOK=()=>TD_AUTH===true;
 window.TDOK=TDOK;
-try{if(/[?&]tdah=1(&|$)/.test(location.search))localStorage.setItem("jx-tdbeta","1")}catch(e){}
-/* contas do presidente (usuário 01 do teste): liberadas direto, comparando o resumo SHA-256 do e-mail, sem expor o endereço */
-(async()=>{try{const OWN=["16e9f700a45dd8579262c3a04419c44499b038b7216ca84dd6704eb83dd0b9ca","12415faaed00c8f3361670c5eaa350843a8ba749f85bd5fd13bfec9aa6ab947f"];
-  const u=window.claude&&await window.claude.use("user");if(!u||!u.email)return;const e=String(await u.email()||"").trim().toLowerCase();if(!e)return;
-  const h=[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(e)))].map(b=>b.toString(16).padStart(2,"0")).join("");
-  if(OWN.includes(h)&&localStorage.getItem("jx-tdbeta")!=="1"){localStorage.setItem("jx-tdbeta","1");try{render()}catch(e){}}}catch(e){}})();
-function tdBetaSync(){try{if(localStorage.getItem("jx-tdbeta")==="1"&&PLANS&&!(PLANS.ui||{}).tdBeta&&typeof DB!=="undefined"&&DB){PLANS.ui=Object.assign({},PLANS.ui,{tdBeta:1});savePlans()}}catch(e){}}
+let TDON_C=null;const TDON=()=>{if(!TDOK())return false;if(TDON_C===null){try{TDON_C=localStorage.getItem("jx-tdah")==="1"}catch(e){TDON_C=false}}return TDON_C};
+window.TDON=TDON;
+async function tdAuthCheck(){
+  try{
+    let e=String((window.JX_ACESSO&&window.JX_ACESSO.email)||"").trim().toLowerCase();
+    if(!e){const u=window.claude&&await window.claude.use("user");if(u&&u.email)e=String(await u.email()||"").trim().toLowerCase()}
+    if(!e){TD_AUTH=false;return}
+    const h=[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(e)))].map(b=>b.toString(16).padStart(2,"0")).join("");
+    TD_AUTH=TD_CONTAS_AUTORIZADAS.includes(h);
+  }catch(err){TD_AUTH=false}
+  try{localStorage.removeItem("jx-tdbeta")}catch(err){}
+  try{applyTheme()}catch(err){}
+  try{render()}catch(err){}
+}
+tdAuthCheck();
+function tdBetaSync(){/* legado do beta: não libera mais nada; limpa a marca antiga */try{localStorage.removeItem("jx-tdbeta")}catch(e){}}
 const TDN=()=>{const n=+((PLANS.ui||{}).tdDose||0);return[5,8,12].includes(n)?n:8};
 const TDMIN=5;
 const TDD=()=>{const a=ARC();return a.tdD||(a.tdD={})};
@@ -18436,8 +18452,8 @@ document.addEventListener("DOMContentLoaded",()=>{if(TDON())applyTheme()});
 window.addEventListener("load",()=>{if(TDON())applyTheme()});
 
 /* liga e desliga: guardado na conta (PLANS.ui) e no aparelho */
-function tdSetOn(on){TDON_C=!!on;try{localStorage.setItem("jx-tdah",on?"1":"0")}catch(e){}PLANS.ui=Object.assign({},PLANS.ui,{tdah:on?1:0});savePlans();applyTheme();try{navFoot()}catch(e){}render()}
-const _applyLav=applyLav;applyLav=function(){const r=_applyLav.apply(this,arguments);try{const u=PLANS.ui||{};if(u.tdah!=null){const want=u.tdah?"1":"0";if(localStorage.getItem("jx-tdah")!==want){localStorage.setItem("jx-tdah",want);TDON_C=want==="1"}}applyTheme()}catch(e){}return r};
+function tdSetOn(on){if(!TDOK())return;TDON_C=!!on;try{localStorage.setItem("jx-tdah",on?"1":"0")}catch(e){}PLANS.ui=Object.assign({},PLANS.ui,{tdah:on?1:0});savePlans();applyTheme();try{navFoot()}catch(e){}render()}
+const _applyLav=applyLav;applyLav=function(){const r=_applyLav.apply(this,arguments);try{const u=PLANS.ui||{};if(TDOK()&&u.tdah!=null){const want=u.tdah?"1":"0";if(localStorage.getItem("jx-tdah")!==want){localStorage.setItem("jx-tdah",want);TDON_C=want==="1"}}applyTheme()}catch(e){}return r};
 
 /* ---------- Recomeço sem culpa ---------- */
 function tdSpread(){if(!TDON())return;const A=ARC(),td=today();if(A.tdSpr===td)return;A.tdSpr=td;
@@ -18461,7 +18477,7 @@ function tdQueue(){const N=TDN(),ids=arQueue("due"),C=CARDS(),by=id=>C.find(x=>x
   /* intercala as matérias: evita dois seguidos da mesma */
   const out=[L.shift()];while(out.length<N&&L.length){const last=out[out.length-1].sid;let j=L.findIndex(c=>c.sid!==last);if(j<0||j>8)j=0;out.push(L.splice(j,1)[0])}
   return out.map(c=>c.id)}
-function tdStart(){arMig();tdSpread();const q=tdQueue();if(!q.length){toast("Tudo em dia! Nenhuma dose para agora.");return}
+function tdStart(){if(!TDOK())return;arMig();tdSpread();const q=tdQueue();if(!q.length){toast("Tudo em dia! Nenhuma dose para agora.");return}
   TAB="arena";UI.arV="";UI.ar={mode:"due",dose:1,q,i:0,show:0,pick:null,n:{},done:0,req:0,t0:Date.now(),end:Date.now()+TDMIN*60000,lim:q.length};render();scrollTo(0,0)}
 window.tdStart=tdStart;
 const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
@@ -18542,8 +18558,8 @@ const _navFoot=navFoot;navFoot=function(){const r=_navFoot.apply(this,arguments)
 const _arGo=A.arGo;
 Object.assign(A,{
   arGo(el){if(TDON())return tdStart();return _arGo.call(this,el)},
-  tdGo(){tdStart()},
-  tdMore(){tdStart()},
+  tdGo(){if(TDOK())tdStart()},
+  tdMore(){if(TDOK())tdStart()},
   tdQuit(){UI.ar=null;TAB="revisoes";render();scrollTo(0,0)},
   tdStop(){const S=UI.ar;if(!S)return;if(S.done){S.i=S.q.length;render()}else{UI.ar=null;render()}scrollTo(0,0)},
   tdTg(){const on=!TDON();tdSetOn(on);toast(on?"Método TDAH ligado: a revisão agora vem em doses de 5 minutos":"Método TDAH desligado")},
