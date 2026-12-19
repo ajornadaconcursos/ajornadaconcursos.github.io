@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612191600"></script>
-<script>const JX_BUILD="20261220053000";</script>
+<script>const JX_BUILD="20261220054500";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -4255,7 +4255,7 @@ const dirty=new Set();let saveT=0,DB=null,UID=null,BASE="",ASSETS=null,SAMPLE=nu
 let JX_MEMO=null;
 function jxMemo(k,fn){const M=JX_MEMO;if(!M)return fn();if(k in M)return M[k];return M[k]=fn()}
 /* innerHTML só quando o conteúdo mudou: evita reconstruir nav/foto e acordar observers à toa */
-function jxSetHTML(el,html){if(!el)return;if(el.__jxH===html){/* painel complementar/observer pode ter mexido no #view sem invalidar o cache: se o conteúdo principal sumiu, repinta */if(el.id==="view"&&html){const main=[...el.children].some(c=>c.id!=="jxFluxo"&&c.id!=="jxLeiPend"&&!(c.classList&&(c.classList.contains("gnav")||c.classList.contains("how-w"))));if(!main){el.innerHTML=html}}return}el.__jxH=html;el.innerHTML=html}
+function jxSetHTML(el,html){if(!el)return;if(el.__jxH===html)return;el.__jxH=html;el.innerHTML=html}
 function jxSetText(el,txt){if(!el)return;txt=String(txt);if(el.__jxT===txt)return;el.__jxT=txt;el.textContent=txt}
 /* modal aberto? sem serializar o HTML inteiro do layer (innerHTML.trim() a cada timer/render) */
 function jxModalOpen(el){el=el||$("layer3");return !!(el&&el.firstElementChild)}
@@ -9370,7 +9370,7 @@ function pv24Card(){if(!IS_TJ)return"";const x=SMX().filter(y=>y.kind==="prova"&
 setInterval(()=>{const id=UI.smOpen;if(!id||TAB!=="simulados")return;const x=smGet(id),d=smDoc(id);if(!x||!d||x.st!=="run"||!d.t0)return;const r=smLeft(d),el=$("smClk");if(el){el.textContent=smClock(r);el.classList.toggle("low",r<600)}if(r<=0)smFinish(id,true)},1000);
 
 {const _vm=vMeta;vMeta=function(){const h=_vm(),b=smBanner();if(!b)return h;const i=h.indexOf("</div>");return h.startsWith("<div class=\"hello\"")&&i>0?h.slice(0,i+6)+b+h.slice(i+6):b+h}}
-const TABS=[["gestao","Gestão"],["comparativo","Comparativo"],["motivacao","Cantinho da Motivação"],["meta","Meta"],["rotina","Rotina"],["jornada","Caminho até a prova"],["edital","Edital"],["incidencia","Incidência"],["materiais","Materiais"],["resumos","Resumos"],["mapas","Mapas Mentais"],["revisoes","Revisões"],["erradas","Erradas"],["reforcos","Reforços"],["discursiva","Discursiva e Redação"],["simulados","Simulados"],["provas","Minhas provas"],["desempenho","Desempenho"],["concurso","Concurso"],["tutorial","Tutorial"],["leiseca","Lei seca"],["arquivo","Arquivo"],["arena","Trilha da Jornada"],["pontos","Pontos fracos"],["assinatura","Assinatura"],["mural","Mural"],["esquemas","Esquemas"]];
+const TABS=[["gestao","Gestão"],["comparativo","Comparativo"],["motivacao","Cantinho da Motivação"],["meta","Meta"],["rotina","Rotina"],["jornada","Caminho até a prova"],["edital","Edital"],["incidencia","Incidência"],["materiais","Materiais"],["resumos","Resumos"],["fluxo","Fluxo do assunto"],["mapas","Mapas Mentais"],["revisoes","Revisões"],["erradas","Erradas"],["reforcos","Reforços"],["discursiva","Discursiva e Redação"],["simulados","Simulados"],["provas","Minhas provas"],["desempenho","Desempenho"],["concurso","Concurso"],["tutorial","Tutorial"],["leiseca","Lei seca"],["arquivo","Arquivo"],["arena","Trilha da Jornada"],["pontos","Pontos fracos"],["assinatura","Assinatura"],["mural","Mural"],["esquemas","Esquemas"]];
 /* Menu enxuto: abas irmãs ficam dentro de um item só, com um seletor no topo da página */
 /* Menu simples: 5 entradas. As telas de sempre continuam, agrupadas em abas dentro de cada entrada. */
 const LX_ICO=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5z" fill="#f2b441"/><path d="M5 4h2.4v16H5z" fill="#2f74f0"/><path d="M14.2 8.4h-3.1a1.7 1.7 0 0 0 0 3.4h2a1.7 1.7 0 0 1 0 3.4h-3.3" fill="none" stroke="#16285e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -9378,7 +9378,7 @@ const LX_ICO=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a2 2 0
 const NAVX=()=>gsAdm()?[...NAV,["gestao","Gestão"]]:NAV;
 const NAV=[["meta","Hoje"],["materiais","Estudar"],["revisoes","Revisar"],["arena","Trilha"],["rotina","Meu plano"],["desempenho","Desempenho"],["motivacao","Cantinho da Motivação"],["assinatura","Assinatura"],["tutorial","Tutorial"]];
 const GROUPS={materiais:[["materiais","Aulas e PDFs","materiais"],["resumos","Resumos","resumos"],["mapas","Mapas mentais","mapas"],["leiseca","Lei seca","edital"],["discursiva","Discursiva e redação","discursiva"]],
-  revisoes:[["revisoes","Fila de hoje","revisoes"],["erradas","Erradas","erradas"],["reforcos","Reforços","target"],["simulados","Simulados","simulados"],["provas","Minhas provas","prova"],["mural","Mural de lembretes","list"]],
+  revisoes:[["revisoes","Fila de hoje","revisoes"],["erradas","Erradas","erradas"],["reforcos","Reforços","target"],["simulados","Simulados","simulados"],["provas","Minhas provas","prova"],["mural","Mural de lembretes","list"],["fluxo","Fluxo do assunto","resumos"]],
   desempenho:[["desempenho","Desempenho","desempenho"],["pontos","Pontos fracos","target"],["comparativo","Comparativo","compat"]],
   rotina:[["rotina","Rotina","rotina"],["jornada","Caminho até a prova","jornada"],["edital","Edital e incidência","edital"],["concurso","Concurso e arquivo","concurso"]]};
 const GP={};Object.entries(GROUPS).forEach(([g,L])=>L.forEach(([k])=>{GP[k.split(":")[0]]=g}));GP.incidencia="rotina";GP.arquivo="rotina";GP.esquemas="materiais";
@@ -9398,6 +9398,7 @@ const HOW={
   materiais:"Aqui você envia o PDF de cada aula. O painel lê o arquivo, acha onde a teoria começa e termina, divide em sessões de 16 páginas e cria as atividades das metas, os resumos e o mapeamento das questões.",
   resumos:"Aqui ficam os resumos de cada aula. Eles nascem do PDF enviado em Materiais e crescem a cada atividade concluída. Você pode editar, completar com questões do TEC, gerar um mapa mental, resolver as questões só desta aula, tirar dúvida com o professor (🎓) e baixar em PDF. Ligue “Marcações no resumo” para incluir o que você marcou com o marca-texto no PDF; os trechos em laranja vêm das questões que você resolveu.",
   mapas:"Aqui ficam os mapas mentais. Envie os mapas dos seus cursos (imagem, PDF ou link) ou gere com a IA a partir dos seus resumos. “Gerar esquema” junta os seus resumos e esquemas num esquema novo. Eles ficam separados por matéria e por assunto do edital para a revisão. Os mapas e esquemas da IA abrem interativos: toque na seta para abrir os ramos e toque num tópico para a IA explicar com base só no seu material, mostrando o trecho de onde tirou.",
+  fluxo:"Aqui fica o fluxo completo do assunto em uma página só: estudo reverso das questões do PDF, resumo do aluno pelas marcações, mapeamento, TEC e resumo final editável.",
   revisoes:"Aqui fica a Fila de hoje: os cards da Trilha que voltaram, as revisões das aulas e das questões, as Erradas e os reforços perto do prazo. Siga de cima para baixo. O ciclo de 1, 7, 14, 30 e 60 dias se ajusta sozinho conforme você acerta ou erra.",
   erradas:"Aqui entram sozinhas as questões que você errou ou chutou (TEC, PDFs, simulados). Refaça, marque o resultado e transforme as de uma matéria num reforço.",
   reforcos:"Aqui ficam os reforços: questões extras que surgem quando uma matéria fica abaixo de 75% de acerto. Resolva dentro do prazo de 30 dias; eles não travam a meta.",
@@ -9923,7 +9924,7 @@ function render0(){
   applySkin();if(READY){const _ms=jxMigSig();if(_ms!==render.ms){render.ms=_ms;try{fixStalePdfs()}catch(e){console.error(e)}try{gjVidMig()}catch(e){console.error(e)}try{gjLinkAll()}catch(e){console.error(e)}try{fixMultiTopicPdfs()}catch(e){console.error(e)}try{alignTasks()}catch(e){console.error(e)}try{restdMeta()}catch(e){console.error(e)}try{fixStaleTheory()}catch(e){console.error(e)}try{nqMig()}catch(e){console.error(e)}if(!SCAN_BUSY&&!render.rsT)render.rsT=jxIdle(()=>{render.rsT=0;if(!SCAN_BUSY&&document.visibilityState==="visible")rescanPdfs()},10000)}}
   renderNav();renderTimerSel();drawClock();
   if(UI.lastTab!==TAB){if(UI.lastTab&&!UI.navBack){(window.NAVH=window.NAVH||[]).push(UI.lastTab);if(NAVH.length>30)NAVH.shift()}UI.navBack=0;UI.lastTab=TAB;const v=$("view");if(v&&!matchMedia("(prefers-reduced-motion: reduce)").matches){v.classList.remove("tabin","jx-sl","vt")}}
-  const V={scribax:vScribax,meta:vMeta,jornada:vJornada,edital:vEdital,incidencia:vIncidencia,materiais:()=>vMateriais()+(VIS()?"":obSetupCard()),revisoes:vRevisoes,resumos:vResumos,desempenho:vDesempenho,mural:vMural,motivacao:vMotivacao,comparativo:vComparativo,esquemas:vEsquemas,rotina:()=>{const h=vRotina(),k=afCardHTML()+actCardHTML();if(!k)return h;const i=h.indexOf("</div>",h.indexOf('class="hello"'));return i>0?h.slice(0,i+6)+k+h.slice(i+6):k+h},erradas:vErradas,compat:vCompat,concurso:vConcurso,discursiva:vDiscursiva,mapas:vMapas,reforcos:vReforcos,simulados:vSimulados,tutorial:vTutorial,leiseca:vLeiseca,arquivo:vArquivo,arena:vArena,pontos:vPontos,assinatura:vAssinatura,provas:vProvas,gestao:vGestao}[TAB]||(TAB="meta",vMeta);
+  const V={scribax:vScribax,meta:vMeta,jornada:vJornada,edital:vEdital,incidencia:vIncidencia,materiais:()=>vMateriais()+(VIS()?"":obSetupCard()),revisoes:vRevisoes,resumos:vResumos,fluxo:()=>window.JX_FLUXO?window.JX_FLUXO.panel():"<div class=\"hello\"><h1>Fluxo completo do assunto</h1><p>Carregando…</p></div>",desempenho:vDesempenho,mural:vMural,motivacao:vMotivacao,comparativo:vComparativo,esquemas:vEsquemas,rotina:()=>{const h=vRotina(),k=afCardHTML()+actCardHTML();if(!k)return h;const i=h.indexOf("</div>",h.indexOf('class="hello"'));return i>0?h.slice(0,i+6)+k+h.slice(i+6):k+h},erradas:vErradas,compat:vCompat,concurso:vConcurso,discursiva:vDiscursiva,mapas:vMapas,reforcos:vReforcos,simulados:vSimulados,tutorial:vTutorial,leiseca:vLeiseca,arquivo:vArquivo,arena:vArena,pontos:vPontos,assinatura:vAssinatura,provas:vProvas,gestao:vGestao}[TAB]||(TAB="meta",vMeta);
   {const vw=$("view"),ix=t=>TABS.findIndex(x=>x[0]===t),a=ix(render.lt),b=ix(TAB),sk=[UI.jtab,UI.dtab,UI.ctab,UI.mtab,UI.rsView,UI.rotMode,UI.dmode,UI.mview,UI.dsView,UI.pvOpen].map(x=>x==null?"":String(x)).join("|"),subCh=render.lt===TAB&&render.lsk!=null&&render.lsk!==sk;
    const left=render.lt!==TAB?(UI.navDir==="l"||(!UI.navDir&&a>-1&&b>-1&&b<a)):(subCh&&UI.navDir==="l");
    vw.classList.toggle("noanim",render.lt===TAB&&!subCh);vw.classList.toggle("vw-sub",subCh);vw.classList.toggle("vw-l",(render.lt!==TAB||subCh)&&left);vw.classList.toggle("vw-r",(render.lt!==TAB||subCh)&&!left);render.lsk=sk;UI.navDir=""}render.lt=TAB;let _vh;try{_vh=gnavHTML()+jxIns(V())}catch(e){console.error("render "+TAB,e);try{_vh=gnavHTML()}catch(x){_vh=""}_vh+=`<div class="hello"><h1>Algo travou nesta tela</h1><p>Não consegui montar esta parte agora, mas seus dados estão salvos. Toque em outra aba do menu ou recarregue a página.</p><div class="row" style="gap:8px"><button class="btn pri" onclick="location.reload()">Recarregar</button><button class="btn" data-a="gtab" data-t="meta">Ir para Hoje</button></div></div>`}const _vw=$("view"),_vch=_vw.__jxH!==_vh;jxSetHTML(_vw,_vh);{const vw=_vw;if(_vch&&!vw.classList.contains("noanim")&&(vw.classList.contains("vw-r")||vw.classList.contains("vw-l"))&&!document.documentElement.hasAttribute("data-boot")&&!document.documentElement.hasAttribute("data-in"))vwSlide(vw.classList.contains("vw-l")?"l":"r")}if(_vch){try{howAttach()}catch(e){}try{cntUp(_vw)}catch(e){}if(/VUNESP|TJ[ -]?SP|Oficial de Justiça/.test(_vh))brandDom(_vw);try{chartScroll(_vw)}catch(e){}}if(TAB==="rotina"){initWheels($("view"));if(PLANS.me&&PLANS.me.at&&!PLANS.me.rotSeen){PLANS.me.rotSeen=1;savePlans()}}if(TAB==="tutorial")try{tuStart()}catch(e){console.error(e)}else clearTimeout(TUTP.t);
@@ -20826,7 +20827,7 @@ function fxPanel(){
  const decks={};try{CARDS().filter(c=>!c.done).forEach(c=>{const k=c.deck||(((SUB(c.sid)||{}).n||"Sem matéria")+"::"+(c.as||"geral"));decks[k]=(decks[k]||0)+1})}catch(e){}
  const deckList=Object.entries(decks).sort((a,b)=>b[1]-a[1]).slice(0,12);
  const lei=F.leiPendente;
- return`<section class="card" id="jxFluxo"><div class="card-h"><h2>Fluxo completo do assunto</h2><span class="r chip ${d.tot?"warn":"ok"}">${d.tot?d.tot+" para revisar":"em dia"}</span></div>
+ return`<div class="hello"><h1>Fluxo completo do assunto</h1><p>Estudo reverso, resumo do aluno, mapeamento, TEC e resumo final — sem sair do seu caminho.</p></div><section class="card" id="jxFluxo"><div class="card-h"><h2>Fluxo completo do assunto</h2><span class="r chip ${d.tot?"warn":"ok"}">${d.tot?d.tot+" para revisar":"em dia"}</span></div>
  <div class="card-b" style="display:grid;gap:14px">
  <div style="display:grid;gap:4px">
  <div><b>1º passo · Resumo preestabelecido</b> — estudo reverso das questões do PDF com gabarito: ${rev.tot} questões, ${rev.assuntos.length} assuntos contados por repetição.</div>
@@ -20856,32 +20857,6 @@ function fxPanel(){
  <div class="row" style="gap:8px"><button class="btn sm" data-fx="saveExtra">Salvar acréscimos</button></div></div>
  </div></section>`;
 }
-function fxRoute(){try{if(typeof TAB==="string"&&TAB)return TAB}catch(e){}return(location.hash||"").replace("#","")}
-let fxBusy=0;
-let fxForced="",fxForcedAt=0;
-function fxMainPresent(v){return[...v.children].some(c=>c.id!=="jxFluxo"&&c.id!=="jxLeiPend"&&!(c.classList&&(c.classList.contains("gnav")||c.classList.contains("how-w"))))}
-function fxInject(){
- if(fxBusy)return;fxBusy=1;
- try{const r=fxRoute(),v=document.getElementById("view");if(!v)return;
-  /* painel é complementar: nunca pode ser o único conteúdo da rota */
-  if(!fxMainPresent(v)&&typeof render==="function"){const sig=r+"|"+(v.__jxH||"").length;if(fxForced!==sig||Date.now()-fxForcedAt>2000){fxForced=sig;fxForcedAt=Date.now();v.__jxH=undefined;fxBusy=0;try{render()}catch(e){}return fxInject()}}
-  const old=document.getElementById("jxFluxo"),oldLei=document.getElementById("jxLeiPend");
-  if(r!=="revisoes"&&r!=="resumos"&&old)old.remove();
-  if(r!=="leiseca"&&oldLei)oldLei.remove();
-  if(r==="revisoes"||r==="resumos"){
-   if(!document.getElementById("jxFluxo")){
-    const wrap=document.createElement("div");wrap.innerHTML=fxPanel();
-    const sec=wrap.firstElementChild;if(sec)v.appendChild(sec);
-   }
-  }else if(r==="leiseca"&&!document.getElementById("jxLeiPend")){
-   const lei=FX().leiPendente;
-   if(lei){const wrap=document.createElement("div");
-    wrap.innerHTML=`<section class="card" id="jxLeiPend"><div class="card-b" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><b>Ligação com a lei seca pendente</b><span class="muted">${lei.lei?fxEsc(lei.lei)+" · ":""}ciclo fechado: leia a lei bizurada deste assunto, gere questões da lei e favorite as que quiser direcionar.</span>${lei.url?`<a class="btn sm" href="${fxEsc(lei.url)}" target="_blank" rel="noopener">Texto oficial</a>`:""}<button class="btn sm ghost" data-fx="leiDone">Já fiz a ligação</button></div></section>`;
-    const sec=wrap.firstElementChild;if(sec)v.insertBefore(sec,v.firstChild);
-   }
-  }
- }catch(e){}finally{fxBusy=0}
-}
 document.addEventListener("click",async e=>{
  const el=e.target.closest&&e.target.closest("[data-fx]");if(!el)return;
  const k=el.dataset.fx,F=FX();
@@ -20894,22 +20869,19 @@ document.addEventListener("click",async e=>{
   else if(k==="card"){const sid=document.getElementById("fxCardSid").value,as=document.getElementById("fxCardAs").value.trim(),f=document.getElementById("fxCardF").value.trim(),b=document.getElementById("fxCardB").value.trim();
    if(!f||!b){toast("Preencha frente e verso do card");return}
    addCard({sid,as,materia:(SUB(sid)||{}).n||"",f,b,src:"meu",deck:((SUB(sid)||{}).n||"Matéria")+"::"+(as||"geral"),tags:["meu"]});
-   toast("Card adicionado à Trilha");const old=document.getElementById("jxFluxo");if(old)old.remove();fxInject()}
-  else if(k==="lei"){try{TAB="leiseca"}catch(err){}try{history.replaceState(null,"","#leiseca")}catch(err){}try{render()}catch(err){}window.scrollTo(0,0);setTimeout(fxInject,60)}
-  else if(k==="leiDone"){delete F.leiPendente;touch("core");toast("Ligação com a lei seca concluída");const a=document.getElementById("jxFluxo"),b=document.getElementById("jxLeiPend");if(a)a.remove();if(b)b.remove();fxInject()}
+   toast("Card adicionado à Trilha");try{render()}catch(err){}}
+  else if(k==="lei"){try{TAB="leiseca"}catch(err){}try{history.replaceState(null,"","#leiseca")}catch(err){}try{render()}catch(err){}window.scrollTo(0,0)}
+  else if(k==="leiDone"){delete F.leiPendente;touch("core");toast("Ligação com a lei seca concluída");try{render()}catch(err){}}
  }catch(err){toast("Não consegui concluir: "+String(err&&err.message||err).slice(0,120))}
 });
 document.addEventListener("change",async e=>{
  const el=e.target;if(!el.dataset||el.dataset.fxFile!=="marcado"||!el.files||!el.files[0])return;
  try{toast("Lendo as marcações do PDF…");const r=await fxPdfMarcado(el.files[0]);
   toast(r.n?r.n+" marcações viraram o resumo do aluno":"Nenhuma marcação de texto achada neste PDF");
-  const old=document.getElementById("jxFluxo");if(old)old.remove();fxInject();
+  try{render()}catch(err){}
  }catch(err){toast("Não consegui ler o PDF marcado: "+String(err&&err.message||err).slice(0,120))}
 });
-let fxPend=0;const fxObs=new MutationObserver(ms=>{const relevant=ms.some(m=>[...m.addedNodes,...m.removedNodes].some(n=>n.nodeType===1&&n.id!=="jxFluxo"&&n.id!=="jxLeiPend"));if(!relevant||fxPend)return;fxPend=1;requestAnimationFrame(()=>{fxPend=0;fxInject()})});{const v=document.getElementById("view");if(v)fxObs.observe(v,{childList:true})}
-window.addEventListener("hashchange",()=>setTimeout(fxInject,60));
-setTimeout(fxInject,400);
-window.JX_FLUXO={reverso:fxReverso,pdfMarcado:fxPdfMarcado,resumoFinal:fxResumoFinal,waLink:fxWaLink,waNum:fxWaNum,due:fxDue,inject:fxInject,route:fxRoute};
+window.JX_FLUXO={reverso:fxReverso,pdfMarcado:fxPdfMarcado,resumoFinal:fxResumoFinal,waLink:fxWaLink,waNum:fxWaNum,due:fxDue,panel:fxPanel};
 })();
 
 </script>
