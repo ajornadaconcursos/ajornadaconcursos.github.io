@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612191600"></script>
-<script>const JX_BUILD="20261220021500";</script>
+<script>const JX_BUILD="20261220023000";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -7037,35 +7037,56 @@ Regras obrigatórias:
 - Questões novas, autorais: não reproduza nem adapte questões do TEC, de provas anteriores ou de cursos/professores.
 - Cinco alternativas (A a E), uma única correta, distratores plausíveis com as pegadinhas típicas da ${banca} (troca de prazo, competência, exceção, sujeito ou consequência).
 - Gabarito conferido duas vezes: a alternativa certa tem de ser a única defensável.
-- "comentario": comentário de professor robusto (mínimo de 180 caracteres), ensinando de novo mesmo quem acertou: por que a certa está certa, por que as principais erradas falham e a pegadinha da banca.
+- "comentario": comentário de professor robusto (entre 180 e 500 caracteres), ensinando de novo mesmo quem acertou: por que a certa está certa, por que as principais erradas falham e a pegadinha da banca.
+- Seja direto para responder rápido: enunciado enxuto (caso curto quando houver), alternativas curtas e "embasamento" entre 35 e 280 caracteres — completo, sem enrolação.
 - "fonte": havendo norma, a lei oficial do Planalto com artigo (ex.: "CF/88, art. 18" ou "Lei nº 9.784/1999, art. 50"); sem norma única, a referência doutrinária/técnica específica. Nunca invente artigo, número ou jurisprudência.
 - "embasamento": a regra/trecho que corrobora a assertiva correta, em palavras próprias (mínimo de 35 caracteres). Doutrina/professor de curso só como referência de entendimento, sem copiar texto.
 - "dificuldade_estimada": repita a dificuldade do item (MEDIO, DIFICIL ou MUITO_DIFICIL).
 Responda só com JSON: {"questoes":[{"enunciado":"...","alternativas":["A","B","C","D","E"],"gabarito":"letra","comentario":"...","fonte":"...","embasamento":"...","dificuldade_estimada":"DIFICIL"}]}`;
- const o=await SAMPLE.json(prompt,{modelTier:"default",maxTokens:12000});
+ const o=await SAMPLE.json(prompt,{modelTier:"default",maxTokens:1500+seq.length*1150,timeoutMs:45000});
  return qbGenNormalize(typeof lqArr==="function"?lqArr(o):(o&&o.questoes)||[],ctx,seq,seen)}
+const QB_GEN_INFLIGHT={};
 async function qbGenFill(sid,topic,n,cad,tid){
  const S=SUB(sid)||{},banca=(bancaAtual()||"FGV").toUpperCase(),assunto=topic?tShort(topic):S.n;
  const ctx={sid,materia:S.n||sid,assunto,banca,cad:cad?cadKey(sid,topic):""};
  const faltam=Math.max(0,n-qbPick(sid,topic,"",n).length);
  if(!faltam)return{geradas:0,faltam:0};
  if(!SAMPLE)throw new Error("A geração de questões precisa da IA ativa nesta conta. As questões que já estão no caderno continuam disponíveis.");
- const seq=qbGenSeq(faltam,banca),seen=new Set(qbAll().map(qbGenKey));
- const lotes=[];for(let i=0;i<seq.length;i+=5)lotes.push(seq.slice(i,i+5));
- let geradas=0,feitos=0,ultimoErro=null;
- const X=UI.qb;if(X){X.gen={tot:lotes.length,done:0,faltam};qbModal()}
- const fila=lotes.map((lote,idx)=>({lote,idx}));let cursor=0;
- const run=async()=>{while(cursor<fila.length){const {lote}=fila[cursor++];
-   let qs=[];
-   for(let t=0;t<2&&!qs.length;t++){try{qs=await qbGenBatch(ctx,lote,seen)}catch(e){ultimoErro=e;
-     if(e&&(e.code==="rate_limited"||e.code==="forbidden"||e.status===401||e.status===403||e.status===429))t=2}}
-   if(qs.length){const st=qbStore();st.imp.push(...qs);geradas+=qs.length;
-     const c=cadEnsure(sid,topic,n,1);c.caminho="banco-jornada";c.geradas=(c.geradas||0)+qs.length;
-     c.ultimaGeracao=today();c.nivel="igual ou mais difícil · estilo "+banca;touch("core")}
-   feitos++;if(UI.qb&&UI.qb.gen){UI.qb.gen.done=feitos;qbModal()}}};
- await Promise.all([run(),run(),run()]);
- if(geradas<n-qbPick(sid,topic,"",n).length&&ultimoErro&&!geradas)throw ultimoErro;
- return{geradas,faltam}}
+ /* mesmo caderno já gerando (clique duplo/reabrir): reaproveita a geração em voo, sem gastar IA de novo */
+ const key=qbKey(sid,topic)+"|"+n;
+ if(QB_GEN_INFLIGHT[key])return QB_GEN_INFLIGHT[key];
+ const job=(async()=>{
+  const seq=qbGenSeq(faltam,banca),seen=new Set(qbAll().map(qbGenKey));
+  /* lotes pequenos (3) em 4 frentes paralelas: a primeira leva fica pronta
+     bem antes e já entra no lote; o teto de tokens acompanha o lote */
+  const lotes=[];for(let i=0;i<seq.length;i+=3)lotes.push(seq.slice(i,i+3));
+  let geradas=0,feitos=0,ultimoErro=null;
+  const X0=UI.qb;if(X0&&X0.sid===sid){X0.gen={tot:lotes.length,done:0,faltam,prontas:X0.list.length};qbModal()}
+  const fila=lotes.map((lote,idx)=>({lote,idx}));let cursor=0;
+  const run=async()=>{while(cursor<fila.length){const {lote}=fila[cursor++];
+    let qs=[];
+    for(let t=0;t<2&&!qs.length;t++){try{qs=await qbGenBatch(ctx,lote,seen)}catch(e){ultimoErro=e;
+      if(e&&(e.code==="rate_limited"||e.code==="forbidden"||e.status===401||e.status===403||e.status===429))break;
+      if(t===0)await new Promise(r=>setTimeout(r,800))}}
+    let esperando=false;
+    if(qs.length){const st=qbStore();st.imp.push(...qs);geradas+=qs.length;
+      const c=cadEnsure(sid,topic,n,1);c.caminho="banco-jornada";c.geradas=(c.geradas||0)+qs.length;
+      c.ultimaGeracao=today();c.nivel="igual ou mais difícil · estilo "+banca;touch("core");
+      /* progressivo: questão pronta entra já no lote aberto, sem esperar o resto */
+      const X=UI.qb;
+      if(X&&X.sid===sid&&qbNorm(X.topic||"")===qbNorm(topic||"")){
+        esperando=X.i>=X.list.length;
+        const have=new Set(X.list.map(q=>q.id));
+        qs.forEach(q=>{if(!have.has(q.id)&&X.list.length<X.n)X.list.push(q)})}}
+    feitos++;const X=UI.qb;
+    if(X&&X.gen&&X.sid===sid){X.gen.done=feitos;X.gen.prontas=X.list.length;
+      /* redesenha só quem está esperando questão; quem está respondendo não é interrompido */
+      if(esperando||!X.list.length||feitos>=lotes.length)qbModal()}}};
+  await Promise.all([run(),run(),run(),run()]);
+  if(!geradas&&ultimoErro)throw ultimoErro;
+  return{geradas,faltam}})();
+ QB_GEN_INFLIGHT[key]=job;
+ try{return await job}finally{delete QB_GEN_INFLIGHT[key]}}
 async function qbOpenGen(sid,topic,n,cad,tid){
  n=Math.max(1,Math.min(30,n||30));topic=topic?tShort(topic):"";
  const list=qbPick(sid,topic,"",n);
@@ -7073,11 +7094,13 @@ async function qbOpenGen(sid,topic,n,cad,tid){
  if(list.length>=n){qbOpen(sid,topic,"",n,cad,tid);return}
  qbModal();
  try{const r=await qbGenFill(sid,topic,n,cad,tid);
-   const list2=qbPick(sid,topic,"",n);
-   UI.qb={sid,topic,mode:"",n,list:list2,i:0,ans:{},sel:null,xs:{},started:Date.now(),cad:cad?cadKey(sid,topic):"",tid:tid||"",gen:null,
-     genErr:list2.length<n?"A IA montou "+r.geradas+" questão(ões) novas neste caderno; ainda faltam "+(n-list2.length)+" para fechar o lote. Toque em Gerar as que faltam para completar.":""};
+   const list2=qbPick(sid,topic,"",n),prev=UI.qb||{list:[],i:0,ans:{},sel:null,xs:{},started:Date.now()};
+   const merged=[...(prev.list||[])],have=new Set(merged.map(q=>q.id));
+   list2.forEach(q=>{if(!have.has(q.id)&&merged.length<n)merged.push(q)});
+   UI.qb={sid,topic,mode:"",n,list:merged,i:Math.min(prev.i||0,Math.max(0,merged.length-1)),ans:prev.ans||{},sel:prev.sel||null,xs:prev.xs||{},started:prev.started||Date.now(),cad:cad?cadKey(sid,topic):"",tid:tid||"",gen:null,
+     genErr:merged.length<n?"A IA montou "+r.geradas+" questão(ões) novas neste caderno; ainda faltam "+(n-merged.length)+" para fechar o lote. Toque em Gerar as que faltam para completar.":""};
    if(cad){const c=cadEnsure(sid,topic,n);c.n=n;c.ultimo=today();if(list2.length)c.lotes=(c.lotes||0)+1;touch("core")}
-   if(list2.length){const R=qbReg(sid,topic,1);R.lotes=(R.lotes||0)+1;touch("core")}
+   if(merged.length){const R=qbReg(sid,topic,1);R.lotes=(R.lotes||0)+1;touch("core")}
    qbModal();
    if(r.geradas)toast(r.geradas+" questão(ões) estilo "+(bancaAtual()||"FGV")+" geradas e guardadas neste caderno — da próxima vez ele abre direto nelas.")}
  catch(e){console.error("qbOpenGen",e);
@@ -7231,15 +7254,17 @@ function qbModal(){const X=UI.qb;if(!X)return;const S=SUB(X.sid)||{},st=qbStats(
  const head=`<div class="vh"><h3><span class="tpc Q qb-hic">${phIc("Q")}<span class="qb-hic-txt">Questões</span></span> ${X.cad?"Caderno da Jornada":"Banco próprio"}</h3><button class="ibtn" data-qb="close" aria-label="Fechar">${ic("close")}</button></div>
  <div class="qb-meta"><span class="qb-chip qb-chip-mat">${esc(S.n||"")}</span><span class="qb-chip">${esc(X.topic?tShort(X.topic):"Matéria inteira")}</span>${b?`<span class="qb-chip">Banca do edital · ${esc(b)}</span>`:""}<span class="qb-chip">Lote de até ${X.n||20} · sem repetir</span><span class="qb-chip qb-chip-ctl">${qbCtl(st," no banco")}</span></div>`;
  let body="";
- if(X.gen){body=`<div class="qb-state"><p style="margin:0"><span class="spin"></span> <b>Montando o caderno deste assunto…</b></p>
+ const genBanner=X.gen&&X.list.length?`<div class="qb-state" style="margin-bottom:10px"><p style="margin:0"><span class="spin"></span> <b>Montando o caderno…</b> ${X.list.length} de ${X.n} questões prontas — pode começar; as novas entram no lote conforme ficam prontas.</p></div>`:"";
+ if(X.gen&&!X.list.length){body=`<div class="qb-state"><p style="margin:0"><span class="spin"></span> <b>Montando o caderno deste assunto…</b></p>
    <p class="muted small" style="margin:6px 0 0">A IA está escrevendo ${X.gen.faltam} questão(ões) inéditas no estilo ${esc(b||"FGV")}, só de ${esc(X.topic||S.n||"")}, em nível igual ou mais difícil — com gabarito, comentário de professor e embasamento. Elas ficam guardadas neste caderno: da próxima vez, ele abre direto nelas, sem gerar de novo. Bloco ${Math.min(X.gen.done+1,X.gen.tot)} de ${X.gen.tot}.</p></div>`}
   else if(!X.list.length){body=`<div class="qb-state"><p style="margin:0">${X.genErr?esc(X.genErr):st.total?"Você já fez todas as questões deste assunto no caderno. Gere um lote novo no estilo da banca ou refaça as erradas.":"Ainda não há questão neste caderno. Gere o lote agora, no estilo da banca, só deste assunto."}</p>
    <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn pri" data-qb="genRetry">Gerar as que faltam</button><button class="btn" data-qb="errs">Refazer erradas do assunto</button><button class="btn ghost" data-qb="reset">Recomeçar o assunto</button></div></div>`}
+ else if(X.i>=X.list.length&&X.gen){body=genBanner+`<div class="qb-state"><p style="margin:0">Você já alcançou as questões prontas. As próximas entram aqui em instantes, sem sair desta janela.</p></div>`}
  else if(X.i>=X.list.length){const ac=X.list.filter(q=>X.ans[q.id]&&X.ans[q.id].ok).length;
   body=`<div class="qb-state"><p style="margin:0"><b>Lote concluído: ${ac} de ${X.list.length} acertos.</b> As erradas já estão em Erradas, na revisão e no resumo do assunto.</p>
    <div class="row" style="gap:6px;flex-wrap:wrap">${X.tid?`<button class="btn pri" data-qb="finishTask">Finalizar a tarefa com este lote</button>`:""}<button class="btn ${X.tid?"":"pri"}" data-qb="next">Próximo lote de ${X.n||20}</button><button class="btn" data-qb="errs">Refazer erradas</button><button class="btn ghost" data-qb="close">Fechar</button></div></div>`}
  else{const q=X.list[X.i],A=X.ans[q.id],L="ABCDE",xs=(X.xs&&X.xs[q.id])||[];
-  body=`${X.genErr?`<div class="qb-state" style="margin-bottom:10px"><p style="margin:0">${esc(X.genErr)}</p><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn sm pri" data-qb="genRetry">Gerar as que faltam</button></div></div>`:""}<div class="qb-kick"><span class="qb-kick-n">Questão ${X.i+1}<small> de ${X.list.length}</small></span><span class="qb-kick-s">${esc(q.assunto||"")}${q.banca?" · "+esc(q.banca):""}</span>${qbBaremaChip(q)}</div>
+  body=genBanner+`${X.genErr?`<div class="qb-state" style="margin-bottom:10px"><p style="margin:0">${esc(X.genErr)}</p><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn sm pri" data-qb="genRetry">Gerar as que faltam</button></div></div>`:""}<div class="qb-kick"><span class="qb-kick-n">Questão ${X.i+1}<small> de ${X.list.length}</small></span><span class="qb-kick-s">${esc(q.assunto||"")}${q.banca?" · "+esc(q.banca):""}</span>${qbBaremaChip(q)}</div>
   <p class="qz-s" style="font-size:1.02em">${esc(q.q)}</p>
   <div class="qz-os">${q.alts.map((a,j)=>{const k=L[j],x=xs.includes(k),sel=!A&&X.sel===k;
    let cl="";if(A){if(q.k===k)cl="right";else if(A.k===k)cl="wrong"}
