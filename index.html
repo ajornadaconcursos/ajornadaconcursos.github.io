@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612191600"></script>
-<script>const JX_BUILD="20261220011500";</script>
+<script>const JX_BUILD="20261220013000";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -9110,7 +9110,8 @@ const TUT_TAB={meta:"hoje",rotina:"rotina",jornada:"jornada",edital:"edital",inc
 function howAttach(){const v=$("view"),t=HOW[TAB];if(!v||!t||v.querySelector(".how"))return;const tc=TUT_TAB[TAB],p=document.createElement("div");p.className="how-w";p.innerHTML=`<details class="how"><summary>ⓘ Como usar esta tela</summary><span>${esc(t)}</span>${tc?`<button class="how-tu" data-a="tutTab" data-id="${tc}">▶ Ver o tutorial animado</button>`:""}</details>`;
   const h=v.querySelector(".hello");if(h){h.appendChild(p);return}const g=v.querySelector(".gnav");const w=document.createElement("div");w.className="hello how-only";w.appendChild(p);if(g)g.after(w);else v.prepend(w)}
 function vReforcos(){return`<div class="hello"><h1>Reforços</h1><p>Questões extras do TEC nos assuntos em que o acerto ficou abaixo de 75%. Cada reforço tem prazo de 30 dias e não trava a meta.</p></div>${refsHTML()}`}
-let UI0ctab=null;let TAB=(location.hash||"").replace("#","");if(TAB==="prova"){TAB="incidencia"}if(!TABS.some(t=>t[0]===TAB)||TAB!=="assinatura")TAB="meta";
+let UI0ctab=null;const JX_TAB_OK=k=>k==="scribax"||TABS.some(t=>t[0]===k);let TAB=(location.hash||"").replace("#","");if(TAB==="prova")TAB="incidencia";if(!JX_TAB_OK(TAB)){try{TAB=localStorage.getItem("jx-last-tab")||""}catch(e){TAB=""}if(TAB==="prova")TAB="incidencia";if(!JX_TAB_OK(TAB))TAB="meta"}
+function jxRememberTab(){try{if(JX_TAB_OK(TAB))localStorage.setItem("jx-last-tab",TAB)}catch(e){}try{if(JX_TAB_OK(TAB)&&(location.hash||"")!=="#"+TAB)history.replaceState(null,"",location.pathname+location.search+"#"+TAB)}catch(e){}}
 const UI={filter:"todas",calM:null,openT:null,qform:null,pmap:null,pq:null,confirm:null,psub:"lp"};if(UI0ctab)UI.ctab=UI0ctab;try{UI.avMax=localStorage.getItem("jx-avmax")==="1"}catch(e){}
 try{if(localStorage.getItem("jornada-navc")==="1")document.documentElement.dataset.navc="1"}catch(e){}
 try{const j=sessionStorage.getItem("jornada-jtab");if(j){UI.jtab=j;sessionStorage.removeItem("jornada-jtab")}const m2=sessionStorage.getItem("jornada-rmode");if(m2){UI.rotMode=m2;sessionStorage.removeItem("jornada-rmode")}const d2=sessionStorage.getItem("jornada-pxday");if(d2){UI.pxDay=d2;sessionStorage.removeItem("jornada-pxday")}}catch(e){}
@@ -9596,7 +9597,7 @@ async function jxWaitVisible(){while(document.hidden)await new Promise(r=>setTim
 try{document.addEventListener("visibilitychange",()=>{document.body&&document.body.classList.toggle("jx-hidden",document.visibilityState!=="visible")})}catch(e){}
 /* assinatura barata do que as migrações enxergam: se nada mudou, render não repete o trabalho */
 function jxMigSig(){try{const c=core(),r=curMeta();return [ACTIVE,r?r.n:"",r?tasksOf(r.n).map(t=>t.id).join(","):"",PDFS().map(x=>x.id+"|"+(x.sid||"")+"|"+(x.aula||"")+"|"+(x.qc||0)+"|"+(x.pages||0)+"|"+(x.title||"")+"|"+(x.disp||"")+"|"+(x.stUnc||0)+"|"+(x.pend?1:0)+"|"+((x.tp||[]).length)).join(";"),Object.keys(c.courses||{}).map(k=>k+":"+(((c.courses[k]||{}).list||[]).length)).join(","),(c.cfg||{}).hrs||"",c.gj?1:0].join("#")}catch(e){return ""+Date.now()}}
-function render(){if(JX_MEMO)return render0();JX_MEMO={};try{return render0()}finally{JX_MEMO=null}}
+function render(){jxRememberTab();if(JX_MEMO)return render0();JX_MEMO={};try{return render0()}finally{JX_MEMO=null}}
 function render0(){
   try{const rm=localStorage.getItem("jornada-rm-msg");if(rm&&READY){localStorage.removeItem("jornada-rm-msg");setTimeout(()=>okPop("Concurso removido",rm+" saiu da plataforma. Os outros concursos foram readequados."),300)}}catch(e){}
   if(READY&&core().edPending){const c=core(),n=c.edPending.n||0,src=c.edPending.src||"importação";delete c.edPending;touch("core");setTimeout(()=>{try{recalcAfterEdital()}catch(e){}render();toast(n+" assuntos marcados como estudados a partir do "+src+". As metas foram recalculadas")},50)}
@@ -10013,15 +10014,15 @@ function rowsHTML(ts,locks,mbt,preview,all){
   list.forEach(t=>{
     const s=SUB(t.sid),lk=locks[t.id],sp=mbt[t.id]||t.gsp||0,pf=t.q&&t.q.f?Math.round(t.q.a/t.q.f*100)+"%":"–",st0=core().gj&&t.rel?{n:t.rel,tip:"Relevância "+t.rel+" de 5 (Guruja)"}:relInfo(t),st=st0.n;
     const pfx=t.q&&t.q.f?Math.round(t.q.a/t.q.f*100)+"%":(()=>{try{const z=t.ph==="Q"||t.ph==="M"?qzTask(t):null;return z&&z.f?z.pct+"%":"-"}catch(e){return"-"}})();
-    h+=`<button class="arow ${t.done?"done":""} ${lk?"lock":""}" data-v2="1" data-a="openT" data-id="${t.id}" ${preview?"disabled":""} aria-label="Tarefa ${t.k}: ${esc(taskTitle(t))}${t.done?", cumprida":lk?", bloqueada":""}">
-      <span class="sdot"></span><span class="num">${t.k}</span>
+    h+=`<div class="arow ${t.done?"done":""} ${lk?"lock":""}" data-v2="1" ${preview?"":`data-a="openT" data-id="${t.id}" tabindex="0" role="button"`} aria-label="Tarefa ${t.k}: ${esc(taskTitle(t))}${t.done?", cumprida":lk?", bloqueada":""}">
+      <button type="button" class="sdot qdot" data-a="qfOpen" data-id="${t.id}" ${preview?"disabled":""} title="${t.done?"Editar desempenho":lk?"Ver por que está bloqueada":"Finalizar sem abrir a tarefa"}" aria-label="${t.done?"Editar desempenho da tarefa":lk?"Ver por que a tarefa está bloqueada":"Finalizar a tarefa pela bolinha"} ${t.k}: ${esc(taskTitle(t))}"></button><span class="num">${t.k}</span>
       <span class="ac-dn" title="${esc(s.c?s.c+" · "+s.n:s.n)}">${esc(s.n||s.c)}</span>
       <span class="ac-tp"><span class="tpc ${t.ref?"F":t.ph}">${phIc(t.ref?"F":t.ph)}${t.ref?"Reforço":PHN[t.ph]}</span>${t.grau?" "+grauBars(t.grau):""}</span>
       <span class="ttl">${esc(taskTitle(t))}</span>
       ${relMeter(st,st0.tip)}
       <span class="tm${sp?"":" prev"}" title="${sp?"Estudado: "+fmtH(sp)+" · previsto: "+fmtM(t.min):"Previsto: "+fmtM(t.min)}${t.skip?" · ignorada":lk?" · bloqueada":""}">${sp?fmtH(sp):fmtM(t.min)}<small>${t.skip?"ignorada":lk?"bloqueada":sp?"de "+fmtM(t.min):"previsto"}</small></span>
       <span class="pf">${t.skip?"-":pfx}</span>
-      <span class="ac-cd">${preview?"—":esc(tcode(t))}</span></button>`;
+      <span class="ac-cd">${preview?"—":esc(tcode(t))}</span></div>`;
   });
   return`<div class="alist">${h}</div>`;
 }
@@ -10064,7 +10065,7 @@ async function jxUpdCheck(){try{if(document.getElementById("jxUpd")||!/^https?:/
   if(r.body&&r.body.getReader){const rd=r.body.getReader(),dec=new TextDecoder();while(t.length<8192){const{done,value}=await rd.read();if(done)break;t+=dec.decode(value,{stream:true});if(/JX_BUILD=/.test(t))break}try{rd.cancel()}catch(e){}}
   else t=(await r.text()).slice(0,8192);
   const m=t.match(/JX_BUILD="(\d{8,})"/);
-  if(m&&/^\d+$/.test(JX_BUILD)&&m[1]>JX_BUILD){const b=document.createElement("div");b.id="jxUpd";b.innerHTML=`<span>Há uma versão nova da plataforma.</span><button class="btn sm pri">Atualizar</button>`;b.querySelector("button").onclick=()=>{try{flush()}catch(e){}setTimeout(()=>{try{const u=new URL(location.href);u.searchParams.set("v",Date.now());location.replace(u.toString())}catch(e){location.reload()}},500)};document.body.appendChild(b)}}catch(e){}}
+  if(m&&/^\d+$/.test(JX_BUILD)&&m[1]>JX_BUILD){const b=document.createElement("div");b.id="jxUpd";b.innerHTML=`<span>Há uma versão nova da plataforma.</span><button class="btn sm pri">Atualizar</button>`;b.querySelector("button").onclick=()=>{try{flush()}catch(e){}try{localStorage.setItem("jx-last-tab","meta")}catch(e){}setTimeout(()=>{try{const u=new URL(location.href);u.searchParams.set("v",Date.now());u.hash="meta";location.replace(u.toString())}catch(e){location.reload()}},500)};document.body.appendChild(b)}}catch(e){}}
 setTimeout(()=>jxIdle(jxUpdCheck,20000),30000);setInterval(jxUpdCheck,30*60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)jxUpdCheck()});
 /* ================= Lei seca =================
    O texto vem do site oficial do Planalto (só planalto.gov.br, sem os trechos revogados). A IA marca o que mais cai
@@ -10696,7 +10697,7 @@ function metaNums(m){const ts=tasksOf(m.n),mbt=minutesByTask(),td=today();let mi
   return{ts,dn,late,pend,min,f,a,acc:f?Math.round(a/f*1000)/10:null,dias,avg:min/dias,dev:m.done?dbet(m.end,m.done):td>m.end?dbet(m.end,td):0}}
 function arqTaskRows(ts){const mbt=minutesByTask();
   return`<div class="arq-tw"><table class="arq-tb"><thead><tr><th>#</th><th>Disciplina</th><th>Tipo</th><th>Título</th><th>Relevância</th><th>Tempo</th><th>Desempenho</th><th>Código</th></tr></thead><tbody>${ts.map((t,i)=>{const s=SUB(t.sid),st=core().gj&&t.rel?t.rel:relInfo(t).n,sp=mbt[t.id]||t.gsp||0,pf=t.q&&t.q.f?Math.round((t.q.a||0)/t.q.f*1000)/10+"%":"–";
-    return`<tr data-a="openT" data-id="${t.id}" class="arq-r"><td class="arq-st"><span class="arq-dot ${t.done?"ok":""}" title="${t.done?"Feita":"Pendente"}"></span><span class="arq-i">${t.k||i+1}</span></td><td class="arq-ds" data-l="Disciplina">${esc(s.n)}</td><td data-l="Tipo"><span class="tpc ${t.ref?"F":t.ph}">${ic(TPI[t.ref?"F":t.ph]||"book")}${esc(t.ref?"Reforço":PHN[t.ph]||"Atividade")}</span></td><td class="arq-ttl" data-l="Título"><span>${esc(taskTitle(t))}</span></td><td data-l="Relevância"><span class="stars ${relCls(st)}">${"★".repeat(st)}<s>${"★".repeat(5-st)}</s></span></td><td data-l="Tempo">${sp?fmtH(sp):"–"}</td><td data-l="Desempenho">${pf}</td><td class="arq-cd" data-l="Código">${esc(tcode(t))}</td></tr>`}).join("")}</tbody></table></div>`}
+    return`<tr data-a="openT" data-id="${t.id}" class="arq-r"><td class="arq-st"><button type="button" class="arq-dot qdot ${t.done?"ok":""}" data-a="qfOpen" data-id="${t.id}" title="${t.done?"Editar desempenho":"Finalizar sem abrir a tarefa"}" aria-label="${t.done?"Editar desempenho da tarefa":"Finalizar a tarefa pela bolinha"}: ${esc(taskTitle(t))}"></button><span class="arq-i">${t.k||i+1}</span></td><td class="arq-ds" data-l="Disciplina">${esc(s.n)}</td><td data-l="Tipo"><span class="tpc ${t.ref?"F":t.ph}">${ic(TPI[t.ref?"F":t.ph]||"book")}${esc(t.ref?"Reforço":PHN[t.ph]||"Atividade")}</span></td><td class="arq-ttl" data-l="Título"><span>${esc(taskTitle(t))}</span></td><td data-l="Relevância"><span class="stars ${relCls(st)}">${"★".repeat(st)}<s>${"★".repeat(5-st)}</s></span></td><td data-l="Tempo">${sp?fmtH(sp):"–"}</td><td data-l="Desempenho">${pf}</td><td class="arq-cd" data-l="Código">${esc(tcode(t))}</td></tr>`}).join("")}</tbody></table></div>`}
 function vArquivo(){const c=core(),q=norm(UI.arqQ||""),ms=[...(c.metas||[])].sort((a,b)=>b.n-a.n),open=UI.arqOpen;
   const hello=`<div class="hello"><h1>Arquivo</h1><p>As metas que você já fez, com as atividades, o tempo, o desempenho e o simuladinho de cada uma.</p></div>`;
   const search=`<div class="arq-s"><input class="inp" id="arqQ" value="${esc(UI.arqQ||"")}" placeholder="Procurar pelo código ou pelo título da atividade" data-c="arqQ"></div>`;
@@ -11348,7 +11349,7 @@ function refsHTML(){
   const L=allRefs().filter(x=>UI.rfAll||!x.done).sort((a,b)=>(!!a.done-!!b.done)||((a.meta||999)-(b.meta||999))||(a.due>b.due?1:-1)),mbt=minutesByTask();
   const head=`<div class="rhead" aria-hidden="true"><span></span><span>#</span><span>Disciplina</span><span>Grau</span><span>Título</span><span>Relevância</span><span>Tempo</span><span>Prazo</span></div>`;
   const rows=L.map((t,i)=>{const s=SUB(t.sid),lf=refLeft(t),sp=mbt[t.id]||t.gsp||0,st=core().gj&&t.rel?t.rel:relInfo(t).n;
-    return`<button class="rrow ${t.done?"done":""}" data-a="openT" data-id="${t.id}"><span class="sdot"></span><span class="num">${i+1}</span><span class="cl"><span class="code" style="border-color:${s.col}">${s.c}</span><span class="nm">${esc(s.n)}</span></span>${grauBars(t.grau)}<span class="ttl">${esc(taskTitle(t))}${t.done?"":t.meta?` <small class="chip">na Meta ${pad(t.meta)}</small>`:` <small class="chip">aguardando a próxima meta</small>`}</span><span class="stars ${relCls(st)}" title="Relevância ${st} de 5">${"★".repeat(st)}<s>${"★".repeat(5-st)}</s></span><span class="tm">${sp?fmtM(sp):"00h00m"}</span><span class="dl ${t.done?"ok":lf<0?"bad":lf<=5?"warn":""}">${t.done?ic("check"):lf<0?"-"+(-lf)+"d":lf+"d"}</span></button>`}).join("");
+    return`<div class="rrow ${t.done?"done":""}" data-a="openT" data-id="${t.id}" tabindex="0" role="button" aria-label="Abrir reforço: ${esc(taskTitle(t))}"><button type="button" class="sdot qdot" data-a="qfOpen" data-id="${t.id}" title="${t.done?"Editar desempenho":"Finalizar sem abrir o reforço"}" aria-label="${t.done?"Editar desempenho do reforço":"Finalizar o reforço pela bolinha"}: ${esc(taskTitle(t))}"></button><span class="num">${i+1}</span><span class="cl"><span class="code" style="border-color:${s.col}">${s.c}</span><span class="nm">${esc(s.n)}</span></span>${grauBars(t.grau)}<span class="ttl">${esc(taskTitle(t))}${t.done?"":t.meta?` <small class="chip">na Meta ${pad(t.meta)}</small>`:` <small class="chip">aguardando a próxima meta</small>`}</span><span class="stars ${relCls(st)}" title="Relevância ${st} de 5">${"★".repeat(st)}<s>${"★".repeat(5-st)}</s></span><span class="tm">${sp?fmtM(sp):"00h00m"}</span><span class="dl ${t.done?"ok":lf<0?"bad":lf<=5?"warn":""}">${t.done?ic("check"):lf<0?"-"+(-lf)+"d":lf+"d"}</span></div>`}).join("");
   return`<section class="card"><div class="cal-bar"><span class="muted small" style="flex:1">Quando você acerta menos de 75% num bloco de questões, nasce um reforço com questões do TEC sobre aquele assunto (10 questões entre 50% e 74%, 20 abaixo de 50%) e uma revisão rápida. Os reforços não se acumulam: cada meta nova recebe no máximo 2, os mais urgentes primeiro, e o resto espera a meta seguinte. Toque no reforço para ver o assunto no Guia do TEC e o seu caderno daquela aula.</span><label class="small muted" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-c="rfAll" ${UI.rfAll?"checked":""}> Mostrar concluídos</label></div>
     ${L.length?`<div class="rlist">${head}${rows}</div>`:`<div class="empty">Nenhum reforço pendente. Eles aparecem quando o acerto num bloco de questões fica abaixo de 75%.</div>`}</section>`;
 }
@@ -20180,4 +20181,138 @@ document.addEventListener("pointerup",function(e){window.__jxUp=e.target},true);
  .av-f .finb .btn{flex:1}
 }
 </style>
+
+<style id="jx-finalizar-bolinha">/* Bolinha da tarefa: painel lateral rápido, sem abrir a janela toda */
+html body .alist .arow .qdot,html body .rrow .qdot{position:relative;width:24px;height:24px;padding:0;border:0!important;border-radius:50%;background:transparent!important;box-shadow:none!important;cursor:pointer;justify-self:center;flex:none}
+html body .alist .arow .qdot::before,html body .rrow .qdot::before{content:"";position:absolute;left:50%;top:50%;width:15px;height:15px;box-sizing:border-box;border:1.5px solid var(--line2);border-radius:50%;background:transparent;transform:translate(-50%,-50%)}
+html body .alist .arow.done .qdot::before,html body .rrow.done .qdot::before{background:#3fae4a;border-color:#3fae4a}
+html body .alist .arow.done .qdot::after,html body .rrow.done .qdot::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;font-size:10px;font-weight:800;color:#fff}
+html body .alist .arow.lock .qdot::before{border-style:dashed}
+html body .qdot:hover::before{border-color:var(--fg2);box-shadow:0 0 0 4px color-mix(in srgb,var(--fg) 10%,transparent)}
+html body .qdot:focus-visible{outline:2px solid var(--lime-txt,var(--lime));outline-offset:2px}
+html body .arq-dot.qdot{position:relative;width:24px;height:24px;padding:0;border:0;background:transparent!important;cursor:pointer;vertical-align:middle}
+html body .arq-dot.qdot::before{content:"";position:absolute;left:50%;top:50%;width:12px;height:12px;box-sizing:border-box;border:1.5px solid var(--line2);border-radius:50%;background:transparent;transform:translate(-50%,-50%)}
+html body .arq-dot.qdot.ok::before{background:var(--ok);border-color:var(--ok)}
+html body .arq-dot.qdot.ok::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;font-size:9px;font-weight:800;color:#fff}
+.modal.qfin-wrap{place-items:center end;padding:0;background:rgba(5,10,16,.38)}
+.modal.qfin-wrap .box.qfin{width:min(420px,100vw);height:100dvh;max-height:100dvh;border-radius:0;border-top:0;border-right:0;border-bottom:0;padding:22px;display:flex;flex-direction:column;gap:16px;overflow-y:auto}
+.qfin .vh{display:flex;align-items:center;gap:10px}.qfin .vh h3{flex:1;margin:0;font-size:21px}
+.qfin-task{display:grid;gap:3px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.qfin-task b{line-height:1.35}.qfin-task span{color:var(--mute);font-size:13px;line-height:1.4}
+.qfin .edg{grid-template-columns:1fr 1fr}.qfin .field label{font-weight:600}.qfin .inp{min-height:48px;font-size:17px}
+.qfin-note{margin:0;color:var(--mute);font-size:13px;line-height:1.45}.qfin-lock{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--sunk);line-height:1.45}
+.qfin-check{display:flex;gap:9px;align-items:center;line-height:1.4}.qfin-check input{width:19px;height:19px;flex:none}
+.qfin-f{margin-top:auto;display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:14px}.qfin-f .sp{flex:1}
+.qfin-save{background:var(--lime)!important;border-color:var(--lime)!important;color:var(--lime-ink)!important;font-weight:800}
+@media(max-width:560px){.modal.qfin-wrap .box.qfin{width:100vw;padding:18px}.qfin-f{flex-wrap:wrap}.qfin-f .btn{flex:1}}
+</style>
+<script id="jx-finalizar-bolinha-js">/* Clicar na linha abre a janela toda; clicar na bolinha abre só este painel lateral. */
+(function(){
+ function qfLock(t,n){
+  try{return phaseLocks(tasksOf(n))[t.id]||""}catch(e){return ""}
+ }
+ function qfOpen(el){
+  const f=findTask(el.dataset.id);if(!f)return;
+  const t=f.t,lk=t.done?"":qfLock(t,f.n),sec=taskSecs(t.id);
+  const total=Math.max(0,Math.round((t.done?sec.logged:sec.tot)/60));
+  const isQ=t.ph==="Q"||!!t.q,qz=t.ph==="Q"?qzTask(t):null;
+  const qf=t.q?t.q.f:(qz&&qz.f?qz.f:(t.ph==="Q"?(t.nq||""):""));
+  const qa=t.q?t.q.a:(qz&&qz.f?qz.ok:"");
+  const title=t.done?"Editar desempenho":"Finalizar tarefa";
+  $("layer3").innerHTML=`<div class="modal qfin-wrap" data-a="qfClose" role="dialog" aria-modal="true" aria-label="${title}">
+   <section class="box qfin" data-stop="1">
+    <div class="vh"><h3>${title}</h3><button type="button" class="ibtn" data-a="qfClose" aria-label="Fechar">${ic("close")}</button></div>
+    <div class="qfin-task"><b>${esc(taskTitle(t))}</b><span>${esc(SUB(t.sid).n)} · ${t.ref?"Reforço":PHN[t.ph]}${t.done?" · cumprida em "+dm(t.done):lk?" · bloqueada":" · pendente"}</span></div>
+    ${lk?`<div class="qfin-lock">${ic("lock")} Esta tarefa libera depois de concluir <b>${esc(lk)}</b>. Ela não foi finalizada.</div>
+      <div class="qfin-f"><button type="button" class="btn" data-a="qfClose">Cancelar</button><span class="sp"></span><button type="button" class="btn pri" data-a="qfFull" data-id="${t.id}">Abrir a tarefa</button></div>`
+    :`<div class="edg">
+       <div class="field"><label for="qfH">Horas</label><input class="inp" id="qfH" type="number" min="0" max="12" inputmode="numeric" value="${pad(Math.floor(total/60))}"></div>
+       <div class="field"><label for="qfM">Minutos</label><input class="inp" id="qfM" type="number" min="0" max="59" inputmode="numeric" value="${pad(total%60)}"></div>
+       ${isQ?`<div class="field"><label for="qfQF">Questões feitas</label><input class="inp" id="qfQF" type="number" min="0" inputmode="numeric" value="${qf}"></div>
+       <div class="field"><label for="qfQA">Acertos</label><input class="inp" id="qfQA" type="number" min="0" inputmode="numeric" value="${qa}"></div>`:""}
+       ${!t.done&&t.open?`<div class="field"><label for="qfPg">Parei na página</label><input class="inp" id="qfPg" type="number" min="${t.pa||1}" inputmode="numeric" value="${t.pb||t.pa||1}"></div>
+       <label class="qfin-check"><input type="checkbox" id="qfTheoryDone"> Terminei a teoria desta aula</label>`:""}
+      </div>
+      <p class="qfin-note">${t.done?"Este é o tempo total registrado nesta tarefa. Salvar corrige o desempenho, sem reabrir a tarefa.":"Informe quanto tempo você levou. Ao salvar, a tarefa é finalizada sem abrir a janela toda."}${!t.done&&sec.logged?` Já havia ${fmtM(Math.round(sec.logged/60))} registrado; o valor acima é o total.`:""}</p>
+      <div class="qfin-f">${t.done?`<button type="button" class="lnk small" data-a="qfReopen" data-id="${t.id}">Reabrir atividade</button>`:""}<span class="sp"></span><button type="button" class="btn" data-a="qfClose">Cancelar</button><button type="button" class="btn qfin-save" data-a="qfSave" data-id="${t.id}">Salvar</button></div>`}
+   </section></div>`;
+  setTimeout(()=>{const h=$("qfH");if(h){h.focus();h.select()}},40);
+ }
+ function qfSave(el){
+  const f=findTask(el.dataset.id);if(!f)return;
+  const t=f.t;
+  if(!t.done&&qfLock(t,f.n)){toast("Esta tarefa ainda está bloqueada");return}
+  const hEl=$("qfH"),mEl=$("qfM");if(!hEl||!mEl)return;
+  const hh=parseInt(hEl.value,10),mm=parseInt(mEl.value,10);
+  if(!Number.isFinite(hh)||!Number.isFinite(mm)||hh<0||hh>12||mm<0||mm>59){toast("Informe horas de 0 a 12 e minutos de 0 a 59");return}
+  const total=hh*60+mm;
+  if(total>720){toast("O tempo máximo por tarefa é 12 horas");return}
+  if(!t.done&&total<1){toast("Informe quanto tempo você levou para finalizar");hEl.focus();return}
+  const isQ=t.ph==="Q"||!!t.q;let q=null;
+  if(isQ){
+   const qfEl=$("qfQF"),qaEl=$("qfQA");
+   const F=qfEl?parseInt(qfEl.value,10):NaN,Ac=qaEl?parseInt(qaEl.value,10):NaN;
+   if(!t.done&&(!Number.isFinite(F)||F<1)){toast("Informe quantas questões você fez");if(qfEl)qfEl.focus();return}
+   if(Number.isFinite(F)&&F>0){
+    if(!Number.isFinite(Ac)||Ac<0||Ac>F){toast("Os acertos precisam ficar entre 0 e as questões feitas");if(qaEl)qaEl.focus();return}
+    q={f:F,a:Ac};
+   }
+  }
+  let openTheory=null;
+  if(!t.done&&t.open){
+   const pgEl=$("qfPg"),pg=pgEl?parseInt(pgEl.value,10):NaN;
+   if(!Number.isFinite(pg)||pg<(t.pa||1)){toast("Informe a página em que você parou");if(pgEl)pgEl.focus();return}
+   openTheory={pg,fim:!!($("qfTheoryDone")&&$("qfTheoryDone").checked)};
+  }
+  /* O valor do painel é o total: não soma de novo o cronômetro nem um tempo antigo. */
+  if(TM.tid===t.id){TM.run=false;TM.acc=0;TM.t0=0;saveTM();clearInterval(tickI);drawClock()}
+  if(UI.tmin)delete UI.tmin[t.id];
+  setTaskMin(t.id,total,t.done||today());
+  if(q){t.q=q;const pc=Math.round(q.a/q.f*100);t.grau=pc<50?3:pc<75?2:1;touch(f.n?"m-"+f.n:"ref")}
+  else if(t.done&&isQ&&$("qfQF")&&!(parseInt($("qfQF").value,10)>0)){delete t.q;touch(f.n?"m-"+f.n:"ref")}
+  if(t.done){
+   $("layer3").innerHTML="";toast("Desempenho atualizado: "+fmtM(total));render();if(UI.openT)renderDrawer();return;
+  }
+  if(openTheory){
+   const pg=openTheory.pg,fim=openTheory.fim,n=f.n;
+   t.pb=pg;t.min=Math.max(t.min||0,5);
+   const pr=progOf(t.sid),L=AU(t.sid),idx=L.findIndex(a=>a.c===t.aula);
+   const same=tasksOf(n).filter(x=>x!==t&&x.ph==="T"&&x.sid===t.sid&&x.aula===t.aula&&!x.done&&x.open).sort((a,b)=>a.pa-b.pa);
+   if(fim){
+    same.forEach(x=>{x.done=today();x.skip=true});aulaDone(t.sid,t.aula);
+    if(pr.i===idx){pr.i=idx+1;pr.pg=1}
+    const C=core();C.pend=C.pend||[];
+    if(L[idx]&&L[idx].tp.length&&!C.pend.some(x=>x.sid===t.sid&&x.c===t.aula)){C.xq=C.xq||{};pushPend(C.pend,t.sid,L[idx],C.xq);simCache.key=""}
+   }else{
+    let nx=pg+1;same.forEach(x=>{const len=x.pb-x.pa+1;x.pa=nx;x.pb=nx+len-1;nx=x.pb+1});if(pr.i===idx)pr.pg=nx;
+   }
+   touch("core");
+  }
+  if(q&&t.ph==="Q"){
+   const pc=Math.round(q.a/q.f*100);
+   if(pc<REF_T()){
+    const r0=t.ref?null:makeRef(t,t.grau,pc),w=rvQuick(t,pc);
+    setTimeout(()=>toast("Você acertou "+pc+"% (abaixo de "+REF_T()+"%): "+(r0?"reforço de "+r0.nq+" questões na próxima meta e ":"")+"revisão rápida "+(w==="meta"?"já nesta meta":"na próxima meta")),900);
+   }
+  }
+  $("layer3").innerHTML="";
+  finishTask(t);
+  render();
+ }
+ Object.assign(A,{
+  qfOpen,
+  qfSave,
+  qfClose(el,e){if(el.classList.contains("qfin-wrap")&&e&&e.target!==el)return;$("layer3").innerHTML=""},
+  qfFull(el){$("layer3").innerHTML="";A.openT(el)},
+  qfReopen(el){$("layer3").innerHTML="";A.reopen(el);render()}
+ });
+ document.addEventListener("keydown",function(e){
+  const row=e.target&&e.target.closest&&e.target.closest('.arow[data-a="openT"],.rrow[data-a="openT"]');
+  if(row&&e.target===row&&(e.key==="Enter"||e.key===" ")){e.preventDefault();row.click();return}
+  if(e.key==="Enter"&&e.target&&e.target.closest&&e.target.closest(".qfin")&&/^(INPUT)$/.test(e.target.tagName)){
+   e.preventDefault();const b=document.querySelector('.qfin [data-a="qfSave"]');if(b)b.click();
+  }
+ });
+})();
+</script>
 </body></html>
