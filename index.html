@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612180200"></script>
-<script>const JX_BUILD="20261219143000";</script>
+<script>const JX_BUILD="20261219144500";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -6377,10 +6377,10 @@ function tecAulaBtn(sid,c,cls){const u=tecAulaDirect(sid,c),L=tecAsLbl(sid,c),X=
   /* banca até esgotar: quando ela tem poucas questões do assunto, o aluno faz todas e depois completa com outras bancas */
   const C2=(core().tecAuto||{})[sid+"|"+c+"|ob"],it2=X.pb&&!C2?tecAulaItem(sid,c):null;
   const comp=X.pb?`<small class="tec-ob">a ${esc(X.b||tecBanca()||"banca")} tem só ${X.pb} questões deste assunto: faça todas primeiro${C2?"":"; depois"}</small>${C2&&C2.id?`<a class="btn sm ghost" href="${TB}/questoes/cadernos/${C2.id}" target="_blank" rel="noopener">${ic("ext")} Outras bancas (${C2.n||""})</a>`:it2?`<a class="btn sm ghost" href="${esc(tecJobUrl([Object.assign({},it2,{k:sid+"|"+c+"|ob",ob:1})]))}" target="_blank" rel="noopener" data-tecjob="1">${ic("plus")} Completar com outras bancas</a>`:""}`:"";if(u)return`<a class="btn sm tecas ${cls||"pri"}" href="${esc(u)}" target="_blank" rel="noopener" title="Caderno na sua conta do TEC só com a matéria ${esc(L.m)} e o assunto ${esc(L.a.join("; "))}">${lb}</a>${comp}<button class="btn sm ghost" data-a="tecFix" data-s="${sid}" data-c="${esc(c)}" title="O caderno trouxe questões de outro assunto? Diga o assunto certo e o TEC cria outro">Assunto errado?</button>`;
-  const it=tecAulaItem(sid,c);if(!it)return"";return`<a class="btn sm tecas ${cls||"pri"}" href="${esc(tecJobUrl([it]))}" target="_blank" rel="noopener" data-tecjob="1" title="Abre o TEC e cria na sua conta um caderno só com a matéria ${esc(it.m)} e o assunto: ${esc(it.a.join("; "))}">${lb}</a>`}
-document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[data-tecjob]");if(!a)return;if(isTouchDev()){e.preventDefault();tecMobModal(a.href);return}
-  let skip=0;try{skip=+localStorage.getItem("jx-tecjob-ok")||0}catch(x){}if(skip>=3){toast("No TEC, toque no favorito ➜ A Jornada para criar o caderno deste assunto.");return}
-  e.preventDefault();tecJobModal(a.href)},true);
+  const it=tecAulaItem(sid,c);if(!it)return"";const tp=(L.a[0]||it.a[0]||"");return`<a class="btn sm tecas ${cls||"pri"}" href="${esc(tecSearch(tecTerm(tp)))}" target="_blank" rel="noopener" data-tecgo="1" data-s="${sid}" data-topic="${esc(tShort(tp))}" data-n="25" data-f="${esc(tecFtxt(sid,[tp]))}" title="Um clique: abre o TEC já na busca de ${esc(it.m)} › ${esc(it.a.join("; "))}${tecBanca()?", banca "+esc(tecBanca()):""}. Ao voltar, registre o resultado aqui.">${lb}</a>`}
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[data-tecjob],a[data-tecgo]");if(!a)return;
+  tecPendSet({sid:a.dataset.s||"",topic:a.dataset.topic||"",tid:a.dataset.tid||"",n:+a.dataset.n||20});
+  if(a.dataset.f){try{navigator.clipboard.writeText(a.dataset.f)}catch(x){}toast("TEC aberto no assunto. Filtro copiado: "+a.dataset.f.replace(/\n/g," · ")+" — ao voltar, registro rápido aqui.")}},true);
 function tecJobModal(href){$("layer3").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Criar o caderno deste assunto no TEC"><div class="box cs" style="max-width:620px"><div class="vh"><h3>${ic("target")} Criar o caderno deste assunto</h3><button class="ibtn" data-a="volClose" aria-label="Fechar">${ic("close")}</button></div>
   <p>Este assunto ainda não tem caderno na sua conta do TEC. O TEC vai abrir na tela <b>Filtrar questões</b>; é lá que o favorito monta o caderno.</p>
   <ol class="trh-l">
@@ -6722,10 +6722,10 @@ document.addEventListener("click",e=>{const el=e.target.closest&&e.target.closes
  else if(a==="tpl"){try{navigator.clipboard.writeText(JSON.stringify([{materia:"Direito Constitucional",assunto:"Organização político-administrativa",banca:"FGV",enunciado:"...",alternativas:["...","...","...","...","..."],gabarito:"B",comentario:"...",fonte:"Prova oficial ..."}],null,2))}catch(err){}toast("Modelo JSON copiado")}});
 document.addEventListener("change",e=>{if(e.target&&e.target.id==="qbFile"&&e.target.files&&e.target.files[0]){const f=e.target.files[0];f.text().then(tx=>{const n=qbImport(tx);toast(n?n+" questão(ões) importada(s) para o banco próprio":"Nada importado: confira o formato JSON/CSV");if(n&&UI.qb)qbOpen(UI.qb.sid,UI.qb.topic,"",UI.qb.n)})}});
 
-function tecTopicBtn(sid,topic,cls){const x=tecTopicCad(sid,topic),R=tecTopReg(sid,topic),b=tecBanca(),tp=tShort(topic),S=tecTopicStats(sid,topic);
-  const reg=(R.done&&R.done.length)?` · ${R.done.length} já registrada${R.done.length>1?"s":""} aqui`:"";
-  if(x)return`<a class="btn sm ${cls||"ghost"}" href="${TB}/questoes/cadernos/${x.id}" target="_blank" rel="noopener" title="Abre direto nas questões deste assunto no TEC (${x.n||TEC_TOPIC_N} questões${b?", banca "+esc(b):""})${reg}">${ic("target")} TEC · ${esc(tp.slice(0,34))} (${x.n||TEC_TOPIC_N})</a><a class="btn sm ghost" href="${esc(tecTopicNewUrl(sid,topic))}" target="_blank" rel="noopener" data-tecjob="1" title="Cria outro caderno de ${TEC_TOPIC_N} questões deste assunto pedindo ao TEC para remover as que você já resolveu${reg}. Se o TEC não deixar excluir, a plataforma avisa ao voltar.">${ic("plus")} Novas ${TEC_TOPIC_N} (lote ${S.lote})</a>${tecStatsChip(sid,topic)}<button class="btn sm ghost" data-a="tecSync" data-s="${sid}" data-topic="${esc(tp)}" title="Terminou o caderno? Sincroniza acertos e erros deste assunto: as erradas vão para Erradas, revisão e resumo, sem duplicar">${ic("check")} Sincronizar resultado do TEC</button>${qbBtn(sid,topic)}`;
-  return`<a class="btn sm ${cls||"ghost"}" href="${esc(tecTopicUrl(sid,topic))}" target="_blank" rel="noopener" data-tecjob="1" title="Cria na sua conta do TEC um caderno de ${TEC_TOPIC_N} questões só deste assunto${b?", banca "+esc(b):""}, em lotes de ${TEC_TOPIC_N} em ${TEC_TOPIC_N}, removendo as já resolvidas quando o TEC permitir. Na primeira vez, toque no favorito ➜ A Jornada lá no TEC; depois abre direto.">${ic("target")} TEC · ${TEC_TOPIC_N} questões do assunto</a>${qbBtn(sid,topic)}`}
+function tecGoUrl(sid,topic){const x=tecTopicCad(sid,topic);if(x)return TB+"/questoes/cadernos/"+x.id;const k=tecAsCad(sid,topic);if(k)return TB+"/questoes/cadernos/"+k.cad;return tecSearch(tecTerm(topic))}
+function tecTopicBtn(sid,topic,cls){const x=tecTopicCad(sid,topic),b=tecBanca(),tp=tShort(topic),S=tecTopicStats(sid,topic);
+  const f=tecFtxt(sid,[topic]).replace("Quantidade: 25 questões (de 22 a 30)","Quantidade: "+TEC_TOPIC_N+" questões");
+  return`<a class="btn sm ${cls||"ghost"}" href="${esc(tecGoUrl(sid,topic))}" target="_blank" rel="noopener" data-tecgo="1" data-s="${sid}" data-topic="${esc(tp)}" data-n="${TEC_TOPIC_N}" data-f="${esc(f)}" title="Um clique: abre o TEC ${x?"direto nas questões deste assunto":"já na busca deste assunto"}${b?", banca "+esc(b):""}, ${TEC_TOPIC_N} questões. Ao voltar, registre acertos e erros em segundos.">${ic("target")} TEC · ${TEC_TOPIC_N} questões${x?"":" do assunto"}</a>${tecStatsChip(sid,topic)}<button class="btn sm ghost" data-a="tecQuick" data-s="${sid}" data-topic="${esc(tp)}" title="Voltou do TEC? Registre total, acertos e números das erradas: vão para Erradas, revisão e resumo">${ic("check")} Registrar resultado</button>${qbBtn(sid,topic)}`}
 function taskEdTopics(t){
   const S=ED[EDI[t.sid]];if(!S)return[];
   if(t.gen)return S.t.map(x=>x[0]);
@@ -6768,11 +6768,8 @@ function refErrHTML(t){const L=refErrQs(t);if(!L.length)return"";const num=r=>(S
    <div class="row" style="gap:6px;margin-top:6px">${ns.length?`<button class="btn sm" data-a="refErrCopy" data-n="${esc(ns.join(" "))}">Copiar os números</button>`:""}<button class="btn sm ghost" data-a="gtab" data-t="erradas">Marcar em Erradas</button></div></div>`}
 function tecBlock(t){
   const tps=taskEdTopics(t),mat=TECN[t.sid]||SUB(t.sid).n;
-  return`<div class="tecb">${refErrHTML(t)}<div class="tecb-h">${ic("target")} <b>Questões no TEC Concursos</b><span class="muted small">Filtro: banca ${esc(bancaAtual()||"do edital")} · ${esc([curPlan().cargo,curPlan().orgao].filter(Boolean).join(" · "))} · ${esc(mat)}${tps.length?" › "+tps.map(x=>esc(tShort(x))).join(" / "):""}</span></div>
-    ${tecGuiaHTML(t)}
-    <div class="row">${t.aula?tecAulaBtn(t.sid,t.aula,"pri"):""}<button class="btn sm" data-a="tecSync" data-id="${t.id}" title="Terminou as questões no TEC? Na tela de resultado do TEC, toque no favorito ➜ A Jornada › Sincronizar resultado e volte aqui: abre a janela de acertos, erros e por que errou já preenchida, mesmo sem caderno registrado">${ic("check")} Sincronizar resultado do TEC</button>${t.aula?`<button class="btn sm" data-a="goRes" data-s="${t.sid}" data-c="${t.aula}">${ic("resumos")} Resumo desta aula</button>`:""}<a class="btn sm ghost" href="${esc(tecUrl(t.sid))}" target="_blank" rel="noopener" ${IS_TJ||tecKind(t.sid)==="seu"?"":`data-tecf="${esc(tecFtxt(t.sid,tps))}"`}>${ic("ext")} ${IS_TJ||tecKind(t.sid)==="seu"?"":"Filtro do TEC · "}${esc(mat)} inteira</a></div>
-    ${t.ph==="Q"&&t.aula?tecFiltroHTML(t):""}
-    ${t.ph==="Q"&&t.aula?(()=>{const ck=t.sid+"|"+aSet(t).join(","),cad=(core().tecCad||{})[ck];return`<div class="row" style="align-items:flex-end;gap:8px">${cad?`<a class="btn sm pri" href="${esc(cad)}" target="_blank" rel="noopener">${ic("ext")} Abrir o caderno do TEC desta aula</a>`:""}<div class="field" style="flex:1 1 240px"><label for="tcad${t.id}" class="small">${cad?"Trocar o link do caderno":"Criou um caderno no TEC com "+(t.nq||25)+" questões destes assuntos? Guarde o link aqui"}</label><input class="inp" id="tcad${t.id}" inputmode="url" placeholder="https://www.tecconcursos.com.br/cadernos/..." value=""></div><button class="btn sm" data-a="tecCadSave" data-id="${t.id}">Guardar</button></div>`})():""}</div>`;
+  return`<div class="tecb">${refErrHTML(t)}<div class="tecb-h">${ic("target")} <b>Questões no TEC</b><span class="muted small">${esc(bancaAtual()||"banca do edital")} · ${esc(mat)}${tps.length?" › "+tps.map(x=>esc(tShort(x))).join(" / "):""} · ${t.nq||25} questões</span></div>
+    <div class="row" style="gap:6px;flex-wrap:wrap">${t.aula?tecAulaBtn(t.sid,t.aula,"pri"):tecTopicBtn(t.sid,tps[0]||mat,"pri")}<button class="btn sm" data-a="tecQuick" data-id="${t.id}" data-s="${t.sid}" data-topic="${esc(tShort(tps[0]||mat))}" title="Voltou do TEC? Registre total, acertos e números das erradas">${ic("check")} Registrar resultado</button>${t.aula?`<button class="btn sm ghost" data-a="goRes" data-s="${t.sid}" data-c="${t.aula}">${ic("resumos")} Resumo</button>`:""}</div></div>`;
 }
 function markStudied(t){
   const E=core().ed,td=today();
@@ -13853,9 +13850,19 @@ function tecPendClear(){try{localStorage.removeItem("jx-tec-pend")}catch(e){}}
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('a[href*="tecconcursos.com.br/questoes/cadernos/"]');if(!a)return;
   const m=String(a.href).match(/cadernos\/(\d+)/);if(m)tecPendSet({cadId:+m[1]})},true);
 /* voltou para a plataforma depois de resolver no TEC: oferece sincronizar (uma vez por abertura do caderno) */
+
+/* registro rápido ao voltar do TEC: total, acertos e números das erradas (opcional) */
+function tecQuickModal(p){p=p||{};UI.tq={sid:p.sid||"",topic:p.topic||"",tid:p.tid||""};
+  $("layer3").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Registrar resultado do TEC"><div class="box cs" style="max-width:520px"><div class="vh"><h3>${ic("target")} Voltou do TEC?</h3><button class="ibtn" data-a="volClose" aria-label="Fechar">${ic("close")}</button></div>
+  <p style="margin:0">Registre ${p.topic?`<b>${esc(tShort(p.topic))}</b>`:"o resultado"} em segundos. As erradas com número vão para <b>Erradas</b>, revisão e resumo do assunto.</p>
+  <div class="row" style="gap:8px;flex-wrap:wrap"><div class="field" style="flex:1 1 120px"><label for="tqF">Questões feitas</label><input class="inp" id="tqF" type="number" min="1" max="200" value="${+p.n||20}"></div>
+  <div class="field" style="flex:1 1 120px"><label for="tqA">Acertos</label><input class="inp" id="tqA" type="number" min="0" max="200" placeholder="Ex.: 14"></div></div>
+  <div class="field"><label for="tqN">Números das questões erradas (opcional, separados por espaço)</label><input class="inp" id="tqN" inputmode="numeric" placeholder="Ex.: 2345678 2345901"></div>
+  <div class="row" style="justify-content:flex-end;gap:8px;flex-wrap:wrap"><button class="btn ghost" data-a="tecPendDone">Agora não</button><button class="btn pri" data-a="tecQuickSave">${ic("check")} Registrar</button></div></div></div>`;
+  setTimeout(()=>{const e=$("tqA");if(e)e.focus()},40)}
 function tecPendOffer(){try{const p=tecPendGet();if(!p||p.offered)return;const age=Date.now()-(p.at||0);
   if(age<20000||age>6*3600*1000||!READY||obPending())return;const L3=$("layer3");if(L3&&jxModalOpen(L3))return;
-  p.offered=1;tecPendSet(p);const ctx=p.cadId?tecCtxByCad(p.cadId):null;
+  p.offered=1;tecPendSet(p);if(p.sid||p.topic||p.tid){tecQuickModal(p);return}const ctx=p.cadId?tecCtxByCad(p.cadId):null;
   const nome=p.topic||(ctx&&ctx.topic)||(p.sid?(SUB(p.sid)||{}).n:"")||"este caderno";
   $("layer3").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Sincronizar resultado do TEC"><div class="box cs" style="max-width:560px"><div class="vh"><h3>${ic("target")} Terminou no TEC?</h3><button class="ibtn" data-a="volClose" aria-label="Fechar">${ic("close")}</button></div>
    <p style="margin:0">Sincronize o resultado de <b>${esc(nome)}</b>: a Jornada identifica acertos e erros, abre a janela de <b>por que errou</b> já preenchida e manda cada errada para <b>Erradas</b>, revisão e resumo do assunto — sem duplicar.</p>
@@ -17098,6 +17105,16 @@ const A={
   tecJobNo(){try{localStorage.setItem("jx-tecjob-ok","3")}catch(e){}$("layer3").innerHTML="";toast("Certo. No TEC, toque no favorito ➜ A Jornada para criar o caderno.")},
   trHelp(){$("layer3").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Trazer o resultado do TEC"><div class="box cs" style="max-width:680px"><div class="vh"><h3>Trazer o resultado do TEC</h3><button class="ibtn" data-a="volClose" aria-label="Fechar">${ic("close")}</button></div>${tecResHow(true,true)}<div class="row" style="justify-content:flex-end"><button class="btn" data-a="volClose">Fechar</button></div></div></div>`},
   tecPendDone(){tecPendClear();$("layer3").innerHTML=""},
+  tecQuick(el){tecQuickModal({sid:el.dataset.s||"",topic:el.dataset.topic||"",tid:el.dataset.id||"",n:20})},
+  tecQuickSave(){const X=UI.tq||{},F=Math.max(0,Math.round(+($("tqF")||{}).value||0)),A=Math.min(F,Math.max(0,Math.round(+($("tqA")||{}).value||0)));
+    if(!F){toast("Informe quantas questões você fez");return}
+    const ns=[...new Set(String(($("tqN")||{}).value||"").match(/\d{5,}/g)||[])].slice(0,100);
+    const f=X.tid?findTask(X.tid):null,t=f&&f.t,sid=X.sid||(t?t.sid:""),topic=X.topic||"";
+    ns.forEach(n=>addTecQ({sid,n,k:"err",as:topic,tid:t?t.id:"",aula:t?t.aula||"":"",note:"Registrada na volta do TEC."}));
+    if(topic&&sid){const R=tecTopReg(sid,topic,1);R.at=today();R.syncAt=today();touch("core")}
+    if(t){t.q=Object.assign({},t.q,{f:F,a:A});touch("m-"+f.n)}
+    tecPendClear();UI.tq=null;$("layer3").innerHTML="";render();
+    toast("Registrado: "+A+" de "+F+" acertos ("+Math.round(A/F*100)+"%)"+(ns.length?" · "+ns.length+" errada"+(ns.length>1?"s":"")+" em Erradas, revisão e resumo":""))},
   tecSync(el){const f=el.dataset.id?findTask(el.dataset.id):null,t=f&&f.t;
     const sid=t?t.sid:el.dataset.s,topic=el.dataset.topic||"";
     const cad=t?tecCadFor(t):sid&&topic?tecTopicCad(sid,topic):null;
