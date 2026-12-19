@@ -9281,7 +9281,7 @@ function checkinHTML(){const c=core(),td=today(),last=c.ck||"",due=!last||dbet(l
    <ul class="ck-l">${tips.map(t=>`<li>${t}</li>`).join("")}</ul>
    <div class="row" style="gap:8px"><button class="btn sm pri" data-a="ckMentor">${ic("bulb")} Ajustar a próxima semana</button></div></section>`}
 /* ---------- aviso de versão nova da plataforma ---------- */
-const JX_BUILD="20261219031500";
+const JX_BUILD="20261219033000";
 async function jxUpdCheck(){try{if(document.getElementById("jxUpd")||!/^https?:/.test(location.protocol))return;const t=await (await fetch("/index.html?v="+Date.now(),{cache:"no-store"})).text();const m=t.match(/const JX_BUILD="(\d{8,})"/);
   if(m&&/^\d+$/.test(JX_BUILD)&&m[1]>JX_BUILD){const b=document.createElement("div");b.id="jxUpd";b.innerHTML=`<span>Há uma versão nova da plataforma.</span><button class="btn sm pri">Atualizar</button>`;b.querySelector("button").onclick=()=>{try{flush()}catch(e){}setTimeout(()=>{try{const u=new URL(location.href);u.searchParams.set("v",Date.now());location.replace(u.toString())}catch(e){location.reload()}},500)};document.body.appendChild(b)}}catch(e){}}
 setTimeout(jxUpdCheck,6000);setInterval(jxUpdCheck,15*60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)jxUpdCheck()});
@@ -18481,4 +18481,81 @@ Object.assign(A,{
   tdCfg(){TAB="arena";UI.ar=null;UI.arV="cfg";render();scrollTo(0,0)}
 });
 })();</script>
+<!-- SELETORES v4 — fiel ao vídeo: ativo sólido, raio curto, sem gradiente/brilho; deslize 300ms -->
+<style id="jx-sel-v4">
+/* menu lateral: linha cheia sólida (vídeo: Analytics/Revenue laranja chapado, raio ~8, texto escuro) */
+.nav{gap:2px}
+.nav button{padding:9px 12px;border-radius:8px;font-size:13.5px;font-weight:500;gap:10px;transition:color .18s ease,background-color .18s ease}
+.nav button svg.i{width:16px;height:16px}
+.nav button:hover{background:var(--side-act);color:var(--side-fg)}
+.nav button[aria-current="page"]{background:#ef8a5e!important;color:#2a1207!important;font-weight:600;box-shadow:none}
+.nav button[aria-current="page"] svg{color:#2a1207}
+.nav button[aria-current="page"] .cnt{background:rgba(0,0,0,.22);color:var(--lime-ink)}
+.nav .nav-lx[aria-current="page"],.nav .nav-mot[aria-current="page"]{background:#ef8a5e!important;color:#2a1207!important}
+/* segmentado: trilho escuro raio 9, ativo sólido raio 7 (vídeo: botão Create / toolbar) */
+.seg,.gseg{background:var(--sunk);border:1px solid var(--line);border-radius:9px;padding:2px;gap:0;box-shadow:none}
+.seg button,.gseg button{position:relative;z-index:1;border:0;background:none;padding:6px 14px;border-radius:7px;color:var(--mute);font-weight:600;font-size:13px;transition:color .18s ease}
+.seg button:hover,.gseg button:hover{color:var(--fg)}
+.seg button[aria-pressed="true"],.seg button[aria-selected="true"],.gseg button[aria-selected="true"],.gseg button[aria-pressed="true"]{background:#ef8a5e!important;color:#2a1207!important;box-shadow:none}
+/* abas: texto pequeno, ativo claro, sublinhado fino sólido sob o rótulo (Audience/Reach/Engagement) */
+.tabs2{gap:2px}
+.tabs2 button{padding:10px 8px;margin-right:10px;font-size:13.5px;font-weight:500;color:var(--mute);border-bottom:2px solid transparent;transition:color .18s ease}
+.tabs2 button:hover{color:var(--fg)}
+.tabs2 button[aria-pressed="true"]{color:var(--fg);font-weight:600;border-color:#ef8a5e}
+.pe-tabs button.on{border-color:#ef8a5e}
+/* pills/chips do topo e mobile: raio curto, ativo sólido */
+.mtabs button{border-radius:8px;padding:7px 12px;background:var(--sunk);border-color:var(--line);color:var(--mute);font-size:13px;transition:color .18s ease,background-color .18s ease}
+.mtabs button[aria-current="page"]{background:#ef8a5e!important;border-color:#ef8a5e;color:#2a1207!important;font-weight:600}
+.ptab{border-radius:8px 8px 4px 4px}
+.ptab[aria-current="page"]{border-color:var(--lime);border-bottom-color:var(--lime)}
+.ptab[aria-current="page"] .pm{background:#ef8a5e!important;color:#2a1207!important}
+.ob-ch{border-radius:8px}
+.ob-ch.on{background:#ef8a5e!important;border-color:#ef8a5e;color:#2a1207!important}
+/* deslize do ativo (thumb) — movimento do vídeo: suave, ~300ms, sem salto */
+.jx-thumb{position:absolute;z-index:0;border-radius:7px;background:#ef8a5e;pointer-events:none;transition:transform .3s cubic-bezier(.22,1,.36,1),width .3s cubic-bezier(.22,1,.36,1),height .3s cubic-bezier(.22,1,.36,1)}
+.jx-thumb.bar{border-radius:2px}
+@media (prefers-reduced-motion:reduce){.jx-thumb{transition:none}}
+</style>
+<script id="jx-sel-v4-js">
+(function(){
+var FROM={};
+function keyOf(box){return box.className+'|'+[].map.call(box.querySelectorAll('button'),function(b){return b.textContent.trim().slice(0,18)}).join('~')}
+function activeOf(box){return box.querySelector('button[aria-pressed="true"],button[aria-selected="true"],button[aria-current="page"],button.on')}
+function place(box,animate){
+  var act=activeOf(box);if(!act)return;
+  if(getComputedStyle(box).position==='static')box.style.position='relative';
+  var isTabs=box.classList.contains('tabs2')||box.classList.contains('pe-tabs');
+  var th=box.querySelector(':scope>.jx-thumb');
+  if(!th){th=document.createElement('span');th.className='jx-thumb'+(isTabs?' bar':'');box.insertBefore(th,box.firstChild)}
+  var br=box.getBoundingClientRect(),ar=act.getBoundingClientRect();
+  var x=ar.left-br.left+box.scrollLeft,y=ar.top-br.top+box.scrollTop,w=ar.width,h=ar.height;
+  if(isTabs){x+=8;w-=16;y=ar.bottom-br.top+box.scrollTop-2;h=2}
+  var from=FROM[keyOf(box)];
+  function set(px,py,pw,ph){th.style.width=pw+'px';th.style.height=ph+'px';th.style.transform='translate('+px+'px,'+py+'px)';th.style.left='0';th.style.top='0'}
+  if(animate&&from&&(Math.abs(from.x-x)>2||Math.abs(from.y-y)>2)){
+    th.style.transition='none';set(from.x,from.y,from.w,from.h);
+    requestAnimationFrame(function(){requestAnimationFrame(function(){th.style.transition='';set(x,y,w,h)})});
+  }else set(x,y,w,h);
+  /* ativo transparente: quem pinta é o thumb que desliza */
+  if(!isTabs){act.style.background='transparent'}
+  FROM[keyOf(box)]={x:x,y:y,w:w,h:h};
+}
+function scan(animate){
+  document.querySelectorAll('.seg,.gseg,.tabs2,.pe-tabs,.nav').forEach(function(box){
+    if(box.querySelector('button'))place(box,animate);
+  });
+}
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('.seg button,.gseg button,.tabs2 button,.pe-tabs button,.nav button');
+  if(!b)return;var box=b.closest('.seg,.gseg,.tabs2,.pe-tabs,.nav');if(!box)return;
+  /* guarda a posição atual do ativo para o thumb deslizar dela até a nova */
+  var act=activeOf(box);if(act&&act!==b){var br=box.getBoundingClientRect(),ar=act.getBoundingClientRect();
+    var isTabs=box.classList.contains('tabs2')||box.classList.contains('pe-tabs');
+    FROM[keyOf(box)]={x:ar.left-br.left+box.scrollLeft+(isTabs?8:0),y:isTabs?ar.bottom-br.top+box.scrollTop-2:ar.top-br.top+box.scrollTop,w:isTabs?ar.width-16:ar.width,h:isTabs?2:ar.height};}
+},true);
+var t;new MutationObserver(function(){clearTimeout(t);t=setTimeout(function(){scan(true)},30)}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-pressed','aria-selected','aria-current','class']});
+addEventListener('resize',function(){scan(false)});
+setTimeout(function(){scan(false)},300);setTimeout(function(){scan(false)},1500);
+})();
+</script>
 </body></html>
