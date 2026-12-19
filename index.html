@@ -5314,9 +5314,12 @@ function pdfStruct(pages,ol,oq){const n=pages.length;if(!n)return null;const st=
   return{v:5,hl,ts:start.p,tsy:+(start.y||0).toFixed(3),te:end.y<=.08?end.p-1:end.p,tey:end.y<=.08?1:+end.y.toFixed(3),qc:q?q.p:0,hd:hd.slice(0,500),bh:st.bh}}
 /* ===== Divisão em sessões cheias de 16 páginas de conteúdo, em sequência a partir do início do conteúdo
    (ex.: conteúdo na p. 3 → 3 a 18, 19 a 34, e assim vai; sem buraco e sem repetir página).
-   Ajuste de 1–2 páginas só cortando antes de um título, para não cortar no meio do assunto
-   (encurta até 13 ou estende até 18–20 para fechar o assunto, com bom senso); última sessão pode ser menor. ===== */
-var PG_LO=13,PG_HI=16,PG_STRETCH=20;
+   Corte na fronteira de assunto preferindo ESTENDER: assunto seguinte pequeno que termina logo
+   depois entra inteiro na sessão (até fechar em 18 páginas), em vez de encurtar a sessão ou deixá-lo órfão.
+   Encurtar abaixo de 16 só em último caso (assunto seguinte muito longo), nunca abaixo de 13.
+   Teto duro de 18 páginas: assunto seguinte que termina depois disso não estende além do teto —
+   corta na fronteira anterior/subseção, encurtando o mínimo possível. Última sessão pode ser menor. ===== */
+var PG_LO=13,PG_HI=16,PG_STRETCH=18; /* teto duro do dono: sessão de leitura no máximo 18 páginas — 20 não é ideal */
 function psPos(p,y){return p+(y||0)}
 function partPlan(S,from,cuts){if(!S)return[];const A=from!=null?from:psPos(S.ts,S.tsy),E=psPos(S.te,S.tey>=1?1:S.tey);if(!(E>A+.05))return[];
   /* cortes que o aluno escolheu: cada trecho entre eles é dividido sozinho */
@@ -5326,18 +5329,30 @@ function partPlan(S,from,cuts){if(!S)return[];const A=from!=null?from:psPos(S.ts
 function psSeg(S,A,E,man){
   /* pontos de corte possíveis: cada título (força pelo nível) e o fim de cada página (corte no meio de um assunto) */
   const P=[];(S.hd||[]).forEach(h=>{const x=psPos(h.p,h.y);if(x>A+.5&&x<E-.3)P.push({x,c:Math.max(0,(h.l===1?0:h.l===2?.6:1.4)-(h.y===0?1:0)),h})});
-  for(let k=Math.ceil(A);k<E;k++){if(k>A+.5&&k<E-.3&&!P.some(o=>Math.abs(o.x-k)<.12))P.push({x:k,c:4.5,pe:1})}
+  for(let k=Math.ceil(A);k<E;k++){if(k>A+.5&&k<E-.3&&!P.some(o=>Math.abs(o.x-k)<.12))P.push({x:k,c:30,pe:1}) /* corte no meio do assunto: caro, só sem fronteira perto */}
   P.sort((a,b)=>a.x-b.x);P.push({x:E,c:0,end:1,man,h:man?psHeadAt(S,E):null});
   /* regra do dono: sessões cheias de 16 páginas em sequência (3–18, 19–34…) até acabar a teoria, quantas forem;
-     NÃO equilibrar em 15/15/15 quando cabe 16/16/resto. Corte no meio de assunto (fim de página, c=4.5) só
-     compensa na sessão cheia de 16; encurtar até 13 ou estender até 18–20 só cortando antes de um título
-     (fronteira de assunto), nunca no meio dele quando há fronteira identificável perto.
-     Última sessão pode ser menor. */
-  const len=L=>L>=PG_LO&&L<=PG_HI?(PG_HI-L)*1.1:L>PG_HI&&L<=PG_STRETCH+.6?.8+(L-PG_HI)*.55:L>PG_STRETCH+.6?1e4:6+(PG_LO-L)*2;
-  const lastLen=L=>L<=PG_HI?(PG_HI-L)*.35:L<=PG_STRETCH+.6?.8+(L-PG_HI)*.55:1e4; /* última sessão pode estender até 20 p/ fechar o assunto */
+     NÃO equilibrar em 15/15/15 quando cabe 16/16/resto. Encurtar, nem tanto: abaixo de 16 custa caro e só
+     compensa em último caso (assunto seguinte muito longo, fronteira anterior perto, nunca abaixo de 13).
+     É melhor ESTENDER e pegar um pouco mais do outro assunto, se ele for pequeno: assunto pequeno que
+     termina logo depois do alvo entra inteiro na sessão (até fechar em 18 páginas), com bônus no custo, em vez
+     de encurtar a sessão ou deixar o assunto pequeno órfão para a próxima. Teto duro de 18 páginas:
+     assunto seguinte que termina depois do teto não é incluído — corta na fronteira anterior/subseção,
+     encurtando o mínimo possível. Corte no meio de assunto
+     (fim de página) só na sessão cheia de 16, nunca estendendo/encurtando no meio do assunto. Última sessão pode ser menor. */
+  const len=L=>L>PG_STRETCH+.6?1e4:L>PG_HI?.35+(L-PG_HI)*.35:L===PG_HI?0:L>=PG_LO?(PG_HI-L)*(PG_HI-L)*2.2+(PG_HI-L)*2:40+(PG_LO-L)*8;
+  const lastLen=L=>L>PG_STRETCH+.6?1e4:L>PG_HI?.35+(L-PG_HI)*.35:(PG_HI-L)*.35; /* última sessão pode ser menor ou estender até 18 p/ fechar/incluir assunto */
+  /* bônus: sessão estendida que fecha incluindo inteiro um assunto pequeno (começa na reta final
+     da sessão e tem até ~6 páginas) — é o "pegar um pouco mais do outro assunto, se ele for pequeno" */
+  const smallBonus=(a,b)=>{if(b-a<=PG_HI+.6)return 0;let h=null;(S.hd||[]).forEach(x=>{const v=psPos(x.p,x.y);if(x.l<3&&v>a+10&&v<b-.3)h=v});
+    return h&&b-h<=6.6?-3:0};
+  const segCost=(a,o)=>{const L=o.x-a;return(o.end?(o.man?len(L):lastLen(L)):len(L))+o.c+smallBonus(a,o.x)};
   const N=P.length,best=new Array(N).fill(Infinity),prev=new Array(N).fill(-1);
-  for(let j=0;j<N;j++){const Lj=P[j].x-A;best[j]=(P[j].end?(P[j].man&&Lj<=PG_STRETCH+.6?Math.abs(Lj-14.5)*.1:lastLen(Lj)):len(Lj))+P[j].c;
-    for(let i=0;i<j;i++){if(!isFinite(best[i]))continue;const L=P[j].x-P[i].x;if(L<3||L>PG_STRETCH+.6)continue;const c=best[i]+(P[j].end?(P[j].man?len(L):lastLen(L)):len(L))+P[j].c+.2;if(c<best[j]){best[j]=c;prev[j]=i}}}
+  /* corte no meio do assunto (fim de página) só na sessão cheia de 16: nunca estender nem encurtar
+     cortando no meio — estender é para incluir assunto pequeno inteiro, encurtar é até a fronteira anterior */
+  const peOk=(a,o)=>!o.pe||Math.abs(o.x-a-PG_HI)<=.6;
+  for(let j=0;j<N;j++){best[j]=peOk(A,P[j])?segCost(A,P[j]):Infinity;
+    for(let i=0;i<j;i++){if(!isFinite(best[i])||!peOk(P[i].x,P[j]))continue;const L=P[j].x-P[i].x;if(L<3||L>PG_STRETCH+.6)continue;const c=best[i]+segCost(P[i].x,P[j])+.2;if(c<best[j]){best[j]=c;prev[j]=i}}}
   const seq=[];let j=N-1;while(j>=0){seq.unshift(j);j=prev[j]}
   const out=[];let a=A;seq.forEach(k=>{const o=P[k];out.push(psPart(S,a,o.x,o));a=o.x});return out}
 function psHeadAt(S,x){return(S.hd||[]).find(h=>Math.abs(psPos(h.p,h.y)-x)<.02)||null}
@@ -5349,7 +5364,9 @@ function psPart(S,a,b,o){const pa=Math.floor(a+1e-6),yb=b-Math.floor(b),pbRaw=Ma
   const subs=[...new Set((S.hd||[]).filter(h=>h.l<3&&psPos(h.p,h.y)>=a-.001&&psPos(h.p,h.y)<b-.005).map(h=>h.t))].slice(0,4);
   if(!subs.length&&cur)subs.push(cur.t);
   const n=Math.max(1,Math.round(b-a));
-  const why=n>PG_HI&&nx?`estendeu até a p. ${pb} para fechar o assunto ${subs[subs.length-1]||""}`.trim()
+  const lastH=[...(S.hd||[])].filter(h=>h.l<3&&psPos(h.p,h.y)>a+10&&psPos(h.p,h.y)<b-.3).pop();
+  const why=n>PG_HI&&lastH&&b-psPos(lastH.p,lastH.y)<=6.6?`estendeu até a p. ${pb} para incluir o assunto ${lastH.t} inteiro`
+    :n>PG_HI&&nx?`estendeu até a p. ${pb} para fechar o assunto ${subs[subs.length-1]||""}`.trim()
     :n<PG_HI&&nx?`encurtou para não quebrar o assunto ${nx.t}`:"";
   return{a,b,pa,pb,ya:+(a-pa).toFixed(3),yb:endsAtPageEnd?null:+(b-pb).toFixed(3),n,s0:s0?s0.t:"",cont:!s0&&cur?cur.t:"",nx:nx?nx.t:"",subs,why,mid:!!(o&&o.pe&&!nx),last:false,man:!!(o&&o.man)}}
 
@@ -5485,8 +5502,11 @@ function stPlan(p,from){const S=p.st,aiC=validSplit(p.aiCuts,p)?p.aiCuts:[],cuts
 /* ===== Separação inteligente por assunto: a plataforma lê a estrutura antes de dividir.
    Títulos/seções com páginas, início real do conteúdo (sem capa/apresentação/sumário), fim da teoria
    e início das questões vêm de pdfStruct (p.st). Sessão alvo: 16 páginas em sequência (3–18, 19–34…),
-   mas o corte vai para a fronteira de assunto mais próxima: encurta até ~13 ou estende até ~18–20
-   para fechar o assunto, sem quebrar no meio; assunto muito longo corta na subseção mais próxima.
+   mas o corte vai para a fronteira de assunto preferindo ESTENDER: assunto seguinte pequeno que
+   termina logo depois entra inteiro na sessão (até fechar em 18 páginas); encurtar abaixo de 16 só em
+   último caso (assunto seguinte muito longo), nunca abaixo de 13; teto duro de 18 páginas —
+   assunto seguinte que termina depois do teto não estende além dele, corta na fronteira
+   anterior/subseção encurtando o mínimo possível; assunto muito longo corta na subseção mais próxima.
    Se a estrutura por títulos for ambígua/insuficiente, a IA da plataforma lê títulos/seções e propõe
    os cortes; a proposta só vale se passar na validação do código. Sem IA ou proposta inválida,
    cai para a heurística de títulos, sem inventar. ===== */
@@ -5497,7 +5517,7 @@ function splitAmbiguous(p){if(!p||!p.pages)return false;const S=p.st;
   for(const h of H){if(h.p-prev>PG_STRETCH)return true;prev=Math.max(prev,h.p)}
   return S.te-prev>PG_STRETCH}
 /* proposta de cortes (páginas onde cada sessão nova começa): sequência sem buraco dentro da teoria,
-   sessões de 13–20 páginas (última pode ser menor). Qualquer desvio rejeita a proposta inteira. */
+   sessões de 13–18 páginas (última pode ser menor). Qualquer desvio rejeita a proposta inteira. */
 function validSplit(cuts,p){if(!Array.isArray(cuts)||!cuts.length||!p)return false;
   const S=p.st,ts=S?S.ts:(p.ts||1),te=S?S.te:teoEnd(p);
   const C=cuts.map(Number);if(C.some(x=>!Number.isInteger(x)))return false;
@@ -5514,7 +5534,7 @@ async function aiSplitPlan(p){if(!SAMPLE||AI_OFF||!p||p.aiCuts||p.aiSplitTried||
 Início real do conteúdo: página ${ts} (capa, apresentação e sumário já excluídos). Fim da teoria: página ${te}.${qc?` Questões começam na página ${qc}.`:""}
 Títulos/seções identificados no PDF:
 ${heads||"(nenhum título identificado)"}
-Regra: sessões alvo de 16 páginas em sequência a partir da página ${ts} (ex.: ${ts} a ${ts+15}, ${ts+16} a ${ts+31}…), mas mova cada corte para a fronteira de assunto mais próxima: encurte até 13 páginas ou estenda até 18–20 se o assunto termina logo depois. Assunto muito longo: corte na subseção mais próxima. Nunca corte no meio de um assunto havendo fronteira perto.
+Regra: sessões alvo de 16 páginas em sequência a partir da página ${ts} (ex.: ${ts} a ${ts+15}, ${ts+16} a ${ts+31}…), mas mova cada corte para a fronteira de assunto preferindo ESTENDER: se o assunto seguinte for pequeno e terminar logo depois, inclua ele inteiro na sessão, estendendo só até fechar em 18 páginas, em vez de encurtar a sessão ou deixar o assunto pequeno órfão para a próxima. Teto duro: nenhuma sessão pode passar de 18 páginas; se o assunto seguinte termina depois disso, não estenda além do teto — corte na fronteira anterior ou numa subseção, encurtando o mínimo possível. Encurtar abaixo de 16 páginas só em último caso (assunto seguinte muito longo e fronteira anterior muito perto), nunca abaixo de 13. Assunto muito longo: corte na subseção mais próxima. Nunca corte no meio de um assunto havendo fronteira perto.
 Responda SOMENTE JSON: {"cortes":[páginas onde cada sessão nova começa, em ordem crescente]}` ,{modelTier:IA_LEVE});
     const cuts=r&&Array.isArray(r.cortes)?r.cortes.map(Number):null;
     if(validSplit(cuts,p)){p.aiCuts=cuts;delete p.aiSplitNote;PLC.clear();touch("pdf-"+p.id);
@@ -5563,7 +5583,7 @@ function pdMapModal(){const p=pdf(UI.pdMap);if(!p){$("layer3").innerHTML="";retu
       sel=`<label class="small muted" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">Corte desta parte <select class="inp" style="max-width:100%;flex:1 1 260px" data-c="pdCut" data-i="${k}">${C.map(x=>`<option value="${x.toFixed(3)}" ${Math.abs(x-o.b)<.001?"selected":""}>${esc(optLab(x))}</option>`).join("")}</select><span>ou digite a página:</span><input class="inp pdm-pg" type="number" inputmode="numeric" min="${Math.ceil(lo)}" max="${Math.floor(hi)}" placeholder="${Math.floor(o.b+1e-6)}" data-c="pdCutPg" data-i="${k}" data-lo="${lo}" data-hi="${hi}" aria-label="Página em que a parte ${k+2} começa" title="A parte ${k+1} termina antes desta página (de ${Math.ceil(lo)} a ${Math.floor(hi)})"></label>`}
     return`<div class="pdm-r"><div>${d}</div>${sel}</div>`}).join("");
   $("layer3").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Divisão da teoria"><div class="box" style="width:min(680px,100%);max-height:calc(100vh - 40px);overflow:auto">${head}
-    <p class="small" style="margin:0">A divisão é automática: sessões cheias de 16 páginas em sequência (ex.: conteúdo na p. 3 → 3 a 18, 19 a 34), começando onde o conteúdo começa (sem capa, índice e apresentação), com ajuste de 1–2 páginas só para não cortar no meio do assunto. Só mude se quiser outro ponto de parada.</p>
+    <p class="small" style="margin:0">A divisão é automática: sessões cheias de 16 páginas em sequência (ex.: conteúdo na p. 3 → 3 a 18, 19 a 34), começando onde o conteúdo começa (sem capa, índice e apresentação), preferindo estender um pouco para incluir assunto pequeno inteiro, sem cortar no meio de um assunto. Só mude se quiser outro ponto de parada.</p>
     <div style="display:grid;gap:10px">${rows}</div>
     <div class="row" style="justify-content:flex-end;gap:8px">${p.cuts&&p.cuts.length?`<button class="btn" data-a="pdAuto">Voltar ao automático</button>`:""}<button class="btn pri" data-a="pdMapClose">Pronto</button></div></div></div>`}
 function pdCutSet(k,x){const p=pdf(UI.pdMap);if(!stOk(p))return;const L=stPlan(p,null);const cuts=L.slice(0,k).map(o=>o.b);cuts.push(+x);p.cuts=cuts;PLC.clear();touch("pdf-"+p.id);
@@ -5651,20 +5671,24 @@ function makeCtx(prevN){
    nunca entra nas listas de questões do fim do PDF e não deixa sobra pequena para a próxima atividade */
 const MAXPG=18,MINLEFT=4;
 /* Padrão da plataforma (vale para todo concurso): sessões cheias de 16 páginas de conteúdo em sequência a partir
-   do início do conteúdo (conteúdo na p. 3 → 3 a 18, 19 a 34…), ajuste de 1–2 páginas só para terminar no fim
-   de um assunto (encurta até 13 ou estende até 18–20 com bom senso), nunca dentro da lista de questões. Última sessão pode ser menor. */
+   do início do conteúdo (conteúdo na p. 3 → 3 a 18, 19 a 34…), corte na fronteira de assunto preferindo
+   ESTENDER para incluir assunto pequeno inteiro (até fechar em 18 páginas); encurtar abaixo de 16 só em último
+   caso, nunca abaixo de 13, teto duro de 18 páginas, e nunca dentro da lista de questões. Última sessão pode ser menor. */
 const PG_MIN=13,PG_MAX=16,PG_ONE=16;
 function chunk15(p,a,tgt){if(stOk(p)){try{const r=stChunk(p,a);if(r)return r}catch(e){console.error(e)}}
   const r=chunkPg(p,Math.floor(+a||1),tgt);return{a:r.a,b:r.b,ya:0,yb:null,n:r.b-r.a+1,next:r.b+1}}
 function chunkPg(p,a,tgt){
   const st0=p.ts||1;if(a<st0)a=st0;const end=teoEnd(p),rem=end-a+1;
-  if(rem<=PG_ONE)return{a,b:end}; /* última parte: pode ser menor que 13, a teoria acabou */
+  if(rem<=PG_STRETCH)return{a,b:end}; /* última parte: pode ser menor que 13, ou estender até 18 p/ incluir o resto/assunto pequeno inteiro */
   /* sessões cheias de 16 em sequência, sem equilibrar (nada de 15/15/15 se cabe 16/16/resto);
-     encurtar até 13 ou estender até 18–20 só cortando antes de um título (fechar assunto, sem quebrar no meio) */
-  const st=new Set((p.secs||[]).map(x=>x.p)),qo=new Set(p.qo||[]);
+     encurtar abaixo de 16 custa caro (só em último caso, nunca abaixo de 13); estender só até 18 (teto duro)
+     cortando antes de um título é barato, e incluir inteiro um assunto pequeno ganha bônus */
+  const secs=(p.secs||[]).map(x=>x.p).sort((x,y)=>x-y),st=new Set(secs),qo=new Set(p.qo||[]);
   let best=null;
   for(let n=PG_MIN;n<=PG_STRETCH;n++){const b=a+n-1;if(b>=end)continue;const rest=end-b;
-    const head=st.has(b+1),sc=(n<=PG_MAX?(PG_MAX-n)*1.1:head?.8+(n-PG_MAX)*.55:60)+(head?0:4)+(qo.has(b)&&!head?3:0)+(rest<PG_MIN?(PG_MIN-rest)*.1:0);
+    const head=st.has(b+1),lastSec=[...secs].filter(x=>x>a+10&&x<=b).pop();
+    const bonus=n>PG_MAX&&head&&lastSec&&b+1-lastSec<=7?-3:0;
+    const sc=(n>PG_MAX?(head?.35+(n-PG_MAX)*.35:60):n===PG_MAX?0:(PG_MAX-n)*(PG_MAX-n)*2.2+(PG_MAX-n)*2)+(head?0:4)+(qo.has(b)&&!head?3:0)+(rest<PG_MIN?(PG_MIN-rest)*.1:0)+bonus;
     if(!best||sc<best.sc)best={n,sc}}
   const n=best?best.n:Math.min(PG_MAX,rem);
   return{a,b:a+n-1};
@@ -6828,13 +6852,13 @@ function pdfForTopicAula(sid,au){if(!au||au.f!=="t"||!(au.tp||[]).length)return 
   if(!L.length)return null;
   L.sort((x,y)=>(((y.hits||{})[EDI[sid]+":"+j]||[]).length-((x.hits||{})[EDI[sid]+":"+j]||[]).length)||((y.tcn||[])[j]||0)-((x.tcn||[])[j]||0));
   const p=L[0];return{p,...pdfTopicRange(p,sid,j),sec:1}}
-/* sessão cheia de 16 páginas (ajuste de 1–2 p/ fechar assunto) dentro da faixa [a0,end] do tópico */
+/* sessão cheia de 16 páginas (preferindo estender até 18 p/ incluir assunto pequeno inteiro) dentro da faixa [a0,end] do tópico */
 function chunkRange(p,a0,end,tgt){const a=Math.max(a0,(p.st&&p.st.ts)||p.ts||1);end=Math.max(a,Math.min(end,teoEnd(p)));
   if(end-a+1<=PG_ONE)return{a,b:end,ya:0,yb:null,n:end-a+1,next:end+1,fin:1};
   let r=null;try{r=chunk15(p,a,tgt)}catch(e){}
   if(!r||r.b< a)r={a,b:Math.min(end,a+15),ya:0,yb:null,n:16,next:a+16};
   let b=Math.min(r.b,end);
-  if(b-a+1>PG_STRETCH)b=a+PG_MAX-1;
+  if(b-a+1>PG_STRETCH)b=a+PG_STRETCH-1;
   return{a,b,ya:r.ya||0,yb:b>=end?null:(r.yb!=null?r.yb:null),n:b-a+1,next:b+1,fin:b>=end?1:0}}
 /* migração ao abrir: PDF já ligado mantém TODOS os tópicos cobertos (tp unido + cov restaurado) */
 function fixMultiTopicPdfs(){let ch=false;const E=core().ed||{};
@@ -9162,7 +9186,7 @@ function checkinHTML(){const c=core(),td=today(),last=c.ck||"",due=!last||dbet(l
    <ul class="ck-l">${tips.map(t=>`<li>${t}</li>`).join("")}</ul>
    <div class="row" style="gap:8px"><button class="btn sm pri" data-a="ckMentor">${ic("bulb")} Ajustar a próxima semana</button></div></section>`}
 /* ---------- aviso de versão nova da plataforma ---------- */
-const JX_BUILD="20261218232000";
+const JX_BUILD="20261218234500";
 async function jxUpdCheck(){try{if(document.getElementById("jxUpd")||!/^https?:/.test(location.protocol))return;const t=await (await fetch("/index.html?v="+Date.now(),{cache:"no-store"})).text();const m=t.match(/const JX_BUILD="(\d{8,})"/);
   if(m&&/^\d+$/.test(JX_BUILD)&&m[1]>JX_BUILD){const b=document.createElement("div");b.id="jxUpd";b.innerHTML=`<span>Há uma versão nova da plataforma.</span><button class="btn sm pri">Atualizar</button>`;b.querySelector("button").onclick=()=>{try{flush()}catch(e){}setTimeout(()=>{try{const u=new URL(location.href);u.searchParams.set("v",Date.now());location.replace(u.toString())}catch(e){location.reload()}},500)};document.body.appendChild(b)}}catch(e){}}
 setTimeout(jxUpdCheck,6000);setInterval(jxUpdCheck,15*60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)jxUpdCheck()});
@@ -10706,7 +10730,7 @@ function asOpen(target){const c=core(),r=curMeta();if(!r&&!c.gj){toast("Ainda n�
 function asSig(t){return[t.ph,t.sid,t.aula||"",t.pdf||"",t.pa||0,t.pb||0,t.nq||0].join("|")}
 function asWarn(t){const W=[];const p=t.pdf?pdf(t.pdf):null;
   if((t.ph==="T"||t.ph==="M")&&t.pa&&t.pb){if(t.pb<t.pa)W.push("página final antes da inicial");if(p&&t.pb>p.pages)W.push("o PDF tem "+p.pages+" páginas");
-    if(t.ph==="T"&&p&&!t.open){const n=t.pb-t.pa+1;if(n>20)W.push(n+" páginas: o padrão é sessão de 16 páginas (até 20 p/ fechar o assunto)");if(t.pb>teoEnd(p))W.push("entra na lista de questões (p. "+(teoEnd(p)+1)+")")}}
+    if(t.ph==="T"&&p&&!t.open){const n=t.pb-t.pa+1;if(n>PG_STRETCH)W.push(n+" páginas: o padrão é sessão de 16 páginas (até 18 p/ incluir assunto pequeno inteiro)");if(t.pb>teoEnd(p))W.push("entra na lista de questões (p. "+(teoEnd(p)+1)+")")}}
   if(!(t.min>0))W.push("sem tempo");return W}
 function asModal(){const S=UI.as;if(!S){$("layer3").innerHTML="";return}const c=core(),r=curMeta(),cfg=c.cfg,gj=!!c.gj;
   const days=S.tg==="cur"&&r?metaDays(r):[];const B=cfg.hrs*cfg.dias*60,tot=sum(S.rows.filter(t=>!t.skip).map(t=>+t.min||0));
@@ -11120,6 +11144,7 @@ function gxPagesFix(t){if(!t||t.done||!t.pa||!t.pb)return false;let ch=false;
   if(t.bizu)fix(t.bizu,"txt");
   return ch}
 function fixStaleTheory(){const c=core();let any=false;
+  if(!c.splitPrefV3){c.splitPrefV3=1;PDFS().forEach(p=>{if(p&&(p.aiCuts||p.aiSplitTried)){delete p.aiCuts;delete p.aiSplitTried;delete p.aiSplitNote;touch("pdf-"+p.id)}});PLC.clear();touch("core")} /* cortes da preferência antiga (encurtar) não valem mais: IA repropõe preferindo estender */
   const gxPass=()=>{metaKeys().forEach(k=>{let ch=false;(D[k].tasks||[]).forEach(t=>{if(t&&!t.done&&gxPagesFix(t))ch=true});
     if(ch){touch(k);any=true}})};
   gxPass();if(c.gj)return any;
@@ -11153,14 +11178,14 @@ function nqMig(){const c=core();if((c.nqMig||0)>=2)return;const logged=new Set(L
   metaKeys().forEach(k=>{let ch=false;(D[k].tasks||[]).forEach(t=>{if(t.ph!=="Q"||t.done||t.rv||logged.has(t.id))return;const n=QNQ(t.nq||25);if(n!==t.nq){t.nq=n;t.min=n*MINQ;ch=true}});if(ch)touch(k)});
   REFS().forEach(t=>{if(!t.done&&!logged.has(t.id)){const n=QNQ(t.nq||25);if(n!==t.nq){t.nq=n;t.min=n*MINQ}}});
   c.nqMig=2;touch("core");touch("ref")}
-function restdMeta(){const c=core();if(c.gj)return;const r=curMeta();if(!r||r.done)return;const md=metaDoc(r.n);if(!md||md.std>=5)return; /* std5: redivide pendentes por assunto (16 alvo, 13–20 p/ fechar assunto) */
+function restdMeta(){const c=core();if(c.gj)return;const r=curMeta();if(!r||r.done)return;const md=metaDoc(r.n);if(!md||md.std>=6)return; /* std6: redivide pendentes preferindo estender p/ incluir assunto pequeno (16 alvo, teto 18; encurtar só em último caso) */
   const logged=new Set(LOGS().map(l=>l.t));const G={};let ch=false;
   (md.tasks||[]).forEach(t=>{if(t.ph!=="T"||t.done||!t.pdf||!t.pa||t.xo||logged.has(t.id))return;const pp=pdf(t.pdf);if(pp&&pp.aula!==t.aula)return; /* faixa de tópico secundário: não recortar até o fim do PDF */(G[t.sid+"|"+t.aula+"|"+t.pdf]=G[t.sid+"|"+t.aula+"|"+t.pdf]||[]).push(t)});
   Object.values(G).forEach(L=>{L.sort((a,b)=>a.pa-b.pa);const p=pdf(L[0].pdf);if(!p||p.raw)return;const oldNext=tNextPos(L[L.length-1]);let a=L[0].pa+(L[0].ya||0);
     L.forEach(t=>{if(a>teoEnd(p)){return}const x=chunk15(p,a);if(x.a!==t.pa||x.b!==t.pb||(x.ya||0)!==(t.ya||0)||(x.yb==null?null:x.yb)!==(t.yb==null?null:t.yb)){t.pa=x.a;t.pb=x.b;if(x.ya)t.ya=x.ya;else delete t.ya;if(x.yb!=null)t.yb=x.yb;else delete t.yb;t.min=r5(x.n*MINPG);ch=true}a=x.next});
     const pr=(c.prog||{})[L[0].sid],off=vOff(L[0].sid,L[0].aula,p.id);if(pr&&Math.abs(pr.pg-(off+oldNext))<.002&&AU(L[0].sid)[pr.i]&&AU(L[0].sid)[pr.i].c===L[0].aula){pr.pg=off+a;ch=true}
     if(a>teoEnd(p)&&pr&&AU(L[0].sid)[pr.i]&&AU(L[0].sid)[pr.i].c===L[0].aula&&pr.pg<=off+teoEnd(p)){pr.pg=off+a;ch=true}});
-  md.std=5;touch("m-"+r.n);if(ch){touch("core");simCache.key=""}}
+  md.std=6;touch("m-"+r.n);if(ch){touch("core");simCache.key=""}}
 let alignKey="";
 function alignTasks(){const c=core();if(c.gj)return;const r=curMeta();if(!r||r.done)return;const key=r.n+"|"+PDFS().map(p=>p.id+p.aula+p.qc+p.pages).join(",")+"|"+tasksOf(r.n).length;if(key===alignKey)return;alignKey=key;
   let ch=false;const ts=tasksOf(r.n).filter(t=>!t.done&&!t.ref&&t.aula&&!String(t.aula).startsWith("x:"));const G={};
@@ -11168,7 +11193,7 @@ function alignTasks(){const c=core();if(c.gj)return;const r=curMeta();if(!r||r.d
     else if(t.ph==="M"&&!t.pdf&&p.qc){t.pdf=p.id;t.pa=p.qc;t.pb=p.pages;ch=true}
     else if((t.ph==="R"||t.ph==="Q")&&!t.pdf){t.pdf=p.id;ch=true}});
   Object.values(G).forEach(L=>{const t0=L[0],P=aulaPlan(t0.sid,t0.aula);if(!P||!P.p||!P.T.length||!P.T[0].pa)return;L.sort((a,b)=>(a.k||0)-(b.k||0));const n=P.T.length,g=L.length;
-    L.forEach((t,i)=>{const a0=Math.min(n-1,Math.floor(i*n/g));let b0=Math.max(a0,Math.floor((i+1)*n/g)-1);while(b0>a0&&P.T[b0].pdf!==P.T[a0].pdf)b0--;t.pdf=P.T[a0].pdf||P.p.id;t.pa=P.T[a0].pa;t.pb=Math.min(P.T[b0].pb,P.T[a0].pb);if(t.pb-t.pa+1>20)t.pb=t.pa+19;delete t.whole;t.min=r5((t.pb-t.pa+1)*MINPG);ch=true})});
+    L.forEach((t,i)=>{const a0=Math.min(n-1,Math.floor(i*n/g));let b0=Math.max(a0,Math.floor((i+1)*n/g)-1);while(b0>a0&&P.T[b0].pdf!==P.T[a0].pdf)b0--;t.pdf=P.T[a0].pdf||P.p.id;t.pa=P.T[a0].pa;t.pb=Math.min(P.T[b0].pb,P.T[a0].pb);if(t.pb-t.pa+1>PG_STRETCH)t.pb=t.pa+PG_STRETCH-1;delete t.whole;t.min=r5((t.pb-t.pa+1)*MINPG);ch=true})});
   if(ch){touch("m-"+r.n);toast("Atividades da meta ligadas ao PDF que você enviou")}}
 
 /* Revisão dos PDFs já enviados (uma vez por PDF): acha o início real da lista de questões pelo título da página e
@@ -13512,7 +13537,7 @@ function vMateriais(){
       ${rows}${qrows}${compCourses(s.id).map(c=>`<div class="qzh">Outro olhar · ${esc(cName(c))}${c.url?` · <a href="${esc(c.url)}" target="_blank" rel="noopener">abrir curso</a>`:""}</div>`+rowsToAu(c.aulas||[]).map(a=>{const x="x:"+c.id+":"+a.c,p=anyPdfOfAula(s.id,x);
         return`<div class="pdfrow"><div class="pdfic" style="${p?"":"color:var(--mute)"}">${p?"PDF":"—"}</div><div style="min-width:0"><div class="nm">Aula ${esc(a.c)} · <span style="font-weight:500">${esc(a.d)}</span></div><div class="row" style="margin-top:6px;gap:6px">${a.tp.map(j=>`<span class="chip">${esc(tShort(ED[EDI[s.id]].t[j][0]))}</span>`).join("")||'<span class="chip">sem tópico do edital</span>'}${p?`<span class="chip ok">${ic("check")} PDF enviado</span>`:""}</div></div>
         <div class="row" style="justify-content:flex-end">${p&&allPartsOf(s.id,x).length<2?`<button class="btn sm" data-a="read" data-id="${p.id}" data-pa="1" data-pb="${p.pages||1}">${ic("book")} Abrir</button><button class="btn sm ghost" data-a="delPdf" data-id="${p.id}" aria-label="Remover PDF">${ic("trash")}</button>`:""}${p?upBtn(ic("plus")+" Adicionar parte","btn sm",s.id,x):upBtn(ic("plus")+" Enviar PDF","btn sm",s.id,x)}</div></div>${allPartsOf(s.id,x).length>1?`<div style="padding:0 14px 10px">${partsHTML(s.id,x,allPartsOf(s.id,x))}</div>`:""}`}).join("")).join("")}${ex}${VIS()?"</details>":""}</details>`});
-  return`${""}<div class="hello"><h1>Materiais</h1><p>${VIS()?"Cada matéria abaixo é uma trilha: as aulas em ordem, com o quanto cada uma vale na matéria. Envie o PDF de cada aula e as metas indicam as páginas exatas.":"As metas seguem o índice de aulas do Estratégia. Envie o PDF de cada aula: a teoria é dividida em sessões cheias de 16 páginas em sequência (sem capa, índice e apresentação; ajuste de 1–2 páginas só para fechar o assunto), sempre antes da lista de questões. Só depois de acabar todas as páginas de teoria da aula entram a revisão, o mapeamento das questões e as questões."}</p></div>
+  return`${""}<div class="hello"><h1>Materiais</h1><p>${VIS()?"Cada matéria abaixo é uma trilha: as aulas em ordem, com o quanto cada uma vale na matéria. Envie o PDF de cada aula e as metas indicam as páginas exatas.":"As metas seguem o índice de aulas do Estratégia. Envie o PDF de cada aula: a teoria é dividida em sessões cheias de 16 páginas em sequência (sem capa, índice e apresentação; preferindo estender um pouco para incluir assunto pequeno inteiro), sempre antes da lista de questões. Só depois de acabar todas as páginas de teoria da aula entram a revisão, o mapeamento das questões e as questões."}</p></div>
   ${cursosHTML()}${tcaMatHTML()}
   <section class="card"><div class="card-b"><div class="drop" id="drop">
     <div class="row" style="width:100%"><div class="field" style="flex:1 1 220px"><label for="pSub">Matéria</label><select class="inp" id="pSub" data-c="psub">${opts}</select></div>
