@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612191600"></script>
-<script>const JX_BUILD="20261220073000";</script>
+<script>const JX_BUILD="20261220074500";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -5738,6 +5738,7 @@ let lzT=0;let lzHT=0;document.addEventListener("input",e=>{const el=e.target;if(
 document.addEventListener("input",e=>{const el=e.target;if(!el||el.id!=="lzS")return;clearTimeout(lzT);lzT=setTimeout(()=>{UI.lzQ=el.value;UI.lzLim=60;render();const i=$("lzS");if(i){i.focus();const n=i.value.length;i.setSelectionRange(n,n)}},350)});
 document.addEventListener("change",e=>{const el=e.target;if(el&&el.dataset&&el.dataset.c==="r3hl"){UI.r3hl=el.checked}});
 document.addEventListener("change",async e=>{const el=e.target;if(!el||!el.dataset)return;const c=el.dataset.c;
+  if(c==="fxMarked"){const f=el.files&&el.files[0];el.value="";if(f)fxReadMarked(f).catch(()=>toast("Não consegui ler as marcações deste PDF"))}
   if(c==="tbG"){if(UI.tb)UI.tb.ger=el.checked}
   if(c==="lzRate"){PLANS.ui=PLANS.ui||{};PLANS.ui.lzRate=+el.value||1;try{savePlans()}catch(e2){}}
   if(c==="cmpOn"){const C=core();C.comp=C.comp||{};C.comp.on=el.checked;C.comp.at=0;touch("core");if(el.checked){compSync(true).then(()=>compLoad())}else{try{window.jxComp&&window.jxComp.sair()}catch(e2){}UI.compG=null}render()}
@@ -9422,7 +9423,7 @@ const TUT_TAB={meta:"hoje",rotina:"rotina",jornada:"jornada",edital:"edital",inc
 function howAttach(){const v=$("view"),t=HOW[TAB];if(!v||!t||v.querySelector(".how"))return;const tc=TUT_TAB[TAB],p=document.createElement("div");p.className="how-w";p.innerHTML=`<details class="how"><summary>ⓘ Como usar esta tela</summary><span>${esc(t)}</span>${tc?`<button class="how-tu" data-a="tutTab" data-id="${tc}">▶ Ver o tutorial animado</button>`:""}</details>`;
   const h=v.querySelector(".hello");if(h){h.appendChild(p);return}const g=v.querySelector(".gnav");const w=document.createElement("div");w.className="hello how-only";w.appendChild(p);if(g)g.after(w);else v.prepend(w)}
 function vReforcos(){return`<div class="hello"><h1>Reforços</h1><p>Questões extras do TEC nos assuntos em que o acerto ficou abaixo de 75%. Cada reforço tem prazo de 30 dias e não trava a meta.</p></div>${refsHTML()}`}
-let UI0ctab=null;const JX_TAB_OK=k=>k==="scribax"||TABS.some(t=>t[0]===k);let TAB=(location.hash||"").replace("#","");if(TAB==="prova")TAB="incidencia";if(TAB==="fluxo")TAB="revisoes";if(!JX_TAB_OK(TAB)){try{TAB=localStorage.getItem("jx-last-tab")||""}catch(e){TAB=""}if(TAB==="prova")TAB="incidencia";if(TAB==="fluxo")TAB="revisoes";if(!JX_TAB_OK(TAB))TAB="meta"}
+let UI0ctab=null;const JX_TAB_OK=k=>k==="scribax"||k==="fluxo"||TABS.some(t=>t[0]===k);let TAB=(location.hash||"").replace("#","");if(TAB==="prova")TAB="incidencia";if(!JX_TAB_OK(TAB)){try{TAB=localStorage.getItem("jx-last-tab")||""}catch(e){TAB=""}if(TAB==="prova")TAB="incidencia";if(!JX_TAB_OK(TAB))TAB="meta"}
 function jxRememberTab(){try{if(JX_TAB_OK(TAB))localStorage.setItem("jx-last-tab",TAB)}catch(e){}try{if(JX_TAB_OK(TAB)&&(location.hash||"")!=="#"+TAB)history.replaceState(null,"",location.pathname+location.search+"#"+TAB)}catch(e){}}
 const UI={filter:"todas",calM:null,openT:null,qform:null,pmap:null,pq:null,confirm:null,psub:"lp"};if(UI0ctab)UI.ctab=UI0ctab;try{UI.avMax=localStorage.getItem("jx-avmax")==="1"}catch(e){}
 try{if(localStorage.getItem("jornada-navc")==="1")document.documentElement.dataset.navc="1"}catch(e){}
@@ -9941,7 +9942,7 @@ function render0(){
   applySkin();if(READY){const _ms=jxMigSig();if(_ms!==render.ms){render.ms=_ms;try{fixStalePdfs()}catch(e){console.error(e)}try{gjVidMig()}catch(e){console.error(e)}try{gjLinkAll()}catch(e){console.error(e)}try{fixMultiTopicPdfs()}catch(e){console.error(e)}try{alignTasks()}catch(e){console.error(e)}try{restdMeta()}catch(e){console.error(e)}try{fixStaleTheory()}catch(e){console.error(e)}try{nqMig()}catch(e){console.error(e)}if(!SCAN_BUSY&&!render.rsT)render.rsT=jxIdle(()=>{render.rsT=0;if(!SCAN_BUSY&&document.visibilityState==="visible")rescanPdfs()},10000)}}
   renderNav();renderTimerSel();drawClock();
   if(UI.lastTab!==TAB){if(UI.lastTab&&!UI.navBack){(window.NAVH=window.NAVH||[]).push(UI.lastTab);if(NAVH.length>30)NAVH.shift()}UI.navBack=0;UI.lastTab=TAB;const v=$("view");if(v&&!matchMedia("(prefers-reduced-motion: reduce)").matches){v.classList.remove("tabin","jx-sl","vt")}}
-  const V={scribax:vScribax,meta:vMeta,jornada:vJornada,edital:vEdital,incidencia:vIncidencia,materiais:()=>vMateriais()+(VIS()?"":obSetupCard()),revisoes:vRevisoes,resumos:vResumos,desempenho:vDesempenho,mural:vMural,motivacao:vMotivacao,comparativo:vComparativo,esquemas:vEsquemas,rotina:()=>{const h=vRotina(),k=afCardHTML()+actCardHTML();if(!k)return h;const i=h.indexOf("</div>",h.indexOf('class="hello"'));return i>0?h.slice(0,i+6)+k+h.slice(i+6):k+h},erradas:vErradas,compat:vCompat,concurso:vConcurso,discursiva:vDiscursiva,mapas:vMapas,reforcos:vReforcos,simulados:vSimulados,tutorial:vTutorial,leiseca:vLeiseca,arquivo:vArquivo,arena:vArena,pontos:vPontos,assinatura:vAssinatura,provas:vProvas,gestao:vGestao}[TAB]||(TAB="meta",vMeta);
+  const V={scribax:vScribax,meta:vMeta,jornada:vJornada,edital:vEdital,incidencia:vIncidencia,materiais:()=>vMateriais()+(VIS()?"":obSetupCard()),revisoes:vRevisoes,resumos:vResumos,fluxo:vFluxo,desempenho:vDesempenho,mural:vMural,motivacao:vMotivacao,comparativo:vComparativo,esquemas:vEsquemas,rotina:()=>{const h=vRotina(),k=afCardHTML()+actCardHTML();if(!k)return h;const i=h.indexOf("</div>",h.indexOf('class="hello"'));return i>0?h.slice(0,i+6)+k+h.slice(i+6):k+h},erradas:vErradas,compat:vCompat,concurso:vConcurso,discursiva:vDiscursiva,mapas:vMapas,reforcos:vReforcos,simulados:vSimulados,tutorial:vTutorial,leiseca:vLeiseca,arquivo:vArquivo,arena:vArena,pontos:vPontos,assinatura:vAssinatura,provas:vProvas,gestao:vGestao}[TAB]||(TAB="meta",vMeta);
   {const vw=$("view"),ix=t=>TABS.findIndex(x=>x[0]===t),a=ix(render.lt),b=ix(TAB),sk=[UI.jtab,UI.dtab,UI.ctab,UI.mtab,UI.rsView,UI.rotMode,UI.dmode,UI.mview,UI.dsView,UI.pvOpen].map(x=>x==null?"":String(x)).join("|"),subCh=render.lt===TAB&&render.lsk!=null&&render.lsk!==sk;
    const left=render.lt!==TAB?(UI.navDir==="l"||(!UI.navDir&&a>-1&&b>-1&&b<a)):(subCh&&UI.navDir==="l");
    vw.classList.toggle("noanim",render.lt===TAB&&!subCh);vw.classList.toggle("vw-sub",subCh);vw.classList.toggle("vw-l",(render.lt!==TAB||subCh)&&left);vw.classList.toggle("vw-r",(render.lt!==TAB||subCh)&&!left);render.lsk=sk;UI.navDir=""}render.lt=TAB;let _vh;try{_vh=gnavHTML()+jxIns(V())}catch(e){console.error("render "+TAB,e);const _route=TAB;let _rec=null,_recErr=null;
@@ -14605,7 +14606,7 @@ function rsPagesMd(sid,c,pa,pb){const b=resBest(sid,c);if(!b||b.k==="txt"||b.k==
   return out.length?out.join("\n").trim():""}
 function vResumos(){
   const sid=UI.rsSid&&ED.some(s=>s.id===UI.rsSid)?UI.rsSid:(ED.find(s=>AU(s.id).length)||ED[0]).id,L=AU(sid);UI.rsSid=sid;
-  if(!L.length)return`<div class="hello"><h1>Resumos</h1><p>Ainda não há aulas cadastradas para esta matéria. Envie os PDFs em Estudar → Aulas e PDFs.</p></div>`;
+  if(!L.length)return`<div class="hello"><h1>Resumos</h1><p><button class="btn sm pri" data-a="gtab" data-t="fluxo">Fluxo completo do assunto</button></p><p>Ainda não há aulas cadastradas para esta matéria. Envie os PDFs em Estudar → Aulas e PDFs.</p></div>`;
   const MAT=UI.rsAula==="__mat",sopt=ED.map(s=>`<option value="${s.id}" ${s.id===sid?"selected":""}>${esc(s.n)}</option>`).join("");
   const c=MAT?"":(UI.rsAula&&L.some(a=>a.c===UI.rsAula)?UI.rsAula:(L.find(a=>pdfOfAula(sid,a.c))||L[Math.min(progOf(sid).i,L.length-1)]||L[0]).c);
   const aopt=L.map(a=>`<option value="${a.c}" ${a.c===c?"selected":""}>${esc(auLabel(sid,a.c))} · ${esc(a.d.slice(0,60))}${pdfOfAula(sid,a.c)?"":" · sem PDF"}</option>`).join("");
@@ -15725,13 +15726,116 @@ function vPontos(){const P=PFX(),L=pfData(),v=UI.pfTab||"pf",sf=UI.pfS||"";
    <div class="wk-k"><div class="wk-c"><small>Pontos fracos</small><b>${L1.length}</b></div><div class="wk-c"><small>Questões nesses pontos</small><b>${qn}</b></div><div class="wk-c"><small>Erros nesses pontos</small><b>${en}</b></div></div>
    <section class="card"><div class="card-h"><div class="tabs2" role="group" aria-label="Lista"><button data-a="pfTab" data-v="pf" aria-pressed="${v==="pf"}">Pontos fracos (${L1.length})</button><button data-a="pfTab" data-v="ok" aria-pressed="${v==="ok"}">Concluídos (${L2.length})</button><button data-a="pfTab" data-v="ign" aria-pressed="${v==="ign"}">Ignorados (${L3.length})</button></div><span class="r"><select class="inp" data-c="pfS" aria-label="Filtrar matéria">${sopt}</select></span></div>
    <div class="card-b wk-l">${cur.map(row).join("")||`<div class="empty">${v==="pf"?(L.length?"Nenhum ponto fraco aberto nesta matéria.":"Ainda não há pontos fracos: eles aparecem quando você resolve questões e erra pelo menos 2 vezes no mesmo assunto."):"Nada aqui."}</div>`}</div></section>`}
+/* ===== Fluxo completo do assunto — página própria (#fluxo), sem observer nem injeção =====
+   Lê os dados que já existem (PDF/questões/resumos/erradas/cards/revisões) e só grava
+   acréscimos do aluno no próprio resumo da aula (fxMarked/fxFinal). */
+function fxSel(){const sid=UI.rsSid&&ED.some(s=>s.id===UI.rsSid)?UI.rsSid:(ED.find(s=>AU(s.id).length)||ED[0]).id,L=AU(sid);
+ const c=(UI.rsAula&&UI.rsAula!=="__mat"&&L.some(a=>a.c===UI.rsAula))?UI.rsAula:(L.find(a=>pdfOfAula(sid,a.c))||L[0]||{}).c||"";
+ return{sid,L,c}}
+function fxRev(sid,c){let X=null;try{X=qResData(sid,c)}catch(e){}
+ const grupos=(X&&X.groups)||[],pts=[],qs=[];
+ grupos.forEach(g=>(g.pts||[]).forEach(pt=>{pts.push({g:g.t,pt});(pt.qs||[]).forEach(q=>qs.push({g:g.t,pt:pt.s,q}))}));
+ const porAssunto=grupos.map(g=>({t:g.t,n:(g.pts||[]).reduce((a,p)=>a+(p.qs||[]).length,0)})).filter(x=>x.n).sort((a,b)=>b.n-a.n);
+ const porPonto=pts.map(x=>({t:x.pt.s,g:x.g,n:(x.pt.qs||[]).length,err:(x.pt.qs||[]).filter(q=>q.err).length})).filter(x=>x.n).sort((a,b)=>b.n-a.n||b.err-a.err);
+ return{X,grupos,qs,porAssunto,porPonto,wait:!!(X&&X.wait),
+  pdf:qs.filter(x=>x.q.src!=="TEC"),tec:qs.filter(x=>x.q.src==="TEC")}}
+function fxFinalTxt(sid,c,R0,rev){const L=[],au=auOf(sid,c);
+ L.push("# Resumo final — "+SUB(sid).n+" · "+auLabel(sid,c)+(au&&au.d?" — "+au.d:""));
+ L.push("\n## O que mais cai (estudo reverso das questões)");
+ rev.porAssunto.slice(0,12).forEach(x=>L.push("- "+x.t+": "+x.n+" quest"+(x.n>1?"ões":"ão")));
+ rev.porPonto.slice(0,15).forEach(x=>L.push("- "+x.t+" ("+x.n+"x"+(x.err?", "+x.err+" errada"+(x.err>1?"s":""):"")+")"));
+ const mk=(R0&&R0.fxMarked)||[];
+ if(mk.length){L.push("\n## Do seu PDF marcado");mk.forEach(m=>L.push("- ["+m.cor+" · p. "+m.p+"] "+m.txt))}
+ [1,2,3].forEach(n=>{const r=r3Of(R0,n);if(r&&r.txt)L.push("\n## "+RS_ST[n-1][1]+"\n"+r.txt)});
+ const err=rev.qs.filter(x=>x.q.err);
+ if(err.length){L.push("\n## Erradas em destaque");err.slice(0,30).forEach(x=>L.push("- ("+x.q.src+") "+(x.q.stem||x.pt)+" → "+(x.q.ans||"")))}
+ const F=(R0&&R0.fxFinal)||{};
+ if(F.extra)L.push("\n## Seus ensinamentos\n"+F.extra);
+ if(F.qs)L.push("\n## Questões novas que você acrescentou\n"+F.qs);
+ return L.join("\n")}
+function vFluxo(){
+ const{sid,L,c}=fxSel();UI.rsSid=sid;if(c)UI.rsAula=c;
+ const head=`<div class="hello"><h1>Fluxo completo do assunto</h1><p>Os 5 passos num lugar só: estudo reverso, teoria, revisão do marcado, mapeamento e TEC — fechando no resumo final. Nada aqui apaga ou refaz o que você já estudou.</p></div>`;
+ if(!L.length||!c)return head+`<section class="card"><div class="card-b">Ainda não há aulas nesta matéria. Envie os PDFs do curso em <button class="btn sm" data-a="gtab" data-t="materiais">Materiais</button> (curso inteiro ou matéria por matéria) e volte aqui.</div></section>`;
+ const sopt=ED.map(s=>`<option value="${s.id}" ${s.id===sid?"selected":""}>${esc(s.n)}</option>`).join("");
+ const aopt=L.map(a=>`<option value="${a.c}" ${a.c===c?"selected":""}>${esc(auLabel(sid,a.c))} · ${esc(String(a.d||"").slice(0,60))}${pdfOfAula(sid,a.c)?"":" · sem PDF"}</option>`).join("");
+ const R0=resDoc(sid,c)||{},rev=fxRev(sid,c),p=pdfOfAula(sid,c),au=auOf(sid,c);
+ const teo=allTasks().filter(t=>t.sid===sid&&t.aula===c&&t.ph==="T").sort((a,b)=>(a.pa||0)-(b.pa||0));
+ const mk=R0.fxMarked||[],F=R0.fxFinal||{};
+ const cards=CARDS().filter(x=>x.sid===sid&&(!x.aula||x.aula===c));
+ const due=dueRevs().length,refs=allRefs().filter(x=>!x.done),errN=errPend();
+ const M=typeof ME==="function"?ME():{},tel=String(M.tel||"").replace(/\D/g,"");
+ const waTxt=encodeURIComponent("A Jornada: hora de revisar — "+due+" revisões, "+errN+" erradas e "+refs.length+" reforços esperando. "+SUB(sid).n+" · "+auLabel(sid,c));
+ const wa=tel&&M.waOk?`<a class="btn sm" href="https://wa.me/${tel.startsWith("55")?tel:"55"+tel}?text=${waTxt}" target="_blank" rel="noopener">Avisar no WhatsApp</a>`:`<span class="muted small">WhatsApp: cadastre número e aceite lembretes no perfil para liberar o aviso (sem envio automático).</span>`;
+ const li=(arr,f)=>arr.length?`<ul style="margin:6px 0;padding-left:18px">${arr.map(f).join("")}</ul>`:`<p class="muted small">Nada aqui ainda.</p>`;
+ const step=(n,t,body)=>`<section class="card"><div class="card-h"><h2>${n} · ${t}</h2></div><div class="card-b" style="display:grid;gap:8px">${body}</div></section>`;
+ return head+`
+ <section class="card"><div class="card-b row" style="align-items:flex-end;gap:8px">
+  <div class="field" style="flex:1 1 220px"><label for="fxS">Matéria</label><select class="inp" id="fxS" data-c="rsSid">${sopt}</select></div>
+  <div class="field" style="flex:2 1 320px"><label for="fxA">Aula / assunto</label><select class="inp" id="fxA" data-c="rsAula">${aopt}</select></div>
+ </div></section>
+ ${step(1,"Estudo reverso → resumo preestabelecido",`
+  <p class="muted small" style="margin:0">${p?"PDF ligado: <b>"+esc(p.name||"material da aula")+"</b>.":"Sem PDF ligado nesta aula — envie em Materiais (curso inteiro ou matéria por matéria) ou cole o link do curso lá."} ${rev.qs.length} questões mapeadas com gabarito${rev.wait?" (ainda lendo o PDF…)":""}.</p>
+  <b>Assuntos que mais se repetem</b>${li(rev.porAssunto.slice(0,10),x=>`<li>${esc(x.t)} — <b>${x.n}x</b></li>`)}
+  <b>Pontos das respostas mais cobrados</b>${li(rev.porPonto.slice(0,10),x=>`<li>${esc(x.t)} <span class="muted">(${x.n}x${x.err?", "+x.err+" errada"+(x.err>1?"s":""):""})</span></li>`)}
+  <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm pri" data-a="goRes" data-s="${sid}" data-c="${esc(c)}">Abrir resumo preestabelecido</button><button class="btn sm" data-a="gtab" data-t="materiais">PDFs e link do curso</button></div>`)}
+ ${step(2,"Teoria em sessões de 13–16 páginas (teto 18)",`
+  ${teo.length?li(teo,t=>`<li>${esc(t.ti||t.label||"Sessão de teoria")}${t.pa?" · págs. "+t.pa+"–"+(t.pb||t.pa):""} ${t.done?"· <b>feita</b>":""}</li>`):`<p class="muted small">As sessões aparecem na meta quando o PDF está ligado, começando no conteúdo real (pág. 3–4), sem quebrar assunto no meio.</p>`}
+  <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" data-a="gtab" data-t="meta">Ir para a meta de hoje</button></div>`)}
+ ${step(3,"Revisão → resumo do aluno (PDF marcado)",`
+  <p class="muted small" style="margin:0">Envie o PDF que você marcou: vermelho entra primeiro, depois amarelo, verde e azul. Marcações precisam ser anotações do PDF (grifo de verdade), não desenho na imagem.</p>
+  <label class="btn sm" style="justify-self:start">Enviar PDF marcado<input type="file" accept="application/pdf" data-c="fxMarked" hidden></label>
+  ${li(mk.slice(0,20),m=>`<li><b>${esc(m.cor)}</b> · p. ${m.p} — ${esc(m.txt)}</li>`)}`)}
+ ${step(4,"Mapeamento das questões do PDF",`
+  <p class="muted small" style="margin:0">${rev.pdf.length} questões do PDF enumeradas no quadro da aula (verde acerto, vermelho erro). Erradas vão para Erradas, reforço e resumo.</p>
+  ${li(rev.pdf.filter(x=>x.q.err).slice(0,10),x=>`<li>❌ ${esc(String(x.q.stem||x.pt).slice(0,160))} → <b>${esc(x.q.ans||"")}</b></li>`)}
+  <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" data-a="goRes" data-s="${sid}" data-c="${esc(c)}">Quadro e resumo das erradas</button><button class="btn sm" data-a="gtab" data-t="erradas">Erradas</button></div>`)}
+ ${step(5,"TEC 22–30 no nível da banca ou acima",`
+  <p class="muted small" style="margin:0">${rev.tec.length} questões do TEC já ligadas a esta aula. Abaixo de 75% entra reforço com prazo de 30 dias.</p>
+  ${li(rev.tec.filter(x=>x.q.err).slice(0,10),x=>`<li>❌ ${esc(String(x.q.stem||x.pt).slice(0,160))} → <b>${esc(x.q.ans||"")}</b></li>`)}
+  <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" data-a="gtab" data-t="reforcos">Reforços</button><button class="btn sm" data-a="gtab" data-t="meta">Questões na meta</button></div>`)}
+ ${step(6,"Resumo final do assunto — o melhor de tudo",`
+  <label class="field">Seus ensinamentos<textarea class="inp" id="fxExtra" rows="3" placeholder="Acrescente o que você quer guardar deste assunto">${esc(F.extra||"")}</textarea></label>
+  <label class="field">Questões novas para compor o resumo<textarea class="inp" id="fxQs" rows="3" placeholder="Cole questões novas com gabarito">${esc(F.qs||"")}</textarea></label>
+  <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm pri" data-a="fxSaveFinal">Salvar acréscimos</button><button class="btn sm" data-a="fxDown">Baixar resumo final (.md)</button></div>
+  <details><summary>Ver o resumo final montado</summary><pre style="white-space:pre-wrap;word-break:break-word">${esc(fxFinalTxt(sid,c,R0,rev))}</pre></details>`)}
+ ${step(7,"Revisar, flashcards e lei seca",`
+  <p class="muted small" style="margin:0">Hoje: <b>${due}</b> revisões devidas · <b>${errN}</b> erradas pendentes · <b>${refs.length}</b> reforços abertos (30 dias). Cards desta aula: <b>${cards.length}</b> — caminho: Trilha → ${esc(SUB(sid).n)}::${esc(auLabel(sid,c))}.</p>
+  <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" data-a="gtab" data-t="revisoes">Revisar agora</button><button class="btn sm" data-a="gtab" data-t="arena">Flashcards (Trilha)</button><button class="btn sm" data-a="gtab" data-t="leiseca">Lei seca bizurada</button>${wa}</div>
+  <div class="row" style="gap:8px;flex-wrap:wrap;align-items:flex-end">
+   <label class="field" style="flex:1 1 220px">Novo card — frente<input class="inp" id="fxCardF" placeholder="Pergunta de conteúdo"></label>
+   <label class="field" style="flex:1 1 220px">Verso<input class="inp" id="fxCardB" placeholder="Resposta (artigo só aqui)"></label>
+   <button class="btn sm pri" data-a="fxAddCard">Adicionar card</button></div>
+  <p class="muted small" style="margin:0">Ao fechar o ciclo da aula, faça a ligação com a lei seca correspondente e favorite as questões da lei para treinar só esse direcionamento.</p>`)}`;
+}
+async function fxReadMarked(file){
+ const{sid,c}=fxSel();if(!file||!c)return;
+ if(!(await ensurePdfjs())){toast("O leitor de PDF não carregou agora");return}
+ const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise;
+ const out=[],corDe=rgb=>{if(!rgb)return"outra cor";const[r,g,b]=rgb;
+  if(r>0.7&&g<0.45&&b<0.45)return"vermelho";if(r>0.8&&g>0.7&&b<0.4)return"amarelo";
+  if(g>0.6&&r<0.6)return"verde";if(b>0.6&&r<0.6)return"azul";return"outra cor"};
+ const ordem={vermelho:0,amarelo:1,verde:2,azul:3,"outra cor":4};
+ for(let pn=1;pn<=doc.numPages;pn++){const pg=await doc.getPage(pn);
+  const anns=await pg.getAnnotations().catch(()=>[]);
+  const marks=anns.filter(a=>/Highlight|Underline|Squiggly/.test(a.subtype||""));
+  if(!marks.length)continue;
+  const tc=await pg.getTextContent(),vp=pg.getViewport({scale:1});
+  for(const a of marks){let txt=String(a.contents||a.title||"").trim();
+   if(!txt&&a.rect){const[x1,y1,x2,y2]=a.rect;
+    txt=tc.items.filter(it=>{const x=it.transform[4],y=it.transform[5];return x>=x1-2&&x<=x2&&y>=y1-4&&y<=y2+4}).map(it=>it.str).join(" ").trim()}
+   if(txt)out.push({p:pn,cor:corDe(a.color),txt:txt.slice(0,500)})}}
+ out.sort((a,b)=>(ordem[a.cor]-ordem[b.cor])||a.p-b.p);
+ const R=resGet(sid,c);R.fxMarked=out.slice(0,300);touch(resKey(sid,c));
+ toast(out.length?out.length+" marcações lidas para o resumo do aluno":"Nenhuma marcação de grifo encontrada neste PDF");
+ render()}
 function vRevisoes(){
   const td=today(),R=REV().filter(r=>!r.done),dd=r=>addDays(r.d0,OFF[r.step]);
   const due=R.filter(r=>dd(r)<=td).sort((a,b)=>dd(a)>dd(b)?1:-1),nx=R.filter(r=>dd(r)>td).sort((a,b)=>dd(a)>dd(b)?1:-1);
   const item=(r,btn)=>{const s=r.sid?SUB(r.sid):null,d=dd(r),late=d<td;
     return`<div class="crow"><div class="k">${r.tq?`<span class="chip ${r.kind==="err"?"bad":"warn"}" style="margin-right:6px">${TQK[r.kind]||"TEC"}</span>`:""}${esc(r.label)}${r.note?`<span class="nt">${esc(r.note)}</span>`:""}<small>${s?esc(s.n)+" · ":""}Revisão ${r.step+1} de 5, ${OFF[r.step]} dia${OFF[r.step]>1?"s":""} após o erro · ${d===td?"hoje":late?"atrasada desde "+dm(d):"em "+dm(d)}</small>${r.tq?`<span class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px"><span class="chip">1º teoria</span>${r.aula?`<button class="btn sm ghost" data-a="goRes" data-s="${r.sid}" data-c="${esc(r.aula)}">${ic("resumos")} Resumo/teoria do assunto</button>`:r.as?tecTopicBtn(r.sid,r.as,"ghost"):""}<span class="chip">2º refazer</span>${r.link?`<a class="btn sm" href="${esc(r.link)}" target="_blank" rel="noopener">${ic("ext")} Refazer no TEC</a>`:""}</span>`:""}</div>${btn?`<button class="btn sm" data-a="rok" data-id="${r.id}">${r.tq?"Refiz e acertei":"Acertei"}</button><button class="btn sm" data-a="rerr" data-id="${r.id}">Errei de novo</button>`:`<span class="chip">${dm(d)}</span>`}</div>`};
   const opts=`<option value="">Sem matéria</option>`+ED.map(s=>`<option value="${s.id}">${esc(s.n)}</option>`).join("");
-  return`<div class="hello"><h1>Revisar</h1><p>Tudo o que voltou hoje num lugar só: cards da Trilha, revisões das aulas e das questões, Erradas e reforços. Siga a fila de cima para baixo.</p></div>
+  return`<div class="hello"><h1>Revisar</h1><p><button class="btn sm pri" data-a="gtab" data-t="fluxo">Fluxo completo do assunto</button></p><p>Tudo o que voltou hoje num lugar só: cards da Trilha, revisões das aulas e das questões, Erradas e reforços. Siga a fila de cima para baixo.</p></div>
   ${rvQueueHTML()}
   <div class="grid2"><section class="card" id="rvDue"><div class="card-h"><h2>Para revisar hoje</h2><span class="r chip ${due.length?"warn":"ok"}">${due.length}</span></div>${due.length?due.map(r=>item(r,1)).join(""):`<div class="empty">Nenhuma revisão para hoje.</div>`}</section>
   <section class="card"><div class="card-h"><h2>Questão do TEC</h2></div><div class="card-b" style="display:grid;gap:10px"><p class="muted small" style="margin:0">Errou, chutou ou ficou na dúvida numa questão do TEC? Lance aqui: ela entra na revisão espaçada, em Erradas e no resumo da aula.</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn pri" data-a="adOpen" data-k="q">${ic("plus")} Adicionar questão do TEC</button><button class="btn" data-a="adOpen" data-k="bat">Lançar bateria</button></div></div></section></div>
@@ -17904,6 +18008,13 @@ const A={
   rsSt(el){UI.rsSt=+el.dataset.v;UI.rsF="tudo";render()},
   rsF(el){UI.rsF=el.dataset.v;render()},
   rsIn(el){UI.rsIn=UI.rsIn===el.dataset.v?"":el.dataset.v;render()},
+  fxSaveFinal(){const{sid,c}=fxSel();if(!c)return;const R=resGet(sid,c);R.fxFinal={extra:($("fxExtra")||{}).value||"",qs:($("fxQs")||{}).value||"",at:Date.now()};touch(resKey(sid,c));toast("Acréscimos salvos no resumo final");render()},
+  async fxDown(){const{sid,c}=fxSel();if(!c)return;const R=resGet(sid,c);R.fxFinal={extra:($("fxExtra")||{}).value||"",qs:($("fxQs")||{}).value||"",at:Date.now()};touch(resKey(sid,c));
+   await saveFile("Resumo final "+SUB(sid).c+" "+auLabel(sid,c).replace(/[^\w ]/g,"")+".md",new Blob([fxFinalTxt(sid,c,R,fxRev(sid,c))],{type:"text/markdown"}))},
+  fxAddCard(){const{sid,c}=fxSel();const f=(($("fxCardF")||{}).value||"").trim(),b=(($("fxCardB")||{}).value||"").trim();
+   if(!f||!b){toast("Preencha frente e verso do card");return}
+   addCard({sid,tid:"",aula:c,as:auLabel(sid,c),tags:[SUB(sid).n+"::"+auLabel(sid,c)],f:f.slice(0,600),b:b.slice(0,1500),src:"meu"});
+   toast("Card criado na Trilha: "+SUB(sid).n+"::"+auLabel(sid,c));render()},
   rsScope(el){if(el.dataset.v==="mat"){if(UI.rsAula!=="__mat")UI.rsAulaPrev=UI.rsAula;UI.rsAula="__mat"}else UI.rsAula=UI.rsAulaPrev||"";render()},
   rsCai(el){UI.rsSid=el.dataset.s;UI.rsAula=el.dataset.c;UI.rsF="cai";UI.rsSt=0;A.tab({dataset:{t:"resumos"}})},
   adOpen(el){const d=el.dataset||{},sid=d.s&&EDI[d.s]!=null?d.s:(TAB==="resumos"&&UI.rsSid)||ED[0].id;UI.ad={sid,c:d.c||"",fx:!!d.s,k:d.k||"q",m:d.m||""};if(UI.ad.k==="bat")UI.tb={sid,rows:[],aula:d.c||""};adModal()},
@@ -20732,7 +20843,7 @@ html body .arq-dot.qdot.ok::after{content:"✓";position:absolute;inset:0;displa
    Sem sanitização agressiva: não muta core/UI/dados do aluno; só normaliza rota inválida,
    tenta recuperar para Hoje uma vez e, se não der, mostra diagnóstico redigido. */
 (function(){
- var VALID={scribax:1,meta:1,jornada:1,edital:1,incidencia:1,materiais:1,revisoes:1,resumos:1,desempenho:1,mural:1,motivacao:1,comparativo:1,esquemas:1,rotina:1,erradas:1,compat:1,concurso:1,discursiva:1,mapas:1,reforcos:1,simulados:1,tutorial:1,leiseca:1,arquivo:1,arena:1,pontos:1,assinatura:1,provas:1,gestao:1};
+ var VALID={scribax:1,fluxo:1,meta:1,jornada:1,edital:1,incidencia:1,materiais:1,revisoes:1,resumos:1,desempenho:1,mural:1,motivacao:1,comparativo:1,esquemas:1,rotina:1,erradas:1,compat:1,concurso:1,discursiva:1,mapas:1,reforcos:1,simulados:1,tutorial:1,leiseca:1,arquivo:1,arena:1,pontos:1,assinatura:1,provas:1,gestao:1};
  function diag(route,e){try{if(typeof window.jxDiag==="function")return window.jxDiag(route,e)}catch(x){}
   return{route:/^[a-z0-9_-]{1,40}$/i.test(String(route||""))?String(route):"desconhecida",
    name:/^[A-Za-z][A-Za-z0-9_.-]{0,59}$/.test(String(e&&e.name||""))?String(e.name):"Error",
@@ -20744,7 +20855,7 @@ html body .arq-dot.qdot.ok::after{content:"✓";position:absolute;inset:0;displa
  function escH(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
  function diagHTML(route,e){try{if(typeof window.jxDiagHTML==="function")return window.jxDiagHTML(route,e)}catch(x){}
   var d=diag(route,e);return '<p class="small muted" style="margin:10px 0 0;word-break:break-word"><b>Diagnóstico:</b> rota '+escH(d.route)+' · build '+escH(d.build)+'<br>'+escH(d.name)+': '+escH(d.message)+'</p>'}
- function normalizeRoute(){try{if(typeof TAB!=="undefined"){if(TAB==="fluxo")TAB="revisoes";else if(TAB==="prova")TAB="incidencia";else if(!VALID[TAB])TAB="meta"}}catch(e){}}
+ function normalizeRoute(){try{if(typeof TAB!=="undefined"){if(TAB==="prova")TAB="incidencia";else if(!VALID[TAB])TAB="meta"}}catch(e){}}
  function fallback(route,e,recErr){log(route,e);if(recErr)log("meta-recuperacao",recErr);
   try{document.documentElement.removeAttribute("data-boot")}catch(x){}
   var v=document.getElementById("view");if(!v)return;
