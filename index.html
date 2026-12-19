@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612180200"></script>
-<script>const JX_BUILD="20261219114500";</script>
+<script>const JX_BUILD="20261219120000";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -6624,14 +6624,14 @@ function qbMatch(sid,topic){const S=SUB(sid)||{},b=qbNorm(bancaAtual()),tp=qbNor
 function qbStats(sid,topic){const R=qbReg(sid,topic),pool=qbMatch(sid,topic),done=new Set(R.ids||[]);
  return{total:pool.length,feitas:(R.ids||[]).length,ok:(R.ok||[]).length,err:(R.err||[]).length,faltam:pool.filter(q=>!done.has(q.id)).length,lote:(R.lotes||0)+1}}
 function qbBtn(sid,topic){const S=qbStats(sid,topic);
- return`<button class="btn sm pri" data-qb="open" data-s="${sid}" data-topic="${esc(tShort(topic))}" title="Questões do banco próprio da A Jornada neste assunto, em lotes de 20 sem repetir. Acerto e erro alimentam Erradas, revisão e resumo.">${ic("target")} Questões aqui · lote de 20</button><span class="chip" title="Controle do banco próprio neste assunto">${S.feitas} feitas · ${S.ok} acertos · ${S.err} erros · faltam ${S.faltam} de ${S.total}</span>`}
+ return`<button class="btn sm pri" data-qb="open" data-s="${sid}" data-topic="${esc(tShort(topic))}" title="Questões do banco próprio da A Jornada neste assunto, em lotes de 20 sem repetir. Acerto e erro alimentam Erradas, revisão e resumo."><span class="qb-ic">${phIc("Q")}</span> Questões aqui · lote de 20</button><span class="chip" title="Controle do banco próprio neste assunto">${S.feitas} feitas · ${S.ok} acertos · ${S.err} erros · faltam ${S.faltam} de ${S.total}</span>`}
 function qbPick(sid,topic,mode){const R=qbReg(sid,topic),pool=qbMatch(sid,topic);
  if(mode==="err"){const err=new Set(R.err||[]);return pool.filter(q=>err.has(q.id)).slice(0,20)}
  const done=new Set(R.ids||[]);return pool.filter(q=>!done.has(q.id)).slice(0,20)}
 function qbOpen(sid,topic,mode){const list=qbPick(sid,topic,mode);UI.qb={sid,topic,mode:mode||"",list,i:0,ans:{},sel:null,xs:{},started:Date.now()};
  if(list.length&&mode!=="err"){const R=qbReg(sid,topic,1);R.lotes=(R.lotes||0)+1;touch("core")}qbModal()}
 function qbModal(){const X=UI.qb;if(!X)return;const S=SUB(X.sid)||{},st=qbStats(X.sid,X.topic),b=bancaAtual();
- const head=`<div class="vh"><h3>${ic("target")} Questões do banco próprio</h3><button class="ibtn" data-qb="close" aria-label="Fechar">${ic("close")}</button></div>
+ const head=`<div class="vh"><h3><span class="tpc Q qb-hic">${phIc("Q")}Questões</span> Banco próprio</h3><button class="ibtn" data-qb="close" aria-label="Fechar">${ic("close")}</button></div>
  <p class="muted small" style="margin:0">${esc(S.n||"")} · ${esc(tShort(X.topic))}${b?" · banca do edital: "+esc(b):""} · lote de até 20, sem repetir as já feitas.<br>Controle do assunto: <b>${st.feitas} feitas · ${st.ok} acertos · ${st.err} erros · faltam ${st.faltam} de ${st.total}</b> no banco.</p>`;
  let body="";
  if(!X.list.length){body=`<p style="margin:0">${st.total?"Você já fez todas as questões deste assunto no banco próprio. Refaça as erradas ou importe questões novas para continuar em lotes de 20.":"Ainda não há questão do banco próprio para esta matéria/assunto. Importe questões abaixo (JSON ou CSV) e elas entram nos lotes de 20 deste assunto."}</p>
@@ -18939,5 +18939,20 @@ details>summary,details>summary::after,.sec>summary::after{transition:none!impor
 .btn,.ibtn,.chip,.pe-tabs button,[role="tab"],.mtabs button,.ptab,.tabs2 button,.seg button,.gseg button,.ds-sub button,.mst button,.nav button,.nav-foot>button,.tu-menu button,.rpal,.fmgo,.cc,.wk-chip,.slotr,.catr,summary{transition:none!important}
 .btn:active,.ibtn:active,.chip:active,.mtabs button:active,.ptab:active,.tabs2 button:active,.seg button:active,.gseg button:active,.nav button:active,.tu-menu button:hover,.tu-menu button:active{transform:none!important}
 .app,.navtg,.navtg svg.i{transition:none!important}
+</style>
+<style id="jx-qb-cores">/* janela banco próprio nas cores da plataforma + ícone C de Questões */
+.qb-ic{display:inline-grid;place-items:center;width:20px;height:20px;flex:none;color:var(--phQ)}
+.qb-ic svg.i{width:18px;height:18px}
+.btn.pri .qb-ic{color:var(--lime-ink)}
+.qbm{border-top:3px solid var(--phQ)}
+.qbm .vh h3{display:flex;align-items:center;gap:9px}
+.qbm .qb-hic{height:28px;padding:0 11px 0 8px;border-radius:8px;font-size:13px;font-weight:550;background:color-mix(in srgb,var(--phQ) 10%,transparent);border:1px solid color-mix(in srgb,var(--phQ) 42%,transparent)}
+.qbm .qb-hic svg.i{width:17px;height:17px;color:var(--phQ)}
+.qbm .qz-o:hover:not([disabled]){border-color:var(--phQ)}
+.qbm .qz-o.sel{border-color:var(--lime);background:color-mix(in srgb,var(--lime) 16%,var(--raise));box-shadow:0 0 0 1px var(--lime)}
+.qbm .qz-o.sel .qz-k{color:var(--lime-txt)}
+.qbm .btn.pri{background:var(--lime);border-color:var(--lime);color:var(--lime-ink)}
+.qbm .btn.pri:disabled{opacity:.45}
+.qbm .qz-solve{border-top:1px solid color-mix(in srgb,var(--phQ) 35%,transparent);padding-top:12px}
 </style>
 </body></html>
