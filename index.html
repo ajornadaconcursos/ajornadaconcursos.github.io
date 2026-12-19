@@ -6272,9 +6272,9 @@ function tcaCard(){try{const M=PLANS.me;if(M&&M.at&&!M.setupOk&&PLANS.onb)return
 /* logo depois de escolher o concurso (e quando entram aulas novas), a plataforma oferece criar os cadernos sozinha, uma vez */
 function tcaAuto(){try{if(!READY||obPending())return;const L3=$("layer3");if(L3&&L3.innerHTML.trim()){setTimeout(tcaAuto,4000);return}
   const c=core(),pj=tecJob().length;if(!pj)return;if(c.tcaAsk&&pj<=(c.tcaPend||0))return;c.tcaAsk=Date.now();c.tcaPend=pj;touch("core");tcaModal()}catch(e){}}
-function tecAutoSave(P){const c=core();c.tecAuto=c.tecAuto||{};let n=0,lim=0;(P.cads||[]).forEach(x=>{if(!x||!x.k||!(+x.id>0))return;const ent={id:+x.id,n:+x.n||25,b:String(x.b||"").slice(0,30),as:String(x.as||"").slice(0,300),g:x.g?1:0,ob:x.ob?1:0,pb:+x.pb||0,xb:x.xb?1:0,v:+x.v||0,t:String(x.t||"").slice(0,160),ids:(Array.isArray(x.ids)?x.ids:[]).map(Number).filter(n=>n>0).slice(0,10),flex:x.flex?1:0,nova:x.nova?1:0,semRep:x.semRep?1:0,at:today()};c.tecAuto[x.k]=ent;
+function tecAutoSave(P){const c=core();c.tecAuto=c.tecAuto||{};let n=0,lim=0;(P.cads||[]).forEach(x=>{if(!x||!x.k||!(+x.id>0))return;const ent={id:+x.id,n:+x.n||25,b:String(x.b||"").slice(0,30),as:String(x.as||"").slice(0,300),g:x.g?1:0,ob:x.ob?1:0,pb:+x.pb||0,xb:x.xb?1:0,v:+x.v||0,t:String(x.t||"").slice(0,160),ids:(Array.isArray(x.ids)?x.ids:[]).map(Number).filter(n=>n>0).slice(0,10),flex:x.flex?1:0,nova:x.nova?1:0,semRep:x.semRep?1:0,tot:+x.tot||0,at:today()};c.tecAuto[x.k]=ent;
   /* caderno por assunto (Estudar › assunto): a chave-base passa a abrir o caderno mais recente e o registro guarda a sequência */
-  const mt=String(x.k).match(/^(.*\|t:[^|]+)(?:\|n(\d+))?$/);if(mt){c.tecAuto[mt[1]]=ent;const R=tecTopRegK(mt[1],1);R.seq=Math.max(R.seq||0,+(mt[2]||0));R.cads=[...new Set([...(R.cads||[]),+x.id])].slice(-30);R.at=today();if(x.nova&&!x.semRep)lim++}
+  const mt=String(x.k).match(/^(.*\|t:[^|]+)(?:\|n(\d+))?$/);if(mt){c.tecAuto[mt[1]]=ent;const R=tecTopRegK(mt[1],1);R.seq=Math.max(R.seq||0,+(mt[2]||0));R.cads=[...new Set([...(R.cads||[]),+x.id])].slice(-30);if(+x.tot>0)R.tot=Math.max(R.tot||0,+x.tot);R.at=today();if(x.nova&&!x.semRep)lim++}
   n++});
   c.tcaPend=tecJob().length;touch("core");render();const f=(P.fail||[]).length;toast(n?n+" caderno"+(n>1?"s":"")+" do TEC gravado"+(n>1?"s":"")+" nas tarefas de questões"+(f?" · "+f+" aula"+(f>1?"s":"")+" sem questões no TEC":"")+(lim?" · atenção: o TEC não deixou excluir as já resolvidas neste caderno, então pode repetir alguma":""):"Nenhum caderno chegou do TEC")}
 /* ---------- Questões por matéria quando o edital dá o número do BLOCO, e incidência pelo TEC ----------
@@ -6378,14 +6378,20 @@ const tecTopicKey=(sid,topic)=>sid+"|t:"+norm(tShort(topic)).slice(0,40);
 function tecTopRegK(k,create){const c=core();c.tecTop=c.tecTop||{};if(create&&!c.tecTop[k])c.tecTop[k]={seq:0,cads:[],done:[],err:[]};return c.tecTop[k]||{seq:0,cads:[],done:[],err:[]}}
 const tecTopReg=(sid,topic,create)=>tecTopRegK(tecTopicKey(sid,topic),create);
 function tecTopicItem(sid,topic,nova){const S=SUB(sid),R=tecTopReg(sid,topic),k=tecTopicKey(sid,topic);
-  return{k:nova?k+"|n"+((R.seq||0)+1):k,m:tecMatName(sid)||TECN[sid]||S.n,t:tShort(topic),a:[tShort(topic)],n:TEC_TOPIC_N,flex:1,nova:1,excl:[...(R.done||[])].slice(-300)}}
+  return{k:nova?k+"|n"+((R.seq||0)+1):k,m:tecMatName(sid)||TECN[sid]||S.n,t:tShort(topic),a:[tShort(topic)],n:TEC_TOPIC_N,flex:1,nova:1,excl:[...(R.done||[])].slice(-1000)}}
 function tecTopicCad(sid,topic){const x=(core().tecAuto||{})[tecTopicKey(sid,topic)];return x&&x.id?x:null}
 function tecTopicUrl(sid,topic){const x=tecTopicCad(sid,topic);if(x)return TB+"/questoes/cadernos/"+x.id;const k=tecAsCad(sid,topic);if(k)return TB+"/questoes/cadernos/"+k.cad;return tecJobUrl([tecTopicItem(sid,topic,0)])}
 const tecTopicNewUrl=(sid,topic)=>tecJobUrl([tecTopicItem(sid,topic,1)]);
-function tecTopicBtn(sid,topic,cls){const x=tecTopicCad(sid,topic),R=tecTopReg(sid,topic),b=tecBanca(),tp=tShort(topic);
+function tecTopicStats(sid,topic){const R=tecTopReg(sid,topic),done=(R.done||[]).length,err=(R.err||[]).length;
+  const ok=(R.ok||[]).length||Math.max(0,done-err),na=norm(tShort(topic));
+  let pend=0;try{pend=REV().filter(r=>r.tq&&r.sid===sid&&!r.fixed&&r.kind==="err"&&norm(tShort(r.as||""))===na).length}catch(e){}
+  const tot=R.tot||0;return{done,ok,err,pend,tot,falta:tot?Math.max(0,tot-done):null,lote:(R.seq||0)+1,sync:R.syncAt||R.at||""}}
+const tecStatsChip=(sid,topic)=>{const S=tecTopicStats(sid,topic);if(!S.done&&!S.tot)return"";
+  return`<span class="chip" title="Controle deste assunto no TEC: resolvidas em lotes de ${TEC_TOPIC_N}, sem repetir as registradas">${S.done} resolvida${S.done!==1?"s":""} · ${S.ok} acerto${S.ok!==1?"s":""}${S.pend?` · ${S.pend} erro${S.pend>1?"s":""} p/ refazer`:""}${S.falta!=null?` · faltam ~${S.falta} da banca`:""}${S.sync?` · sincronizado em ${dm(S.sync)}`:""}</span>`};
+function tecTopicBtn(sid,topic,cls){const x=tecTopicCad(sid,topic),R=tecTopReg(sid,topic),b=tecBanca(),tp=tShort(topic),S=tecTopicStats(sid,topic);
   const reg=(R.done&&R.done.length)?` · ${R.done.length} já registrada${R.done.length>1?"s":""} aqui`:"";
-  if(x)return`<a class="btn sm ${cls||"ghost"}" href="${TB}/questoes/cadernos/${x.id}" target="_blank" rel="noopener" title="Abre direto nas questões deste assunto no TEC (${x.n||TEC_TOPIC_N} questões${b?", banca "+esc(b):""})${reg}">${ic("target")} TEC · ${esc(tp.slice(0,34))} (${x.n||TEC_TOPIC_N})</a><a class="btn sm ghost" href="${esc(tecTopicNewUrl(sid,topic))}" target="_blank" rel="noopener" data-tecjob="1" title="Cria outro caderno de ${TEC_TOPIC_N} questões deste assunto pedindo ao TEC para remover as que você já resolveu${reg}. Se o TEC não deixar excluir, a plataforma avisa ao voltar.">${ic("plus")} Novas ${TEC_TOPIC_N}</a><button class="btn sm ghost" data-a="tecSync" data-s="${sid}" data-topic="${esc(tp)}" title="Terminou o caderno? Sincroniza acertos e erros deste assunto: as erradas vão para Erradas, revisão e resumo, sem duplicar">${ic("check")} Sincronizar resultado do TEC</button>`;
-  return`<a class="btn sm ${cls||"ghost"}" href="${esc(tecTopicUrl(sid,topic))}" target="_blank" rel="noopener" data-tecjob="1" title="Cria na sua conta do TEC um caderno de ${TEC_TOPIC_N} questões só deste assunto${b?", banca "+esc(b):""}, removendo as já resolvidas quando o TEC permitir. Na primeira vez, toque no favorito ➜ A Jornada lá no TEC; depois abre direto.">${ic("target")} TEC · ${TEC_TOPIC_N} questões do assunto</a>`}
+  if(x)return`<a class="btn sm ${cls||"ghost"}" href="${TB}/questoes/cadernos/${x.id}" target="_blank" rel="noopener" title="Abre direto nas questões deste assunto no TEC (${x.n||TEC_TOPIC_N} questões${b?", banca "+esc(b):""})${reg}">${ic("target")} TEC · ${esc(tp.slice(0,34))} (${x.n||TEC_TOPIC_N})</a><a class="btn sm ghost" href="${esc(tecTopicNewUrl(sid,topic))}" target="_blank" rel="noopener" data-tecjob="1" title="Cria outro caderno de ${TEC_TOPIC_N} questões deste assunto pedindo ao TEC para remover as que você já resolveu${reg}. Se o TEC não deixar excluir, a plataforma avisa ao voltar.">${ic("plus")} Novas ${TEC_TOPIC_N} (lote ${S.lote})</a>${tecStatsChip(sid,topic)}<button class="btn sm ghost" data-a="tecSync" data-s="${sid}" data-topic="${esc(tp)}" title="Terminou o caderno? Sincroniza acertos e erros deste assunto: as erradas vão para Erradas, revisão e resumo, sem duplicar">${ic("check")} Sincronizar resultado do TEC</button>`;
+  return`<a class="btn sm ${cls||"ghost"}" href="${esc(tecTopicUrl(sid,topic))}" target="_blank" rel="noopener" data-tecjob="1" title="Cria na sua conta do TEC um caderno de ${TEC_TOPIC_N} questões só deste assunto${b?", banca "+esc(b):""}, em lotes de ${TEC_TOPIC_N} em ${TEC_TOPIC_N}, removendo as já resolvidas quando o TEC permitir. Na primeira vez, toque no favorito ➜ A Jornada lá no TEC; depois abre direto.">${ic("target")} TEC · ${TEC_TOPIC_N} questões do assunto</a>`}
 function taskEdTopics(t){
   const S=ED[EDI[t.sid]];if(!S)return[];
   if(t.gen)return S.t.map(x=>x[0]);
@@ -6726,7 +6732,7 @@ function pdfFit(p,code){const c=code||p.aula,au=c?auOf(p.sid,c):null,T=p.tcn;if(
   return{j:bj,v:alt?alt.c:"",msg:`Assunto diferente: o PDF fala de “${tShort(S.t[bj][0])}”, e o ${auLabel(p.sid,c)} é “${tShort(au.d)}”.`}}
 /* tópicos do edital que o PDF cobre, além do lugar principal (pela leitura do conteúdo) */
 const pdfTopics=p=>{const T=p.tcn,set=new Set(p.tp||[]);if(Array.isArray(T)){const mx=Math.max(0,...T);T.forEach((x,j)=>{if(x>=Math.max(6,mx*.5))set.add(j)})}return[...set]};
-const pdfTopicPg=(p,j)=>{const h=p.hits&&p.hits[EDI[p.sid]+":"+j];return h&&h.length?(h.find(g=>g>=(p.ts||1))||h[0]):(p.ts||1)};
+const pdfTopicPg=(p,j)=>{try{return pdfTopicRange(p,p.sid,j).a}catch(e){const h=p.hits&&p.hits[EDI[p.sid]+":"+j];return h&&h.length?(h.find(g=>g>=(p.ts||1))||h[0]):(p.ts||1)}};
 /* ===== PDF que cobre vários tópicos do edital =====
    O lugar principal (p.aula) é só um deles: confirmar a ligação num tópico NÃO desliga os demais.
    Cada tópico coberto (p.tp, contagem do conteúdo, hits com página e cov registrado) tem sua faixa
@@ -9099,7 +9105,7 @@ function checkinHTML(){const c=core(),td=today(),last=c.ck||"",due=!last||dbet(l
    <ul class="ck-l">${tips.map(t=>`<li>${t}</li>`).join("")}</ul>
    <div class="row" style="gap:8px"><button class="btn sm pri" data-a="ckMentor">${ic("bulb")} Ajustar a próxima semana</button></div></section>`}
 /* ---------- aviso de versão nova da plataforma ---------- */
-const JX_BUILD="20261218220000";
+const JX_BUILD="20261218221500";
 async function jxUpdCheck(){try{if(document.getElementById("jxUpd")||!/^https?:/.test(location.protocol))return;const t=await (await fetch("/index.html?v="+Date.now(),{cache:"no-store"})).text();const m=t.match(/const JX_BUILD="(\d{8,})"/);
   if(m&&/^\d+$/.test(JX_BUILD)&&m[1]>JX_BUILD){const b=document.createElement("div");b.id="jxUpd";b.innerHTML=`<span>Há uma versão nova da plataforma.</span><button class="btn sm pri">Atualizar</button>`;b.querySelector("button").onclick=()=>{try{flush()}catch(e){}setTimeout(()=>{try{const u=new URL(location.href);u.searchParams.set("v",Date.now());location.replace(u.toString())}catch(e){location.reload()}},500)};document.body.appendChild(b)}}catch(e){}}
 setTimeout(jxUpdCheck,6000);setInterval(jxUpdCheck,15*60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)jxUpdCheck()});
@@ -11020,19 +11026,21 @@ function gjLink(t,grp){if(!t.gcode||t.gman)return false;const sid=t.sid,L=AU(sid
    sumário de um PDF que depois foi ligado a outro tópico): corrige ao abrir, sem tocar em concluídas nem no tempo
    registrado. Tópico do edital sem PDF vira "tópico inteiro" (sem inventar páginas); aula sem PDF vira parte
    estimada de 10–16 páginas de conteúdo; com PDF ligado, o trecho é recalculado pela divisão atual. */
+function gxPagesFix(t){if(!t.gx||!t.gx.ori||!t.pa||!t.pb)return false;const m=String(t.gx.ori).match(/p[áa]gina\s*(\d+)[^0-9]{0,60}?p[áa]gina\s*(\d+)/i)||String(t.gx.ori).match(/p[áa]gs?\.?\s*(\d+)\s*a\s*(\d+)/i);
+  if(m&&(+m[1]!==t.pa||+m[2]!==t.pb)){t.gx.ori="Comece pela página "+t.pa+" e termine na página "+t.pb+" desta parte ("+(t.pb-t.pa+1)+" páginas de conteúdo). "+String(t.gx.ori).replace(/^[^.]*p[áa]gina[^.]*\.\s*/i,"");return true}return false}
 function fixStaleTheory(){const c=core();if(c.gj)return false;let any=false;
   metaKeys().forEach(k=>{let ch=false;(D[k].tasks||[]).forEach(t=>{
     if(!t||t.ph!=="T"||t.done||t.xo||t.gt||t.gcode||!t.aula||String(t.aula).startsWith("x:"))return;
-    const au=auOf(t.sid,t.aula);if(!au||au.f==="v")return;
+    const au=auOf(t.sid,t.aula);if(!au||au.f==="v")return;if(gxPagesFix(t))ch=true;
     const n=t.pa&&t.pb?t.pb-t.pa+1:0,p=pdfOfAula(t.sid,t.aula);
     if(p){if(t.whole||!t.pa)return;
-      if(t.pa<(p.ts||1)||(n<10&&t.pb<teoEnd(p))){const r=chunk15(p,Math.max(t.pa,p.ts||1));t.pdf=p.id;t.pa=r.a;t.pb=r.b;if(r.ya)t.ya=r.ya;else delete t.ya;if(r.yb!=null)t.yb=r.yb;else delete t.yb;delete t.open;t.min=r5(r.n*MINPG);ch=true}
+      if(t.pa<(p.ts||1)||n>18||(n<10&&t.pb<teoEnd(p))){const r=chunk15(p,Math.max(t.pa,p.ts||1));t.pdf=p.id;t.pa=r.a;t.pb=r.b;if(r.ya)t.ya=r.ya;else delete t.ya;if(r.yb!=null)t.yb=r.yb;else delete t.yb;delete t.open;t.min=r5(r.n*MINPG);ch=true}
       return}
     const tp=t.pdf?pdf(t.pdf):null,sec=au.f==="t"?pdfForTopicAula(t.sid,au):null;
     const stalePdf=!!t.pdf&&(!tp||tp.sid!==t.sid||(tp.aula!==t.aula&&!(sec&&sec.p.id===tp.id)));
     if(au.f==="t"&&sec&&sec.sec){ /* tópico coberto por PDF ligado a outro tópico: volta a ter separação de páginas */
-      if(!t.whole&&t.pdf===sec.p.id&&t.pa>=sec.a&&t.pa<=sec.b&&t.pb>=t.pa)return;
-      const r=chunkRange(sec.p,sec.a,sec.b);t.pdf=sec.p.id;t.pa=r.a;t.pb=r.b;if(r.ya)t.ya=r.ya;else delete t.ya;
+      if(!t.whole&&t.pdf===sec.p.id&&t.pa>=sec.a&&t.pa<=sec.b&&t.pb>=t.pa&&t.pb-t.pa+1<=18)return;
+      const r=chunkRange(sec.p,Math.max(sec.a,t.pa>=sec.a&&t.pa<=sec.b?t.pa:sec.a),sec.b);t.pdf=sec.p.id;t.pa=r.a;t.pb=r.b;if(r.ya)t.ya=r.ya;else delete t.ya;
       if(r.yb!=null)t.yb=r.yb;else delete t.yb;if(r.fin)t.fin=1;else delete t.fin;
       delete t.whole;delete t.open;t.min=r5(r.n*MINPG);ch=true;return}
     if(au.f==="t"){if(t.whole&&!t.pa&&!stalePdf)return;
@@ -11065,7 +11073,7 @@ function alignTasks(){const c=core();if(c.gj)return;const r=curMeta();if(!r||r.d
     else if(t.ph==="M"&&!t.pdf&&p.qc){t.pdf=p.id;t.pa=p.qc;t.pb=p.pages;ch=true}
     else if((t.ph==="R"||t.ph==="Q")&&!t.pdf){t.pdf=p.id;ch=true}});
   Object.values(G).forEach(L=>{const t0=L[0],P=aulaPlan(t0.sid,t0.aula);if(!P||!P.p||!P.T.length||!P.T[0].pa)return;L.sort((a,b)=>(a.k||0)-(b.k||0));const n=P.T.length,g=L.length;
-    L.forEach((t,i)=>{const a0=Math.min(n-1,Math.floor(i*n/g));let b0=Math.max(a0,Math.floor((i+1)*n/g)-1);while(b0>a0&&P.T[b0].pdf!==P.T[a0].pdf)b0--;t.pdf=P.T[a0].pdf||P.p.id;t.pa=P.T[a0].pa;t.pb=P.T[b0].pb;delete t.whole;t.min=r5((t.pb-t.pa+1)*MINPG);ch=true})});
+    L.forEach((t,i)=>{const a0=Math.min(n-1,Math.floor(i*n/g));let b0=Math.max(a0,Math.floor((i+1)*n/g)-1);while(b0>a0&&P.T[b0].pdf!==P.T[a0].pdf)b0--;t.pdf=P.T[a0].pdf||P.p.id;t.pa=P.T[a0].pa;t.pb=Math.min(P.T[b0].pb,P.T[a0].pb);if(t.pb-t.pa+1>18)t.pb=t.pa+15;delete t.whole;t.min=r5((t.pb-t.pa+1)*MINPG);ch=true})});
   if(ch){touch("m-"+r.n);toast("Atividades da meta ligadas ao PDF que você enviou")}}
 
 /* Revisão dos PDFs já enviados (uma vez por PDF): acha o início real da lista de questões pelo título da página e
@@ -13331,7 +13339,7 @@ function fitHTML(p){if(p.pend)return pendHTML(p);if(p.warn&&p.warn.length){const
   const f=pdfFit(p);if(!f)return"";return`<span class="chip warn" title="${esc(f.msg)}">${esc(f.msg)}</span>${f.v?`<button class="btn sm pri" data-a="pfix" data-id="${p.id}" data-k="aula" data-v="${f.v}">Mover para ${esc(auLabel(p.sid,f.v))}</button>`:""}<button class="btn sm" data-a="pfix" data-id="${p.id}" data-k="keep">Está certo</button>`}
 /* matéria pelos tópicos do edital: outros PDFs que também tratam deste tópico (um PDF de aula costuma cobrir vários tópicos) */
 function alsoHTML(sid,a){const j=(a.tp||[])[0];if(j===undefined)return"";const L=pdfsOf(sid).filter(p=>p.aula!==a.c&&!semLugar(p)&&pdfTopics(p).includes(j));if(!L.length)return"";
-  return`<div class="pals"><span class="muted small">${ic("book")} Também trata deste tópico:</span>${L.map(p=>`<button class="btn sm ghost" data-a="read" data-id="${p.id}" data-pa="${pdfTopicPg(p,j)}" data-pb="${p.pages||1}" title="${esc(pdfDisp(p))} · está no ${esc(auLabel(sid,p.aula))}">${esc(pdfDisp(p).slice(0,34))} · p. ${pdfTopicPg(p,j)}</button>`).join("")}</div>`}
+  return`<div class="pals"><span class="muted small">${ic("book")} Também trata deste tópico:</span>${L.map(p=>`<button class="btn sm ghost" data-a="read" data-id="${p.id}" data-pa="${pdfTopicRange(p,sid,j).a}" data-pb="${pdfTopicRange(p,sid,j).b}" title="${esc(pdfDisp(p))} · está no ${esc(auLabel(sid,p.aula))}">${esc(pdfDisp(p).slice(0,34))} · págs. ${pdfTopicRange(p,sid,j).a} a ${pdfTopicRange(p,sid,j).b}</button>`).join("")}</div>`}
 /* lista das partes de uma aula fracionada: cada PDF com as suas páginas, abrir, questões, mudar a ordem e remover */
 function partsHTML(sid,c,PS){return`<div class="pparts">${PS.map((q,k)=>`<div class="ppart"><span class="pn">${k+1}</span><div style="min-width:0"><div class="nm2">${esc(pdfDisp(q))}</div>${pdfOrig(q)?`<div class="muted small">arquivo enviado: ${esc(pdfOrig(q))}</div>`:""}
   <div class="row" style="gap:6px;margin-top:4px">${cloudChip(q)}${q.raw?`<span class="chip warn">páginas não lidas</span><button class="btn sm" data-a="reread" data-id="${q.id}">${ic("reset")} Ler de novo</button>`:`<span class="chip">${q.pages} págs. · teoria p. ${q.ts||1}–${teoEnd(q)}${q.qc?" · questões p. "+q.qc:""}</span>`}${fitHTML(q)}</div></div>
@@ -13353,7 +13361,7 @@ function vMateriais(){
       return`<div class="pdfrow"><div class="pdfic" style="${p?"":"color:var(--mute)"}">${a.f==="v"?"VÍD":a.f==="t"?"EDT":p?"PDF":"—"}</div><div style="min-width:0"><div class="nm">${esc(auLabel(s.id,a.c))} · <span style="font-weight:500">${esc(a.d)}</span></div>
         <div class="row" style="margin-top:6px;gap:6px">${altc&&(altc.includes("Opcional")||altc.includes("Coberta"))?"":st}${p&&!multi&&a.f==="t"?`<span class="chip lime" title="PDF ligado a este tópico">${ic("book")} ${esc(pdfDisp(p).slice(0,40))}</span>`:""}${p&&!multi?cloudChip(p):""}${multi?`<span class="chip lime">${a.f==="t"?PS.length+" PDFs neste tópico":"Aula em "+PS.length+" partes"}</span>`:""}${fl}${altc}${p&&!multi?fitHTML(p):""}${p&&!multi&&p.raw?`<span class="chip warn">PDF guardado · páginas não lidas</span><button class="btn sm" data-a="reread" data-id="${p.id}">${ic("reset")} Ler de novo</button>`:""}${p&&!multi&&!p.raw?`<span class="chip ok">${ic("check")} Conteúdo absorvido</span><span class="chip">${p.pages} págs. · teoria da p. ${p.ts||1} à ${te}${p.qc?" · questões da p. "+p.qc:""}</span>${p.asset?`<span class="chip ok">${ic("cloud")} Na sua conta</span>`:""}`:""}</div>
         ${p&&te?`<div class="prog"><i style="width:${Math.min(100,lido/te*100)}%"></i></div>`:""}${a.f==="t"||(!p&&(dn||j<pr.i))?"":planHTML(s.id,a.c)}${multi?partsHTML(s.id,a.c,PS):""}</div>
-        <div class="row" style="justify-content:flex-end">${rsMatBtn(s.id,a.c)}${tecTopicBtn(s.id,a.d,"ghost")}${p&&!multi?`<button class="btn sm" data-a="read" data-id="${p.id}" data-pa="1" data-pb="${p.pages}">${ic("book")} Abrir</button><button class="btn sm" data-a="pmap" data-id="${p.id}" aria-expanded="${UI.pmap===p.id}">${ic("list")} Questões</button><button class="btn sm ghost" data-a="delPdf" data-id="${p.id}" aria-label="Remover o PDF da ${esc(auLabel(s.id,a.c))}">${ic("trash")}</button>`:""}${p?upBtn(ic("plus")+" Adicionar parte","btn sm",s.id,a.c):a.f==="v"?"":upBtn(ic("plus")+" Enviar PDF","btn sm",s.id,a.c)}</div></div>
+        <div class="row" style="justify-content:flex-end">${rsMatBtn(s.id,a.c)}${tecTopicBtn(s.id,a.d,"ghost")}${p&&!multi?`<button class="btn sm" data-a="read" data-id="${p.id}" data-pa="${a.f==="t"&&(a.tp||[]).length?pdfTopicRange(p,s.id,a.tp[0]).a:1}" data-pb="${p.pages}">${ic("book")} Abrir${a.f==="t"&&(a.tp||[]).length?" · p. "+pdfTopicRange(p,s.id,a.tp[0]).a:""}</button><button class="btn sm" data-a="pmap" data-id="${p.id}" aria-expanded="${UI.pmap===p.id}">${ic("list")} Questões</button><button class="btn sm ghost" data-a="delPdf" data-id="${p.id}" aria-label="Remover o PDF da ${esc(auLabel(s.id,a.c))}">${ic("trash")}</button>`:""}${p?upBtn(ic("plus")+" Adicionar parte","btn sm",s.id,a.c):a.f==="v"?"":upBtn(ic("plus")+" Enviar PDF","btn sm",s.id,a.c)}</div></div>
         ${a.f==="t"?alsoHTML(s.id,a):""}
         ${dupsOf(s.id,a.c).map(q=>`<div class="pdup"><span class="chip warn">Outro PDF nesta aula</span><b class="small" style="overflow-wrap:anywhere">${esc(pdfDisp(q))}</b><span class="muted small">Ele não está sendo usado. É uma parte desta aula?</span><span class="row" style="gap:6px"><button class="btn sm pri" data-a="partUse" data-id="${q.id}">${ic("plus")} Usar como parte ${PS.length+1}</button><button class="btn sm" data-a="read" data-id="${q.id}" data-pa="1" data-pb="${q.pages||1}">${ic("book")} Abrir</button><button class="btn sm ghost" data-a="delPdf" data-id="${q.id}" aria-label="Remover ${esc(q.name)}">${ic("trash")}</button></span></div>`).join("")}
         ${PS.filter(q=>UI.pmap===q.id).map(pmapHTML).join("")}`}).join("");
@@ -13748,7 +13756,7 @@ function vErradas0(){
   const groups={};L.forEach(x=>{(groups[x.sid]=groups[x.sid]||{});(groups[x.sid][x.grp]=groups[x.sid][x.grp]||[]).push(x)});
   const cards=Object.keys(groups).sort((a,b)=>(bySub[b]||0)-(bySub[a]||0)).map(sid=>{const S=SUB(sid),G=groups[sid],n=Object.values(G).reduce((a,v)=>a+v.length,0),ro=refOpen.find(r=>r.sid===sid);
     return`<section class="card"><div class="card-h"><span class="code" style="border-color:${S.col}">${S.c}</span><h2>${esc(S.n)}</h2><span class="r row" style="gap:8px"><span class="muted small">${n} ${({pend:"para refazer",ok:"resolvidas",fav:"favoritas",rem:"removidas"})[show]||""}</span>${show==="pend"?`<button class="btn sm pri" data-a="erRef" data-s="${sid}">${ic("target")} ${ro?"Atualizar reforço":"Criar reforço"}</button>`:""}</span></div>
-      ${Object.entries(G).sort((a,b)=>b[1].length-a[1].length).map(([g,xs])=>`<div class="erg"><div class="erg-h"><b>${esc(g)}</b><span class="chip ${xs.length>=3?"bad":xs.length===2?"warn":""}">${xs.length} ${xs.length>1?"questões":"questão"}</span>${show==="pend"?tecTopicBtn(sid,g,"ghost"):""}</div>
+      ${Object.entries(G).sort((a,b)=>b[1].length-a[1].length).map(([g,xs])=>`<div class="erg"><div class="erg-h"><b>${esc(g)}</b><span class="chip ${xs.length>=3?"bad":xs.length===2?"warn":""}">${xs.length} ${xs.length>1?"questões":"questão"}</span>${tecStatsChip(sid,g)}${show==="pend"?tecTopicBtn(sid,g,"ghost"):""}</div>
         ${xs.map(x=>`<div class="eri"><span class="chip ${x.kind==="err"?"bad":x.kind==="fix"?"":"warn"}">${EKN[x.kind]||"Errei"}</span><div class="eri-b"><b>${esc(x.label)}</b>${x.note?`<span>${esc(x.note.slice(0,260))}</span>`:""}<small>${x.d?"anotada em "+dm(x.d):""}${x.again?" · errou de novo "+x.again+"×":""}${x.fixed?" · resolvida em "+dm(x.fixed):""}</small></div>
           <div class="eri-a"><button class="btn sm ghost" data-a="erFav" data-k="${esc(erKey(x))}" aria-pressed="${erFav(x)}" title="Guardar no caderno de favoritas">${erFav(x)?"★":"☆"}</button>${show==="rem"?`<button class="btn sm" data-a="erHide" data-k="${esc(erKey(x))}" data-v="0">Restaurar</button>`:`<button class="btn sm ghost" data-a="erHide" data-k="${esc(erKey(x))}" data-v="1" title="Entrou por engano? Tire da lista">Remover</button>`}${x.link?`<a class="btn sm" href="${esc(x.link)}" target="_blank" rel="noopener">${ic("ext")} Abrir</a>`:""}${show==="rem"?"":x.fixed?`<button class="btn sm" data-a="erUndo" data-src="${x.src}" data-id="${x.id}">Voltar para a lista</button>`:`<button class="btn sm" data-a="erOk" data-src="${x.src}" data-id="${x.id}">${ic("check")} Acertei agora</button><button class="btn sm danger" data-a="erBad" data-src="${x.src}" data-id="${x.id}">Errei de novo</button>`}</div></div>`).join("")}</div>`).join("")}
     </section>`}).join("");
@@ -16460,8 +16468,8 @@ const A={
         tid:t?t.id:"",aula:t?t.aula||"":(ctx&&ctx.aula)||""});lan++});
     /* todas as resolvidas identificadas entram no registro do assunto: o próximo caderno não repete */
     (O.all||[]).forEach(q=>{const as=q.as||(ctx&&ctx.topic?tShort(ctx.topic):"");if(!as||q.n.length<5)return;
-      const R=tecTopReg(sid,as,1);R.done=[...new Set([...(R.done||[]),q.n])].slice(-500);
-      if(q.res!=="acerto")R.err=[...new Set([...(R.err||[]),q.n])].slice(-500);R.at=today()});
+      const R=tecTopReg(sid,as,1);R.done=[...new Set([...(R.done||[]),q.n])].slice(-2000);
+      if(q.res!=="acerto")R.err=[...new Set([...(R.err||[]),q.n])].slice(-2000);else R.ok=[...new Set([...(R.ok||[]),q.n])].slice(-2000);R.at=today();R.syncAt=today()});
     const c=core();c.tecSync=c.tecSync||{};c.tecSync[tecSyncSig(O)]={at:today(),cadId:O.cadId||0,tot:O.tot,ac:O.ac};
     const keys=Object.keys(c.tecSync);if(keys.length>200)keys.slice(0,keys.length-200).forEach(k=>delete c.tecSync[k]);
     touch("core");if(lan){makeErrRef(sid);touch("rev")}const dup=X.dup;UI.tr=null;tecPendClear();

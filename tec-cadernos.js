@@ -290,7 +290,7 @@
         var want=whole?Math.min(+it.n||60,100):it.flex?Math.max(5,Math.min(30,+it.n||20)):Math.max(22,Math.min(30,+it.n||N)),q=Math.min(want,n),FF=useB?F.concat([["BANCA",banca.id]]):F; /* aula: 22–30; assunto (flex): 20; matéria inteira: até 60 */
         var nome=((whole?"A Jornada · "+it.m+" · Matéria inteira":"A Jornada · "+it.m+" › "+names.slice(0,3).join(" / "))+(useB?" · "+(banca.sigla||banca.nome):it.ob?" · outras bancas":"")).replace(/\s+/g," ").slice(0,140);
         var cid=await create(FF,nome,q,extra);
-        if(cid){var r={v:5,k:it.k,t:String(it.t||"").slice(0,160),ids:lpd?ids.slice(0,10):[],id:cid,n:q,ob:ob,pb:poucas,xb:it.ob?1:0,b:useB?banca.sigla:"",as:names.slice(0,8).join("; ").slice(0,300),g:geral,flex:it.flex?1:0,nova:it.nova?1:0,semRep:semRep};RES.push(r);try{sessionStorage.setItem("jxcad-res",JSON.stringify(RES))}catch(e){}}else FAIL.push(it.k);
+        if(cid){var r={v:5,k:it.k,t:String(it.t||"").slice(0,160),ids:lpd?ids.slice(0,10):[],id:cid,n:q,ob:ob,pb:poucas,xb:it.ob?1:0,b:useB?banca.sigla:"",as:names.slice(0,8).join("; ").slice(0,300),g:geral,flex:it.flex?1:0,nova:it.nova?1:0,semRep:semRep,tot:it.flex?((useB?nb:n)+(semRep?(it.excl||[]).length:0)):0};RES.push(r);try{sessionStorage.setItem("jxcad-res",JSON.stringify(RES))}catch(e){}}else FAIL.push(it.k);
       }catch(e){FAIL.push(it.k)}
       if(BLOCK){FAIL=FAIL.filter(function(x){return x!==it.k});break}
       /* devagar de propósito: muitas consultas seguidas fazem o TEC pedir a verificação de "humano" */
