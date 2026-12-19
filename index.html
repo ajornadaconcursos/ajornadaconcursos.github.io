@@ -4,8 +4,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="A Jornada">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script defer src="/claude-shim.js?v=202612180200"></script>
-<script>const JX_BUILD="20261219161500";</script>
+<script defer src="/claude-shim.js?v=202612191600"></script>
+<script>const JX_BUILD="20261219160000";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -4263,6 +4263,9 @@ function jxModalOpen(el){el=el||$("layer3");return !!(el&&el.firstElementChild)}
    diagnóstico, planejamento, edital e transcrição de imagens. Para trocar tudo de volta ao Sonnet, mude para "default". */
 const IA_LEVE="quick",IA_EDITAL="complex";
 let AI_OFF=0;window.addEventListener("jx-ai-off",()=>{if(AI_OFF)return;AI_OFF=1;SAMPLE=null;setTimeout(()=>{toast("A IA ainda não está ativa: o painel segue no modo automático, com as questões do PDF.");try{render();if(UI.openT)renderDrawer()}catch(e){}},400)});
+/* erro real da IA na tela (limite do dia, plano, sessão, crédito), nunca só "tente de novo" */
+const aiErrMsg=e=>{const m=String(e&&e.message||"").trim();if(m&&m.length<260&&!/^\{/.test(m))return m;return e&&e.code==="rate_limited"?"A IA atingiu o limite de uso de hoje. Amanhã libera de novo.":e&&e.code==="forbidden"?"A IA não está liberada nesta conta/plano.":"Não consegui usar a IA agora. Tente de novo em instantes."};
+let AI_BG_STOP=0;const aiBgStop=e=>{if(e&&(e.code==="rate_limited"||e.code==="forbidden"||e.status===401||e.status===403||e.status===429))AI_BG_STOP=1};
 function touch(k){if(k==="m-0")k="ref";try{undoRec(k)}catch(e){}dirty.add(k);dirty.add("core");core().upd=Date.now();clearTimeout(saveT);saveT=setTimeout(()=>{saveT=0;try{jxIdle(()=>{if(dirty.size)flush()},2500)}catch(e){flush()}},650)}
 addEventListener("pagehide",()=>{if(dirty.size){clearTimeout(saveT);flush()}});
 /* os flash cards podem passar do limite do localStorage (~5 MB): nesse caso eles vão para o IndexedDB do aparelho */
@@ -7973,7 +7976,7 @@ ${md.slice(0,60000)}
     const r=await SAMPLE(prompt,bg?{modelTier:IA_LEVE}:{modelTier:IA_LEVE,onText:({text})=>{const o=$("rsOut");if(o&&UI.rsKey===key)o.innerHTML=mdLite(text)}});
     if(r&&r.text&&!gOk(r.text,md)){const R0=resGet(sid,c);R0.qaiRej={sig:X.sig,miss:gMiss(r.text,md).slice(0,8),at:Date.now()};touch(key);if(!bg)toast("A IA citou números que não estão no material; mantive o resumo montado das suas questões");return}
     if(r&&r.text){const R0=resGet(sid,c);R0.qai={txt:resClean(r.text),sig:X.sig,at:Date.now(),f:2};R0.txt=R0.qai.txt;R0.qsig=X.sig;R0.v=4;R0.upd=Date.now();touch(key);UI.rsAIv=1}
-  }catch(e){if(!AI_OFF&&!bg)toast("Não consegui melhorar o resumo com a IA agora")}finally{RES_BUSY.delete(key);if(!bg)render()}}
+  }catch(e){aiBgStop(e);if(!AI_OFF&&!bg)toast("Resumo: "+aiErrMsg(e))}finally{RES_BUSY.delete(key);if(!bg)render()}}
 /* separa as questões de todos os PDFs em segundo plano (sem IA), um por vez, para cada aula já ter o seu caderno */
 let QB_BG=0;async function qBgRun(){if(QB_BG)return;QB_BG=1;try{const W=scanWanted();for(const p of PDFS()){await jxWaitVisible();if(p.raw||!p.pages)continue;if(!W.has("id:"+p.id)&&!W.has(p.sid+"|"+p.aula))continue;
     if(!qzDoc(p.id)&&!QZ_BUSY.has(p.id)&&!QB_TRIED.has(p.id)){QB_TRIED.add(p.id);try{await buildQuiz(p)}catch(e){}await new Promise(r=>setTimeout(r,800))}
@@ -7995,16 +7998,16 @@ PRECISÃO: copie exatamente do texto prazos, números, graus de parentesco, requ
 Responda só com um array JSON: [{"f":"pergunta","b":"resposta"},{"t":"ce","f":"afirmação","v":true,"b":"justificativa"}]`,{modelTier:IA_LEVE});
   let n=0;if(Array.isArray(arr))arr.slice(0,16).forEach(x=>{if(x&&x.f&&x.b&&gOk(x.f+" "+x.b,txt)){const ce=x.t==="ce";addCard({sid,tid:"",aula:c,f:(ce?"Certo ou errado? ":"")+String(x.f).slice(0,400),b:(ce?(x.v===false||x.v==="false"?"ERRADO. ":"CERTO. "):"")+String(x.b).slice(0,900),src:"ia",pdf:true,lesson:1});n++}});
   if(!n)throw{code:"formato"};return n}
-async function aiBgRun(){if(AIBG||!SAMPLE||AI_OFF||!resAIOn())return;AIBG=1;let made={r:0,c:0,m:0};
-  try{const W=scanWanted();for(const L of aiLessons()){await jxWaitVisible();if(!SAMPLE||AI_OFF)break;const{sid,c}=L;if(!W.has(sid+"|"+c))continue;const k=sid+"|"+c,lab=SUB(sid).n+" · "+auLabel(sid,c);
+async function aiBgRun(){if(AIBG||AI_BG_STOP||!SAMPLE||AI_OFF||!resAIOn())return;AIBG=1;let made={r:0,c:0,m:0};
+  try{const W=scanWanted();for(const L of aiLessons()){await jxWaitVisible();if(!SAMPLE||AI_OFF||AI_BG_STOP)break;const{sid,c}=L;if(!W.has(sid+"|"+c))continue;const k=sid+"|"+c,lab=SUB(sid).n+" · "+auLabel(sid,c);
     try{qResSync(sid,c)}catch(e){}
     const X=qResData(sid,c);if(X.wait||(!X.groups.length&&!X.extra.length))continue;
     const R0=resDoc(sid,c);
     if(!(R0&&R0.qai&&R0.qai.txt&&R0.qai.f>=2)&&!(R0&&R0.qaiRej&&R0.qaiRej.sig===X.sig)&&!AIBG_FAIL.has("r"+k)){await qResAI(sid,c,1);const R1=resDoc(sid,c);if(R1&&R1.qai&&R1.qai.txt&&R1.qai.f>=2){made.r++;toast("IA: resumo pronto · "+lab)}else{AIBG_FAIL.add("r"+k);continue}await new Promise(r=>setTimeout(r,1500))}
-    if(!CARDS().some(x=>x.sid===sid&&x.aula===c&&x.src==="ia")&&!AIBG_FAIL.has("c"+k)){try{const n=await lessonCards(sid,c);made.c+=n;toast("IA: "+n+" cards criados · "+lab)}catch(e){AIBG_FAIL.add("c"+k)}await new Promise(r=>setTimeout(r,1500))}
+    if(!CARDS().some(x=>x.sid===sid&&x.aula===c&&x.src==="ia")&&!AIBG_FAIL.has("c"+k)){try{const n=await lessonCards(sid,c);made.c+=n;toast("IA: "+n+" cards criados · "+lab)}catch(e){aiBgStop(e);AIBG_FAIL.add("c"+k)}await new Promise(r=>setTimeout(r,1500))}
     const oldMm=MM().items.find(x=>x.sid===sid&&x.kind==="ai"&&x.aula===c&&(x.v||0)<3);
-    if(oldMm&&!AIBG_FAIL.has("u"+k)){try{const S=ED[EDI[sid]],g=await mmGenerate(S,null,oldMm.src||"res","",c);oldMm.tree=g.tree;oldMm.title=auLabel(sid,c)+" · "+g.tree.t;oldMm.v=3;oldMm.ts=Date.now();touch("mm");made.m++;toast("IA: mapa mental refeito com conteúdo e exemplos · "+lab)}catch(e){AIBG_FAIL.add("u"+k)}await new Promise(r=>setTimeout(r,1500))}
-    if(!MM().items.some(x=>x.sid===sid&&x.kind==="ai"&&x.aula===c)&&!AIBG_FAIL.has("m"+k)){try{const S=ED[EDI[sid]],g=await mmGenerate(S,null,"res","",c);mmPut({sid,kind:"ai",tree:g.tree,course:"ia",tp:null,src:"res",aula:c,v:3,title:auLabel(sid,c)+" · "+g.tree.t});made.m++;toast("IA: mapa mental pronto · "+lab)}catch(e){AIBG_FAIL.add("m"+k)}await new Promise(r=>setTimeout(r,1500))}
+    if(oldMm&&!AIBG_FAIL.has("u"+k)){try{const S=ED[EDI[sid]],g=await mmGenerate(S,null,oldMm.src||"res","",c);oldMm.tree=g.tree;oldMm.title=auLabel(sid,c)+" · "+g.tree.t;oldMm.v=3;oldMm.ts=Date.now();touch("mm");made.m++;toast("IA: mapa mental refeito com conteúdo e exemplos · "+lab)}catch(e){aiBgStop(e);AIBG_FAIL.add("u"+k)}await new Promise(r=>setTimeout(r,1500))}
+    if(!MM().items.some(x=>x.sid===sid&&x.kind==="ai"&&x.aula===c)&&!AIBG_FAIL.has("m"+k)){try{const S=ED[EDI[sid]],g=await mmGenerate(S,null,"res","",c);mmPut({sid,kind:"ai",tree:g.tree,course:"ia",tp:null,src:"res",aula:c,v:3,title:auLabel(sid,c)+" · "+g.tree.t});made.m++;toast("IA: mapa mental pronto · "+lab)}catch(e){aiBgStop(e);AIBG_FAIL.add("m"+k)}await new Promise(r=>setTimeout(r,1500))}
   }}finally{AIBG=0;if(made.r||made.c||made.m){try{render()}catch(e){}}}}
 
 
@@ -10426,7 +10429,7 @@ Use SOMENTE os dados abaixo; se a pergunta pedir algo que não está nos dados (
 DADOS DO ALUNO:
 ${ctx}`},{role:"assistant",content:"Entendido. Vou responder só com esses dados."},...L.slice(-8).map(m=>({role:m.r==="u"?"user":"assistant",content:m.t}))];
     const r=await SAMPLE(msgs,{modelTier:"default"});L.push({r:"a",t:(r&&r.text||"").trim()||"Não consegui responder agora."})}
-  catch(e){L.push({r:"a",t:"Não consegui responder agora. Tente de novo em instantes."})}finally{UI.mchatBusy=0;if($("layer3").innerHTML)mentorChatModal()}}
+  catch(e){L.push({r:"a",t:aiErrMsg(e)})}finally{UI.mchatBusy=0;if($("layer3").innerHTML)mentorChatModal()}}
 
 /* ================= 3) Estudo extra (fora da meta) ================= */
 const XTR=()=>(D.extra||(D.extra={items:[]})).items;

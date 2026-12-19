@@ -138,9 +138,19 @@
       });
     } catch (e) { throw mkErr(ac && ac.signal.aborted ? "timeout" : "network", ac && ac.signal.aborted ? "A IA demorou demais para responder" : "Sem conexão com a IA"); }
     if (!r.ok) { let m = ""; try { m = await r.text(); } catch (e) { }
+      /* traduz o erro real (limite do dia, plano, sessão, chave/crédito) em vez de erro genérico */
+      let detail = ""; try { const j = JSON.parse(m); detail = String((j && (j.error && (j.error.message || j.error))) || ""); } catch (e) { detail = m.slice(0, 300); }
+      const friendly = r.status === 429 && /limite|pedidos de IA/i.test(detail) ? detail
+        : r.status === 429 || r.status === 529 ? "A IA atingiu o limite de uso agora. Tente de novo mais tarde."
+        : r.status === 401 ? "Sua sessão expirou. Saia e entre de novo para usar a IA."
+        : r.status === 403 ? (detail || "A IA não está liberada neste plano.")
+        : r.status === 500 && /ANTHROPIC_API_KEY/.test(m) ? "A IA ainda não está configurada no servidor (falta a chave)."
+        : /credit|billing|balance/i.test(detail) ? "A IA está sem crédito na conta do servidor."
+        : /api key|authentication/i.test(detail) ? "A chave da IA no servidor foi recusada."
+        : detail && detail.length < 220 ? detail : ("IA indisponível (" + r.status + ")");
       /* IA ainda não configurada (sem a chave) ou teste encerrado: avisa o painel para seguir no modo sem IA */
       if ((r.status === 500 && /ANTHROPIC_API_KEY/.test(m)) || r.status === 403) { try { window.dispatchEvent(new CustomEvent("jx-ai-off", { detail: { status: r.status } })) } catch (e) { } }
-      const er = mkErr(httpCode(r.status), m || ("IA indisponível (" + r.status + ")")); er.status = r.status; throw er; }
+      const er = mkErr(httpCode(r.status), friendly); er.status = r.status; throw er; }
     let text = "", stop = "";
     if (stream) {
       const rd = r.body.getReader(), dec = new TextDecoder(); let buf = "";
