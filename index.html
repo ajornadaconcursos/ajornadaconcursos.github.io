@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612191600"></script>
-<script>const JX_BUILD="20261219195000";</script>
+<script>const JX_BUILD="20261219201000";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -2839,6 +2839,7 @@ kbd{font:600 10.5px var(--f-body);border:1px solid var(--line2);border-bottom-wi
 .ar-rate .bad,.ar-ce .bad{border-color:color-mix(in srgb,var(--bad) 60%,transparent)}.ar-rate .bad b,.ar-ce .bad{color:var(--bad)}
 .ar-rate .warn{border-color:color-mix(in srgb,var(--warn) 60%,transparent)}.ar-rate .warn b{color:var(--warn)}
 .ar-rate .ok,.ar-ce .ok{border-color:color-mix(in srgb,var(--ok) 60%,transparent)}.ar-rate .ok b,.ar-ce .ok{color:var(--ok)}
+.ar-rate .ez{border-color:color-mix(in srgb,#7fb6ff 65%,transparent)}.ar-rate .ez b{color:#7fb6ff}.ak-tags{display:flex;flex-wrap:wrap;gap:4px}.ak-tag{font-size:11px;border:1px solid var(--line2);border-radius:99px;padding:1px 7px;color:var(--fg2)}.ak-deck{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line)}.ak-deck .grow{flex:1;min-width:0}.ak-deck small{color:var(--fg2)}
 .ar-ce{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ar-ce button{display:flex;justify-content:center;align-items:center;gap:8px;font-weight:700;font-size:16px;padding:16px}
 .ar-stc{font-size:11.5px;font-weight:600;border-radius:99px;padding:2px 9px;border:1px solid var(--line2);white-space:nowrap}
 .ar-stc.nw{color:#7fb6ff;border-color:rgba(127,182,255,.5);background:rgba(127,182,255,.1)}.ar-stc.lr{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 50%,transparent);background:var(--warn-soft)}
@@ -10379,6 +10380,40 @@ const AR_F={con:.8,bal:1,agr:1.35},AR_NEW={con:10,eq:20,abr:35};
 const AR_INT=[["con","Conservador","Mais revisões, maior retenção. Ideal para quem está perto da prova."],["bal","Balanceado","Equilíbrio entre volume de revisões e retenção. Recomendado."],["agr","Agressivo","Menos revisões, intervalos maiores. Para quem tem muito conteúdo."]];
 const AR_PACE=[["con","Conservador","Até 10 cards novos por dia. Foco em fixar o que já está na fila."],["eq","Equilibrado","Até 20 cards novos por dia, conforme as suas atividades."],["abr","Abrangente","Até 35 cards novos por dia. Bom para cobrir o edital rápido."]];
 const AR_ST={new:["Partida","nw"],learn:["Na trilha","lr"],rev:["Checkpoint","rv"],arch:["Arquivado","ar"]};
+/* ===== Modelo Anki: nota (campos) -> cards; baralho Matéria::Assunto; tags; tipos ===== */
+const AK_MODELS={basic:"Básico",basic_rev:"Básico e invertido",cloze:"Cloze (omissão)",ce:"Certo ou errado"};
+const akSlug=t=>String(t||"").split("::").map(x=>norm(x).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")).filter(Boolean).join("::").slice(0,60);
+const akDeckName=t=>String(t||"").replace(/::/g,":").replace(/\s+/g," ").trim().slice(0,90);
+function akDeckOf(c){if(c.deck&&!c.deckAuto)return c.deck;if(c.ak)return String(c.ak).split("::").map(akDeckName).filter(Boolean).join("::");
+  const s=c.sid?SUB(c.sid):null;let as=c.as||c.assunto||"";
+  if(!as&&c.sid&&c.aula){try{const a=auOf(c.sid,c.aula);if(a&&a.d)as=a.d}catch(e){}}
+  const top=s?akDeckName(s.n):"Sem matéria";return as?top+"::"+akDeckName(as):top}
+function akTagsOf(c){if(Array.isArray(c.tags)&&c.tags.length)return c.tags;
+  const t=[];const push=x=>{x=akSlug(x);if(x&&!t.includes(x))t.push(x)};
+  if(c.sid)push((SUB(c.sid)||{}).c||c.sid);if(c.src)push("origem::"+c.src);
+  if(c.inc>=3)push("incidencia::alta");else if(c.inc===2)push("incidencia::media");
+  String(c.tag||"").split(/[\s,;]+/).forEach(push);return t}
+function akModelOf(c){if(c.model&&AK_MODELS[c.model])return c.model;
+  if(/\{\{c\d+::/.test(c.texto||c.f||""))return"cloze";
+  if(/^Certo ou errado\?/i.test(c.f||""))return"ce";return"basic"}
+function ankiMigCard(c){let ch=0;const set=(k,v)=>{if(c[k]!==v){c[k]=v;ch=1}};
+  set("nid",c.nid||c.id);if(c.ord==null)set("ord",0);
+  set("model",akModelOf(c));
+  const dk=[c.sid||"",c.aula||"",c.ak||"",c.as||c.assunto||""].join("|");
+  if(!c.deck||(c.deckAuto&&c.deckKey!==dk)){set("deck",akDeckOf(c));set("deckAuto",c.ak?0:1);set("deckKey",dk)}
+  if(!Array.isArray(c.tags)||!c.tags.length)set("tags",akTagsOf(c));
+  if(c.model==="cloze"){const tx=c.texto||c.f||"",ex=c.extra!=null?c.extra:(c.b||"");
+    if(!c.fields||c.fields.Texto!==tx||c.fields.Extra!==ex)set("fields",{Texto:tx,Extra:ex})}
+  else if(!c.fields||((c.ord||0)===0&&(c.fields.Frente!==c.f||c.fields.Verso!==c.b)))
+    set("fields",{Frente:c.f||"",Verso:c.b||""});
+  if(!c.ease)set("ease",Math.round(Math.min(3,Math.max(1.3,2.5-((c.dif||5)-5)*.1))*100)/100);
+  set("ivl",c.s||0);
+  set("queue",c.st==="arch"?-1:c.st==="new"?0:c.st==="learn"?1:2);
+  if(c.akV!==2)set("akV",2);
+  return ch}
+function ankiMig(){let ch=0;CARDS().forEach(c=>{if(ankiMigCard(c))ch=1});if(ch)touch("cards");return ch}
+const akInDeck=(c,d)=>!d||c.deck===d||String(c.deck||"").startsWith(d+"::");
+
 /* frente do flashcard: só a pergunta de conteúdo/resposta, sem perguntar qual regra a banca cobrou */
 function cardFrontClean(f){let t=String(f||"").trim(),artQ=false;
  const suf=/\s*(?:\n\s*)?(?:qual é a resposta\s*(?:\?\s*)?(?:e\s+)?qual regra a banca cobrou|qual regra a banca cobrou|qual era o ponto cobrado)\?\s*$/i;
@@ -10411,32 +10446,38 @@ function arMig(){let ch=0;CARDS().forEach(c=>{if(c.st)return;ch=1;const h=c.hist
   if(c.done){c.st="rev";c.s=90;c.dif=3;c.due=addDays(c.done,90);c.done=false}
   else if(h.length){c.st="rev";c.s=OFF[c.step]||1;c.dif=5;c.due=addDays(c.d0,OFF[c.step]||1)}
   else c.st="new";
-  c.reps=h.length;c.lapses=h.filter(x=>!x[1]).length});if(ch)touch("cards")}
-function arNext(c,g){const F=AR_F[ARC().int]||1,td=today();let s=c.s||0,dif=c.dif||5,st=c.st,days;
-  dif=Math.min(10,Math.max(1,dif+(g===1?1.4:g===2?.4:-.5)));
-  if(st!=="rev"||!s){days=g===1?0:g===2?1:3;s=g===1?.5:days;st=g===1?"learn":"rev"}
-  else if(g===1){s=Math.max(1,s*.25);days=0;st="learn"}
-  else if(g===2){s=Math.max(s+1,s*1.25);days=s}
-  else{s=s*(1.9+(10-dif)*.18);days=s}
+  c.reps=h.length;c.lapses=h.filter(x=>!x[1]).length});if(ch)touch("cards");ankiMig()}
+function arNext(c,g){const F=AR_F[ARC().int]||1,td=today();let s=c.s||0,dif=c.dif||5,st=c.st,days,lstep=c.lstep||0;
+  let ease=c.ease||Math.min(3,Math.max(1.3,2.5-(dif-5)*.1));
+  dif=Math.min(10,Math.max(1,dif+(g===1?1.4:g===2?.4:g===3?-.2:-.6)));
+  if(st!=="rev"||!s){ /* aprendizagem: De novo volta na sessão; Difícil firma; Bom gradua; Fácil gradua longe */
+    if(g===1){days=0;s=.5;st="learn";lstep=0}
+    else if(g===2){days=lstep?1:0;s=Math.max(s,.5);st="learn";if(days)lstep=1}
+    else if(g===3){days=lstep?3:1;s=days;st="rev";lstep=0}
+    else{days=4;s=4;st="rev";lstep=0;ease=Math.min(3,ease+.15)}}
+  else if(g===1){s=Math.max(1,s*.25);days=0;st="learn";lstep=1;ease=Math.max(1.3,ease-.2)} /* lapso: reaprendizagem */
+  else if(g===2){s=Math.max(s+1,s*1.2);days=s;ease=Math.max(1.3,ease-.15)}
+  else if(g===3){s=Math.max(s+1,s*ease);days=s}
+  else{s=Math.max(s+2,s*ease*1.3);days=s;ease=Math.min(3,ease+.15)}
   days=days>0?Math.min(365,Math.max(1,Math.round(days*F))):0;
-  return{s:Math.round(s*10)/10,dif:Math.round(dif*10)/10,st,days,due:addDays(td,days)}}
+  return{s:Math.round(s*10)/10,ivl:days,dif:Math.round(dif*10)/10,ease:Math.round(ease*100)/100,st,lstep,days,due:addDays(td,days)}}
 const arLbl=d=>d<=0?"agora":d<30?d+"d":d<365?Math.round(d/30)+" m":"1 ano";
 function arPool(){const off=new Set(ARC().off||[]);return CARDS().filter(c=>c.st!=="arch"&&!(c.sid&&off.has(c.sid)))}
 function arCounts(){return jxMemo("arCounts",arCounts0)} function arCounts0(){const td=today(),P=arPool(),nw=P.filter(c=>c.st==="new"),lr=P.filter(c=>c.st==="learn"),due=P.filter(c=>c.st!=="new"&&(c.due||td)<=td);
   const seen=CARDS().filter(c=>c.seen===td).length,lim=Math.max(0,(AR_NEW[ARC().pace]||20)-seen);
   return{nw,lr,due,lim,now:due.length+Math.min(lim,nw.length),gap:arGapList().length}}
 function arGapList(){return arPool().filter(c=>(c.lapses||0)>0||(c.dif||0)>=6.5||["tec","fix","sim"].includes(c.src)).sort((a,b)=>(b.lapses||0)-(a.lapses||0)||cardIncScore(b)-cardIncScore(a)||(b.dif||5)-(a.dif||5))}
-function arQueue(mode){if(mode==="gap")return arGapList().slice(0,20).map(c=>c.id);
-  cardsFixArtigo();const C=arCounts(),due=C.due.sort((a,b)=>((a.due||"")>(b.due||"")?1:(a.due||"")<(b.due||"")?-1:0)||cardIncScore(b)-cardIncScore(a)).map(c=>c.id),nw=C.nw.sort((a,b)=>cardIncScore(b)-cardIncScore(a)||(a.d0>b.d0?1:-1)).slice(0,C.lim).map(c=>c.id),q=[];let i=0,j=0;
+function arQueue(mode,deck){if(mode==="gap")return arGapList().filter(c=>akInDeck(c,deck)).slice(0,20).map(c=>c.id);
+  cardsFixArtigo();ankiMig();const C=arCounts(),due=C.due.filter(c=>akInDeck(c,deck)).sort((a,b)=>((a.due||"")>(b.due||"")?1:(a.due||"")<(b.due||"")?-1:0)||cardIncScore(b)-cardIncScore(a)).map(c=>c.id),nw=C.nw.filter(c=>akInDeck(c,deck)).sort((a,b)=>cardIncScore(b)-cardIncScore(a)||(a.d0>b.d0?1:-1)).slice(0,C.lim).map(c=>c.id),q=[];let i=0,j=0;
   while(i<due.length||j<nw.length){for(let k=0;k<3&&i<due.length;k++)q.push(due[i++]);if(j<nw.length)q.push(nw[j++])}return q}
 function arDays(){const s=new Set();CARDS().forEach(c=>(c.hist||[]).forEach(h=>s.add(h[0])));return s}
 function arStreak(){const S=arDays();let d=today(),n=0;if(!S.has(d))d=addDays(d,-1);while(S.has(d)){n++;d=addDays(d,-1)}return n}
 function arRate(id,g){const c=CARDS().find(x=>x.id===id);if(!c)return;const wasRev=c.st==="rev",n=arNext(c,g),td=today();
-  Object.assign(c,{s:n.s,dif:n.dif,st:n.st,due:n.due,reps:(c.reps||0)+1,lapses:(c.lapses||0)+(g===1&&wasRev?1:0),last:td,done:false});if(!c.seen)c.seen=td;
+  Object.assign(c,{s:n.s,ivl:n.ivl,ease:n.ease,lstep:n.lstep,queue:n.st==="learn"?1:2,dif:n.dif,st:n.st,due:n.due,reps:(c.reps||0)+1,lapses:(c.lapses||0)+(g===1&&wasRev?1:0),last:td,done:false});if(!c.seen)c.seen=td;
   (c.hist=c.hist||[]).push([td,g===1?0:1,g,new Date().getHours()]);touch("cards");
   const S=UI.ar;if(S){S.n[g]=(S.n[g]||0)+1;S.done++;if(n.days===0&&S.req<40){S.q.push(id);S.req++}S.i++;S.show=0;S.pick=null}}
-function arStart(mode){arMig();const q=arQueue(mode);if(!q.length){toast(mode==="gap"?"Nenhuma lacuna agora: continue revisando.":"Tudo em dia! Nada para revisar agora.");return}
-  UI.ar={mode,q,i:0,show:0,pick:null,n:{},done:0,req:0,t0:Date.now()};render();scrollTo(0,0)}
+function arStart(mode,deck){arMig();const q=arQueue(mode,deck);if(!q.length){toast(mode==="gap"?"Nenhuma lacuna agora: continue revisando.":"Tudo em dia! Nada para revisar agora.");return}
+  UI.ar={mode,deck:deck||"",q,i:0,show:0,pick:null,n:{},done:0,req:0,t0:Date.now()};render();scrollTo(0,0)}
 
 /* ---------- telas ---------- */
 const arEye=t=>`<div class="ar-eye">${ic("compass")} FLASH JORNADA${t?" · "+t:""}</div>`;
@@ -10459,40 +10500,54 @@ function arHome0(){arMig();const C=arCounts(),st=arStreak(),nNew=Math.min(C.lim,
      <button class="ar-go" data-a="arGo" ${C.now?"":"disabled"}>${ic("foot")} ${C.now?"Seguir a trilha":all.length?"Tudo em dia":"Ainda não há cards"}</button>
      <button class="ar-gap" data-a="arGap" ${C.gap?"":"disabled"}>${ic("target")} Trechos difíceis${C.gap?` <small>${Math.min(20,C.gap)}</small>`:""}</button>
      <div class="tj-walk"><div class="tj-wh"><span class="${st?"on":""}">${ic("foot")}</span><div><b>${st} dia${st===1?"":"s"} de caminhada</b><small>${st?"Não pare hoje: um trecho já mantém a sequência.":"Revise hoje para dar o primeiro passo."}</small></div></div>${arWeek()}</div>
-     <nav class="tj-links"><button data-a="arV" data-v="met">${ic("desempenho")} Métricas</button><button data-a="arV" data-v="cards">${ic("arena")} Cards</button><button data-a="arV" data-v="disc">${ic("book")} Disciplinas</button><button data-a="arV" data-v="cfg">${ic("gear")} Ajustes</button><button data-a="arNew" class="nw">+ Novo card</button><button data-a="akOpen" class="ak-btn">${ic("dl")} Importar do Anki</button></nav>
+     <nav class="tj-links"><button data-a="arV" data-v="met">${ic("desempenho")} Métricas</button><button data-a="arV" data-v="cards">${ic("arena")} Cards</button><button data-a="arV" data-v="disc">${ic("book")} Disciplinas</button><button data-a="arV" data-v="cfg">${ic("gear")} Ajustes</button><button data-a="arNew" class="nw">+ Novo card</button><button data-a="arV" data-v="decks">${ic("book")} Baralhos</button><button data-a="akOpen" class="ak-btn">${ic("dl")} Importar do Anki</button><button data-a="akExport">${ic("dl")} Exportar p/ Anki</button></nav>
    </aside></div>
    ${all.length?"":`<p class="muted small" style="margin-top:14px;text-align:center">Os cards entram sozinhos: dos resumos das aulas (com a IA), das questões que você erra e anota, e dos testes de fixação. Você também pode criar os seus em "+ Novo card" ou trazer os seus baralhos em "Importar do Anki".</p>`}</div>`}
 function arSession(){const S=UI.ar;if(S.i>=S.q.length)return arEnd();const c=CARDS().find(x=>x.id===S.q[S.i]);if(!c||c.st==="arch"){S.i++;return arSession()}
   const s=c.sid?SUB(c.sid):null,ce=arCE(c),tot=S.q.length,pc=Math.round(S.i/tot*100),stl=AR_ST[c.st]||AR_ST.new;
   /* só anima quando muda o card (ou quando a resposta aparece); redesenhos da tela no meio não piscam */
   const rvK=S.show||S.pick!=null?1:0,anC=UI.arAnId!==c.id,anR=!anC&&rvK&&UI.arAnRv!==rvK;UI.arAnId=c.id;UI.arAnRv=rvK;
-  const iv=[1,2,3].map(g=>arLbl(arNext(c,g).days));
-  const rate=(only)=>`<div class="ar-rate">${[[1,"Me perdi","bad","reset"],[2,"Quase lá","warn","foot"],[3,"Dominei","ok","flag"]].filter(x=>!only||only.includes(x[0])).map(([g,l,k,ii])=>`<button class="${k}" data-a="arRate" data-g="${g}">${ic(ii)}<b>${l}</b><small>${iv[g-1]}</small><kbd>${g}</kbd></button>`).join("")}</div>`;
+  const iv=[1,2,3,4].map(g=>arLbl(arNext(c,g).days));
+  const rate=(only)=>`<div class="ar-rate">${[[1,"De novo","bad","reset"],[2,"Difícil","warn","foot"],[3,"Bom","ok","check"],[4,"Fácil","ez","flag"]].filter(x=>!only||only.includes(x[0])).map(([g,l,k,ii])=>`<button class="${k}" data-a="arRate" data-g="${g}">${ic(ii)}<b>${l}</b><small>${iv[g-1]}</small><kbd>${g}</kbd></button>`).join("")}</div>`;
   let body;
   if(ce){const pk=S.pick,ok=pk!=null&&(pk===1)===arAns(c);
     body=`<div class="ar-lb">CERTO OU ERRADO?</div><p class="ar-q">${esc(arStmt(c))}</p>
      ${pk==null?`<div class="ar-ce"><button data-a="arPick" data-v="1" class="ok">${ic("check")} Certo</button><button data-a="arPick" data-v="0" class="bad">${ic("close")} Errado</button></div><p class="ar-tip">Julgue antes de ver o gabarito.</p>`
-      :`<div class="ar-ans ${ok?"ok":"bad"}"><div class="ar-lb">${ok?"VOCÊ ACERTOU":"VOCÊ ERROU"} · GABARITO: ${arAns(c)?"CERTO":"ERRADO"}</div><p>${esc(arExp(c))}</p></div>${ok?rate([2,3]):rate([1])}`}`}
-  else body=`<div class="ar-lb">PERGUNTA</div><p class="ar-q">${esc(cardFrontClean(c.f))}</p>
+      :`<div class="ar-ans ${ok?"ok":"bad"}"><div class="ar-lb">${ok?"VOCÊ ACERTOU":"VOCÊ ERROU"} · GABARITO: ${arAns(c)?"CERTO":"ERRADO"}</div><p>${esc(arExp(c))}</p></div>${ok?rate([2,3,4]):rate([1])}`}`}
+  else body=`<div class="ar-lb">${c.model==="cloze"?"COMPLETE A LACUNA":"PERGUNTA"}</div><p class="ar-q">${esc(cardFrontClean(c.f))}</p>
      ${S.show?`<div class="ar-ans"><div class="ar-lb">RESPOSTA</div><p>${esc(c.b).replace(/(^|\n)(Base legal|Explicação):/g,'$1<b class="ar-k">$2:</b>')}${c.link?` <a href="${esc(c.link)}" target="_blank" rel="noopener">Abrir no TEC ↗</a>`:""}</p></div>${rate()}`
       :`<button class="ar-show" data-a="arShow">Mostrar resposta <kbd>espaço</kbd></button><p class="ar-tip">Tente lembrar antes: o esforço de recuperar é o que grava.</p>`}`;
   return`<div class="ar-ses">${arEye(S.mode==="gap"?"TRECHOS DIFÍCEIS":"NA TRILHA")}
    <div class="ar-top"><span>Passo ${S.i+1} de ${tot}</span><div class="tj-prog" aria-hidden="true"><i style="width:${pc}%"></i><b style="left:${pc}%">${ic("foot")}</b><em>${ic("flag")}</em></div><button class="btn sm" data-a="arQuit">Encerrar</button></div>
-   <article class="ar-card tj-ficha ${S.show||S.pick!=null?"rv":""} ${anC?"an":""} ${anR?"an2":""}" style="--sc:${s?s.col:"var(--lime)"}" aria-live="polite"><header><span class="tj-no">FICHA ${String(S.i+1).padStart(2,"0")}</span>${s?`<span class="code" style="border-color:${s.col}">${esc(s.c)}</span><span class="muted small">${esc(s.n)}${c.aula?" · "+esc(auLabel(c.sid,c.aula)):""}</span>`:`<span class="muted small">Sem matéria</span>`}<span class="ar-stc ${stl[1]}">${stl[0]}</span></header>${body}</article></div>`}
+   <article class="ar-card tj-ficha ${S.show||S.pick!=null?"rv":""} ${anC?"an":""} ${anR?"an2":""}" style="--sc:${s?s.col:"var(--lime)"}" aria-live="polite"><header><span class="tj-no">FICHA ${String(S.i+1).padStart(2,"0")}</span>${s?`<span class="code" style="border-color:${s.col}">${esc(s.c)}</span><span class="muted small">${esc(s.n)}${c.aula?" · "+esc(auLabel(c.sid,c.aula)):""}</span>`:`<span class="muted small">Sem matéria</span>`}<span class="ar-stc ${stl[1]}">${stl[0]}</span></header><div class="muted small">${esc(c.deck||"")}${c.tags&&c.tags.length?" · "+c.tags.map(t=>"#"+esc(t)).join(" "):""}</div>${body}</article></div>`}
 function arEnd(){const S=UI.ar,n=S.n,t=Math.max(1,Math.round((Date.now()-S.t0)/60000)),st=arStreak();
   return`<div class="tj-end">${arEye()}<div class="tj-stamp"><small>${dm(today())}</small><b>ETAPA<br>CONCLUÍDA</b>${ic("flag")}</div><h1>Mais um trecho vencido!</h1><p class="muted">${S.done} card${S.done===1?"":"s"} em ${t} min · ${st} dia${st===1?"":"s"} de caminhada</p>
-   <div class="ar-tiles"><div class="bad"><small>ME PERDI</small><b>${n[1]||0}</b></div><div class="warn"><small>QUASE LÁ</small><b>${n[2]||0}</b></div><div class="ok"><small>DOMINEI</small><b>${n[3]||0}</b></div></div>
-   <p class="muted small">Onde você se perdeu, o card volta ainda hoje ou amanhã; o que dominou se espaça cada vez mais.</p><button class="ar-go" data-a="arQuit">Voltar à Trilha da Jornada</button></div>`}
+   <div class="ar-tiles"><div class="bad"><small>DE NOVO</small><b>${n[1]||0}</b></div><div class="warn"><small>DIFÍCIL</small><b>${n[2]||0}</b></div><div class="ok"><small>BOM</small><b>${n[3]||0}</b></div><div class="ok"><small>FÁCIL</small><b>${n[4]||0}</b></div></div>
+   <p class="muted small">De novo volta ainda nesta sessão; Difícil, Bom e Fácil espaçam o card cada vez mais, como no Anki.</p><button class="ar-go" data-a="arQuit">Voltar à Trilha da Jornada</button></div>`}
 function arBack(t){return`<div class="ar-sh"><button class="ibtn" data-a="arV" data-v="" aria-label="Voltar">${ic("left")}</button><h1>${t}</h1></div>`}
-function arCardsV(){const F=UI.arF||(UI.arF={q:"",st:"",tp:"",sid:""}),q=norm(F.q||""),td=today();
-  const L=CARDS().filter(c=>(!q||norm(c.f+" "+c.b).includes(q))&&(!F.st||c.st===F.st)&&(!F.tp||(F.tp==="m"?!arAuto(c):arAuto(c)))&&(!F.sid||c.sid===F.sid));
+function arCardsV(){arMig();const F=UI.arF||(UI.arF={q:"",st:"",tp:"",sid:"",deck:"",model:"",tag:""}),q=norm(F.q||""),td=today();
+  const L=CARDS().filter(c=>(!q||norm(c.f+" "+c.b+" "+(c.deck||"")+" "+(c.tags||[]).join(" ")).includes(q))&&(!F.st||c.st===F.st)&&(!F.tp||(F.tp==="m"?!arAuto(c):arAuto(c)))&&(!F.sid||c.sid===F.sid)&&(!F.deck||akInDeck(c,F.deck))&&(!F.model||c.model===F.model)&&(!F.tag||(c.tags||[]).includes(F.tag)));
+  const decks=[...new Set(CARDS().map(c=>c.deck).filter(Boolean))].sort(),tags=[...new Set(CARDS().flatMap(c=>c.tags||[]))].sort();
   const sel=(k,o)=>`<select class="inp" data-c="arF" data-k="${k}">${o.map(([v,l])=>`<option value="${v}" ${F[k]===v?"selected":""}>${l}</option>`).join("")}</select>`;
   const rp=c=>c.st==="new"?"Ainda não visto":c.st==="arch"?"—":(c.due||td)<td?"Vencido":c.due===td?"Hoje":dm(c.due);
-  return arBack("Cards")+`<div class="ar-flt"><input class="inp" id="arQ" placeholder="Buscar card" value="${esc(F.q||"")}">${sel("st",[["","Status"],["new","Novo"],["learn","Aprendendo"],["rev","Em revisão"],["arch","Arquivado"]])}${sel("tp",[["","Tipo"],["m","Manual"],["a","Automático"]])}${sel("sid",[["","Disciplina"],...ED.map(s=>[s.id,s.n])])}</div>
+  return arBack("Cards")+`<div class="ar-flt"><input class="inp" id="arQ" placeholder="Buscar card" value="${esc(F.q||"")}">${sel("st",[["","Status"],["new","Novo"],["learn","Aprendendo"],["rev","Em revisão"],["arch","Arquivado"]])}${sel("tp",[["","Tipo"],["m","Manual"],["a","Automático"]])}${sel("sid",[["","Disciplina"],...ED.map(s=>[s.id,s.n])])}${sel("deck",[["","Baralho"],...decks.map(d=>[d,d])])}${sel("model",[["","Tipo de nota"],...Object.entries(AK_MODELS)])}${sel("tag",[["","Tag"],...tags.map(t=>[t,"#"+t])])}</div>
    <p class="muted small">Mostrando ${Math.min(L.length,300)} de ${CARDS().length}${F.sid&&SAMPLE?` · <button class="lnk" data-a="cAudit" data-s="${F.sid}" ${UI.cAud?"disabled":""}>${UI.cAud?"Conferindo…":"Conferir com a IA se estes cards são de "+esc(SUB(F.sid).n)}</button>`:""}</p>
-   ${L.length?`<div class="ar-tw"><table class="ar-tb"><thead><tr><th>Card</th><th>Disciplina</th><th>Tipo</th><th>Revisão programada</th><th>Status</th><th></th></tr></thead><tbody>${L.slice(0,300).map(c=>{const s=c.sid?SUB(c.sid):null,S=AR_ST[c.st]||AR_ST.new;
-    return`<tr class="${c.st==="arch"?"off":""}"><td class="ar-cf" data-l="Card"><span>${arCE(c)?`<em>C/E</em> `:""}${esc(arCE(c)?arStmt(c):cardFrontClean(c.f))}</span></td><td data-l="Disciplina">${s?esc(s.c):"–"}</td><td data-l="Tipo">${arAuto(c)?"Automático":"Manual"}</td><td data-l="Revisão">${rp(c)}</td><td data-l="Status"><span class="ar-stc ${S[1]}">${S[0]}</span></td>
+   ${L.length?`<div class="ar-tw"><table class="ar-tb"><thead><tr><th>Card</th><th>Baralho</th><th>Tipo de nota</th><th>Tags</th><th>Revisão programada</th><th>Status</th><th></th></tr></thead><tbody>${L.slice(0,300).map(c=>{const s=c.sid?SUB(c.sid):null,S=AR_ST[c.st]||AR_ST.new;
+    return`<tr class="${c.st==="arch"?"off":""}"><td class="ar-cf" data-l="Card"><span>${arCE(c)?`<em>C/E</em> `:""}${esc(arCE(c)?arStmt(c):cardFrontClean(c.f))}</span></td><td data-l="Baralho">${esc(c.deck||"–")}</td><td data-l="Tipo de nota">${AK_MODELS[c.model]||"Básico"}${(c.ord||0)>0?" · card "+(c.ord+1):""}</td><td data-l="Tags"><span class="ak-tags">${(c.tags||[]).map(t=>`<span class="ak-tag">#${esc(t)}</span>`).join("")}</span></td><td data-l="Revisão">${rp(c)}</td><td data-l="Status"><span class="ar-stc ${S[1]}">${S[0]}</span></td>
      <td class="ar-ac"><button class="btn sm" data-a="arArch" data-id="${c.id}">${c.st==="arch"?"Restaurar":"Arquivar"}</button><button class="ibtn" data-a="arDel" data-id="${c.id}" aria-label="Excluir">${ic("trash")}</button></td></tr>`}).join("")}</tbody></table></div>`:`<div class="empty">Nenhum card com esses filtros.</div>`}`}
+
+function arDecksV(){arMig();const td=today(),D={};
+  CARDS().forEach(c=>{const d=c.deck||"Sem matéria";const x=D[d]||(D[d]={d,n:0,nw:0,lr:0,due:0});
+    x.n++;if(c.st==="new")x.nw++;else if(c.st==="learn")x.lr++;if(c.st!=="new"&&c.st!=="arch"&&(c.due||td)<=td)x.due++});
+  const L=Object.values(D).sort((a,b)=>a.d.localeCompare(b.d));
+  const notes=new Set(CARDS().map(c=>c.nid||c.id)).size;
+  return arBack("Baralhos")+`<p class="muted">Como no Anki: cada <b>nota</b> (campos Frente/Verso, ou Texto no Cloze) gera um ou mais <b>cards</b> num <b>baralho</b> Matéria::Assunto, com <b>tags</b>. ${notes} notas · ${CARDS().length} cards.</p>
+   <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px"><button class="btn sm" data-a="akOpen">${ic("dl")} Importar do Anki</button><button class="btn sm" data-a="akExport">${ic("dl")} Exportar tudo p/ Anki (.txt)</button><button class="btn sm" data-a="arNew">+ Nova nota</button></div>
+   ${L.length?L.map(x=>{const dep=(x.d.match(/::/g)||[]).length,now=x.due+Math.min(x.nw,20);
+     return`<div class="ak-deck" style="margin-left:${dep*22}px"><div class="grow"><b>${esc(x.d.split("::").pop())}</b><br><small>${esc(x.d)} · ${x.n} cards · ${x.nw} novos · ${x.lr} aprendendo · ${x.due} para revisar</small></div>
+     <button class="btn sm" data-a="akExport" data-d="${esc(x.d)}">Exportar</button>
+     <button class="btn sm pri" data-a="arDeckGo" data-d="${esc(x.d)}" ${now?"":"disabled"}>Estudar${now?" ("+now+")":""}</button></div>`}).join("")
+   :`<div class="empty">Nenhum baralho ainda.</div>`}`}
 function arDiscV(){const off=new Set(UI.arOff||ARC().off||[]),cnt={};CARDS().forEach(c=>{if(c.sid)cnt[c.sid]=(cnt[c.sid]||0)+1});
   const L=ED.filter(s=>cnt[s.id]||!UI.arDq).sort((a,b)=>(cnt[b.id]||0)-(cnt[a.id]||0)||a.n.localeCompare(b.n));
   return arBack("Disciplinas")+`<p class="muted">Desmarque uma matéria para tirar os cards dela da fila. Eles não são apagados: voltam quando você marcar de novo.</p>
@@ -10508,7 +10563,10 @@ function arMetV(){arMig();const td=today(),C=CARDS(),H=[];C.forEach(c=>(c.hist||
   const bk=[["<1d",0,1],["1–7d",1,7],["1–4 sem",7,30],["1–3 m",30,90],["3 m+",90,1e9]],stab=bk.map(([l,a,b])=>P.filter(c=>(c.s||0)>=a&&(c.s||0)<b).length);
   const hrs=[...Array(24)].map((_,h)=>H.filter(x=>x[3]===h).length),hz=hrs.some(Boolean);
   const tile=(l,v,x)=>`<div class="ar-mt"><small>${l}</small><b>${v}</b>${x?`<em>${x}</em>`:""}</div>`;
-  return arBack("Métricas")+`<div class="ar-mts">${tile("Total de cards",C.length)}${tile("Revisões de hoje",H.filter(h=>h[0]===td).length)}${tile("Retenção (30 dias)",ret==null?"–":ret+"%")}${tile("Dificuldade média",P.length?dif.toFixed(1).replace(".",","):"–",P.length?dl:"")}${tile("Sequência",arStreak()+" dia"+(arStreak()===1?"":"s"))}</div>
+  return arBack("Métricas")+`<div class="ar-mts">${tile("Total de cards",C.length)}${tile("Revisões de hoje",H.filter(h=>h[0]===td).length)}${tile("Retenção (30 dias)",ret==null?"–":ret+"%")}${tile("Dificuldade média",P.length?dif.toFixed(1).replace(".",","):"–",P.length?dl:"")}${tile("Sequência",arStreak()+" dia"+(arStreak()===1?"":"s"))}${tile("Notas",new Set(C.map(c=>c.nid||c.id)).size)}${tile("Cards maduros",C.filter(c=>c.st==="rev"&&(c.s||0)>=21).length,"intervalo de 21d ou mais")}${tile("Cards jovens",C.filter(c=>c.st==="rev"&&(c.s||0)<21).length)}${tile("Aprendendo",C.filter(c=>c.st==="learn").length)}${tile("Novos",C.filter(c=>c.st==="new").length)}${tile("Suspensos",C.filter(c=>c.st==="arch").length)}</div>
+   <section class="card" style="margin-top:14px"><div class="card-h"><h2>Baralhos e tipos de nota</h2></div><div class="card-b">${(()=>{const D={},M={};C.forEach(c=>{D[c.deck||"Sem matéria"]=(D[c.deck||"Sem matéria"]||0)+1;M[c.model||"basic"]=(M[c.model||"basic"]||0)+1});
+     return`<p class="muted small" style="margin:0 0 8px">${Object.entries(M).map(([k,v])=>`${AK_MODELS[k]||k}: <b>${v}</b>`).join(" · ")}</p>`+
+     Object.entries(D).sort((a,b)=>b[1]-a[1]).slice(0,12).map(([d,n])=>`<div class="ak-deck"><div class="grow"><b>${esc(d)}</b></div><span>${n} cards</span></div>`).join("")})()}</div></section>
    <div class="ar-g2"><section class="card"><div class="card-h"><h2>Carga dos próximos 7 dias</h2></div><div class="card-b">${arBars(load,nx.map(d=>WDN[pd(d).getDay()]),"lo")}</div></section>
    <section class="card"><div class="card-h"><h2>Revisões nos últimos 14 dias</h2></div><div class="card-b">${H.length?arBars(per,last.map(d=>d.slice(8)),"rv"):`<div class="empty">Sem revisões ainda.</div>`}</div></section>
    <section class="card"><div class="card-h"><h2>Estabilidade da memória</h2><span class="r muted small">quanto tempo cada card aguenta</span></div><div class="card-b">${P.length?arBars(stab,bk.map(b=>b[0]),"st"):`<div class="empty">Sem cards revisados ainda.</div>`}</div></section>
@@ -10525,15 +10583,15 @@ function arNovo(){const A=ARC();if(A.nov||A.intro)return"";const n=CARDS().filte
   return`<section class="card nv-fj" aria-label="Novidade: Trilha da Jornada"><div class="nv-art" aria-hidden="true">${ic("foot")}<i></i></div>
    <div class="nv-tx"><span class="nv-tag">✦ NOVIDADE NA PLATAFORMA</span><h2>Conheça a Trilha da Jornada</h2><p>Sua trilha da memória: flash cards que voltam na hora certa, pouco antes de você esquecer. Eles chegam sozinhos dos seus resumos, dos erros e dos testes${n?`, e você já tem <b>${n} card${n===1?"":"s"}</b> esperando`:""}. Dá também para trazer os seus baralhos do Anki.</p>
    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn pri" data-a="arNovoGo">${ic("foot")} Conhecer a Trilha da Jornada</button><button class="btn ghost" data-a="arNovoX">Agora não</button></div></div></section>`}
-function arPromo(){arMig();const C=arCounts();return`<section class="card arv-p"><div class="card-b arv-pr"><span class="chip sm-k mini">${ic("arena")} Trilha da Jornada</span><span style="flex:1 1 260px"><b>Os cards agora ficam na Trilha da Jornada.</b><br><span class="muted small">${C.now} para agora · ${CARDS().length} no total. Revise com Me perdi, Quase lá ou Dominei e cada card volta na hora certa.</span></span><button class="btn pri" data-a="tab" data-t="arena">Abrir a Trilha da Jornada</button></div></section>`}
+function arPromo(){arMig();const C=arCounts();return`<section class="card arv-p"><div class="card-b arv-pr"><span class="chip sm-k mini">${ic("arena")} Trilha da Jornada</span><span style="flex:1 1 260px"><b>Os cards agora ficam na Trilha da Jornada.</b><br><span class="muted small">${C.now} para agora · ${CARDS().length} no total. Revise com De novo, Difícil, Bom ou Fácil, como no Anki, e cada card volta na hora certa.</span></span><button class="btn pri" data-a="tab" data-t="arena">Abrir a Trilha da Jornada</button></div></section>`}
 function vArena(){try{cardsFixArtigo()}catch(e){}if(!UI.arFixT){UI.arFixT=1;setTimeout(()=>{try{cardsFixGeneric()}catch(e){}},1500)}if(!UI.akDd&&!IDBW){UI.akDd=1;const r=akDedupe();if(r){touch("cards");setTimeout(()=>toast(`${r} card${r===1?"":"s"} repetido${r===1?"":"s"} removido${r===1?"":"s"} da Trilha da Jornada`),300)}}if(UI.ar)return arSession();const v=UI.arV||"";
-  const body=v==="cards"?arCardsV():v==="disc"?arDiscV():v==="met"?arMetV():v==="cfg"?arCfgV():arHome();
+  const body=v==="cards"?arCardsV():v==="decks"?arDecksV():v==="disc"?arDiscV():v==="met"?arMetV():v==="cfg"?arCfgV():arHome();
   if(!ARC().intro&&!v)setTimeout(()=>{if(TAB==="arena"&&!$("layer3").innerHTML)arIntro(0)},300);
   return`<div class="arena-v${VIS()&&!v?" jx-w":""}">${body}</div>`}
 /* introdução animada (primeira vez e em Configurações) */
 const AR_IN=[["brain","Feito para a sua memória","Recuperação ativa e repetição espaçada","Os cards vêm prontos dos seus resumos, erros e testes. Você não monta nada: só revisa."],
  ["book","Tente lembrar antes","O esforço de recuperar é o que grava","Leia a pergunta e puxe a resposta da cabeça antes de revelar. Quem se testa retém muito mais do que quem só relê."],
- ["target","O erro é ouro","Seja honesto: Me perdi, Quase lá ou Dominei","Errar não é ruim: é a informação que diz à Trilha da Jornada quando aquele card deve voltar."],
+ ["target","O erro é ouro","Seja honesto: De novo, Difícil, Bom ou Fácil","Errar não é ruim: é a informação que diz à Trilha da Jornada quando aquele card deve voltar."],
  ["clock","O card volta na hora certa","Intervalo sob medida, nada fixo","O que é fácil se espaça rápido; o que te pega volta mais cedo. Cada botão mostra quando o card volta."],
  ["check","Certo ou errado, como na prova","Julgue as afirmações","Além de pergunta e resposta, há afirmações para julgar no estilo Cebraspe, com a justificativa do gabarito."],
  ["foot","Um passo por dia","Mantenha a caminhada","Revise todo dia para não quebrar a sequência de caminhada. Use Trechos difíceis para treinar só os pontos fracos."]];
@@ -10543,16 +10601,26 @@ function arIntro(i){const s=AR_IN[i],last=i===AR_IN.length-1;
    <h3>${s[1]}</h3><p class="ar-sub">${s[2]}</p><p class="muted">${s[3]}</p>
    <div class="ar-dots">${AR_IN.map((_,j)=>`<i class="${j===i?"on":""}"></i>`).join("")}</div>
    <div class="row" style="justify-content:center;gap:8px">${i?`<button class="btn" data-a="arIn" data-i="${i-1}">Voltar</button>`:""}<button class="btn pri" data-a="${last?"arInEnd":"arIn"}" data-i="${i+1}">${last?"Começar":"Continuar"}</button></div></div></div>`}
-function arNewModal(){const k=UI.arNk||"qa",sid=UI.arNs||"";
-  $("layer3").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Novo card"><div class="box mm-add">
-   <div class="vh"><h3>Novo card</h3><button class="ibtn" data-a="volClose" aria-label="Fechar">${ic("close")}</button></div>
-   <div class="tabs2" role="group"><button data-a="arNk" data-v="qa" aria-pressed="${k==="qa"}">Pergunta e resposta</button><button data-a="arNk" data-v="ce" aria-pressed="${k==="ce"}">Certo ou errado</button></div>
-   <div class="field"><label for="arNs">Matéria</label><select class="inp" id="arNs"><option value="">Sem matéria</option>${ED.map(s=>`<option value="${s.id}" ${s.id===sid?"selected":""}>${esc(s.n)}</option>`).join("")}</select></div>
-   ${k==="qa"?`<div class="field"><label for="arNf">Pergunta (frente)</label><textarea class="inp" id="arNf" rows="3" placeholder="Ex.: A EC 132/2023 substituiu ICMS e ISS por quais tributos?"></textarea></div><div class="field"><label for="arNb">Resposta (verso)</label><textarea class="inp" id="arNb" rows="3" placeholder="Ex.: Pelo IBS, e o PIS/Cofins pela CBS (IVA dual)."></textarea></div>`
-    :`<div class="field"><label for="arNf">Afirmação para julgar</label><textarea class="inp" id="arNf" rows="3"></textarea></div><div class="field"><span class="small" style="font-weight:600">Gabarito</span><div class="tabs2" role="group"><button data-a="arNv" data-v="1" aria-pressed="${UI.arNv!==0}">Certo</button><button data-a="arNv" data-v="0" aria-pressed="${UI.arNv===0}">Errado</button></div></div><div class="field"><label for="arNb">Justificativa</label><textarea class="inp" id="arNb" rows="3"></textarea></div>`}
-   <div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-a="volClose">Cancelar</button><button class="btn pri" data-a="arNewSave">Criar card</button></div></div></div>`}
+function arNewModal(){const k=UI.arNk||"basic",sid=UI.arNs||"";
+  const types=[["basic","Básico"],["basic_rev","Básico e invertido"],["cloze","Cloze (omissão)"],["ce","Certo ou errado"]];
+  const lb=k==="cloze"?["Texto com lacuna","Extra (explicação)"]:k==="ce"?["Afirmação para julgar","Justificativa"]:["Frente","Verso"];
+  const ph=k==="cloze"?"Ex.: O prazo de {{c1::30 dias}} conta da {{c2::ciência}} do ato.":k==="basic_rev"?"Ex.: Qual tributo substituiu o ICMS?":"Ex.: A EC 132/2023 substituiu ICMS e ISS por quais tributos?";
+  $("layer3").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Nova nota"><div class="box mm-add">
+   <div class="vh"><h3>Nova nota</h3><button class="ibtn" data-a="volClose" aria-label="Fechar">${ic("close")}</button></div>
+   <div class="tabs2" role="group">${types.map(([v,l])=>`<button data-a="arNk" data-v="${v}" aria-pressed="${k===v}">${l}</button>`).join("")}</div>
+   <p class="muted small" style="margin:0">${k==="basic_rev"?"Gera 2 cards da mesma nota: Frente→Verso e Verso→Frente.":k==="cloze"?"Marque a lacuna com {{c1::resposta}} (c2, c3… geram um card para cada lacuna). O artigo fica no Extra, nunca na lacuna.":"Um card por nota, como no Anki."}</p>
+   <div class="field"><label for="arNs">Matéria (baralho)</label><select class="inp" id="arNs"><option value="">Sem matéria</option>${ED.map(s=>`<option value="${s.id}" ${s.id===sid?"selected":""}>${esc(s.n)}</option>`).join("")}</select></div>
+   <div class="field"><label for="arNAs">Assunto (sub-baralho, opcional)</label><input class="inp" id="arNAs" placeholder="Ex.: Organização político-administrativa"></div>
+   <div class="field"><label for="arNf">${lb[0]}</label><textarea class="inp" id="arNf" rows="3" placeholder="${ph}"></textarea></div>
+   ${k==="ce"?`<div class="field"><span class="small" style="font-weight:600">Gabarito</span><div class="tabs2" role="group"><button data-a="arNv" data-v="1" aria-pressed="${UI.arNv!==0}">Certo</button><button data-a="arNv" data-v="0" aria-pressed="${UI.arNv===0}">Errado</button></div></div>`:""}
+   <div class="field"><label for="arNb">${lb[1]}</label><textarea class="inp" id="arNb" rows="3" placeholder="${k==="cloze"?"Explicação e referência (artigo só aqui).":"Resposta, base legal e explicação."}"></textarea></div>
+   <div class="field"><label for="arNTg">Tags (separadas por espaço)</label><input class="inp" id="arNTg" placeholder="Ex.: prazos pegadinha-fgv"></div>
+   <div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-a="volClose">Cancelar</button><button class="btn pri" data-a="arNewSave">Criar nota</button></div></div></div>`}
 /* ================= Importar do Anki (.apkg / .colpkg / .txt / .csv) ================= */
-const AK_MAX=5000,akKey=c=>norm(String(c.f||"").slice(0,2500)).replace(/\s+/g," ").trim()+"|"+norm(String(c.b||"").slice(0,3500)).replace(/\s+/g," ").trim();
+const AK_MAX=5000,akKey=c=>norm(String(c.f||"").slice(0,2500)).replace(/\s+/g," ").trim()+"|"+norm(String(c.b||"").slice(0,3500)).replace(/\s+/g," ").trim()+"|"+(c.model||"")+"|"+(c.ord||0);
+const akKeys=c=>{const k=[akKey(c)];if(c.akNid)k.push("n:"+c.akNid+":"+(c.ord||0));return k};
+const akSeenSet=()=>{const seen=new Set();CARDS().forEach(c=>akKeys(c).forEach(k=>seen.add(k)));return seen};
+const akIsDup=(seen,c)=>akKeys(c).some(k=>seen.has(k));
 function akLoad(src,glob){return window[glob]?Promise.resolve(window[glob]):new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=()=>window[glob]?ok(window[glob]):no(new Error("load"));s.onerror=()=>no(new Error("load"));document.head.appendChild(s)})}
 /* leitor mínimo de SQLite (só leitura de tabelas): o .apkg do Anki é um zip com um banco SQLite dentro */
 function akSql(u){const dv=new DataView(u.buffer,u.byteOffset,u.byteLength);
@@ -10577,10 +10645,18 @@ function akSql(u){const dv=new DataView(u.buffer,u.byteOffset,u.byteLength);
 function akTxt(s){s=String(s||"").replace(/\[sound:[^\]]*\]/g,"").replace(/<img[^>]*>/gi," ").replace(/<br\s*\/?>/gi,"\n").replace(/<\/(div|p|li|tr|h\d|blockquote)>/gi,"\n").replace(/<li[^>]*>/gi,"• ").replace(/<[^>]+>/g,"");
   const t=document.createElement("textarea");t.innerHTML=s;return t.value.replace(/ /g," ").replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim()}
 const AK_CZ=/\{\{c(\d+)::([\s\S]*?)(?:::([\s\S]*?))?\}\}/g;
-function akNote(flds,deck){const F=flds.map(akTxt),out=[],ci=F.findIndex(x=>/\{\{c\d+::/.test(x));
-  if(ci>=0){const txt=F[ci],ex=F.filter((x,i)=>i!==ci&&x).slice(0,2).join("\n\n"),ns=[...new Set([...txt.matchAll(AK_CZ)].map(m=>m[1]))];
-    ns.forEach(n=>{const f=txt.replace(AK_CZ,(m,k,a,h)=>k===n?`[${h||"..."}]`:a),b=[...txt.matchAll(AK_CZ)].filter(m=>m[1]===n).map(m=>m[2]).join("; ");out.push({f,b:b+(ex?"\n\n"+ex:""),d:deck})})}
-  else{const f=F[0]||"",b=F.slice(1).filter(Boolean).slice(0,3).join("\n\n");if(f&&b)out.push({f,b,d:deck})}
+function akNote(flds,deck,meta){meta=meta||{};const F=flds.map(akTxt),out=[],ci=F.findIndex(x=>/\{\{c\d+::/.test(x));
+  const base={d:deck,akNid:meta.nid||"",tags:meta.tags||[],sched:meta.sched||null};
+  if(ci>=0){const txt=F[ci],ex=F.filter((x,i)=>i!==ci&&x).slice(0,2).join("\n\n");
+    let ns=[...new Set([...txt.matchAll(AK_CZ)].map(m=>m[1]))];
+    if(meta.ord!=null)ns=ns.filter(n=>+n===meta.ord+1);
+    ns.forEach(n=>{const f=txt.replace(AK_CZ,(m,k,a,h)=>k===n?`[${h||"..."}]`:a),
+      b=[...txt.matchAll(AK_CZ)].filter(m=>m[1]===n).map(m=>m[2]).join("; ");
+      out.push(Object.assign({},base,{f,b:b+(ex?"\n\n"+ex:""),model:"cloze",ord:+n-1,texto:txt,extra:ex}))})}
+  else{let f=F[0]||"",b=F.slice(1).filter(Boolean).slice(0,3).join("\n\n");
+    const model=meta.model||"basic",ord=meta.ord||0;
+    if(model==="basic_rev"&&ord===1){const t=f;f=b;b=t}
+    if(f&&b)out.push(Object.assign({},base,{f,b,model,ord,fields:{Frente:F[0]||"",Verso:F.slice(1).filter(Boolean).slice(0,3).join("\n\n")}}))}
   return out}
 async function akApkg(file){const JZ=await akLoad("jszip.min.js","JSZip"),z=await JZ.loadAsync(file);
   const nm=["collection.anki21b","collection.anki21","collection.anki2"].find(n=>z.file(n));if(!nm)throw new Error("Esse arquivo não parece um baralho do Anki.");
@@ -10588,11 +10664,27 @@ async function akApkg(file){const JZ=await akLoad("jszip.min.js","JSZip"),z=awai
   if(u[0]===0x28&&u[1]===0xB5&&u[2]===0x2F){const Z=await akLoad("fzstd.js","fzstd").catch(()=>null);if(!Z)throw new Error("Não consegui abrir esse formato. No Anki, exporte de novo marcando “Compatível com versões antigas do Anki”.");u=Z.decompress(u)}
   const db=akSql(u),dk={};
   if(db.has("decks"))db.rows("decks").forEach(r=>dk[r[0]]=String(r[1]||"").replace(/\x1f/g,"::"));
-  else{const c=db.rows("col")[0];try{const J=JSON.parse(c[10]||"{}");Object.values(J).forEach(d=>dk[d.id]=d.name)}catch(e){}}
-  const nd={};db.rows("cards").forEach(r=>{if(nd[r[1]]==null)nd[r[1]]=r[2]});
+  const col=db.has("col")?db.rows("col")[0]:null,crt=col?+col[1]||0:0,models={};
+  if(col){try{const J=JSON.parse(col[10]||"{}");Object.values(J).forEach(d=>{if(!dk[d.id])dk[d.id]=d.name})}catch(e){}
+    try{const M=JSON.parse(col[9]||"{}");Object.values(M).forEach(m=>{models[m.id]={name:m.name||"",
+      model:m.type===1?"cloze":(m.tmpls&&m.tmpls.length>1?"basic_rev":"basic")}})}catch(e){}}
+  const byNote={};db.rows("cards").forEach(r=>{(byNote[r[1]]=byNote[r[1]]||[]).push(r)});
   const notes=db.rows("notes");
   if(notes.length<=1&&nm!=="collection.anki21b"&&/update|atualiz/i.test(String(notes[0]&&notes[0][6]||"")))throw new Error("Esse baralho foi salvo num formato novo. No Anki, exporte de novo marcando “Compatível com versões antigas do Anki”.");
-  const cards=[];notes.forEach(r=>{const deck=(dk[nd[r[0]]]||file.name.replace(/\.(apkg|colpkg)$/i,"")).replace(/^Default$|^Padrão$/,file.name.replace(/\.(apkg|colpkg)$/i,""));akNote(String(r[6]||"").split("\x1f"),deck).forEach(c=>cards.push(c))});
+  const cards=[];notes.forEach(r=>{const rows=(byNote[r[0]]||[]).sort((a,b)=>(a[3]||0)-(b[3]||0));
+    const tags=String(r[5]||"").trim().split(/\s+/).filter(Boolean);
+    const mk=(row)=>{const deck=((row&&dk[row[2]])||file.name.replace(/\.(apkg|colpkg)$/i,"")).replace(/^Default$|^Padrão$/,file.name.replace(/\.(apkg|colpkg)$/i,""));
+      let sched=null;
+      if(row){const type=+row[6]||0,queue=+row[7]||0,due=+row[8]||0,ivl=Math.max(0,+row[9]||0);
+        let dueD="";
+        if(type>=2&&crt)dueD=ymd(new Date((crt+due*86400)*1000));
+        else if(type===1&&due>1e9)dueD=ymd(new Date(due*1000));
+        sched={st:queue<0?"arch":type===0?"new":type===1||type===3?"learn":"rev",
+          due:dueD||today(),s:ivl,ivl,ease:row[10]?Math.round(+row[10]/10)/100:2.5,
+          reps:+row[11]||0,lapses:+row[12]||0,done:queue<0?today():false}}
+      akNote(String(r[6]||"").split("\x1f"),deck,{nid:String(r[0]),tags,
+        model:(models[r[2]]||{}).model||(row&&+row[3]>0?"basic_rev":undefined),ord:row?+row[3]||0:null,sched}).forEach(c=>cards.push(c))};
+    if(rows.length)rows.forEach(mk);else mk(null)});
   return cards}
 function akCsv(t,sep){const rows=[];let row=[],f="",q=false;for(let i=0;i<t.length;i++){const ch=t[i];
     if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}
@@ -10603,15 +10695,21 @@ async function akText(file){let t=(await file.text()).replace(/^﻿/,"");const L
     if(key==="separator")sep={tab:"\t",comma:",",semicolon:";",space:" ",pipe:"|",colon:":"}[v.toLowerCase()]||v;else if(key==="deck column")dc=+v;else if(key==="tags column")tc=+v;else if(key==="notetype column")nc=+v;else if(key==="guid column")gc=+v}
   t=L.slice(k).join("\n");if(!sep){const l0=(t.split("\n").find(x=>x.trim())||"");sep=[["\t",l0.split("\t").length],[";",l0.split(";").length],[",",l0.split(",").length]].sort((a,b)=>b[1]-a[1])[0][0]}
   const base=file.name.replace(/\.(txt|csv|tsv)$/i,""),skip=new Set([dc,tc,nc,gc].filter(Boolean).map(x=>x-1)),cards=[];
-  akCsv(t,sep).forEach((r,ri)=>{if(ri===0&&/^(frente|front|pergunta|question|verso|back)$/.test(norm(r[0]||"").trim()))return;const deck=dc&&r[dc-1]?r[dc-1]:base;akNote(r.filter((x,i)=>!skip.has(i)),deck).forEach(c=>cards.push(c))});return cards}
+  akCsv(t,sep).forEach((r,ri)=>{if(ri===0&&/^(frente|front|pergunta|question|verso|back)$/.test(norm(r[0]||"").trim()))return;
+    const deck=dc&&r[dc-1]?r[dc-1]:base,tags=tc&&r[tc-1]?r[tc-1].trim().split(/\s+/).filter(Boolean):[];
+    const nt=nc&&r[nc-1]?norm(r[nc-1]):"",model=/cloze|lacuna|omiss/.test(nt)?"cloze":/invert|revers/.test(nt)?"basic_rev":"basic";
+    const flds=r.filter((x,i)=>!skip.has(i)),guid=gc&&r[gc-1]?r[gc-1].trim():"";
+    if(model==="basic_rev"){akNote(flds,deck,{tags,model,ord:0,nid:guid}).forEach(c=>cards.push(c));
+      akNote(flds,deck,{tags,model,ord:1,nid:guid}).forEach(c=>cards.push(c))}
+    else akNote(flds,deck,{tags,model,nid:guid}).forEach(c=>cards.push(c))});return cards}
 function akGuess(dn){const d=" "+norm(dn).replace(/::|[_\-\/]/g," ")+" ",dw=d.split(/[^a-z0-9]+/).filter(x=>x.length>3);let best="",bs=0;
   ED.forEach(s=>{const n=norm(s.n);let sc=0;if(d.includes(n))sc=10;else n.split(/[^a-z0-9]+/).filter(x=>x.length>3&&!["direito","nocoes","sobre","legislacao","geral","basica","lingua"].includes(x)).forEach(x=>{const k=x.slice(0,6);if(dw.some(w=>w.slice(0,6)===k))sc+=2});
     const c=norm(s.c||"");if(c.length>=2&&d.includes(" "+c+" "))sc+=3;if(sc>bs){bs=sc;best=s.id}});return bs>=2?best:""}
 async function akRead(file){const K=UI.ak={step:"busy",name:file.name};akModal();
   try{const cards=/\.(apkg|colpkg)$/i.test(file.name)?await akApkg(file):await akText(file);
     if(!cards.length)throw new Error("Não encontrei cards com frente e verso nesse arquivo.");
-    const seen=new Set(CARDS().map(akKey)),D2={};
-    cards.forEach(c=>{const x=D2[c.d]||(D2[c.d]={name:c.d,n:0,dup:0,on:true,sid:akGuess(c.d)});x.n++;if(seen.has(akKey(c)))x.dup++});
+    const seen=akSeenSet(),D2={};
+    cards.forEach(c=>{const x=D2[c.d]||(D2[c.d]={name:c.d,n:0,dup:0,on:true,sid:akGuess(c.d)});x.n++;if(akIsDup(seen,c))x.dup++});
     Object.assign(K,{step:"review",cards,decks:Object.values(D2).sort((a,b)=>a.name.localeCompare(b.name))});setTimeout(()=>akAI(K),30)}
   catch(e){Object.assign(K,{step:"pick",err:e&&e.message&&!/^(nao-sqlite|load)$/.test(e.message)?e.message:"Não consegui ler esse arquivo. Exporte de novo pelo Anki (Arquivo → Exportar) e tente outra vez."})}
   if(UI.ak===K)akModal()}
@@ -10624,7 +10722,7 @@ function akModal(){const K=UI.ak||(UI.ak={step:"pick"});let body;
      ${pv?`<div class="ak-pv"><small>EXEMPLO DE CARD</small><p class="ak-f">${esc(pv.f).slice(0,260)}</p><p class="ak-b">${esc(pv.b).slice(0,260)}</p></div>`:""}
      ${tot>AK_MAX?`<p class="small" style="color:var(--warn);margin:0">Entram os primeiros ${AK_MAX} cards desta vez. Importe o mesmo arquivo de novo depois para trazer o restante (os repetidos são pulados).</p>`:""}
      <div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><button class="btn" data-a="akBack">Escolher outro arquivo</button><button class="btn pri" data-a="akGo" ${tot?"":"disabled"}>Importar ${Math.min(tot,AK_MAX)} card${Math.min(tot,AK_MAX)===1?"":"s"}</button></div>`}
-  else body=`<p class="muted" style="margin:0">Traga os seus baralhos do Anki para a trilha. Os cards entram como novos e passam a seguir a revisão da Trilha da Jornada, junto com os que a plataforma já cria para você.</p>
+  else body=`<p class="muted" style="margin:0">Traga os seus baralhos do Anki para a trilha. Baralho, tags, tipo de nota (Básico, invertido, Cloze) e o agendamento do Anki (intervalo, facilidade, vencimento) vêm junto; sem agendamento no arquivo, entram como novos.</p>
     <label class="ak-drop"><input type="file" id="akF" accept=".apkg,.colpkg,.txt,.csv,.tsv">${ic("arena")}<b>Escolher arquivo do Anki</b><span>Baralho (.apkg) ou notas em texto (.txt / .csv)</span></label>
     ${K.err?`<p class="ak-err">${esc(K.err)}</p>`:""}
     <details class="ak-how"><summary>Como exportar do Anki</summary><ol>
@@ -10636,14 +10734,42 @@ function akModal(){const K=UI.ak||(UI.ak={step:"pick"});let body;
   $("layer3").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Importar do Anki"><div class="box ak">
    <div class="vh"><h3>${ic("dl")} Importar do Anki</h3><button class="ibtn" data-a="akClose" aria-label="Fechar">${ic("close")}</button></div>${body}</div></div>`}
 /* remove cards repetidos (mesma frente e mesmo verso): fica o que tem mais revisões */
+
+/* Exportação compatível com o Anki: notas em texto (.txt) com baralho, tags, tipo e guid.
+   No Anki: Arquivo → Importar. Certo/errado sai como Básico (texto preservado). */
+function akExport(deck){arMig();const L=CARDS().filter(c=>akInDeck(c,deck));
+  if(!L.length){toast("Nenhum card para exportar");return}
+  const seen=new Set(),rows=[];
+  const cell=t=>String(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/\t/g," ").replace(/\r?\n/g,"<br>");
+  L.forEach(c=>{const nid=c.nid||c.id;
+    if(c.model==="basic_rev"&&(c.ord||0)>0)return; /* uma linha por nota invertida */
+    if(c.model==="cloze"&&seen.has(nid))return; /* uma linha por nota cloze */
+    seen.add(nid);
+    let f,b,nt;
+    if(c.model==="cloze"){f=(c.fields&&c.fields.Texto)||c.texto||c.f;b=(c.fields&&c.fields.Extra)||c.extra||"";nt="Cloze"}
+    else if(c.model==="basic_rev"){f=c.fields?c.fields.Frente:c.f;b=c.fields?c.fields.Verso:c.b;nt="Basic (and reversed card)"}
+    else{f=c.f;b=c.b;nt="Basic"}
+    rows.push([cell(f),cell(b),cell(c.deck||"Sem matéria"),cell((c.tags||[]).join(" ")),nt,cell(nid)].join("\t"))});
+  const head="#separator:tab\n#html:true\n#deck column:3\n#tags column:4\n#notetype column:5\n#guid column:6\n";
+  const blob=new Blob([head+rows.join("\n")+"\n"],{type:"text/plain;charset=utf-8"}),
+    a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="a-jornada-anki"+(deck?"-"+akSlug(deck):"")+"-"+today()+".txt";
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+  toast(rows.length+" nota"+(rows.length>1?"s":"")+" exportada"+(rows.length>1?"s":"")+" para o Anki (.txt)")}
 function akDedupe(){const C=CARDS(),best=new Map(),rk={rev:3,learn:2,new:1,arch:0};
   const sc=c=>(c.reps||0)*10+(rk[c.st]||0)+(c.hist?c.hist.length:0)*.01;
   C.forEach(c=>{const k=akKey(c),b=best.get(k);if(!b||sc(c)>sc(b))best.set(k,c)});
   const n=C.length-best.size;if(!n)return 0;const keep=new Set(best.values());
   for(let i=C.length-1;i>=0;i--)if(!keep.has(C[i]))C.splice(i,1);return n}
-function akImport(){const K=UI.ak;if(!K||K.step!=="review")return;const ub=UND&&UND.busy;if(UND)UND.busy=true;const seen=new Set(CARDS().map(akKey)),by={};K.decks.forEach(d=>by[d.name]=d);let n=0,dup=0;
-  for(const c of K.cards){const d=by[c.d];if(!d||!d.on)continue;const key=akKey(c);if(seen.has(key)){dup++;continue}if(n>=AK_MAX)break;seen.add(key);
-    CARDS().push({id:uid(),d0:today(),step:0,done:false,st:"new",sid:d.sid||"",f:c.f.slice(0,2500),b:c.b.slice(0,3500),src:"anki",ak:d.name});n++}
+function akImport(){const K=UI.ak;if(!K||K.step!=="review")return;const ub=UND&&UND.busy;if(UND)UND.busy=true;const seen=akSeenSet(),by={};K.decks.forEach(d=>by[d.name]=d);let n=0,dup=0;
+  for(const c of K.cards){const d=by[c.d];if(!d||!d.on)continue;if(akIsDup(seen,c)){dup++;continue}if(n>=AK_MAX)break;akKeys(c).forEach(k=>seen.add(k));
+    const nc=Object.assign({id:uid(),d0:today(),step:0,done:false,st:"new",sid:d.sid||"",
+      f:c.f.slice(0,2500),b:c.b.slice(0,3500),src:"anki",ak:d.name,deck:d.name,deckAuto:0,
+      model:c.model||"basic",ord:c.ord||0,tags:(c.tags||[]).slice(),akNid:c.akNid||"",
+      nid:c.akNid?("anki:"+c.akNid):uid(),texto:c.texto||"",extra:c.extra||"",fields:c.fields||null},c.sched||{});
+    if(nc.st!=="new"&&nc.reps&&!nc.hist)nc.hist=[];
+    try{ankiMigCard(nc)}catch(e){}CARDS().push(nc);n++}
   const rm=akDedupe();if(UND){UND.busy=ub;try{snapKey("cards")}catch(e){}}touch("cards");
   UI.ak=null;$("layer3").innerHTML="";toast(n?`${n} card${n===1?"":"s"} do Anki na trilha${dup+rm?` · ${dup+rm} repetido${dup+rm===1?"":"s"} pulado${dup+rm===1?"":"s"}`:""}`:"Nenhum card novo: todos já estavam na Trilha da Jornada");render()}
 document.addEventListener("change",e=>{const el=e.target;if(!el)return;
@@ -10659,7 +10785,7 @@ document.addEventListener("change",e=>{const el=e.target;if(!el||!el.dataset)ret
 document.addEventListener("keydown",e=>{if(TAB!=="arena"||!UI.ar||$("layer3").innerHTML)return;const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))return;
   const S=UI.ar;if(S.i>=S.q.length)return;const c=CARDS().find(x=>x.id===S.q[S.i]);if(!c)return;
   if((e.key===" "||e.key==="Enter")&&!arCE(c)&&!S.show){e.preventDefault();A.arShow()}
-  else if(/^[123]$/.test(e.key)){const b=document.querySelector(`.ar-rate [data-g="${e.key}"]`);if(b){e.preventDefault();b.click()}}
+  else if(/^[1234]$/.test(e.key)){const b=document.querySelector(`.ar-rate [data-g="${e.key}"]`);if(b){e.preventDefault();b.click()}}
   else if(arCE(c)&&S.pick==null&&(e.key==="c"||e.key==="e")){e.preventDefault();A.arPick({dataset:{v:e.key==="c"?"1":"0"}})}});
 
 /* ================= Assinatura: planos, status, pagamento (Hotmart/Kiwify) e termos ================= */
@@ -14414,7 +14540,12 @@ function cardIncScore(c){try{const S=ED[EDI[c.sid]];if(!S)return +c.inc||0;const
 function cardsFixArtigo(){let n=0;try{CARDS().forEach(c=>{if(c.src!=="anki"&&!(c.src==="meu"&&c.from!=="scribax")){const nf=cardFrontClean(c.f);if(nf!==c.f){c.f=nf;n++}}if((c.fxArt||0)>=2||c.src==="anki"||(c.src==="meu"&&c.from!=="scribax"))return;const cl=cardCleanFB(c.f,c.b);if(cl.f!==c.f||cl.b!==c.b){c.f=cl.f;c.b=cl.b;n++}c.fxArt=2})}catch(e){}
   if(n){touch("cards");if(typeof TAB!=="undefined"&&TAB==="arena"&&!UI.ar)render()}return n}
 const CARD_RULE="REGRA DOS CARDS: a frente é pergunta ou situação sobre o CONTEÚDO (a regra, o prazo, a exceção, quem pode, a consequência) — flashcard é para lembrar o conteúdo. NUNCA pergunte pelo artigo nem cite número de artigo na frente (nada de 'o que diz o art. X', 'qual é o artigo', 'quais são os artigos de referência' ou 'qual é a base legal'); o artigo vai só no verso, como referência. Nunca pergunte qual regra a banca cobrou: a frente traz só a pergunta de conteúdo e pede a resposta. Priorize o que mais cai nesta matéria e neste assunto: ordene os cards do de maior para o de menor incidência e marque \"inc\":3 no que mais cai, 2 no intermediário e 1 no que menos cai.";
-function addCard(o){if(o&&o.f&&(o.src!=="meu"||o.from==="scribax")&&o.src!=="anki"){const cl=cardCleanFB(o.f,o.b);o.f=cl.f;o.b=cl.b}if(o&&o.src!=="meu"&&o.src!=="anki"&&o.b){o.b=String(o.b).replace(/\s*\(?\b(veja|consulte|busque|confira|procure|ver)\b[^.()]{0,40}\b(p[áa]g(ina)?s?\.?|material|pdf)\s*\d*[^.()]{0,20}\)?\.?/gi,"").trim()}const c=Object.assign({id:uid(),d0:today(),step:0,done:false,st:"new"},o);if(c.src!=="meu"&&c.src!=="anki"&&!ARC().auto){c.st="arch";c.held=1}CARDS().push(c);touch("cards");return c}
+function addCard(o){if(o&&o.f&&(o.src!=="meu"||o.from==="scribax")&&o.src!=="anki"){const cl=cardCleanFB(o.f,o.b);o.f=cl.f;o.b=cl.b}if(o&&o.src!=="meu"&&o.src!=="anki"&&o.b){o.b=String(o.b).replace(/\s*\(?\b(veja|consulte|busque|confira|procure|ver)\b[^.()]{0,40}\b(p[áa]g(ina)?s?\.?|material|pdf)\s*\d*[^.()]{0,20}\)?\.?/gi,"").trim()}const c=Object.assign({id:uid(),d0:today(),step:0,done:false,st:"new"},o);if(c.src!=="meu"&&c.src!=="anki"&&!ARC().auto){c.st="arch";c.held=1}
+  try{ankiMigCard(c)}catch(e){}CARDS().push(c);
+  if(c.model==="basic_rev"&&!c.sib&&(c.ord||0)===0&&c.fields){const sib=Object.assign({},c,{id:uid(),ord:1,sib:1,
+    f:c.fields.Verso,b:c.fields.Frente,st:"new",s:0,ivl:0,reps:0,lapses:0,hist:[],due:"",seen:"",last:"",done:false});
+    try{ankiMigCard(sib)}catch(e){}CARDS().push(sib)}
+  touch("cards");return c}
 const cardDue=c=>c.st&&c.st!=="new"&&c.due?c.due:addDays(c.d0,OFF[c.step]||1);
 /* texto do PDF sem palavras espaçadas: junta os pedaços que o PDF parte no meio da palavra e as letras soltas ("D I R E I T O") */
 function fixSpaced(t){return String(t||"").replace(/(?<![\p{L}\p{N}])(?:(?:\p{Lu} ){3,}\p{Lu}|(?:\p{Ll} ){3,}\p{Ll})(?![\p{L}\p{N}])/gu,m=>m.replace(/ /g,""))}
@@ -17164,9 +17295,22 @@ const A={
   edtDocPick(el){const X=UI.edx;if(!X||X.st!=="doc")return;const d=X.docs[+el.dataset.i];if(!d)return;X.txt=X.full.slice(d.s,d.e);X.docLabel=d.label;edRun()},
   npeAgain(){if(!UI.np)return;npRead();const N=UI.np;if(N.ed&&N.ed.match){N.cat="";N.edUrl=""}N.ed={};npeShow()},
   akOpen(){UI.ak={step:"pick"};akModal()},akBack(){UI.ak={step:"pick"};akModal()},akGo(){akImport()},akClose(){UI.ak=null;$("layer3").innerHTML=""},
-  arNew(){UI.arNk=UI.arNk||"qa";arNewModal()},arNk(el){UI.arNk=el.dataset.v;arNewModal()},arNv(el){UI.arNv=+el.dataset.v;const f=$("arNf").value,b=$("arNb").value;arNewModal();$("arNf").value=f;$("arNb").value=b},
-  arNewSave(){const F=$("arNf").value.trim(),B=$("arNb").value.trim(),sid=$("arNs").value,ce=UI.arNk==="ce";if(!F||!B){toast(ce?"Escreva a afirmação e a justificativa":"Preencha a pergunta e a resposta");return}
-    UI.arNs=sid;addCard({sid,tid:"",aula:"",f:(ce?"Certo ou errado? ":"")+F,b:(ce?(UI.arNv===0?"ERRADO. ":"CERTO. "):"")+B,src:"meu"});$("layer3").innerHTML="";toast("Card criado: já está na fila da Trilha da Jornada");render()},
+  arNew(){UI.arNk=UI.arNk||"basic";arNewModal()},
+  arNk(el){const keep={f:($("arNf")||{}).value||"",b:($("arNb")||{}).value||"",as:($("arNAs")||{}).value||"",tg:($("arNTg")||{}).value||"",sid:($("arNs")||{}).value||""};UI.arNk=el.dataset.v;UI.arNs=keep.sid;arNewModal();$("arNf").value=keep.f;$("arNb").value=keep.b;$("arNAs").value=keep.as;$("arNTg").value=keep.tg},
+  arNv(el){UI.arNv=+el.dataset.v;const keep={f:$("arNf").value,b:$("arNb").value,as:$("arNAs").value,tg:$("arNTg").value,sid:$("arNs").value};UI.arNs=keep.sid;arNewModal();$("arNf").value=keep.f;$("arNb").value=keep.b;$("arNAs").value=keep.as;$("arNTg").value=keep.tg},
+  arDeckGo(el){arStart("due",el.dataset.d)},akExport(el){akExport(el.dataset.d||"")},
+  arNewSave(){const F=$("arNf").value.trim(),B=$("arNb").value.trim(),sid=$("arNs").value,as=$("arNAs").value.trim(),tg=$("arNTg").value.trim(),k=UI.arNk||"basic";
+    if(!F||(k!=="cloze"&&!B)){toast(k==="ce"?"Escreva a afirmação e a justificativa":"Preencha a frente e o verso");return}
+    UI.arNs=sid;const tags=tg.split(/[\s,;]+/).map(akSlug).filter(Boolean);
+    if(k==="cloze"){const ns=[...new Set([...F.matchAll(/\{\{c(\d+)::/g)].map(m=>m[1]))];
+      if(!ns.length){toast("Marque a lacuna assim: {{c1::resposta}}");return}
+      const nid=uid();ns.forEach((n,i)=>{const f=F.replace(AK_CZ,(m,kk,a,h)=>kk===n?`[${h||"..."}]`:a);
+        const ans=[...F.matchAll(AK_CZ)].filter(m=>m[1]===n).map(m=>m[2]).join("; ");
+        addCard({sid,tid:"",aula:"",as,tags,model:"cloze",nid,ord:i,texto:F,extra:B,f,b:ans+(B?"\n\n"+B:""),src:"meu"})});
+      $("layer3").innerHTML="";toast(`Nota Cloze criada: ${ns.length} card${ns.length>1?"s":""} na fila`);render();return}
+    addCard({sid,tid:"",aula:"",as,tags,model:k,f:(k==="ce"?"Certo ou errado? ":"")+F,
+      b:(k==="ce"?(UI.arNv===0?"ERRADO. ":"CERTO. "):"")+B,src:"meu"});
+    $("layer3").innerHTML="";toast(k==="basic_rev"?"Nota criada: 2 cards (ida e volta) na fila":"Nota criada: já está na fila da Trilha da Jornada");render()},
   arqOpen(el){const n=+el.dataset.n;UI.arqOpen=UI.arqOpen===n?null:n;render();if(UI.arqOpen!=null)setTimeout(()=>{const d=document.querySelector(".arq-det");if(d)d.scrollIntoView({behavior:"smooth",block:"start"})},60)},
   arqSm(el){UI.smOpen=el.dataset.id;TAB="simulados";render();scrollTo(0,0)},
   mpView(){mpViewModal()},
