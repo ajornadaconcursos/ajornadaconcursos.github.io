@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612191600"></script>
-<script>const JX_BUILD="20261220163000";</script>
+<script>const JX_BUILD="20261220164500";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -60,6 +60,28 @@ html[data-boot],html:has(body>#jx-gate),html:has(#jx-splash:not([style*="none"])
 .mmi-q{display:grid;gap:2px}.mmi-q b{font-size:16px}
 .mmi-src{display:grid;gap:6px}.mmi-src blockquote,.mmi-loc blockquote{margin:0;padding:8px 10px;border-left:3px solid var(--lime,#9be15d);background:var(--sunk,rgba(255,255,255,.03));border-radius:6px;font-size:13.5px}
 .mmi-loc{display:grid;gap:6px}.mmi-loc summary{cursor:pointer;font-size:13px;color:var(--muted)}
+/* Card de resposta do mapa: fundo e texto sempre do mesmo tema (sem azul-marinho fixo com letra escura) */
+.mmi-ans{background:linear-gradient(180deg,var(--panel),var(--raise));color:var(--fg);border-color:var(--line2);box-shadow:0 16px 36px -26px rgba(40,20,90,.45);padding:16px}
+.mmi-q small{color:var(--mute);font-weight:600;line-height:1.4}.mmi-q b{color:var(--fg);line-height:1.3}
+.mmi-ans .notice{background:var(--raise);border-color:var(--line2);color:var(--fg);align-items:flex-start;padding:14px}
+.mmi-ans .notice .tx{color:var(--fg2);line-height:1.55}.mmi-ans .notice .tx b{color:var(--fg);margin-bottom:4px}
+.mmi-empty{color:var(--fg2)}.mmi-empty p{color:var(--fg);font-weight:650;line-height:1.45}.mmi-empty small{color:var(--mute);line-height:1.5}
+.mmi-r{color:var(--fg)}.mmi-src>b{color:var(--fg)}.mmi-src blockquote,.mmi-loc blockquote{background:var(--sunk);color:var(--fg2);line-height:1.5}
+.mmi-loc summary{color:var(--fg2);font-weight:650}.mmi-ans .muted{color:var(--mute)}
+.mmi-t{background:var(--panel);color:var(--fg)}
+/* Mapas x Por assunto: selecionado roxo com texto branco de verdade, sem roxo sobre roxo */
+html:root[data-lav="1"] .seg.mm-vw{background:#efe8ff!important;border-color:#d9cdf5!important}
+html:root[data-lav="1"] .seg.mm-vw button{color:#45336e!important;-webkit-text-fill-color:#45336e!important;background:transparent!important;font-weight:700}
+html:root[data-lav="1"] .seg.mm-vw button[aria-pressed="true"]{background:linear-gradient(135deg,#7b3cff,#a855f7)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;box-shadow:0 8px 18px -10px rgba(123,60,255,.75)}
+.seg.mm-vw button[aria-pressed="true"]{background:linear-gradient(135deg,#7b3cff,#a855f7);color:#fff;-webkit-text-fill-color:#fff}
+/* Faixa de cursos: quebra harmoniosa, nada cortado, contador alinhado */
+.tabs2.ctab{flex-wrap:wrap;overflow:visible;gap:8px;padding:10px 18px 12px;align-items:stretch}
+.tabs2.ctab button{margin:0;min-height:38px;padding:7px 10px 7px 13px;border:1px solid var(--line);border-radius:999px;background:var(--raise);color:var(--fg2);white-space:normal;text-align:left;max-width:100%;overflow-wrap:anywhere;line-height:1.25}
+.tabs2.ctab button .ct-n{min-width:0}.tabs2.ctab button .ct-c{flex:none;margin-left:2px;padding:1px 7px;border-radius:999px;background:var(--sunk);color:var(--fg2);font-size:12px;font-weight:800;line-height:1.5}
+.tabs2.ctab button[aria-pressed="true"]{background:linear-gradient(135deg,#7b3cff,#a855f7);border-color:transparent;color:#fff;-webkit-text-fill-color:#fff;box-shadow:0 10px 20px -12px rgba(123,60,255,.8)}
+.tabs2.ctab button[aria-pressed="true"] .ct-c{background:rgba(255,255,255,.22);color:#fff}
+html:root[data-lav="1"] .tabs2.ctab button{color:#45336e!important;-webkit-text-fill-color:#45336e!important}
+html:root[data-lav="1"] .tabs2.ctab button[aria-pressed="true"]{color:#fff!important;-webkit-text-fill-color:#fff!important;border-bottom-color:transparent!important}
 
 .ob-modal{background:var(--bg,#0f1020)}
 .ob-modal .ibtn.mx{display:none}
@@ -9500,7 +9522,7 @@ function vMapas(){const sid=UI.mmSid&&EDI[UI.mmSid]!=null?UI.mmSid:ED[0].id;UI.m
   const CS=mmCourses(sid),tabs=[...CS,...(all.some(x=>x.course==="ia")?[{k:"ia",n:"Gerados pela IA"}]:[])],cnt=k=>all.filter(x=>x.course===k).length;
   const cur=UI.mmC==="*"||tabs.some(t=>t.k===UI.mmC)?(UI.mmC||"*"):"*",L=(cur==="*"?all:all.filter(x=>x.course===cur)).slice().sort((a,b)=>(a.tp??99)-(b.tp??99)||(b.ts||0)-(a.ts||0));
   const chips=ED.map(s=>{const n=MM().items.filter(x=>x.sid===s.id).length;return`<button data-a="mmSid" data-s="${s.id}" aria-pressed="${s.id===sid}" title="${esc(s.n)}" style="--c:${s.col}"><span class="code" style="border-color:${s.col}">${esc(s.c)}</span><span class="mm-name">${esc(s.n)}</span>${n?`<small aria-label="${n} mapas">${n}</small>`:""}</button>`}).join("");
-  const ctabs=`<div class="tabs2 ctab" role="group" aria-label="Curso"><button data-a="mmC" data-v="*" aria-pressed="${cur==="*"}">Todos · ${all.length}</button>${tabs.map(t=>`<button data-a="mmC" data-v="${esc(t.k)}" aria-pressed="${cur===t.k}">${esc(t.n)} · ${cnt(t.k)}</button>`).join("")}</div>`;
+  const ctabs=`<div class="tabs2 ctab" role="group" aria-label="Curso"><button data-a="mmC" data-v="*" aria-pressed="${cur==="*"}"><span class="ct-n">Todos</span><span class="ct-c" aria-label="${all.length} mapas">${all.length}</span></button>${tabs.map(t=>`<button data-a="mmC" data-v="${esc(t.k)}" aria-pressed="${cur===t.k}"><span class="ct-n">${esc(t.n)}</span><span class="ct-c" aria-label="${cnt(t.k)} mapas">${cnt(t.k)}</span></button>`).join("")}</div>`;
   const card=x=>{const tp=x.tp!=null&&S.t[x.tp]?S.t[x.tp][0]:"";const th=x.kind==="img"?`<img src="${esc(mmUrl(x))}" alt="" loading="lazy">`:x.kind==="ai"?`<span class="mm-ai">${ic("brain")}<small>${(x.tree&&x.tree.c||[]).length} ramos</small></span>`:x.kind==="esqai"?`<span class="mm-ai">${ic("list")}<small>Esquema</small></span>`:x.kind==="pdf"?`<span class="mm-ai">${ic("materiais")}<small>PDF</small></span>`:`<span class="mm-ai">${ic("ext")}<small>Link</small></span>`;
     return`<button class="mm-card" data-a="mmView" data-id="${x.id}"><span class="mm-th">${th}</span><span class="mm-ct"><b>${esc(x.title)}</b><small>${esc(mmCN(sid,x.course))}${tp?" · "+esc(tp.length>50?tp.slice(0,48)+"…":tp):""}</small></span></button>`};
   return`<div class="hello"><h1>Mapas Mentais</h1><p>Os mapas de cada matéria num lugar só, separados pelo curso de onde vieram. Envie imagens, PDFs ou links dos seus cursos, ou peça para a IA montar um mapa a partir dos seus resumos e esquemas (só com o que está no seu material). Os mapas da IA podem ser baixados em PDF.</p></div>
@@ -9542,27 +9564,57 @@ function mmiAnsHTML(x){const s=UI.mmiSel;if(!s||s.id!==x.id)return`<div class="m
   const T=mmiTree(x),n=mmiGet(T,s.p);if(!n)return"";const ch=mmiChain(T,s.p),qa=(x.qa||{})[s.p],busy=MMIX.busy.has(x.id+"|"+s.p);
   const loc=mmiLocal(x,n.t,ch);
   return`<div class="mmi-q"><small class="muted">${esc(ch.slice(0,-1).join(" › "))||"Assunto"}</small><b>${esc(n.t)}</b></div>
-   ${busy?`<p class="muted"><span class="spin"></span> Procurando no seu material…</p>`:qa?(qa.ok?`<div class="rsout mmi-r">${mdLite(qa.txt)}</div>${(qa.tr||[]).length?`<div class="mmi-src"><b>Do seu material</b>${qa.tr.map(t=>`<blockquote>“${esc(t)}”</blockquote>`).join("")}${(qa.f||[]).length?`<small class="muted">Fonte: ${esc(qa.f.join(" · "))}</small>`:""}</div>`:""}`:`<div class="notice"><div class="tx"><b>Não encontrei isso no seu material.</b>Para não inventar, a plataforma só responde com o que está nos seus resumos, PDFs e esquemas. Adicione material sobre este tópico e pergunte de novo.</div></div>`)
+   ${busy?`<p class="muted"><span class="spin"></span> Procurando no seu material…</p>`:qa?(qa.ok?`<div class="rsout mmi-r">${mdLite(qa.txt)}</div>${(qa.tr||[]).length?`<div class="mmi-src"><b>Do seu material</b>${qa.tr.map(t=>`<blockquote>“${esc(t)}”</blockquote>`).join("")}${(qa.f||[]).length?`<small class="muted">Fonte: ${esc(qa.f.join(" · "))}</small>`:""}</div>`:""}`:`<div class="notice"><div class="tx"><b>Não achei este tópico no material desta matéria.</b>Procurei nos seus resumos, na teoria dos PDFs e nos esquemas. Para não inventar, a resposta só usa esse material. Se você acabou de adicionar algo, procure de novo; se ainda não tem, envie o PDF, resumo ou esquema deste assunto.</div></div>`)
      :SAMPLE?`<button class="btn sm pri" data-a="mmiAsk" data-p="${s.p}" data-go="1">${ic("bulb")} Explicar com o meu material</button>`:""}
    ${loc.length?`<details class="mmi-loc" ${qa?"":"open"}><summary>Trechos do seu material que citam este tópico (${loc.length})</summary>${loc.map(l=>`<blockquote>${esc(l.t)}<small class="muted"> · ${esc(l.f)}</small></blockquote>`).join("")}</details>`:qa?"":`<p class="muted small">Não achei este tópico escrito nos seus resumos e esquemas de texto.</p>`}
-   ${qa?`<div class="row"><button class="btn sm ghost" data-a="mmiAsk" data-p="${s.p}" data-go="1" data-re="1">${ic("reset")} Perguntar de novo</button></div>`:""}`}
-/* trechos do material que citam o tópico, sem IA (resumos de texto e esquemas da IA) */
-function mmiLocal(x,t,ch){const sid=x.sid;const kw=t2=>[...new Set(normTxt(t2).split(/[^a-z0-9]+/).filter(w=>w.length>=5))];let K=kw(t);if(K.length<2)K=[...new Set(K.concat(kw(ch[ch.length-2]||"")))];if(!K.length)return[];
-  const src=[];(x.aula?mmResumos(sid,null).filter(r=>r.aula===x.aula):mmResumos(sid,x.tp)).forEach(r=>src.push([String(r.txt||""),"Resumo "+auLabel(sid,r.aula)]));
-  MM().items.filter(m=>m.sid===sid&&m.kind==="esqai"&&m.id!==x.id).forEach(m=>src.push([String(m.md||""),"Esquema: "+m.title]));
-  const out=[];src.forEach(([tx,f])=>tx.split(/\n+|(?<=[.;!?])\s+/).forEach(sn=>{const s2=sn.replace(/[#*>_`]/g,"").trim();if(s2.length<25||s2.length>420)return;const n=normTxt(s2);const hit=K.filter(w=>n.includes(w)).length;if(hit>=Math.min(2,K.length))out.push({t:s2,f,h:hit})}));
+   ${qa?`<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm ${qa.ok?"ghost":"pri"}" data-a="mmiAsk" data-p="${s.p}" data-go="1" data-re="1">${ic("reset")} ${qa.ok?"Perguntar de novo":"Procurar de novo no meu material"}</button>${qa.ok?"":`<button class="btn sm" data-a="mmAdd" data-tp="${x.tp!=null?x.tp:""}">${ic("plus")} Enviar material</button>`}</div>`:""}`}
+/* texto completo de um resumo: principal, preestabelecido, final, notas e questões comentadas */
+function mmResumoTxt(r){if(!r)return"";const q=(r.tq||[]).map(x=>[(x.q||""),(x.com||"")].filter(Boolean).join("\n")).join("\n\n");
+  const tec=(r.tecQs||[]).map(x=>[(x.pq||""),(x.cob||"")].filter(Boolean).join("\n")).join("\n\n");
+  return [(r.r1||{}).txt,(r.r2||{}).txt,(r.fin||{}).txt,r.txt,...(r.notes||[]).map(n=>n&&n.txt),q,tec].filter(t=>String(t||"").trim()).join("\n\n")}
+function mmTreeTxt(n){if(!n)return"";return [n.t,...(n.c||[]).map(mmTreeTxt)].filter(Boolean).join("\n")}
+const MMI_STOP=new Set("a o e de da do das dos em no na nos nas por pelo pela pelos pelas para com sem que se ao aos as um uma uns umas como mais muito ja foi ser sao esta este isso esse essa seu sua seus suas ou quando onde qual quais sobre entre tambem apenas".split(" "));
+function mmiKw(t){return[...new Set(normTxt(t).split(/[^a-z0-9]+/).filter(w=>w.length>=4&&!MMI_STOP.has(w)).map(w=>w.slice(0,6)))]}
+function mmiScore(tx,K,phrase){const n=normTxt(tx),toks=n.split(/[^a-z0-9]+/);let sc=0;
+  K.forEach(w=>{if(toks.some(t=>t.startsWith(w)))sc+=2;else if(n.includes(w))sc+=1});
+  if(phrase&&phrase.length>8&&n.includes(phrase))sc+=6;return sc}
+/* trechos do material que citam o tópico, sem IA: todos os resumos, esquemas de texto e mapas da matéria */
+function mmiLocal(x,t,ch){const sid=x.sid;let K=mmiKw(t);if(K.length<2)K=[...new Set(K.concat(mmiKw(ch[ch.length-2]||""),mmiKw(ch[0]||"")) )];if(!K.length)return[];
+  const phrase=normTxt(t).replace(/\s+/g," ").trim(),src=[];
+  mmResumos(sid,null).forEach(r=>src.push([mmResumoTxt(r),"Resumo "+auLabel(sid,r.aula),x.aula&&r.aula===x.aula?3:0]));
+  try{ESQ().filter(e=>e.sid===sid).forEach(e=>src.push([String(e.txt||""),"Esquema: "+(e.ti||"sem título"),x.aula&&e.aula===x.aula?3:0]))}catch(e){}
+  MM().items.filter(m=>m.sid===sid&&(m.kind==="esqai"||m.kind==="ai")).forEach(m=>src.push([m.kind==="esqai"?String(m.md||""):mmTreeTxt(m.tree),(m.kind==="esqai"?"Esquema: ":"Mapa: ")+m.title,m.id===x.id?2:0]));
+  const out=[];src.forEach(([tx,f,bonus])=>String(tx||"").split(/\n+|(?<=[.;!?])\s+/).forEach(sn=>{const s2=sn.replace(/[#*>_`]/g,"").trim();if(s2.length<18||s2.length>760)return;
+    const sc=mmiScore(s2,K,phrase)+bonus;if(sc>=Math.min(4,K.length*2))out.push({t:s2,f,h:sc})}));
   return out.sort((a,b)=>b.h-a.h).filter((v,i,a)=>a.findIndex(z=>z.t===v.t)===i).slice(0,4)}
+/* recorta o material pelos trechos do tópico: o assunto pode estar no fim do PDF/resumo, não só no começo */
+function mmiFocus(txt,t,ch,max){max=max||36000;const K=[...new Set(mmiKw(t).concat(mmiKw(ch.slice(-2).join(" "))))],phrase=normTxt(t).replace(/\s+/g," ").trim();
+  const secs=String(txt||"").split(/(?=^## )/m).filter(x=>x.trim()),chunks=[];
+  secs.forEach(sec=>{const head=(sec.match(/^## [^\n]*/)||[""])[0];for(let i=0;i<sec.length;i+=1700){const c=sec.slice(i,i+2100);chunks.push({c:(i&&head?head+"\n":"")+c,sc:mmiScore(c,K,phrase),i:chunks.length})}});
+  if(!chunks.length)return{txt:"",hits:[]};
+  const ranked=chunks.slice().sort((a,b)=>b.sc-a.sc||a.i-b.i),picked=[];let used=0;
+  for(const c of ranked){if(used>=max)break;if(c.sc<=0&&picked.length)continue;picked.push(c);used+=c.c.length}
+  if(!picked.length)picked.push(chunks[0]);
+  picked.sort((a,b)=>a.i-b.i);
+  return{txt:picked.map(c=>c.c).join("\n\n[…]\n\n").slice(0,max),hits:ranked.filter(c=>c.sc>=4).slice(0,3).map(c=>({t:c.c.replace(/^## [^\n]*\n?/,"").replace(/\s+/g," ").trim().slice(0,520),f:(c.c.match(/^## ([^\n]*)/)||[])[1]||"Seu material"}))}}
+function mmiSig(x){try{const R=mmResumos(x.sid,null).map(r=>mmResumoTxt(r).length).join(",");
+  const E=ESQ().filter(e=>e.sid===x.sid).map(e=>String(e.txt||"").length).join(",");
+  const P=PDFS().filter(p=>p.sid===x.sid).map(p=>p.id+":"+(p.pages||0)+":"+(p.upd||p.ts||0)).join(",");
+  const M=MM().items.filter(m=>m.sid===x.sid).map(m=>m.id+":"+(m.ts||0)).join(",");
+  return [R,E,P,M].join("|")}catch(e){return""}}
 const normTxt=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 async function mmiAskAI(x,p,re){const S=ED[EDI[x.sid]];if(!S||!SAMPLE)return;const T=mmiTree(x),n=mmiGet(T,p);if(!n)return;const k=x.id+"|"+p;if(MMIX.busy.has(k))return;
   if(!re&&x.qa&&x.qa[p])return;MMIX.busy.add(k);mmiRefresh(x);
-  try{let M=MMIX.mat[x.id];if(!M){M=await mmMaterial(S,x.tp,x.kind==="esqai"?(x.src||"ambos"):(x.src||"ambos"),"",x.aula||null);MMIX.mat[x.id]=M}
+  try{const sig=mmiSig(x);let M=MMIX.mat[x.id];if(re||!M||M.sig!==sig){M=await mmMaterial(S,x.tp,x.src||"ambos","",x.aula||null);M.sig=sig;MMIX.mat[x.id]=M}
     let txt=M.txt||"";if(x.kind==="esqai")txt+="\n\n## Esquema: "+(x.title||"")+"\n"+String(x.md||"");
-    if(!txt.trim()){x.qa=Object.assign({},x.qa,{[p]:{ok:false,at:Date.now()}});touch("mm");return}
-    const ch=mmiChain(T,p);
+    if(x.kind==="ai"&&x.tree)txt+="\n\n## Mapa: "+(x.title||"")+"\n"+mmTreeTxt(x.tree);
+    const ch=mmiChain(T,p),loc=mmiLocal(x,n.t,ch);
+    if(!txt.trim()&&!loc.length){x.qa=Object.assign({},x.qa,{[p]:{ok:false,at:Date.now()}});touch("mm");return}
+    const foc=mmiFocus(txt,n.t,ch,36000);txt=foc.txt;
     const o=await SAMPLE.json(`Você é o professor de ${S.n} de um aluno de concurso público. Ele clicou no tópico "${n.t}" de um mapa mental${ch.length>1?`, dentro de "${ch.slice(0,-1).join(" › ")}"`:""}.
 Explique esse tópico usando SOMENTE o material do aluno abaixo. Não use conhecimento próprio: nenhum artigo, prazo, número, conceito ou exemplo que não esteja escrito no material.
 <material>
-${txt.slice(0,40000)}
+${txt}
 </material>
 Regras:
 - Se o material não trata desse tópico, responda {"ok":false}.
@@ -9572,7 +9624,11 @@ Regras:
 Responda só com JSON: {"ok":true,"txt":"explicação","trechos":["..."],"fontes":["..."]}`,{modelTier:IA_LEVE});
     const N=normTxt(txt).replace(/\s+/g," ");const tr=(o&&Array.isArray(o.trechos)?o.trechos:[]).map(t=>String(t).trim()).filter(t=>t.length>8&&N.includes(normTxt(t).replace(/\s+/g," ").replace(/[“”"…]/g,"").trim().slice(0,120)));
     const ok=!!(o&&o.ok&&o.txt&&tr.length);
-    x.qa=Object.assign({},x.qa,{[p]:ok?{ok:true,txt:String(o.txt).slice(0,2000),tr:tr.slice(0,3),f:(Array.isArray(o.fontes)?o.fontes:[]).map(String).slice(0,3),at:Date.now()}:{ok:false,at:Date.now()}});touch("mm")}
+    if(ok)x.qa=Object.assign({},x.qa,{[p]:{ok:true,txt:String(o.txt).slice(0,2000),tr:tr.slice(0,3),f:(Array.isArray(o.fontes)?o.fontes:[]).map(String).slice(0,3),at:Date.now()}});
+    else if(loc.length)x.qa=Object.assign({},x.qa,{[p]:{ok:true,txt:"Encontrei este tópico no seu material:\n"+loc.map(l=>"- "+l.t).join("\n"),tr:loc.map(l=>l.t).slice(0,3),f:[...new Set(loc.map(l=>l.f))].slice(0,3),at:Date.now()}});
+    else if(foc.hits.length)x.qa=Object.assign({},x.qa,{[p]:{ok:true,txt:"Encontrei este tópico no seu material:\n"+foc.hits.map(h=>"- "+h.t).join("\n"),tr:foc.hits.map(h=>h.t).slice(0,3),f:[...new Set(foc.hits.map(h=>h.f))].slice(0,3),at:Date.now()}});
+    else x.qa=Object.assign({},x.qa,{[p]:{ok:false,at:Date.now()}});
+    touch("mm")}
   catch(e){toast("A IA não respondeu agora. Tente de novo")}
   finally{MMIX.busy.delete(k);mmiRefresh(x)}}
 function mmiRefresh(x){const a=$("mmiAns");if(a&&UI.mmiSel&&UI.mmiSel.id===x.id)a.innerHTML=mmiAnsHTML(x)}
@@ -9590,7 +9646,7 @@ function mmViewer(x){UI.mmiCur=x.id;const S=ED[EDI[x.sid]]||ED[0],tp=x.tp!=null&
   if(x.kind==="pdf"){fetch(mmUrl(x)).then(r=>r.ok?r.blob():null).then(b=>{if(!b)return;const u=URL.createObjectURL(new Blob([b],{type:"application/pdf"})),f=$("mmPdf"),a=$("mmPdfA");if(f)f.src=u;if(a)a.href=u}).catch(()=>{})}}
 /* fontes do mapa: resumos produzidos (aba Resumos) e esquemas enviados (PDF ou imagem, aba Mapas Mentais) */
 const MM_SRC=[["ambos","Resumos + esquemas","Junta o que os seus resumos e os esquemas enviados trazem"],["res","Só os resumos","Usa os resumos produzidos das aulas"],["esq","Só os esquemas","Usa os esquemas em PDF ou imagem que você enviou"]];
-function mmResumos(sid,tp){const all=Object.keys(D).filter(k=>k.startsWith("res-")&&D[k]&&D[k].sid===sid&&String(D[k].txt||"").trim()).map(k=>D[k]);
+function mmResumos(sid,tp){const all=Object.keys(D).filter(k=>k.startsWith("res-")&&D[k]&&D[k].sid===sid&&mmResumoTxt(D[k]).trim()).map(k=>D[k]);
   if(tp==null)return all;const m=all.filter(r=>{const a=auOf(sid,r.aula);return a&&(a.tp||[]).includes(tp)});return m.length?m:all}
 function mmEsquemas(sid,tp){const L=MM().items.filter(x=>x.sid===sid&&(x.kind==="pdf"||x.kind==="img"));if(tp==null)return L;const m=L.filter(x=>x.tp==null||x.tp===tp);return m.length?m:L}
 async function mmPdfText(x,max){try{const r=await fetch(mmUrl(x));if(!r.ok)return"";const buf=await r.arrayBuffer(),doc=await pdfjsLib.getDocument({data:buf,isEvalSupported:false}).promise;let out="";
@@ -9599,11 +9655,12 @@ async function mmPdfText(x,max){try{const r=await fetch(mmUrl(x));if(!r.ok)retur
 const mmPointer=t=>{t=String(t||"").trim();const w=t.split(/\s+/).length;return /^(ver|veja|consulte|confira)\b|\b(o (pdf|material|texto|autor|professor) (trata|aborda|explica|apresenta|traz))|^(p|pág|página)\.?\s*\d+$/i.test(t)||(w<=4&&/^(conceito|definição|noções?|introdução|características|classificação|espécies|aspectos|exemplos?|hipóteses|requisitos|efeitos|princípios)( d[aoe]s?\b.*)?$/i.test(t))};
 /* junta o material do aluno (resumos, teoria do PDF da aula, esquemas enviados e texto colado) para os mapas e os esquemas da IA */
 async function mmMaterial(S,tp,src,extra,aula){const au_=aula?auOf(S.id,aula):null,as=au_?auLabel(S.id,aula)+" – "+au_.d:tp!=null&&S.t[tp]?S.t[tp][0]:S.n,useR=src!=="esq",useE=src!=="res";let txt="",imgs=[],nR=0,nE=0,nP=0;
-  if(useR){const R=aula?mmResumos(S.id,null).filter(r=>r.aula===aula):mmResumos(S.id,tp);nR=R.length;txt+=R.map(r=>"## Resumo "+auLabel(S.id,r.aula)+"\n"+String(r.txt).slice(0,9000)).join("\n\n").slice(0,useE?16000:24000)}
+  if(useR){const allR=mmResumos(S.id,null),pref=aula?allR.filter(r=>r.aula===aula):mmResumos(S.id,tp),R=[...pref,...allR.filter(r=>!pref.includes(r))];nR=R.length;txt+=R.map(r=>"## Resumo "+auLabel(S.id,r.aula)+"\n"+mmResumoTxt(r).slice(0,12000)).join("\n\n").slice(0,useE?24000:32000)}
   /* a teoria do próprio PDF da aula entra junto: é dela que sai o conteúdo das folhas */
-  if(useR){try{const aulas=aula?[aula]:AU(S.id).filter(a=>tp==null||(a.tp||[]).includes(tp)).map(a=>a.c);let got=0;
-    for(const c of aulas){if(got>=24000)break;const p=pdfOfAula(S.id,c);if(!p||p.raw)continue;const t=await pagesText(p,Math.max(1,p.ts||1),teoEnd(p),Math.min(24000-got,aula?24000:9000));if(t&&t.trim()){txt+="\n\n## Teoria do PDF "+auLabel(S.id,c)+"\n"+t;got+=t.length;nP++}}}catch(e){}}
-  if(useE){const E=mmEsquemas(S.id,tp);for(const x of E.slice(0,8)){if(x.kind==="pdf"){const t=await mmPdfText(x,15000);if(t.trim()){txt+="\n\n## Esquema: "+x.title+"\n"+t;nE++}}else imgs.push(x)}
+  if(useR){try{const allA=AU(S.id).map(a=>a.c),prefA=aula?[aula]:AU(S.id).filter(a=>tp==null||(a.tp||[]).includes(tp)).map(a=>a.c),aulas=[...new Set([...prefA,...allA])];let got=0;
+    for(const c of aulas){if(got>=42000)break;for(const p of partsOf(S.id,c)){if(got>=42000)break;const t=await pagesText(p,Math.max(1,p.ts||1),teoEnd(p),Math.min(42000-got,24000));if(t&&t.trim()){txt+="\n\n## Teoria do PDF "+auLabel(S.id,c)+"\n"+t;got+=t.length;nP++}}}}catch(e){}}
+  if(useE){try{const allE=ESQ().filter(e=>e.sid===S.id&&String(e.txt||"").trim()),prefE=aula?allE.filter(e=>e.aula===aula):allE;[...prefE,...allE.filter(e=>!prefE.includes(e))].slice(0,10).forEach(e=>{txt+="\n\n## Esquema: "+(e.ti||"sem título")+"\n"+String(e.txt).slice(0,12000);nE++})}catch(e){}
+    const E=mmEsquemas(S.id,tp);for(const x of E.slice(0,8)){if(x.kind==="pdf"){const t=await mmPdfText(x,15000);if(t.trim()){txt+="\n\n## Esquema: "+x.title+"\n"+t;nE++}}else imgs.push(x)}
     if(imgs.length){let lim=null;try{lim=await SAMPLE.limits()}catch(e){}const mx=lim&&lim.images?Math.min(4,lim.images.maxCount||lim.images.max||4):0;
       const bl=[];for(const x of imgs.slice(0,mx)){try{const r=await fetch(mmUrl(x));if(r.ok){const b=await r.blob();bl.push(new File([b],"esquema.jpg",{type:b.type||"image/jpeg"}));nE++}}catch(e){}}imgs=bl}}
   if(extra)txt+="\n\n## Texto do aluno\n"+extra.slice(0,8000);
@@ -19952,7 +20009,7 @@ Object.assign(A,{
   mmiTg(el){const box=el.closest(".mm-modal");const id=UI.mmiCur;const x=MM().items.find(k=>k.id===id);if(!x)return;const O=mmiOpenSet(id),p=el.dataset.p;if(O.has(p)){[...O].forEach(q=>{if(q===p||q.startsWith(p+"."))O.delete(q)})}else O.add(p);const sc=box&&box.querySelector(".mmi");const l=sc?sc.scrollLeft:0,t=sc?sc.scrollTop:0;mmViewer(x);const sc2=document.querySelector(".mm-modal .mmi");if(sc2){sc2.scrollLeft=l;sc2.scrollTop=t}},
   mmiAll(el){const x=MM().items.find(k=>k.id===UI.mmiCur);if(!x)return;const O=mmiOpenSet(x.id);O.clear();O.add("r");if(el.dataset.v==="1"){const walk=(n,p)=>{if((n.c||[]).length){O.add(p);n.c.forEach((k,i)=>walk(k,p+"."+i))}};walk(mmiTree(x),"r")}mmViewer(x)},
   mmiAsk(el){const x=MM().items.find(k=>k.id===UI.mmiCur);if(!x)return;const p=el.dataset.p;UI.mmiSel={id:x.id,p};document.querySelectorAll(".mmi-n.on").forEach(e=>e.classList.remove("on"));const nn=el.closest(".mmi-n");if(nn)nn.classList.add("on");mmiRefresh(x);
-    if(SAMPLE&&(el.dataset.go||!(x.qa&&x.qa[p])))mmiAskAI(x,p,!!el.dataset.re);if(innerWidth<900){const a=$("mmiAns");if(a)a.scrollIntoView({behavior:"smooth",block:"start"})}},
+    if(SAMPLE&&(el.dataset.go||!(x.qa&&x.qa[p])||!x.qa[p].ok))mmiAskAI(x,p,!!el.dataset.re||!!(x.qa&&x.qa[p]&&!x.qa[p].ok));if(innerWidth<900){const a=$("mmiAns");if(a)a.scrollIntoView({behavior:"smooth",block:"start"})}},
   mmView(el){const x=MM().items.find(k=>k.id===el.dataset.id);if(x)mmViewer(x)},
   mmDel(el){const d=MM(),x=d.items.find(k=>k.id===el.dataset.id);if(!x)return;d.items=d.items.filter(k=>k!==x);touch("mm");if(x.asset&&ASSETS)ASSETS.delete(x.asset).catch(()=>{});$("layer3").innerHTML="";render();toast("Mapa excluído")},
   mmLink(){const u=(($("mmLk")||{}).value||"").trim(),co=mmReadCourse(),tp=($("mmTp")||{}).value,ti=(($("mmTi")||{}).value||"").trim();
