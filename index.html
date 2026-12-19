@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612191600"></script>
-<script>const JX_BUILD="20261220000000";</script>
+<script>const JX_BUILD="20261220003000";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -20012,4 +20012,88 @@ document.addEventListener("pointerdown",function(e){window.__jxDown=e.target},tr
 .seg button:not([aria-pressed="true"]):hover,.seg button:not([aria-pressed="true"]):active,.seg button:not([aria-pressed="true"]):focus-visible,.tseg button:not([aria-pressed="true"]):hover,.tseg button:not([aria-pressed="true"]):active,.tseg button:not([aria-pressed="true"]):focus-visible{color:var(--fg)!important;-webkit-text-fill-color:var(--fg)!important}
 .ibtn:not(.go),.ibtn:not(.go):hover,.ibtn:not(.go):active,.ibtn:not(.go):focus-visible{color:var(--fg)!important;-webkit-text-fill-color:var(--fg)!important}
 </style>
+
+<style id="jx-lista-titulos-alinhados">/* títulos da lista de tarefas exatamente sobre as colunas */
+@container al (min-width:901px){
+ html body .alist .ahead,html body .alist .arow{box-sizing:border-box!important;width:100%!important;margin-left:0!important;margin-right:0!important;padding-left:18px!important;padding-right:18px!important;grid-template-columns:16px 32px 198px 118px minmax(0,1fr) 112px 74px 80px!important;column-gap:10px!important}
+ html body .alist .ahead>span,html body .alist .arow>*{min-width:0!important;box-sizing:border-box!important}
+ html body .alist .ahead>span:nth-child(2){text-align:center!important}
+ html body .alist .ahead>span:nth-child(3),html body .alist .ahead>span:nth-child(4),html body .alist .ahead>span:nth-child(5),html body .alist .ahead>span:nth-child(6){text-align:left!important}
+ html body .alist .ahead>span:nth-child(6){letter-spacing:.08em!important;white-space:nowrap!important}
+ html body .alist .ahead>span:nth-child(7),html body .alist .ahead>span:nth-child(9){text-align:right!important}
+ html body .alist .ahead>span:nth-child(8){text-align:center!important}
+ html body .alist .arow .ac-dn,html body .alist .arow .ac-tp,html body .alist .arow .ttl{text-align:left!important}
+ html body .alist .arow .stars{justify-content:flex-start!important}
+ html body .alist .arow .tm,html body .alist .arow .ac-cd{text-align:right!important}
+ html body .alist .arow .pf{text-align:center!important}
+}
+@container al (min-width:1151px){
+ html body .alist .ahead,html body .alist .arow{grid-template-columns:16px 32px 198px 118px minmax(0,1fr) 112px 74px 80px 112px!important}
+}
+</style>
+<script id="jx-rolagem-tarefa">/* Janela da tarefa: atualização em fundo (guia/bizu/sincronização) redesenha a janela,
+   mas a rolagem fica onde o aluno estava. Abrir outra tarefa ou trocar de aba continua no topo. */
+(function(){
+ var saved={},cur=null,curKey="",userAt=0,intentTopUntil=0,restoring=false;
+ function keyOf(m){var av=m.closest(".av");return ((av&&av.getAttribute("aria-label"))||"")+"|"+(m.getAttribute("data-tab")||"")}
+ function anchorOf(m){
+  var top=m.getBoundingClientRect().top,best=null;
+  m.querySelectorAll("details.sec[data-k],section[id],.tsb[id]").forEach(function(e){
+   var r=e.getBoundingClientRect();
+   if(r.bottom>top+8&&(!best||r.top<best.r.top))best={id:e.id||"",k:e.getAttribute("data-k")||"",d:r.top-top,r:r};
+  });
+  return best?{id:best.id,k:best.k,d:best.d}:null;
+ }
+ function remember(m){
+  if(!m||restoring)return;
+  saved[keyOf(m)]={y:m.scrollTop,a:anchorOf(m)};
+ }
+ document.addEventListener("scroll",function(e){
+  var m=e.target;
+  if(m&&m.classList&&m.classList.contains("av-main"))remember(m);
+ },true);
+ ["wheel","touchmove"].forEach(function(ev){
+  document.addEventListener(ev,function(e){
+   if(e.target&&e.target.closest&&e.target.closest(".av-main"))userAt=Date.now();
+  },{capture:true,passive:true});
+ });
+ document.addEventListener("pointerdown",function(e){
+  if(e.target&&e.target.classList&&e.target.classList.contains("av-main"))userAt=Date.now();
+ },true);
+ document.addEventListener("keydown",function(e){
+  if(/^(PageDown|PageUp|ArrowDown|ArrowUp|Home|End| )$/.test(e.key)&&document.querySelector("#layer .av-main"))userAt=Date.now();
+ },true);
+ document.addEventListener("click",function(e){
+  var b=e.target&&e.target.closest&&e.target.closest('[data-a="avTab"],[data-a="tStep"],[data-a="openT"]');
+  if(b)intentTopUntil=Date.now()+900;
+ },true);
+ function restore(m,sv,replacedAt){
+  if(!m.isConnected||userAt>replacedAt)return;
+  var y=sv.y;
+  if(sv.a){
+   var e=sv.a.id?m.querySelector("#"+CSS.escape(sv.a.id)):(sv.a.k?m.querySelector('details.sec[data-k="'+CSS.escape(sv.a.k)+'"]'):null);
+   if(e)y=m.scrollTop+((e.getBoundingClientRect().top-m.getBoundingClientRect().top)-sv.a.d);
+  }
+  y=Math.max(0,Math.min(y,m.scrollHeight-m.clientHeight));
+  if(Math.abs(m.scrollTop-y)<2)return;
+  restoring=true;m.scrollTop=y;
+  requestAnimationFrame(function(){restoring=false;remember(m)});
+ }
+ function seen(){
+  var m=document.querySelector("#layer .av-main");
+  if(!m){cur=null;curKey="";return}
+  if(m===cur)return;
+  var k=keyOf(m),replacedAt=Date.now();
+  cur=m;curKey=k;
+  if(Date.now()<intentTopUntil||!saved[k]||saved[k].y<=4){remember(m);return}
+  var sv=saved[k];
+  restore(m,sv,replacedAt);
+  requestAnimationFrame(function(){restore(m,sv,replacedAt)});
+  setTimeout(function(){restore(m,sv,replacedAt)},140);
+ }
+ var layer=document.getElementById("layer");
+ if(layer)new MutationObserver(seen).observe(layer,{childList:true});
+ seen();
+})();
+</script>
 </body></html>
