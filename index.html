@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612180200"></script>
-<script>const JX_BUILD="20261219110000";</script>
+<script>const JX_BUILD="20261219113000";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -6595,10 +6595,105 @@ function tecTopicStats(sid,topic){const R=tecTopReg(sid,topic),done=(R.done||[])
   const tot=R.tot||0;return{done,ok,err,pend,tot,falta:tot?Math.max(0,tot-done):null,lote:(R.seq||0)+1,sync:R.syncAt||R.at||""}}
 const tecStatsChip=(sid,topic)=>{const S=tecTopicStats(sid,topic);if(!S.done&&!S.tot)return"";
   return`<span class="chip" title="Controle deste assunto no TEC: resolvidas em lotes de ${TEC_TOPIC_N}, sem repetir as registradas">${S.done} resolvida${S.done!==1?"s":""} · ${S.ok} acerto${S.ok!==1?"s":""}${S.pend?` · ${S.pend} erro${S.pend>1?"s":""} p/ refazer`:""}${S.falta!=null?` · faltam ~${S.falta} da banca`:""}${S.sync?` · sincronizado em ${dm(S.sync)}`:""}</span>`};
+
+/* ===== Banco próprio de questões (janela nossa) =====
+   Questões autorais da A Jornada + importadas por Raphael (JSON/CSV).
+   Nenhuma questão/comentário de plataforma paga é copiado aqui.
+   Lotes de 20 sem repetir; erro -> Erradas + revisão + resumo + card. */
+const QB_SEED=[
+{id:"qb-dcon-01",materia:"Direito Constitucional",assunto:"Organização político-administrativa do Estado",banca:"Autoral · estilo FGV",fonte:"CF/88, art. 18",q:"Um município pretende criar um novo distrito e, ao mesmo tempo, fundir-se com município vizinho. À luz da Constituição, a criação de município e a alteração de limites municipais dependem, entre outros requisitos, de:",alts:["lei complementar federal e referendo da população dos municípios envolvidos","lei estadual, dentro do período determinado por lei complementar federal, após consulta prévia mediante plebiscito às populações diretamente interessadas e estudo de viabilidade","decreto do governador, após audiência pública","lei municipal aprovada por maioria absoluta das câmaras envolvidas","emenda à Constituição estadual, sem consulta popular"],k:"B",com:"CF, art. 18, §4º: lei estadual, no período de lei complementar federal, plebiscito prévio e estudo de viabilidade. A pegadinha troca plebiscito por referendo e lei estadual por federal."},
+{id:"qb-dcon-02",materia:"Direito Constitucional",assunto:"Organização político-administrativa do Estado",banca:"Autoral · estilo FGV",fonte:"CF/88, arts. 20 e 26",q:"Assinale o bem que a Constituição atribui aos Estados, e não à União:",alts:["os terrenos de marinha","as terras devolutas indispensáveis à defesa das fronteiras","as águas superficiais ou subterrâneas, fluentes, emergentes e em depósito, ressalvadas as decorrentes de obras da União","os recursos minerais, inclusive os do subsolo","as ilhas oceânicas e costeiras"],k:"C",com:"CF, art. 26, I: águas são dos Estados (ressalva das obras da União). Terrenos de marinha, recursos minerais e ilhas oceânicas/costeiras são da União (art. 20)."},
+{id:"qb-dcon-03",materia:"Direito Constitucional",assunto:"Direitos e garantias fundamentais",banca:"Autoral · estilo FGV",fonte:"CF/88, art. 5º, LXIX e LXXII",q:"Servidor teve direito líquido e certo violado por ato ilegal de autoridade pública, com prova pré-constituída, sem cabimento de habeas corpus. O remédio constitucional adequado é:",alts:["habeas data","mandado de injunção","ação popular","mandado de segurança","arguição de descumprimento de preceito fundamental"],k:"D",com:"CF, art. 5º, LXIX: mandado de segurança protege direito líquido e certo não amparado por HC ou habeas data. Prazo decadencial de 120 dias (Lei 12.016/2009)."},
+{id:"qb-dcon-04",materia:"Direito Constitucional",assunto:"Nacionalidade",banca:"Autoral · estilo FGV",fonte:"CF/88, art. 12",q:"Estrangeiro residente no Brasil há mais de quinze anos ininterruptos, sem condenação penal, requer a nacionalidade brasileira. Deferido o pedido, ele será brasileiro:",alts:["nato, por equiparação","naturalizado","nato, se for originário de país de língua portuguesa","naturalizado apenas se renunciar à nacionalidade originária em qualquer hipótese","nato, porque o prazo supera dez anos"],k:"B",com:"CF, art. 12, II, b: é hipótese de naturalização. Nato é só o inciso I. A banca troca nato/naturalizado."},
+{id:"qb-dcon-05",materia:"Direito Constitucional",assunto:"Repartição de competências",banca:"Autoral · estilo FGV",fonte:"CF/88, arts. 22, 24 e 30",q:"Lei estadual disciplina, de forma suplementar, proteção ao meio ambiente, sem contrariar normas gerais federais. A competência exercida é:",alts:["privativa da União, logo inconstitucional","concorrente, cabendo à União normas gerais e aos Estados suplementar","exclusiva dos Municípios","comum, dispensando lei federal","residual, por não haver previsão constitucional"],k:"B",com:"CF, art. 24, VI: meio ambiente é competência concorrente. União: normas gerais; Estados: suplementar (art. 24, §§1º-2º)."},
+{id:"qb-dcon-06",materia:"Direito Constitucional",assunto:"Administração pública na Constituição",banca:"Autoral · estilo FGV",fonte:"CF/88, art. 37, caput e XXI",q:"A exigência de licitação para obras, serviços, compras e alienações da Administração, ressalvados os casos especificados em lei, decorre diretamente do princípio constitucional da:",alts:["eficiência apenas","impessoalidade, sem relação com legalidade","legalidade e da impessoalidade, positivados no art. 37","moralidade subjetiva do gestor","publicidade dos atos internos"],k:"C",com:"CF, art. 37, caput (LIMPE) e XXI (licitação). Sem lei autorizando dispensa/inexigibilidade, licitar é regra."},
+{id:"qb-dadm-01",materia:"Direito Administrativo",assunto:"Administração pública: princípios básicos",banca:"Autoral · estilo FGV",fonte:"CF/88, art. 37, caput",q:"Gestor usa a estrutura pública para promover sua imagem pessoal em campanha institucional. O princípio violado de forma mais direta é o da:",alts:["eficiência","impessoalidade","publicidade","continuidade","autotutela"],k:"B",com:"Impessoalidade: ato é do órgão, não da pessoa; CF, art. 37, §1º veda promoção pessoal em publicidade oficial."},
+{id:"qb-dadm-02",materia:"Direito Administrativo",assunto:"Atos administrativos",banca:"Autoral · estilo FGV",fonte:"Lei 9.784/1999, arts. 53 e 54",q:"Ato administrativo ilegal que gerou efeitos favoráveis ao destinatário de boa-fé pode ser anulado pela Administração, em regra, no prazo decadencial de:",alts:["1 ano","2 anos","5 anos, contados da prática do ato, salvo má-fé","10 anos","não há prazo, pois ato nulo nunca se convalida"],k:"C",com:"Lei 9.784/1999, art. 54: 5 anos, salvo má-fé comprovada. Anulação por ilegalidade é dever (art. 53), mas com limite temporal."},
+{id:"qb-dadm-03",materia:"Direito Administrativo",assunto:"Licitações e contratos",banca:"Autoral · estilo FGV",fonte:"Lei 14.133/2021, art. 28",q:"Na Lei 14.133/2021, são modalidades de licitação, EXCETO:",alts:["pregão","concorrência","concurso","leilão","tomada de preços"],k:"E",com:"Lei 14.133/2021, art. 28: pregão, concorrência, concurso, leilão e diálogo competitivo. Tomada de preços era da Lei 8.666/1993."},
+{id:"qb-dadm-04",materia:"Direito Administrativo",assunto:"Responsabilidade civil do Estado",banca:"Autoral · estilo FGV",fonte:"CF/88, art. 37, §6º",q:"Pedestre é atingido por veículo oficial conduzido por servidor em serviço, sem culpa comprovada do motorista. A responsabilidade do Estado, em regra, é:",alts:["subjetiva, exigindo dolo do servidor","objetiva, pela teoria do risco administrativo, admitidas excludentes","inexistente, por se tratar de ato de gestão","solidária apenas se houver condenação penal","limitada ao valor do seguro do veículo"],k:"B",com:"CF, art. 37, §6º: responsabilidade objetiva das pessoas jurídicas de direito público e prestadoras de serviço público, com regresso contra o agente culpado."}
+];
+const qbNorm=x=>norm(String(x||""));
+function qbStore(){const c=core();c.qbank=c.qbank||{imp:[],done:{}};c.qbank.imp=c.qbank.imp||[];c.qbank.done=c.qbank.done||{};return c.qbank}
+function qbAll(){return QB_SEED.concat(qbStore().imp||[])}
+function qbKey(sid,topic){return sid+"|"+qbNorm(tShort(topic)).slice(0,60)}
+function qbReg(sid,topic,create){const st=qbStore(),k=qbKey(sid,topic);if(create&&!st.done[k])st.done[k]={ids:[],ok:[],err:[],lotes:0};return st.done[k]||{ids:[],ok:[],err:[],lotes:0}}
+function qbMatch(sid,topic){const S=SUB(sid)||{},b=qbNorm(bancaAtual()),tp=qbNorm(tShort(topic)),words=tp.split(/[^a-z0-9]+/).filter(w=>w.length>3);
+ const scored=qbAll().filter(q=>{const mat=qbNorm(q.materia),sameMat=q.sid===sid||mat===qbNorm(S.n)||mat.includes(qbNorm(S.n))||qbNorm(S.n).includes(mat);if(!sameMat)return false;
+  const qb=qbNorm(q.banca);if(b&&qb&&!qb.includes(b)&&!qb.includes("autoral"))return false;return true})
+ .map(q=>{const as=qbNorm(q.assunto);let sc=as===tp?100:words.filter(w=>as.includes(w)).length*10;return{q,sc}}).sort((a,b)=>b.sc-a.sc);const hit=scored.filter(x=>x.sc>0);return (hit.length?hit:scored).map(x=>x.q)}
+function qbStats(sid,topic){const R=qbReg(sid,topic),pool=qbMatch(sid,topic),done=new Set(R.ids||[]);
+ return{total:pool.length,feitas:(R.ids||[]).length,ok:(R.ok||[]).length,err:(R.err||[]).length,faltam:pool.filter(q=>!done.has(q.id)).length,lote:(R.lotes||0)+1}}
+function qbBtn(sid,topic){const S=qbStats(sid,topic);
+ return`<button class="btn sm pri" data-qb="open" data-s="${sid}" data-topic="${esc(tShort(topic))}" title="Questões do banco próprio da A Jornada neste assunto, em lotes de 20 sem repetir. Acerto e erro alimentam Erradas, revisão e resumo.">${ic("target")} Questões aqui · lote de 20</button><span class="chip" title="Controle do banco próprio neste assunto">${S.feitas} feitas · ${S.ok} acertos · ${S.err} erros · faltam ${S.faltam} de ${S.total}</span>`}
+function qbPick(sid,topic,mode){const R=qbReg(sid,topic),pool=qbMatch(sid,topic);
+ if(mode==="err"){const err=new Set(R.err||[]);return pool.filter(q=>err.has(q.id)).slice(0,20)}
+ const done=new Set(R.ids||[]);return pool.filter(q=>!done.has(q.id)).slice(0,20)}
+function qbOpen(sid,topic,mode){const list=qbPick(sid,topic,mode);UI.qb={sid,topic,mode:mode||"",list,i:0,ans:{},started:Date.now()};
+ if(list.length&&mode!=="err"){const R=qbReg(sid,topic,1);R.lotes=(R.lotes||0)+1;touch("core")}qbModal()}
+function qbModal(){const X=UI.qb;if(!X)return;const S=SUB(X.sid)||{},st=qbStats(X.sid,X.topic),b=bancaAtual();
+ const head=`<div class="vh"><h3>${ic("target")} Questões do banco próprio</h3><button class="ibtn" data-qb="close" aria-label="Fechar">${ic("close")}</button></div>
+ <p class="muted small" style="margin:0">${esc(S.n||"")} · ${esc(tShort(X.topic))}${b?" · banca do edital: "+esc(b):""} · lote de até 20, sem repetir as já feitas.<br>Controle do assunto: <b>${st.feitas} feitas · ${st.ok} acertos · ${st.err} erros · faltam ${st.faltam} de ${st.total}</b> no banco.</p>`;
+ let body="";
+ if(!X.list.length){body=`<p style="margin:0">${st.total?"Você já fez todas as questões deste assunto no banco próprio. Refaça as erradas ou importe questões novas para continuar em lotes de 20.":"Ainda não há questão do banco próprio para esta matéria/assunto. Importe questões abaixo (JSON ou CSV) e elas entram nos lotes de 20 deste assunto."}</p>
+  <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn" data-qb="errs">Refazer erradas do assunto</button><button class="btn ghost" data-qb="reset">Recomeçar o assunto</button></div>`}
+ else if(X.i>=X.list.length){const ac=X.list.filter(q=>X.ans[q.id]&&X.ans[q.id].ok).length;
+  body=`<p style="margin:0"><b>Lote concluído: ${ac} de ${X.list.length} acertos.</b> As erradas já estão em Erradas, na revisão e no resumo do assunto.</p>
+  <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn pri" data-qb="next">Próximo lote de 20</button><button class="btn" data-qb="errs">Refazer erradas</button><button class="btn ghost" data-qb="close">Fechar</button></div>`}
+ else{const q=X.list[X.i],A=X.ans[q.id],L="ABCDE";
+  body=`<p class="muted small" style="margin:0">Questão ${X.i+1} de ${X.list.length} · ${esc(q.assunto||"")} · ${esc(q.banca||"")}${q.fonte?" · "+esc(q.fonte):""}</p>
+  <p style="margin:0;font-size:1.02em;line-height:1.55">${esc(q.q)}</p>
+  <div style="display:grid;gap:8px">${q.alts.map((a,j)=>{const k=L[j],sel=A&&A.k===k,certo=A&&q.k===k;
+   return`<button class="btn" data-qb="ans" data-k="${k}" ${A?"disabled":""} style="justify-content:flex-start;text-align:left;white-space:normal;height:auto;padding:10px 12px;${certo?"border-color:#2e9e6b;background:rgba(46,158,107,.14)":sel?"border-color:#d6455b;background:rgba(214,69,91,.14)":""}"><b>${k})</b>&nbsp;${esc(a)}</button>`}).join("")}</div>
+  ${A?`<div class="qz-r ${A.ok?"ok":"bad"}"><b>${A.ok?"Acertou!":"Errou."}</b> Gabarito: <b>Letra ${esc(q.k)}</b>.${A.ok?"":" Ela entrou em Erradas, na revisão e no resumo do assunto."}</div>
+  ${q.com?`<p style="margin:0;line-height:1.55"><b>Comentário A Jornada:</b> ${esc(q.com)}</p>`:""}
+  <div class="row" style="justify-content:flex-end"><button class="btn pri" data-qb="go">${X.i+1<X.list.length?"Próxima questão":"Ver resultado do lote"}</button></div>`:""}`}
+ const imp=`<details><summary>Importar questões para o banco próprio (JSON ou CSV)</summary>
+  <p class="muted small">Cole uma lista JSON de objetos com <code>materia, assunto, banca, enunciado, alternativas, gabarito, comentario, fonte</code> — ou CSV com essas colunas (alternativas separadas por <code>|</code>). Só importe conteúdo que você tem direito de usar.</p>
+  <textarea class="inp" id="qbImp" rows="4" placeholder='[{"materia":"Direito Constitucional","assunto":"Organização político-administrativa","banca":"FGV","enunciado":"...","alternativas":["...","...","...","...","..."],"gabarito":"B","comentario":"...","fonte":"Prova oficial ..."}]'></textarea>
+  <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn sm" data-qb="import">Importar colado</button>
+  <label class="btn sm ghost" style="cursor:pointer">Importar arquivo<input type="file" id="qbFile" accept=".json,.csv,.txt" hidden></label>
+  <button class="btn sm ghost" data-qb="tpl">Copiar modelo JSON</button></div></details>`;
+ $("layer3").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Questões do banco próprio"><div class="box cs" style="max-width:760px;display:grid;gap:12px">${head}${body}${imp}</div></div>`}
+function qbRecord(q,ok){const X=UI.qb,R=qbReg(X.sid,X.topic,1);
+ if(!R.ids.includes(q.id))R.ids.push(q.id);
+ R.ok=(R.ok||[]).filter(id=>id!==q.id);R.err=(R.err||[]).filter(id=>id!==q.id);
+ (ok?R.ok:R.err).push(q.id);touch("core");
+ const key="qb:"+q.id,ex=REV().find(r=>r.key===key&&!r.fixed);
+ if(ok){if(ex){ex.fixed=today();ex.done=true;touch("rev")}return}
+ if(ex)return;
+ const aula=tecAulaDoAssunto(X.sid,q.assunto||X.topic,"");
+ const rid=uid();REV().push({id:rid,key,label:"Questão do banco próprio · "+(q.assunto||X.topic),sid:X.sid,d0:today(),step:0,done:false,tq:1,link:"",kind:"err",note:q.com||"",as:q.assunto||X.topic,aula,why:"",mass:1,qb:1});touch("rev");
+ try{const ent={id:uid(),qk:key,tema:String(q.assunto||X.topic).slice(0,80),motivo:"",regra:("Gabarito: Letra "+q.k+". "+(q.com||"")).slice(0,800),base:q.fonte||"",q:String(q.q||"").slice(0,240),link:"",at:Date.now()};
+  if(aula){const R0=resGet(X.sid,aula);R0.err=R0.err||[];if(!R0.err.some(e=>e.qk===key)){R0.err.push(ent);touch(resKey(X.sid,aula))}}
+  else{const RM=resmGet(X.sid);RM.errTec=RM.errTec||[];if(!RM.errTec.some(e=>e.qk===key)){RM.errTec.push(ent);touch(resmKey(X.sid))}}}catch(e){}
+ addCard({sid:X.sid,aula,f:"["+(q.assunto||X.topic)+"] "+String(q.q||"").slice(0,600)+"\n\nQual é a resposta e qual regra a banca cobrou?",b:"Gabarito: Letra "+q.k+". "+(q.com||""),src:"qbank",rid})}
+function qbParseCSV(tx){const lines=tx.split(/\r?\n/).filter(l=>l.trim());if(lines.length<2)return[];
+ const sep=lines[0].includes(";")?";":",",split=l=>{const out=[];let cur="",inQ=false;for(let i=0;i<l.length;i++){const c=l[i];if(c==='"'){if(inQ&&l[i+1]==='"'){cur+='"';i++}else inQ=!inQ}else if(c===sep&&!inQ){out.push(cur);cur=""}else cur+=c}out.push(cur);return out.map(x=>x.trim())};
+ const hd=split(lines[0]).map(h=>qbNorm(h));return lines.slice(1).map(l=>{const v=split(l),o={};hd.forEach((h,i)=>o[h]=v[i]||"");return o})}
+function qbImport(tx){let arr=null;tx=String(tx||"").trim();if(!tx)return 0;
+ try{const j=JSON.parse(tx);arr=Array.isArray(j)?j:(j.questoes||j.questions||[])}catch(e){arr=qbParseCSV(tx)}
+ const st=qbStore(),have=new Set(qbAll().map(q=>q.id));let n=0;
+ (arr||[]).forEach((o,i)=>{const alts=Array.isArray(o.alternativas)?o.alternativas:String(o.alternativas||"").split("|").map(x=>x.trim()).filter(Boolean);
+  const q={id:String(o.id||("imp-"+Date.now()+"-"+i)),materia:String(o.materia||o.disciplina||""),assunto:String(o.assunto||o.topico||""),banca:String(o.banca||""),fonte:String(o.fonte||""),q:String(o.enunciado||o.q||o.questao||""),alts,k:String(o.gabarito||o.k||"").toUpperCase().slice(0,1),com:String(o.comentario||o.com||"")};
+  if(q.q&&q.alts.length>=2&&"ABCDE".includes(q.k)&&!have.has(q.id)){st.imp.push(q);have.add(q.id);n++}});
+ if(n)touch("core");return n}
+document.addEventListener("click",e=>{const el=e.target.closest&&e.target.closest("[data-qb]");if(!el)return;const a=el.dataset.qb,X=UI.qb;
+ if(a==="open"){qbOpen(el.dataset.s,el.dataset.topic||"");return}
+ if(!X)return;
+ if(a==="close"){UI.qb=null;$("layer3").innerHTML="";try{render()}catch(err){}}
+ else if(a==="ans"){const q=X.list[X.i];if(!q||X.ans[q.id])return;const ok=el.dataset.k===q.k;X.ans[q.id]={k:el.dataset.k,ok};qbRecord(q,ok);qbModal()}
+ else if(a==="go"){X.i++;qbModal()}
+ else if(a==="next"){qbOpen(X.sid,X.topic)}
+ else if(a==="errs"){qbOpen(X.sid,X.topic,"err")}
+ else if(a==="reset"){const st=qbStore();delete st.done[qbKey(X.sid,X.topic)];touch("core");qbOpen(X.sid,X.topic)}
+ else if(a==="import"){const n=qbImport(($("qbImp")||{}).value);toast(n?n+" questão(ões) importada(s) para o banco próprio":"Nada importado: confira o formato JSON/CSV");if(n)qbOpen(X.sid,X.topic)}
+ else if(a==="tpl"){try{navigator.clipboard.writeText(JSON.stringify([{materia:"Direito Constitucional",assunto:"Organização político-administrativa",banca:"FGV",enunciado:"...",alternativas:["...","...","...","...","..."],gabarito:"B",comentario:"...",fonte:"Prova oficial ..."}],null,2))}catch(err){}toast("Modelo JSON copiado")}});
+document.addEventListener("change",e=>{if(e.target&&e.target.id==="qbFile"&&e.target.files&&e.target.files[0]){const f=e.target.files[0];f.text().then(tx=>{const n=qbImport(tx);toast(n?n+" questão(ões) importada(s) para o banco próprio":"Nada importado: confira o formato JSON/CSV");if(n&&UI.qb)qbOpen(UI.qb.sid,UI.qb.topic)})}});
+
 function tecTopicBtn(sid,topic,cls){const x=tecTopicCad(sid,topic),R=tecTopReg(sid,topic),b=tecBanca(),tp=tShort(topic),S=tecTopicStats(sid,topic);
   const reg=(R.done&&R.done.length)?` · ${R.done.length} já registrada${R.done.length>1?"s":""} aqui`:"";
-  if(x)return`<a class="btn sm ${cls||"ghost"}" href="${TB}/questoes/cadernos/${x.id}" target="_blank" rel="noopener" title="Abre direto nas questões deste assunto no TEC (${x.n||TEC_TOPIC_N} questões${b?", banca "+esc(b):""})${reg}">${ic("target")} TEC · ${esc(tp.slice(0,34))} (${x.n||TEC_TOPIC_N})</a><a class="btn sm ghost" href="${esc(tecTopicNewUrl(sid,topic))}" target="_blank" rel="noopener" data-tecjob="1" title="Cria outro caderno de ${TEC_TOPIC_N} questões deste assunto pedindo ao TEC para remover as que você já resolveu${reg}. Se o TEC não deixar excluir, a plataforma avisa ao voltar.">${ic("plus")} Novas ${TEC_TOPIC_N} (lote ${S.lote})</a>${tecStatsChip(sid,topic)}<button class="btn sm ghost" data-a="tecSync" data-s="${sid}" data-topic="${esc(tp)}" title="Terminou o caderno? Sincroniza acertos e erros deste assunto: as erradas vão para Erradas, revisão e resumo, sem duplicar">${ic("check")} Sincronizar resultado do TEC</button>`;
-  return`<a class="btn sm ${cls||"ghost"}" href="${esc(tecTopicUrl(sid,topic))}" target="_blank" rel="noopener" data-tecjob="1" title="Cria na sua conta do TEC um caderno de ${TEC_TOPIC_N} questões só deste assunto${b?", banca "+esc(b):""}, em lotes de ${TEC_TOPIC_N} em ${TEC_TOPIC_N}, removendo as já resolvidas quando o TEC permitir. Na primeira vez, toque no favorito ➜ A Jornada lá no TEC; depois abre direto.">${ic("target")} TEC · ${TEC_TOPIC_N} questões do assunto</a>`}
+  if(x)return`<a class="btn sm ${cls||"ghost"}" href="${TB}/questoes/cadernos/${x.id}" target="_blank" rel="noopener" title="Abre direto nas questões deste assunto no TEC (${x.n||TEC_TOPIC_N} questões${b?", banca "+esc(b):""})${reg}">${ic("target")} TEC · ${esc(tp.slice(0,34))} (${x.n||TEC_TOPIC_N})</a><a class="btn sm ghost" href="${esc(tecTopicNewUrl(sid,topic))}" target="_blank" rel="noopener" data-tecjob="1" title="Cria outro caderno de ${TEC_TOPIC_N} questões deste assunto pedindo ao TEC para remover as que você já resolveu${reg}. Se o TEC não deixar excluir, a plataforma avisa ao voltar.">${ic("plus")} Novas ${TEC_TOPIC_N} (lote ${S.lote})</a>${tecStatsChip(sid,topic)}<button class="btn sm ghost" data-a="tecSync" data-s="${sid}" data-topic="${esc(tp)}" title="Terminou o caderno? Sincroniza acertos e erros deste assunto: as erradas vão para Erradas, revisão e resumo, sem duplicar">${ic("check")} Sincronizar resultado do TEC</button>${qbBtn(sid,topic)}`;
+  return`<a class="btn sm ${cls||"ghost"}" href="${esc(tecTopicUrl(sid,topic))}" target="_blank" rel="noopener" data-tecjob="1" title="Cria na sua conta do TEC um caderno de ${TEC_TOPIC_N} questões só deste assunto${b?", banca "+esc(b):""}, em lotes de ${TEC_TOPIC_N} em ${TEC_TOPIC_N}, removendo as já resolvidas quando o TEC permitir. Na primeira vez, toque no favorito ➜ A Jornada lá no TEC; depois abre direto.">${ic("target")} TEC · ${TEC_TOPIC_N} questões do assunto</a>${qbBtn(sid,topic)}`}
 function taskEdTopics(t){
   const S=ED[EDI[t.sid]];if(!S)return[];
   if(t.gen)return S.t.map(x=>x[0]);
