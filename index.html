@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612191600"></script>
-<script>const JX_BUILD="20261220031500";</script>
+<script>const JX_BUILD="20261220034500";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -181,7 +181,7 @@ html[data-boot],html:has(body>#jx-gate),html:has(#jx-splash:not([style*="none"])
 /* Pós-Edital: o manual do Tutorial continua visível, puxado para o vermelho do modo */
 :root[data-pos="1"] .jx-band.jb-keep>.rfx{display:block!important;filter:hue-rotate(-38deg) saturate(1.15) brightness(.95)}
 
-html:root[data-lav="1"] .mvt>button[aria-pressed="true"],html:root[data-lav="1"] .tabs2 button[aria-pressed="true"],html:root[data-lav="1"] .wk-mode button[aria-pressed="true"],html:root[data-lav="1"] .mm-vw button[aria-pressed="true"]{color:#5b2bd6!important;border-bottom-color:#7b3cff!important}
+html:root[data-lav="1"] .mvt>button[aria-pressed="true"],html:root[data-lav="1"] .tabs2 button[aria-pressed="true"],html:root[data-lav="1"] .mm-vw button[aria-pressed="true"]{color:#5b2bd6!important;border-bottom-color:#7b3cff!important}
 html:root[data-lav="1"] .tu-menu button:not([aria-current="true"]),html:root[data-lav="1"] .tu-menu button:not([aria-current="true"]) span{color:#3b2d6b!important}
 html:root[data-lav="1"] .tu-menu button:not([aria-current="true"]) small{color:#7a5cd6!important}
 html:root[data-lav="1"] .lz-uf{color:#9a6a00!important}
@@ -6944,15 +6944,43 @@ async function qbSyncPull(auth){const cols="id,dificuldade_estimada,dificuldade_
    triA:r.tri_a!=null?+r.tri_a:null,triB:r.tri_b!=null?+r.tri_b:null};total++});
   if(!rows||rows.length<1000)break;de+=rows.length}
  B.sync.agregadoEm=Date.now();return total}
+/* Seed do barema pelo próprio app (só conta dono): semeia as questões do banco
+   embutido em public.questoes ANTES de enviar a fila — a RPC registrar_barema
+   ignora resposta de questão inexistente e o cliente limpa a fila no sucesso,
+   então fila antes do seed perderia respostas em silêncio. merge-duplicates
+   atualiza só as colunas enviadas: IF/D/status já medidos são preservados.
+   A trava real é a política RLS "questoes geridas pelo dono"; o gate aqui só
+   evita aluno comum tentar. Se o schema completo ainda não foi aplicado, a
+   chamada falha, o erro aparece e a fila fica preservada. */
+async function qbSeedBarema(auth){
+  if(!window.JX_ACESSO||window.JX_ACESSO.st!=="dono")return 0;
+  const head=await fetch(auth.url+"/rest/v1/barema_agregado?select=id",
+    {method:"HEAD",headers:{apikey:auth.key,Authorization:"Bearer "+auth.token,
+     Prefer:"count=exact",Range:"0-0"}});
+  const total=parseInt((head.headers.get("content-range")||"").split("/")[1]||"0",10);
+  if(total>=QB_SEED.length)return 0;
+  let n=0;
+  for(let i=0;i<QB_SEED.length;i+=100){
+    const lote=QB_SEED.slice(i,i+100).map(q=>({id:q.id,materia:q.materia,
+      assunto:q.assunto||"",banca:q.banca||"",enunciado:q.q,alternativas:q.alts,
+      gabarito:q.k,comentario:q.com||"",fonte:q.fonte||"",
+      embasamento:q.embasamento||"",dificuldade_estimada:qbDifEst(q)}));
+    await qbSyncFetch(auth,"questoes?on_conflict=id",{method:"POST",body:lote,
+      headers:{Prefer:"resolution=merge-duplicates,return=minimal"}});
+    n+=lote.length;
+  }
+  return n;
+}
 async function qbSyncNow(manual){if(QB_SYNC_BUSY)return null;const auth=qbSyncAuth(),S=qbSyncStore();
  if(!auth){S.erro="sem login neste aparelho";if(manual)toast("Entre na sua conta para sincronizar o barema");return null}
  QB_SYNC_BUSY=true;
- try{const enviados=await qbSyncPush(auth),questoes=await qbSyncPull(auth);
+ try{const semeadas=await qbSeedBarema(auth);
+  const enviados=await qbSyncPush(auth),questoes=await qbSyncPull(auth);
   S.ultimo=Date.now();S.erro="";touch("core");
-  if(manual){toast("Barema sincronizado: "+enviados+" envio(s) e agregado de "+questoes+" questões");render()}
-  return{enviados,questoes}}
+  if(manual){toast("Barema sincronizado: "+(semeadas?semeadas+" questões semeadas, ":"")+enviados+" envio(s) e agregado de "+questoes+" questões");render()}
+  return{enviados,questoes,semeadas}}
  catch(e){const m=String(e&&e.message||e);
-  S.erro=/registrar_barema|barema_agregado|schema cache|does not exist|404/i.test(m)
+  S.erro=/registrar_barema|barema_agregado|schema cache|does not exist|404|row-level security|permission denied/i.test(m)
    ?"falta aplicar supabase-barema.sql + supabase-barema-seed.sql no Supabase"
    :/401|jwt|token/i.test(m)?"sessão expirada — saia e entre de novo":"sem conexão agora; a fila fica guardada";
   touch("core");if(manual)toast("Barema local segue valendo. "+S.erro);return null}
@@ -20412,6 +20440,9 @@ document.addEventListener("pointerup",function(e){window.__jxUp=e.target},true);
 .seg button:not([aria-pressed="true"]),.tseg button:not([aria-pressed="true"]){color:var(--fg2)!important;-webkit-text-fill-color:var(--fg2)!important}
 .seg button:not([aria-pressed="true"]):hover,.seg button:not([aria-pressed="true"]):active,.seg button:not([aria-pressed="true"]):focus-visible,.tseg button:not([aria-pressed="true"]):hover,.tseg button:not([aria-pressed="true"]):active,.tseg button:not([aria-pressed="true"]):focus-visible{color:var(--fg)!important;-webkit-text-fill-color:var(--fg)!important}
 .ibtn:not(.go),.ibtn:not(.go):hover,.ibtn:not(.go):active,.ibtn:not(.go):focus-visible{color:var(--fg)!important;-webkit-text-fill-color:var(--fg)!important}
+/* Montar minha rotina selecionado: texto e ícone brancos sobre o roxo, em todos os estados */
+html:root[data-lav="1"] .wk-mode button[aria-pressed="true"],html:root[data-lav="1"] .wk-mode button[aria-pressed="true"]:hover,html:root[data-lav="1"] .wk-mode button[aria-pressed="true"]:active,html:root[data-lav="1"] .wk-mode button[aria-pressed="true"]:focus-visible{background:#7b3cff!important;color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1!important}
+html:root[data-lav="1"] .wk-mode button[aria-pressed="true"] svg{color:#fff!important;stroke:currentColor!important}
 </style>
 
 <style id="jx-lista-titulos-alinhados">/* títulos da lista de tarefas exatamente sobre as colunas */
