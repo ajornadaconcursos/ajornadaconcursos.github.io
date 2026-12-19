@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612180200"></script>
-<script>const JX_BUILD="20261219140000";</script>
+<script>const JX_BUILD="20261219141500";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -6645,26 +6645,33 @@ function qbBoard(){const X=UI.qb;if(!X||!X.list.length)return"";
   <div class="qb-bar" aria-hidden="true"><i class="ok" style="width:${ok/N*100}%"></i><i class="bad" style="width:${er/N*100}%"></i></div>
   <div class="qb-cells">${cells}</div>
  </div>`}
+function qbComHTML(q,A){const L="ABCDE",ki=L.indexOf(q.k),alt=ki>=0?q.alts[ki]:"";
+ return`<section class="qb-com ${A.ok?"ok":"bad"}" aria-label="Comentário do professor">
+  <div class="qb-com-h"><span class="qb-com-ic">${ic("bulb")}</span><span class="qb-com-t">Comentário do professor</span><span class="qb-com-v">${A.ok?"Você acertou":"Você errou"}</span></div>
+  <div class="qb-com-gab"><span class="g">${ic("check")} Gabarito · letra ${esc(q.k)}</span>${!A.ok&&A.k?`<span class="w">${ic("close")} Você marcou · letra ${esc(A.k)}</span>`:""}${q.fonte?`<span class="f">Fundamento · ${esc(q.fonte)}</span>`:""}</div>
+  ${alt?`<div class="qb-com-sec"><h4>Por que a letra ${esc(q.k)} é a certa</h4><p class="qb-com-alt"><span>${esc(q.k)})</span> ${esc(alt)}</p></div>`:""}
+  ${q.com?`<div class="qb-com-sec"><h4>Análise</h4><div class="qb-com-b">${qzComFmt(q.com,q.k,A&&!A.ok?A.k:"")}</div></div>`:`<div class="qb-com-sec"><p class="muted" style="margin:0">Esta questão ainda não tem comentário cadastrado.</p></div>`}
+  ${!A.ok?`<p class="qb-com-note">Ela entrou em Erradas, na revisão e no resumo do assunto — refaça depois de rever a teoria.</p>`:""}
+ </section>`}
 function qbModal(){const X=UI.qb;if(!X)return;const S=SUB(X.sid)||{},st=qbStats(X.sid,X.topic),b=bancaAtual();
  const head=`<div class="vh"><h3><span class="tpc Q qb-hic">${phIc("Q")}<span class="qb-hic-txt">Questões</span></span> Banco próprio</h3><button class="ibtn" data-qb="close" aria-label="Fechar">${ic("close")}</button></div>
- <p class="muted small" style="margin:0">${esc(S.n||"")} · ${esc(tShort(X.topic))}${b?" · banca do edital: "+esc(b):""} · lote de até ${X.n||20}, sem repetir as já feitas.<br>Controle do assunto: <b>${st.feitas} feitas · ${st.ok} acertos · ${st.err} erros · faltam ${st.faltam} de ${st.total}</b> no banco.</p>`;
+ <div class="qb-meta"><span class="qb-chip qb-chip-mat">${esc(S.n||"")}</span><span class="qb-chip">${esc(tShort(X.topic))}</span>${b?`<span class="qb-chip">Banca do edital · ${esc(b)}</span>`:""}<span class="qb-chip">Lote de até ${X.n||20} · sem repetir</span><span class="qb-chip qb-chip-ctl">${st.feitas} feitas · ${st.ok} acertos · ${st.err} erros · faltam ${st.faltam} de ${st.total} no banco</span></div>`;
  let body="";
- if(!X.list.length){body=`<p style="margin:0">${st.total?"Você já fez todas as questões deste assunto no banco próprio. Refaça as erradas ou importe questões novas para continuar em lotes de 20.":"Ainda não há questão do banco próprio para esta matéria/assunto. Importe questões abaixo (JSON ou CSV) e elas entram nos lotes de 20 deste assunto."}</p>
-  <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn" data-qb="errs">Refazer erradas do assunto</button><button class="btn ghost" data-qb="reset">Recomeçar o assunto</button></div>`}
+ if(!X.list.length){body=`<div class="qb-state"><p style="margin:0">${st.total?"Você já fez todas as questões deste assunto no banco próprio. Refaça as erradas ou importe questões novas para continuar em lotes de 20.":"Ainda não há questão do banco próprio para esta matéria/assunto. Importe questões abaixo (JSON ou CSV) e elas entram nos lotes de 20 deste assunto."}</p>
+  <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn" data-qb="errs">Refazer erradas do assunto</button><button class="btn ghost" data-qb="reset">Recomeçar o assunto</button></div></div>`}
  else if(X.i>=X.list.length){const ac=X.list.filter(q=>X.ans[q.id]&&X.ans[q.id].ok).length;
-  body=`<p style="margin:0"><b>Lote concluído: ${ac} de ${X.list.length} acertos.</b> As erradas já estão em Erradas, na revisão e no resumo do assunto.</p>
-  <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn pri" data-qb="next">Próximo lote de ${X.n||20}</button><button class="btn" data-qb="errs">Refazer erradas</button><button class="btn ghost" data-qb="close">Fechar</button></div>`}
+  body=`<div class="qb-state"><p style="margin:0"><b>Lote concluído: ${ac} de ${X.list.length} acertos.</b> As erradas já estão em Erradas, na revisão e no resumo do assunto.</p>
+  <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn pri" data-qb="next">Próximo lote de ${X.n||20}</button><button class="btn" data-qb="errs">Refazer erradas</button><button class="btn ghost" data-qb="close">Fechar</button></div></div>`}
  else{const q=X.list[X.i],A=X.ans[q.id],L="ABCDE",xs=(X.xs&&X.xs[q.id])||[];
-  body=`<p class="muted small" style="margin:0">Questão ${X.i+1} de ${X.list.length} · ${esc(q.assunto||"")} · ${esc(q.banca||"")}${q.fonte?" · "+esc(q.fonte):""}</p>
+  body=`<div class="qb-kick"><span class="qb-kick-n">Questão ${X.i+1}<small> de ${X.list.length}</small></span><span class="qb-kick-s">${esc(q.assunto||"")}${q.banca?" · "+esc(q.banca):""}</span></div>
   <p class="qz-s" style="font-size:1.02em">${esc(q.q)}</p>
   <div class="qz-os">${q.alts.map((a,j)=>{const k=L[j],x=xs.includes(k),sel=!A&&X.sel===k;
    let cl="";if(A){if(q.k===k)cl="right";else if(A.k===k)cl="wrong"}
    return`<button class="qz-o ${cl} ${x?"x":""} ${sel?"sel":""}" aria-pressed="${sel}" data-qb="ans" data-k="${k}" ${A?"disabled":""} title="${x?"Alternativa riscada · dois cliques para desfazer":"Um clique seleciona · dois cliques riscam a alternativa"}"><span class="qz-k">${k})</span><span>${esc(a)}</span></button>`}).join("")}</div>
-  ${A?`<div class="qz-r ${A.ok?"ok":"bad"}"><b>${A.ok?"Acertou!":"Errou."}</b> Gabarito: <b>Letra ${esc(q.k)}</b>.${A.ok?"":" Ela entrou em Erradas, na revisão e no resumo do assunto."}</div>
-  ${q.com?`<p style="margin:0;line-height:1.55"><b>Comentário A Jornada:</b> ${esc(q.com)}</p>`:""}
-  <div class="row" style="justify-content:flex-end"><button class="btn pri" data-qb="go">${X.i+1<X.list.length?"Próxima questão":"Ver resultado do lote"}</button></div>`
+  ${A?`${qbComHTML(q,A)}
+  <div class="row qb-next"><button class="btn pri" data-qb="go">${X.i+1<X.list.length?"Próxima questão":"Ver resultado do lote"}</button></div>`
   :`<div class="row qz-solve"><button class="btn pri" data-qb="solve" ${X.sel?"":"disabled"}>${ic("check")} Resolver questão</button><span class="muted small">Um clique seleciona a alternativa · dois cliques riscam a errada (dois cliques de novo desriscam). O gabarito só aparece ao tocar em Resolver.</span></div>`}`}
- const imp=`<details><summary>Importar questões para o banco próprio (JSON ou CSV)</summary>
+ const imp=`<details class="qb-imp"><summary>Importar questões para o banco próprio (JSON ou CSV)</summary>
   <p class="muted small">Cole uma lista JSON de objetos com <code>materia, assunto, banca, enunciado, alternativas, gabarito, comentario, fonte</code> — ou CSV com essas colunas (alternativas separadas por <code>|</code>). Só importe conteúdo que você tem direito de usar.</p>
   <textarea class="inp" id="qbImp" rows="4" placeholder='[{"materia":"Direito Constitucional","assunto":"Organização político-administrativa","banca":"FGV","enunciado":"...","alternativas":["...","...","...","...","..."],"gabarito":"B","comentario":"...","fonte":"Prova oficial ..."}]'></textarea>
   <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn sm" data-qb="import">Importar colado</button>
@@ -19018,6 +19025,50 @@ details>summary,details>summary::after,.sec>summary::after{transition:none!impor
 .qbm .qz-o .qz-k{transition:transform .2s cubic-bezier(.22,1.4,.36,1),color .18s ease}
 .qbm .qz-o.sel .qz-k{transform:scale(1.14)}
 @keyframes qbPick{0%{transform:scale(.985)}55%{transform:scale(1.008);box-shadow:inset 1px 0 0 var(--lime),0 0 0 3px color-mix(in srgb,var(--lime) 22%,transparent)}100%{transform:scale(1);box-shadow:inset 1px 0 0 var(--lime)}}
+/* janela inteira + comentário do professor na linguagem da casa: só tokens, fios de 1px */
+.qb-meta{display:flex;flex-wrap:wrap;gap:6px}
+.qb-chip{display:inline-flex;align-items:center;min-height:26px;padding:3px 11px;border:1px solid var(--line);border-radius:99px;background:var(--sunk);color:var(--fg2);font:600 12px var(--f-body);line-height:1.25}
+.qb-chip-mat{border-color:color-mix(in srgb,var(--qb-acc) 45%,transparent);color:var(--fg);font:700 12px var(--f-display);letter-spacing:.06em;text-transform:uppercase}
+.qb-chip-ctl{margin-left:auto;color:var(--mute)}
+.qb-kick{display:flex;align-items:baseline;gap:12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.qb-kick-n{font:700 19px/1 var(--f-display);letter-spacing:.05em;text-transform:uppercase;color:var(--fg);white-space:nowrap}
+.qb-kick-n small{font:600 13px var(--f-display);color:var(--mute);letter-spacing:.04em}
+.qb-kick-s{margin-left:auto;text-align:right;color:var(--mute);font-size:12.5px;line-height:1.35}
+.qb-state{display:grid;gap:12px;padding:16px 18px;border:1px solid var(--line);border-left:1px solid var(--qb-acc);border-radius:var(--r-m);background:var(--sunk);color:var(--fg2);line-height:1.55}
+.qb-state b{color:var(--fg)}
+.qb-next{justify-content:flex-end;border-top:1px solid color-mix(in srgb,var(--qb-acc) 40%,transparent);padding-top:14px}
+.qb-imp{border-top:1px solid var(--line);padding-top:12px}
+.qb-imp summary{cursor:pointer;font:700 13px var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--fg2)}
+.qb-imp summary:hover{color:var(--fg)}
+.qb-com{border:1px solid var(--line);border-left:1px solid var(--qb-acc);border-radius:var(--r-m);background:var(--panel);overflow:hidden}
+.qb-com.ok{border-left-color:var(--ok)}.qb-com.bad{border-left-color:var(--bad)}
+.qb-com-h{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--raise);border-bottom:1px solid var(--line)}
+.qb-com-ic{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:99px;border:1px solid color-mix(in srgb,var(--qb-acc) 45%,transparent);background:color-mix(in srgb,var(--qb-acc) 12%,transparent);color:var(--qb-acc)}
+.qb-com-ic svg.i{display:block;width:19px;height:19px}
+.qb-com-t{font:700 16px/1.1 var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--fg)}
+.qb-com-v{margin-left:auto;display:inline-flex;align-items:center;min-height:26px;padding:3px 11px;border-radius:99px;border:1px solid var(--line);font:700 12px var(--f-display);letter-spacing:.07em;text-transform:uppercase;white-space:nowrap}
+.qb-com.ok .qb-com-v{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.qb-com.bad .qb-com-v{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.qb-com-gab{display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px 0}
+.qb-com-gab span{display:inline-flex;align-items:center;gap:6px;min-height:27px;padding:3px 11px;border-radius:99px;border:1px solid var(--line);font:600 12.5px var(--f-body);color:var(--fg2)}
+.qb-com-gab svg.i{width:14px;height:14px}
+.qb-com-gab .g{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent);color:var(--fg)}
+.qb-com-gab .w{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--fg)}
+.qb-com-gab .f{border-color:color-mix(in srgb,var(--qb-acc) 45%,transparent);color:var(--fg2)}
+.qb-com-sec{padding:13px 16px 2px}
+.qb-com-sec h4{margin:0 0 7px;font:700 12px var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--qb-acc)}
+.qb-com-alt{margin:0;padding:11px 13px;border:1px solid color-mix(in srgb,var(--ok) 45%,transparent);border-radius:var(--r-m);background:color-mix(in srgb,var(--ok) 9%,transparent);font:400 14.5px/1.55 var(--f-body);color:var(--fg)}
+.qb-com-alt span{font:700 15px var(--f-display);color:var(--ok)}
+.qb-com-b{font:400 14.5px/1.65 var(--f-body);color:var(--fg)}
+.qb-com-b p{margin:0 0 9px}.qb-com-b p:last-child{margin-bottom:4px}
+.qb-com-b .alt{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;padding:9px 10px;border-radius:var(--r-m);background:var(--sunk);margin:0 0 8px;border:1px solid var(--line)}
+.qb-com-b .alt i{font-style:normal;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--f-display);background:var(--raise);border:1px solid var(--line2);color:var(--fg2)}
+.qb-com-b .alt.g{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}.qb-com-b .alt.g i{background:var(--ok);color:var(--bg);border-color:var(--ok)}
+.qb-com-b .alt.w{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}.qb-com-b .alt.w i{background:var(--bad);color:var(--bg);border-color:var(--bad)}
+.qb-com-b .kw-ok{color:var(--ok);font-weight:700}.qb-com-b .kw-bad{color:var(--bad);font-weight:700}.qb-com-b .kw-at{color:var(--warn);font-weight:700}
+.qb-com-b .law{font-weight:700;background:var(--raise);border:1px solid var(--line);border-radius:6px;padding:0 5px;white-space:nowrap}
+.qb-com-note{margin:10px 16px 14px;padding-top:11px;border-top:1px solid var(--line);color:var(--mute);font-size:12.5px;line-height:1.5}
+@media(max-width:560px){.qb-chip-ctl{margin-left:0}.qb-kick{flex-wrap:wrap;gap:4px 12px}.qb-kick-s{margin-left:0;text-align:left}.qb-com-h{padding:11px 13px}.qb-com-sec{padding:12px 13px 2px}.qb-com-gab{padding:11px 13px 0}.qb-com-note{margin:10px 13px 13px}}
 @media (prefers-reduced-motion:reduce){.qbm .qz-o,.qbm .qz-o .qz-k{transition:none!important}.qbm .qz-o.pop{animation:none!important}.qbm .qz-o:active:not([disabled]),.qbm .qz-o.sel .qz-k{transform:none!important}}
 </style>
 </body></html>
