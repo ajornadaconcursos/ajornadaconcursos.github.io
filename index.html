@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612180200"></script>
-<script>const JX_BUILD="20261219102000";</script>
+<script>const JX_BUILD="20261219110000";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -2539,6 +2539,8 @@ html body .alist .arow .stars{display:flex!important}
 html body .alist .arow .ac-cd,html body .alist .ahead>span:last-child{display:none!important}
 html body .alist .arow .ttl{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow:hidden;overflow-wrap:anywhere;line-height:1.3;min-width:0}
 html body .alist .arow .tm small{display:none!important}
+html body .alist .arow .tm.prev{color:var(--mute);font-weight:500}
+html body .alist .arow .tm.prev::after{content:" prev";font-size:11px;font-weight:500;color:var(--mute)}
 }
 @container al (min-width:1151px){
 html body .alist .ahead,html body .alist .arow{grid-template-columns:18px 34px 78px 128px minmax(0,1fr) 104px 86px 70px 132px!important}
@@ -9272,21 +9274,34 @@ function pnHTML(){try{
    ${pjConst(md,td)}
   </section>`}catch(e){console.error(e);return kpiBlock()}}
 
+/* Ícones C (arquivo vivo) e medidor de relevância gerados na FONTE da lista:
+   cada render já nasce convertido — sem depender de conversor pós-render
+   (o conversor antigo só rodava no load/clique e o render pós-login o apagava). */
+const PHIC={
+  T:"<g transform=\"translate(-0.335 -0.387) scale(1.0323)\"><path fill=\"currentColor\" d=\"M6.4 2.7h10.9a2.4 2.4 0 0 1 2.4 2.4v16.2H6.4a2.2 2.2 0 0 1-2.2-2.2V4.9a2.2 2.2 0 0 1 2.2-2.2Z\"/>\n<path fill=\"#262328\" opacity=\".42\" d=\"M4.2 4.9a2.2 2.2 0 0 1 2.2-2.2h1.9v18.6H6.4a2.2 2.2 0 0 1-2.2-2.2Z\"/>\n<path d=\"M11 7.3h5.9M11 10.4h5.9\" stroke=\"#fff\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n<path fill=\"#fff\" d=\"M11 13.8h3.6v5.9l-1.8-1.45-1.8 1.45Z\"/></g>",
+  R:"<g transform=\"translate(0.031 0.9) scale(0.9974)\"><path fill=\"currentColor\" opacity=\".42\" d=\"M3.7 6.6A2.6 2.6 0 0 1 6.3 4h11.4a2.6 2.6 0 0 1 2.6 2.6v3.2H3.7Z\"/>\n<path fill=\"currentColor\" d=\"M3.7 9.8h16.6v8.6a2.6 2.6 0 0 1-2.6 2.6H6.3a2.6 2.6 0 0 1-2.6-2.6Z\"/>\n<path d=\"M7.5 3.1v3.1M16.5 3.1v3.1\" stroke=\"currentColor\" stroke-width=\"2.7\" stroke-linecap=\"round\"/>\n<g transform=\"translate(-0.65 0)\"><path d=\"M16.2 12.3a3.9 3.9 0 1 0 .85 2.75\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.3\" stroke-linecap=\"round\"/>\n<path fill=\"#fff\" d=\"M17.55 9.9l-.2 3.75-3.5-1.2Z\"/></g>\n<circle cx=\"11.75\" cy=\"15.3\" r=\"1.25\" fill=\"#fff\"/></g>",
+  M:"<g transform=\"translate(-0.75 1.22) scale(0.9673)\"><path fill=\"currentColor\" opacity=\".45\" d=\"M2.9 21.2v-6h3.8v6Z\"/>\n<path fill=\"currentColor\" opacity=\".72\" d=\"M8 21.2v-9.4h3.8v9.4Z\"/>\n<path fill=\"currentColor\" d=\"M13.1 21.2V9.4h3.8v11.8Z\"/>\n<circle cx=\"14.9\" cy=\"8.4\" r=\"5.6\" fill=\"#262328\" fill-opacity=\".5\" stroke=\"currentColor\" stroke-width=\"2.8\"/>\n<path d=\"M19.05 12.55 21.15 14.65\" stroke=\"currentColor\" stroke-width=\"3.2\" stroke-linecap=\"round\"/>\n<circle cx=\"14.9\" cy=\"8.4\" r=\"1.6\" fill=\"currentColor\"/></g>",
+  Q:"<g transform=\"translate(0.647 -0.176) scale(0.9505)\"><path fill=\"currentColor\" d=\"M6.3 2.5h8.5l5.1 4.4v13.7a2.1 2.1 0 0 1-2.1 2.1H6.3a2.1 2.1 0 0 1-2.1-2.1V4.6a2.1 2.1 0 0 1 2.1-2.1Z\"/>\n<path fill=\"#262328\" opacity=\".42\" d=\"M14.8 2.5l5.1 4.4h-5.1Z\"/>\n<circle cx=\"8.8\" cy=\"10.7\" r=\"2.05\" fill=\"none\" stroke=\"#262328\" stroke-width=\"1.9\"/>\n<path d=\"M12.6 10.7h4.1\" stroke=\"#262328\" stroke-width=\"2.1\" stroke-linecap=\"round\" opacity=\".7\"/>\n<circle cx=\"8.8\" cy=\"16.1\" r=\"2.2\" fill=\"#262328\"/>\n<path d=\"m7.7 16.1.75.75 1.45-1.55\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n<path d=\"M12.6 16.1h4.1\" stroke=\"#262328\" stroke-width=\"2.1\" stroke-linecap=\"round\" opacity=\".7\"/></g>",
+  F:"<g transform=\"translate(0.537 0.149) scale(0.9552)\"><path fill=\"currentColor\" d=\"M12 2.2 20.5 5v6.5c0 5.6-3.6 9.3-8.5 10.8C7.1 20.8 3.5 17.1 3.5 11.5V5Z\"/>\n<path fill=\"#fff\" opacity=\".18\" d=\"M12 2.2 20.5 5v6.5c0 5.6-3.6 9.3-8.5 10.8Z\"/>\n<path d=\"m7.3 13.6 4.7-3.7 4.7 3.7\" fill=\"none\" stroke=\"#262328\" stroke-width=\"2.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n<path d=\"m7.3 17.9 4.7-3.7 4.7 3.7\" fill=\"none\" stroke=\"#262328\" stroke-width=\"2.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\".5\"/></g>"
+};
+const phIc=k=>'<svg class="i" viewBox="0 0 24 24" fill="none" stroke="none" aria-hidden="true">'+(PHIC[k]||PHIC.T)+'</svg>';
+const relMeter=(n,tip)=>{n=Math.max(1,Math.min(5,Math.round(n)||3));const lab=n>=4?"Alta":n>=3?"Média":"Baixa";
+ return `<span class="stars rel2 ${relCls(n)}" title="${esc(tip||"")}" aria-label="Relevância ${lab.toLowerCase()} (${n} de 5)"><span class="ticks" aria-hidden="true">${[1,2,3,4,5].map(i=>`<i class="${i<=n?"on":""}"></i>`).join("")}</span><span class="rlab">${lab}</span></span>`};
 function rowsHTML(ts,locks,mbt,preview,all){
   if(!ts.length)return`<div class="empty">Nenhuma atividade aqui.</div>`;
   const F=UI.filter,list=(preview||all)?ts:ts.filter(t=>F==="todas"||(F==="pend"?!t.done:!!t.done));
   if(!list.length)return`<div class="empty">Nenhuma atividade ${F==="pend"?"pendente":"cumprida"}.</div>`;
-  let h=`<div class="ahead" aria-hidden="true"><span></span><span>#</span><span>Disciplina</span><span>Tipo</span><span>Título</span><span title="Relevância do conteúdo desta atividade: quanto os assuntos destas páginas caem na prova (incidência), ou quantas questões do PDF cobram estas páginas. Verde: pouca · amarelo: média · vermelho: alta. Passe o mouse nas estrelas para ver os números.">Relevância <span class="ainfo">i</span></span><span>Tempo</span><span>Desempenho</span><span>Código</span></div>`,last="";
+  let h=`<div class="ahead" aria-hidden="true"><span></span><span>#</span><span>Disciplina</span><span>Tipo</span><span>Título</span><span title="Relevância do conteúdo desta atividade: quanto os assuntos destas páginas caem na prova (incidência), ou quantas questões do PDF cobram estas páginas. Verde: pouca · amarelo: média · vermelho: alta. Passe o mouse no medidor para ver os números.">Relevância <span class="ainfo">i</span></span><span>Tempo</span><span>Desempenho</span><span>Código</span></div>`,last="";
   list.forEach(t=>{
     const s=SUB(t.sid),lk=locks[t.id],sp=mbt[t.id]||t.gsp||0,pf=t.q&&t.q.f?Math.round(t.q.a/t.q.f*100)+"%":"–",st0=core().gj&&t.rel?{n:t.rel,tip:"Relevância "+t.rel+" de 5 (Guruja)"}:relInfo(t),st=st0.n;
     const pfx=t.q&&t.q.f?Math.round(t.q.a/t.q.f*100)+"%":(()=>{try{const z=t.ph==="Q"||t.ph==="M"?qzTask(t):null;return z&&z.f?z.pct+"%":"-"}catch(e){return"-"}})();
-    h+=`<button class="arow ${t.done?"done":""} ${lk?"lock":""}" data-a="openT" data-id="${t.id}" ${preview?"disabled":""} aria-label="Tarefa ${t.k}: ${esc(taskTitle(t))}${t.done?", cumprida":lk?", bloqueada":""}">
+    h+=`<button class="arow ${t.done?"done":""} ${lk?"lock":""}" data-v2="1" data-a="openT" data-id="${t.id}" ${preview?"disabled":""} aria-label="Tarefa ${t.k}: ${esc(taskTitle(t))}${t.done?", cumprida":lk?", bloqueada":""}">
       <span class="sdot"></span><span class="num">${t.k}</span>
-      <span class="ac-dn" title="${esc(s.n)}"><i style="background:${s.col}"></i>${esc(s.c||s.n)}</span>
-      <span class="ac-tp"><span class="tpc ${t.ref?"F":t.ph}">${ic(TPI[t.ref?"F":t.ph]||"book")}${t.ref?"Reforço":PHN[t.ph]}</span>${t.grau?" "+grauBars(t.grau):""}</span>
+      <span class="ac-dn" title="${esc(s.c?s.c+" · "+s.n:s.n)}">${esc(s.n||s.c)}</span>
+      <span class="ac-tp"><span class="tpc ${t.ref?"F":t.ph}">${phIc(t.ref?"F":t.ph)}${t.ref?"Reforço":PHN[t.ph]}</span>${t.grau?" "+grauBars(t.grau):""}</span>
       <span class="ttl">${esc(taskTitle(t))}</span>
-      <span class="stars ${relCls(st)}" title="${esc(st0.tip)}">${"★".repeat(st)}<s>${"☆".repeat(5-st)}</s></span>
-      <span class="tm" title="Previsto: ${fmtM(t.min)}${t.skip?" · ignorada":lk?" · bloqueada":""}">${fmtH(sp)}<small>${t.skip?"ignorada":lk?"bloqueada":"de "+fmtM(t.min)}</small></span>
+      ${relMeter(st,st0.tip)}
+      <span class="tm${sp?"":" prev"}" title="${sp?"Estudado: "+fmtH(sp)+" · previsto: "+fmtM(t.min):"Previsto: "+fmtM(t.min)}${t.skip?" · ignorada":lk?" · bloqueada":""}">${sp?fmtH(sp):fmtM(t.min)}<small>${t.skip?"ignorada":lk?"bloqueada":sp?"de "+fmtM(t.min):"previsto"}</small></span>
       <span class="pf">${t.skip?"-":pfx}</span>
       <span class="ac-cd">${preview?"—":esc(tcode(t))}</span></button>`;
   });
@@ -18687,18 +18702,19 @@ select.inp{min-height:40px}
    Sem blur; transição só de fundo, 120ms. */
 html body .alist{padding:0}
 @container al (min-width:901px){
- html body .alist .ahead,html body .alist .arow{grid-template-columns:16px 32px 196px 126px minmax(0,1fr) 112px 76px 82px!important;column-gap:12px!important}
+ html body .alist .arow{height:46px!important;padding-top:0!important;padding-bottom:0!important}
+ html body .alist .ahead,html body .alist .arow{grid-template-columns:16px 32px 205px 118px minmax(0,1fr) 104px 78px 80px!important;column-gap:10px!important}
  html body .alist .arow .ac-cd,html body .alist .ahead>span:last-child{display:none!important}
 }
 @container al (min-width:1151px){
- html body .alist .ahead,html body .alist .arow{grid-template-columns:16px 32px 196px 126px minmax(0,1fr) 112px 76px 82px 124px!important}
+ html body .alist .ahead,html body .alist .arow{grid-template-columns:16px 32px 205px 118px minmax(0,1fr) 104px 78px 80px 112px!important}
  html body .alist .arow .ac-cd,html body .alist .ahead>span:last-child{display:block!important}
 }
 html body .alist .ahead{padding:11px 18px 9px!important;font:700 10.5px var(--f-body)!important;letter-spacing:.13em!important;text-transform:uppercase;color:var(--mute)!important;border-bottom:1px solid var(--line2)}
 html body .alist .ahead>span:nth-child(7),html body .alist .ahead>span:nth-child(9){text-align:right}
 html body .alist .ahead>span:nth-child(8){text-align:center}
 html body .alist .ahead .ainfo{display:inline-grid;place-items:center;width:13px;height:13px;margin-left:3px;border:1px solid var(--line2);border-radius:50%;font-size:9px;letter-spacing:0;vertical-align:-2px;text-transform:none}
-html body .alist .arow{position:relative;min-height:46px!important;padding:7px 18px!important;margin:0!important;width:100%!important;border-radius:0!important;background:transparent!important;border:0!important;border-bottom:1px solid color-mix(in srgb,var(--line) 62%,transparent)!important;align-items:center!important;font-size:14.5px!important;transition:background-color .12s ease}
+html body .alist .arow{position:relative;box-sizing:border-box;min-height:46px!important;padding:7px 18px!important;margin:0!important;width:100%!important;border-radius:0!important;background:transparent!important;border:0!important;border-bottom:1px solid color-mix(in srgb,var(--line) 62%,transparent)!important;align-items:center!important;font-size:14.5px!important;transition:background-color .12s ease}
 html body .alist .arow:hover{background:color-mix(in srgb,var(--raise) 58%,transparent)!important;filter:none}
 html body .alist .arow:focus-visible{outline:2px solid var(--lime);outline-offset:-2px}
 /* estado */
@@ -18734,8 +18750,8 @@ html body .alist .arow.lock{opacity:.52}
 html body .alist .arow.lock:hover{opacity:.72}
 html body .alist .arow.lock .ttl{color:var(--fg2)}
 /* relevância: medidor de incidência — 5 traços ascendentes + rótulo */
-html body .alist .arow .stars{display:flex!important;align-items:center;gap:8px;font-size:0}
-html body .alist .arow .stars:not(.rel2){visibility:hidden}
+html body .alist .arow .stars{display:flex!important;align-items:center;gap:8px}
+html body .alist .arow .stars:not(.rel2){font-size:15px;letter-spacing:1px;color:var(--hot)}
 html body .alist .arow .rel2 .ticks{display:inline-flex;align-items:flex-end;gap:2.5px;height:14px}
 html body .alist .arow .rel2 .ticks i{width:3.5px;border-radius:1.5px;background:color-mix(in srgb,var(--fg) 16%,transparent)}
 html body .alist .arow .rel2 .ticks i:nth-child(1){height:5px}
@@ -18744,11 +18760,12 @@ html body .alist .arow .rel2 .ticks i:nth-child(3){height:9px}
 html body .alist .arow .rel2 .ticks i:nth-child(4){height:11.5px}
 html body .alist .arow .rel2 .ticks i:nth-child(5){height:14px}
 html body .alist .arow .rel2.rl-h .ticks i.on{background:#e2604f}
-html body .alist .arow .rel2.rl-m .ticks i.on{background:var(--hot)}
+html body .alist .arow .rel2.rl-m .ticks i.on{background:#d99a16}
 html body .alist .arow .rel2.rl-l .ticks i.on{background:#4fae7d}
 html body .alist .arow .rel2 .rlab{font-size:11px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
 html body .alist .arow .rel2.rl-h .rlab{color:#e88a7a}
-html body .alist .arow .rel2.rl-m .rlab{color:var(--hot)}
+html body .alist .arow .rel2.rl-m .rlab{color:#e0aa3e}
+:root[data-lav="1"] .alist .arow .rel2.rl-m .rlab{color:#8a5a00}
 html body .alist .arow .rel2.rl-l .rlab{color:#6fc295}
 /* tempo, desempenho, código: tabulares e alinhados */
 html body .alist .arow .tm{font-size:14px;font-weight:550;color:var(--fg2);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -18801,6 +18818,9 @@ html body .alist .arow:not(.done):not(.lock):hover,html body .alist .arow:not(.d
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',conv);else conv();
  document.addEventListener('click',function(){requestAnimationFrame(function(){requestAnimationFrame(conv)})},true);
+ window.addEventListener('jornada-ready',function(){setTimeout(conv,60)});
+ var pend=0,mo=new MutationObserver(function(){if(pend)return;if(!document.querySelector('.alist .arow:not([data-v2])'))return;pend=1;requestAnimationFrame(function(){pend=0;conv()})});
+ if(document.body)mo.observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 
