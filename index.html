@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612191600"></script>
-<script>const JX_BUILD="20261220103000";</script>
+<script>const JX_BUILD="20261220104500";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -2408,7 +2408,7 @@ html.lx-on,html.lx-on body{overflow:hidden}
 .arq-n{display:flex;align-items:center;gap:6px;font-size:14px;font-variant-numeric:tabular-nums}.arq-n em{color:var(--line2);font-style:normal}
 .arq-n i{width:11px;height:11px;border-radius:50%;background:var(--line2)}.arq-n i.ok{background:var(--ok)}.arq-n i.bad{background:var(--bad)}
 .arq-d{justify-content:center}.arq-x{display:block;text-align:center;border-top:1px solid var(--line);margin:0 -14px;padding:6px 0;font-size:11px;color:var(--mute)}
-.arq-det{margin-top:14px;animation:qzcIn .35s var(--ease-out)}
+.arq-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px}.arq-tools .sp{flex:1}.arq-rf{font-size:13px;color:var(--fg2)}.arq-c.cur{border-color:var(--lime);box-shadow:0 0 0 1px var(--lime) inset}.arq-det{margin-top:14px;animation:qzcIn .35s var(--ease-out)}
 .arq-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .arq-k div{border-radius:14px;padding:12px 14px;color:#fff}.arq-k small{display:block;font-weight:700;opacity:.92}.arq-k b{font:800 26px/1.2 var(--f-display,inherit)}
 .arq-k .k1{background:linear-gradient(135deg,#1f6fd1,#4aa3e8)}.arq-k .k2{background:linear-gradient(135deg,#3f9b2f,#7fd24a)}.arq-k .k3{background:linear-gradient(135deg,#e0491f,#f7902f)}.arq-k .k4{background:linear-gradient(135deg,#f09a1a,#f7c948);color:#2a1a00}
@@ -11094,15 +11094,15 @@ function arqTaskRows(ts){const mbt=minutesByTask();
   return`<div class="arq-tw"><table class="arq-tb"><thead><tr><th>#</th><th>Disciplina</th><th>Tipo</th><th>Título</th><th>Relevância</th><th>Tempo</th><th>Desempenho</th><th>Código</th></tr></thead><tbody>${ts.map((t,i)=>{const s=SUB(t.sid),st=core().gj&&t.rel?t.rel:relInfo(t).n,sp=mbt[t.id]||t.gsp||0,pf=t.q&&t.q.f?Math.round((t.q.a||0)/t.q.f*1000)/10+"%":"–";
     return`<tr data-a="openT" data-id="${t.id}" class="arq-r"><td class="arq-st"><button type="button" class="arq-dot qdot ${t.done?"ok":""}" data-a="qfOpen" data-id="${t.id}" title="${t.done?"Editar desempenho":"Finalizar sem abrir a tarefa"}" aria-label="${t.done?"Editar desempenho da tarefa":"Finalizar a tarefa pela bolinha"}: ${esc(taskTitle(t))}"></button><span class="arq-i">${t.k||i+1}</span></td><td class="arq-ds" data-l="Disciplina">${esc(s.n)}</td><td data-l="Tipo"><span class="tpc ${t.ref?"F":t.ph}">${ic(TPI[t.ref?"F":t.ph]||"book")}${esc(t.ref?"Reforço":PHN[t.ph]||"Atividade")}</span></td><td class="arq-ttl" data-l="Título"><span>${esc(taskTitle(t))}</span></td><td data-l="Relevância"><span class="stars ${relCls(st)}">${"★".repeat(st)}<s>${"★".repeat(5-st)}</s></span></td><td data-l="Tempo">${sp?fmtH(sp):"–"}</td><td data-l="Desempenho">${pf}</td><td class="arq-cd" data-l="Código">${esc(tcode(t))}</td></tr>`}).join("")}</tbody></table></div>`}
 function vArquivo(){const c=core(),q=norm(UI.arqQ||""),ms=[...(c.metas||[])].sort((a,b)=>b.n-a.n),open=UI.arqOpen;
-  const hello=`<div class="hello"><h1>Arquivo</h1><p>As metas que você já fez, com as atividades, o tempo, o desempenho e o simuladinho de cada uma.</p></div>`;
-  const search=`<div class="arq-s"><input class="inp" id="arqQ" value="${esc(UI.arqQ||"")}" placeholder="Procurar pelo código ou pelo título da atividade" data-c="arqQ"></div>`;
+  const hello=`<div class="hello"><h1>Arquivo de metas</h1><p>Acesse seus planejamentos e metas anteriores — e a Meta 01 inteira, sempre que quiser.</p></div><div class="arq-tools"><button class="btn pri" data-a="arqGo" data-n="1">${ic("meta")} Ver a Meta 01 toda</button><button class="btn" data-a="arqGo" data-n="${c.cur||1}">Meta atual</button><span class="sp"></span><span class="muted small">${ms.length} meta${ms.length===1?"":"s"} no arquivo</span></div>`;
+  const search=`<div class="arq-s"><input class="inp" id="arqQ" value="${esc(UI.arqQ||"")}" placeholder="Buscar pelo código da atividade" data-c="arqQ"></div>`;
   if(q){const hits=[];ms.forEach(m=>tasksOf(m.n).forEach(t=>{if(norm(tcode(t)).includes(q)||norm(taskTitle(t)).includes(q))hits.push(t)}));
     return hello+search+`<section class="card"><div class="card-h"><h2>Resultado da busca</h2><span class="r muted small">${hits.length} atividade${hits.length===1?"":"s"}</span></div><div class="card-b">${hits.length?arqTaskRows(hits.slice(0,200)):`<p class="muted" style="margin:0">Nenhuma atividade com esse código ou título.</p>`}</div></section>`}
   if(!ms.length)return hello+`<div class="empty">Ainda não há metas. A primeira aparece em Hoje.</div>`;
   const card=m=>{const T=metaTag(m),N=metaNums(m),cur=m.n===c.cur&&!m.done,sel=open===m.n,dv=N.dev>0?"+ "+dias(N.dev):N.dev<0?"- "+dias(-N.dev):"0 dias";
     return`<button class="arq-c ${sel?"on":""} ${cur?"cur":""}" data-a="arqOpen" data-n="${m.n}" aria-expanded="${sel}"><span class="arq-h"><b>Meta ${pad(m.n)}</b><span class="chip ${T.c}">${cur?"Atual":T.t}</span></span>
      <span class="arq-l">${ic("materiais")} Atividades: ${N.ts.length}</span><span class="arq-n"><i class="g"></i>${N.pend}<em>|</em><i class="ok"></i>${N.dn}<em>|</em><i class="bad"></i>${N.late}</span>
-     <span class="arq-d">${ic("clock")} ${dv}</span><span class="arq-x">${(sel?"▲":"▼")}</span></button>`};
+     <span class="arq-rf">${(()=>{const rf=allRefs().filter(x=>x.meta===m.n).length+ N.ts.filter(t=>t.ref).length;return rf+" reforço"+(rf===1?"":"s")})()} · 0 aprofundamentos</span><span class="arq-d">${ic("clock")} ${dv}</span><span class="arq-x">${(sel?"▲":"▼")}</span></button>`};
   let det="";if(open!=null){const m=ms.find(x=>x.n===open);if(m){const N=metaNums(m),sm=smMiniFor(m.n),fin=m.done||m.end<=today();
     det=`<section class="card arq-det"><div class="card-h"><h2>Meta ${pad(m.n)}</h2><span class="r muted small">${dm(m.start)} a ${dm(m.done||m.end)}${m.done?" · cumprida em "+dm(m.done):""}</span></div><div class="card-b" style="display:grid;gap:14px">
      <div class="arq-k"><div class="k1"><small>Desempenho atingido</small><b>${N.acc==null?"–":String(N.acc).replace(".",",")+"%"}</b></div><div class="k2"><small>Horas estudadas</small><b>${fmtH(N.min)}</b></div><div class="k3"><small>Questões resolvidas</small><b>${N.f}</b></div><div class="k4"><small>Média de horas diárias</small><b>${fmtH(N.avg)}</b></div></div>
@@ -11692,7 +11692,7 @@ function vMeta(){try{ensureCodes()}catch(e){console.error(e)}
   /* topo do Hoje: cabeçalho do concurso, desempenho e o trilheiro da semana; depois a meta e as tarefas */
   const topo=()=>posBanner()+hjOrgHTML()+ppHTML()+pnHTML();
   if(!r){
-    h+=topo();
+    h+=topo();h+=`<div class="arq-tools"><button class="btn pri" data-a="arqGo" data-n="1">${ic("meta")} Ver a Meta 01 toda</button><button class="btn" data-a="gtab" data-t="arquivo">${ic("concurso")} Arquivo de metas</button></div>`;
     const pv=previewMeta(),tot=remainingMetas();
     h+=`<section class="card mandado"><div class="m-head"><div class="m-num"><small>Prévia</small><b>Meta 01</b></div><div class="m-meta"><span class="code">OJ-TJSP · 01/${pad(tot)}</span><span class="muted small">${tot} metas previstas para cobrir o edital</span></div></div>
      <div class="m-body"><p class="muted" style="margin:0;max-width:70ch">Escolha quanto tempo você tem por dia. Cada meta tem 18 tarefas: primeiro a revisão, o mapeamento ou as questões das aulas já estudadas (um passo por meta) e todas as 11 matérias entram em toda meta; as vagas que sobram vão para as matérias de maior peso no edital. As horas por dia definem o tamanho de cada bloco: de 1 a 18 páginas, terminando no fim de um assunto e sempre antes das listas de questões. A próxima meta só abre quando a atual for cumprida. Envie os PDFs das aulas na aba Materiais para as metas indicarem as páginas exatas.</p>
@@ -11703,7 +11703,7 @@ function vMeta(){try{ensureCodes()}catch(e){console.error(e)}
     return h;
   }
   const ts=tasksOf(r.n),dn=ts.filter(t=>t.done).length,st=metaStatus(r),locks=phaseLocks(ts),rem=remainingMetas(),tot=c.metas.length+rem,mbt=minutesByTask();
-  h+=topo();
+  h+=topo();h+=`<div class="arq-tools"><button class="btn pri" data-a="arqGo" data-n="1">${ic("meta")} Ver a Meta 01 toda</button><button class="btn" data-a="gtab" data-t="arquivo">${ic("concurso")} Arquivo de metas</button></div>`;
   try{h+=xtrHTML()+((core().planB||{})[today()]?planBHTML(r,ts):"")}catch(e){console.error(e)}
   const nowPh=null;
   const phases=PH.map(ph=>{const g=ts.filter(t=>t.ph===ph);if(!g.length)return"";const d=g.filter(t=>t.done).length;
@@ -18467,7 +18467,8 @@ const A={
     addCard({sid,tid:"",aula:"",as,tags,model:k,f:(k==="ce"?"Certo ou errado? ":"")+F,
       b:(k==="ce"?(UI.arNv===0?"ERRADO. ":"CERTO. "):"")+B,src:"meu"});
     $("layer3").innerHTML="";toast(k==="basic_rev"?"Nota criada: 2 cards (ida e volta) na fila":"Nota criada: já está na fila da Trilha da Jornada");render()},
-  arqOpen(el){const n=+el.dataset.n;UI.arqOpen=UI.arqOpen===n?null:n;render();if(UI.arqOpen!=null)setTimeout(()=>{const d=document.querySelector(".arq-det");if(d)d.scrollIntoView({behavior:"smooth",block:"start"})},60)},
+  arqGo(el){UI.arqQ="";UI.arqOpen=+el.dataset.n||1;TAB="arquivo";try{history.replaceState(null,"","#arquivo")}catch(e){}render();setTimeout(()=>{const d=document.querySelector(".arq-det");if(d)d.scrollIntoView({behavior:"smooth",block:"start"});else scrollTo(0,0)},60)},
+   arqOpen(el){const n=+el.dataset.n;UI.arqOpen=UI.arqOpen===n?null:n;render();if(UI.arqOpen!=null)setTimeout(()=>{const d=document.querySelector(".arq-det");if(d)d.scrollIntoView({behavior:"smooth",block:"start"})},60)},
   arqSm(el){UI.smOpen=el.dataset.id;TAB="simulados";render();scrollTo(0,0)},
   mpView(){mpViewModal()},
   mpRedo(){A.mtOpen();if(UI.mt)A.mtAI()},
