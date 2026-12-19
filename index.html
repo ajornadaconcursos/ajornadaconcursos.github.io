@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612180200"></script>
-<script>const JX_BUILD="20261219123000";</script>
+<script>const JX_BUILD="20261219124500";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -6631,9 +6631,20 @@ function qbPick(sid,topic,mode,n){n=Math.max(1,Math.min(30,n||20));const R=qbReg
 function qbOpen(sid,topic,mode,n){n=Math.max(1,Math.min(30,n||20));const list=qbPick(sid,topic,mode,n);UI.qb={sid,topic,mode:mode||"",n,list,i:0,ans:{},sel:null,xs:{},started:Date.now()};
  if(list.length&&mode!=="err"){const R=qbReg(sid,topic,1);R.lotes=(R.lotes||0)+1;touch("core")}qbModal()}
 function qbBoard(){const X=UI.qb;if(!X||!X.list.length)return"";
- const ok=X.list.filter(q=>X.ans[q.id]&&X.ans[q.id].ok).length,er=X.list.filter(q=>X.ans[q.id]&&!X.ans[q.id].ok).length;
- return`<div class="qb-board" role="navigation" aria-label="Controle do lote: ${X.list.length} questões, ${ok} acertos, ${er} erros">${X.list.map((q,j)=>{const A=X.ans[q.id],st=A?(A.ok?"ok":"bad"):"pend",cur=j===X.i;
-  return`<button type="button" class="qb-n ${st}${cur?" cur":""}" data-qb="jump" data-i="${j}" ${cur?'aria-current="true"':""} title="Questão ${j+1}${A?(A.ok?" · acertou":" · errou"):" · pendente"}" aria-label="Ir para a questão ${j+1}${A?(A.ok?", acertou":", errou"):", pendente"}">${j+1}</button>`}).join("")}<span class="qb-legend"><i class="ok"></i>${ok} acertos <i class="bad"></i>${er} erros <i class="pend"></i>${X.list.length-ok-er} pendentes</span></div>`}
+ const N=X.list.length,ok=X.list.filter(q=>X.ans[q.id]&&X.ans[q.id].ok).length,er=X.list.filter(q=>X.ans[q.id]&&!X.ans[q.id].ok).length,pe=N-ok-er,feitas=ok+er;
+ const pct=feitas?Math.round(ok/feitas*100):null;
+ const cells=X.list.map((q,j)=>{const A=X.ans[q.id],st=A?(A.ok?"ok":"bad"):"pend",cur=j===X.i;
+  return`<button type="button" class="qb-n ${st}${cur?" cur":""}" data-qb="jump" data-i="${j}" ${cur?'aria-current="true"':""} title="Questão ${j+1}${A?(A.ok?" · acertou":" · errou"):" · pendente"}${cur?" · atual":""}" aria-label="Ir para a questão ${j+1}${A?(A.ok?", acertou":", errou"):", pendente"}${cur?", atual":""}"><span>${j+1}</span></button>`}).join("");
+ return`<div class="qb-board" role="navigation" aria-label="Controle do lote: ${N} questões, ${ok} acertos, ${er} erros, ${pe} pendentes${pct!==null?", aproveitamento de "+pct+" por cento":""}">
+  <div class="qb-score">
+   <div class="qb-sc qb-sc-ok"><i aria-hidden="true">✓</i><span><b>${ok}</b><small>${ok===1?"acerto":"acertos"}</small></span></div>
+   <div class="qb-sc qb-sc-bad"><i aria-hidden="true">✕</i><span><b>${er}</b><small>${er===1?"erro":"erros"}</small></span></div>
+   <div class="qb-sc qb-sc-pend"><i aria-hidden="true"></i><span><b>${pe}</b><small>${pe===1?"pendente":"pendentes"}</small></span></div>
+   <div class="qb-sc qb-sc-pct"><span><b>${pct===null?"—":pct+"%"}</b><small>aproveitamento · ${feitas} de ${N} respondidas</small></span></div>
+  </div>
+  <div class="qb-bar" aria-hidden="true"><i class="ok" style="width:${ok/N*100}%"></i><i class="bad" style="width:${er/N*100}%"></i></div>
+  <div class="qb-cells">${cells}</div>
+ </div>`}
 function qbModal(){const X=UI.qb;if(!X)return;const S=SUB(X.sid)||{},st=qbStats(X.sid,X.topic),b=bancaAtual();
  const head=`<div class="vh"><h3><span class="tpc Q qb-hic">${phIc("Q")}Questões</span> Banco próprio</h3><button class="ibtn" data-qb="close" aria-label="Fechar">${ic("close")}</button></div>
  <p class="muted small" style="margin:0">${esc(S.n||"")} · ${esc(tShort(X.topic))}${b?" · banca do edital: "+esc(b):""} · lote de até ${X.n||20}, sem repetir as já feitas.<br>Controle do assunto: <b>${st.feitas} feitas · ${st.ok} acertos · ${st.err} erros · faltam ${st.faltam} de ${st.total}</b> no banco.</p>`;
@@ -18960,18 +18971,48 @@ details>summary,details>summary::after,.sec>summary::after{transition:none!impor
 .qbm .btn.pri:disabled{opacity:.45}
 .qbm .qz-solve{border-top:1px solid color-mix(in srgb,var(--phQ) 35%,transparent);padding-top:12px}
 .qbm [data-qb="open"]{display:none!important}/* botão de entrada fica só no Estudar/Erradas; dentro da janela, questão, alternativas, riscar e Resolver */
-/* controle do lote no topo: caixinhas enumeradas 1..N (20 Estudar, até 30 ciclo) */
-.qb-board{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px;border:1px solid color-mix(in srgb,var(--phQ) 35%,transparent);border-radius:12px;background:color-mix(in srgb,var(--phQ) 6%,transparent)}
-.qb-n{all:unset;box-sizing:border-box;min-width:36px;height:36px;padding:0 6px;display:grid;place-items:center;border-radius:9px;border:1px solid var(--line);background:var(--sunk,transparent);color:var(--fg2);font-size:13px;font-weight:650;font-variant-numeric:tabular-nums;cursor:pointer}
+/* controle do lote no topo: placar + caixinhas enumeradas 1..N (20 Estudar, até 30 ciclo) */
+.qb-board{display:grid;gap:10px;padding:12px 14px;border:1px solid color-mix(in srgb,var(--phQ) 34%,var(--line));border-radius:16px;background:linear-gradient(180deg,color-mix(in srgb,var(--phQ) 7%,var(--raise)),color-mix(in srgb,var(--phQ) 3%,var(--panel)));box-shadow:inset 0 1px 0 color-mix(in srgb,var(--fg) 7%,transparent),0 10px 24px rgba(0,0,0,.14)}
+.qb-score{display:flex;align-items:stretch;gap:0}
+.qb-sc{display:flex;align-items:center;gap:8px;padding:0 16px;border-left:1px solid color-mix(in srgb,var(--phQ) 22%,var(--line))}
+.qb-sc:first-child{padding-left:2px;border-left:0}
+.qb-sc i{flex:none;width:22px;height:22px;display:grid;place-items:center;border-radius:7px;font-size:12px;font-weight:800;font-style:normal;line-height:1}
+.qb-sc span{display:grid;line-height:1.12}
+.qb-sc b{font-size:19px;font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:var(--fg)}
+.qb-sc small{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mute,var(--fg2));white-space:nowrap}
+.qb-sc-ok i{background:color-mix(in srgb,var(--ok) 20%,transparent);color:var(--ok);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ok) 45%,transparent)}
+.qb-sc-bad i{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bad) 45%,transparent)}
+.qb-sc-pend i{background:var(--sunk);box-shadow:inset 0 0 0 1px var(--line2,var(--line))}
+.qb-sc-pend i::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--mute,var(--fg2))}
+.qb-sc-pct{margin-left:auto;padding-right:2px;text-align:right}
+.qb-sc-pct span{justify-items:end}
+.qb-sc-pct b{font-size:23px;color:var(--phQ)}
+.qb-bar{display:flex;height:6px;border-radius:99px;overflow:hidden;background:color-mix(in srgb,var(--fg) 12%,var(--sunk));box-shadow:inset 0 1px 2px rgba(0,0,0,.18)}
+.qb-bar i{display:block;height:100%}
+.qb-bar i.ok{background:linear-gradient(90deg,color-mix(in srgb,var(--ok) 82%,#000),var(--ok))}
+.qb-bar i.bad{background:linear-gradient(90deg,var(--bad),color-mix(in srgb,var(--bad) 82%,#000))}
+.qb-cells{display:flex;flex-wrap:wrap;gap:7px}
+.qb-n{all:unset;box-sizing:border-box;position:relative;min-width:38px;height:38px;padding:0 7px;display:grid;place-items:center;border-radius:11px;border:1px solid var(--line2,var(--line));background:linear-gradient(180deg,var(--raise),var(--sunk));color:var(--fg2);font-size:13.5px;font-weight:650;font-variant-numeric:tabular-nums;cursor:pointer;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--fg) 9%,transparent),0 2px 5px rgba(0,0,0,.13)}
+.qb-n span{line-height:1;transform:translateY(.5px)}
 .qb-n:hover{border-color:var(--phQ);color:var(--fg)}
-.qb-n.ok{background:var(--ok);border-color:var(--ok);color:#fff}
-.qb-n.bad{background:var(--bad);border-color:var(--bad);color:#fff}
-.qb-n.cur{box-shadow:0 0 0 2px var(--phQ);border-color:var(--phQ);color:var(--fg);font-weight:800}
+.qb-n.ok{background:linear-gradient(180deg,color-mix(in srgb,var(--ok) 88%,#fff),var(--ok));border-color:color-mix(in srgb,var(--ok) 72%,#000);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 8px color-mix(in srgb,var(--ok) 38%,transparent)}
+.qb-n.bad{background:linear-gradient(180deg,color-mix(in srgb,var(--bad) 88%,#fff),var(--bad));border-color:color-mix(in srgb,var(--bad) 72%,#000);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 3px 8px color-mix(in srgb,var(--bad) 38%,transparent)}
+.qb-n.cur{border-color:var(--phQ);color:var(--fg);font-weight:850;box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--phQ),0 5px 12px rgba(0,0,0,.20)}
 .qb-n.ok.cur,.qb-n.bad.cur{color:#fff}
+.qb-n.cur::after{content:"";position:absolute;left:50%;bottom:4px;width:14px;height:3px;border-radius:99px;transform:translateX(-50%);background:var(--phQ)}
+.qb-n.ok.cur::after,.qb-n.bad.cur::after{background:#fff}
 .qb-n:focus-visible{outline:2px solid var(--phQ);outline-offset:2px}
-.qb-legend{display:inline-flex;align-items:center;gap:5px;margin-left:4px;font-size:12px;color:var(--muted,var(--fg2));font-variant-numeric:tabular-nums}
-.qb-legend i{width:11px;height:11px;border-radius:3px;display:inline-block;margin-left:6px}
-.qb-legend i:first-child{margin-left:0}
-.qb-legend i.ok{background:var(--ok)}.qb-legend i.bad{background:var(--bad)}.qb-legend i.pend{background:var(--sunk,transparent);border:1px solid var(--line)}
+:root[data-lav="1"] .qb-board{background:linear-gradient(180deg,#fffdf8,#f7f0ff);border-color:#e3d3f7;box-shadow:inset 0 1px 0 #fff,0 10px 24px rgba(70,40,140,.10)}
+:root[data-lav="1"] .qb-sc{border-left-color:#e7dbfa}
+:root[data-lav="1"] .qb-sc b{color:#241547}
+:root[data-lav="1"] .qb-sc small{color:#6d5a9e}
+:root[data-lav="1"] .qb-sc-pct b{color:#9a6a00}
+:root[data-lav="1"] .qb-bar{background:#e9def8}
+:root[data-lav="1"] .qb-n{background:linear-gradient(180deg,#ffffff,#f3ecff);border-color:#dccdf5;color:#4a3678;box-shadow:inset 0 1px 0 #fff,0 2px 5px rgba(70,40,140,.10)}
+:root[data-lav="1"] .qb-n:hover{border-color:#b98a1e;color:#241547}
+:root[data-lav="1"] .qb-n.ok,:root[data-lav="1"] .qb-n.bad{color:#fff}
+:root[data-lav="1"] .qb-n.cur{border-color:#b98a1e;color:#241547;box-shadow:0 0 0 2px #fffdf8,0 0 0 4px #d39a32,0 5px 12px rgba(70,40,140,.18)}
+:root[data-lav="1"] .qb-n.ok.cur,:root[data-lav="1"] .qb-n.bad.cur{color:#fff}
+@media(max-width:560px){.qb-sc{padding:0 10px;gap:6px}.qb-sc:first-child{padding-left:0}.qb-sc i{width:19px;height:19px;border-radius:6px;font-size:11px}.qb-sc b{font-size:16px}.qb-sc-pct b{font-size:19px}.qb-sc small{font-size:9.5px}.qb-sc-pct small{white-space:normal;text-align:right}.qb-n{min-width:35px;height:35px;border-radius:10px}}
 </style>
 </body></html>
