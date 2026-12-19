@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612191600"></script>
-<script>const JX_BUILD="20261220090000";</script>
+<script>const JX_BUILD="20261220101500";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -3146,9 +3146,9 @@ a.jt-b,.jt-c a.chip{text-decoration:none}.tca-g{border:1px solid rgba(160,107,25
 div.jx-rkc{cursor:default}
 .jx-fl{display:grid!important;grid-template-columns:320px minmax(0,1fr);gap:20px;align-items:center;padding:22px!important;margin:0 0 18px}
 .jx-fc{perspective:900px;height:190px}.jx-fi{position:relative;width:300px;height:190px;transform-style:preserve-3d;animation:jxFlip 9s ease-in-out infinite}
-.jx-ff,.jx-fb{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;padding:18px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.jx-ff,.jx-fb{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;padding:18px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;overflow:hidden;color:#fff}
 .jx-ff{background:linear-gradient(135deg,#2a1b66,#3b1f6e);border:1px solid rgba(160,107,255,.5)}.jx-fb{transform:rotateY(180deg);background:linear-gradient(135deg,#3b1f6e,#6a2a72);border:1px solid rgba(255,95,143,.5)}
-.jx-ff small,.jx-fb small{font-size:12px;font-weight:700}.jx-fb small{color:#ffb3cc}.jx-ff b,.jx-fb b{font-size:16px;line-height:1.35}
+.jx-ff small,.jx-fb small{font-size:12px;font-weight:700}.jx-fb small{color:#ffb3cc}.jx-ff b,.jx-fb b{font-size:16px;line-height:1.35;color:#fff}
 @keyframes jxFlip{0%,30%{transform:rotateY(0)}45%,80%{transform:rotateY(180deg)}95%,100%{transform:rotateY(360deg)}}
 .jx-ft{display:grid;gap:10px}.jx-ft>small{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#c9b8ff}.jx-ft>b{font-size:22px}
 .jx-fg{display:flex;gap:8px;flex-wrap:wrap}.jx-fg span{padding:9px 14px;border-radius:10px;background:rgba(255,95,143,.18)}.jx-fg span:nth-child(2){background:rgba(255,209,102,.16)}.jx-fg span:nth-child(3){background:rgba(95,180,255,.16)}.jx-fg span:nth-child(4){background:rgba(143,230,176,.16)}
@@ -5237,7 +5237,7 @@ const CURSO={
  atu:[["00","Apresentação do curso",[],"p"],["01","Retrospectivas mensais de atualidades, 1º trimestre de 2025",[0],"v"],["02","Simulados de atualidades, 1º trimestre de 2025",[0],"v"],["03","Retrospectivas mensais, 2º trimestre de 2025",[0],"v"],["04","Simulados, 2º trimestre de 2025",[0],"v"],["05","Retrospectivas mensais, 3º trimestre de 2025",[0],"p"],["06","Simulados, 3º trimestre de 2025",[0],"v"],["07","Retrospectivas mensais, 4º trimestre de 2025",[0],"v"],["08","Simulados, 4º trimestre de 2025",[0],"v"],["09","Estatuto da Pessoa com Deficiência (Lei 13.146/2015, arts. 1º a 13, 34 a 38 e 79 a 87)",[1]]]
 };
 const QUIZ={lesp:["1.1","2.1","3.1","4.1","5.1"]};
-const EST_PG=40;
+const EST_PG=63; /* sem PDF: teoria estimada 3-16, 17-32, 33-48, 49-63 */
 /* Vários cursos por matéria: um principal (as metas seguem as aulas dele) e outros complementares ("outro olhar") */
 const rowsToAu=L=>L.map(a=>({c:a[0],d:a[1],tp:a[2]||[],f:a[3]||"",q:a[4]||""}));
 function courseList(sid){const C=(typeof D!=="undefined"&&D.core)||null;if(!C||!C.courses||!C.courses[sid])return[];let v=C.courses[sid];
@@ -5442,7 +5442,7 @@ function pdfStruct(pages,ol,oq){const n=pages.length;if(!n)return null;const st=
    Encurtar abaixo de 16 só em último caso (assunto seguinte muito longo), nunca abaixo de 13.
    Teto duro de 18 páginas: assunto seguinte que termina depois disso não estende além do teto —
    corta na fronteira anterior/subseção, encurtando o mínimo possível. Última sessão pode ser menor. ===== */
-var PG_LO=13,PG_HI=16,PG_STRETCH=18; /* teto duro do dono: sessão de leitura no máximo 18 páginas — 20 não é ideal */
+var PG_LO=13,PG_HI=16,PG_STRETCH=18;const pgTgt=a=>a<=4?Math.max(13,Math.min(16,17-a)):16; /* 1ª fecha na p.16 (3-16); depois sessões de 16: 17-32, 33-48, 49-64 */ /* teto duro do dono: sessão de leitura no máximo 18 páginas — 20 não é ideal */
 function psPos(p,y){return p+(y||0)}
 function partPlan(S,from,cuts){if(!S)return[];const A=from!=null?from:psPos(S.ts,S.tsy),E=psPos(S.te,S.tey>=1?1:S.tey);if(!(E>A+.05))return[];
   /* cortes que o aluno escolheu: cada trecho entre eles é dividido sozinho */
@@ -5463,17 +5463,17 @@ function psSeg(S,A,E,man){
      assunto seguinte que termina depois do teto não é incluído — corta na fronteira anterior/subseção,
      encurtando o mínimo possível. Corte no meio de assunto
      (fim de página) só na sessão cheia de 16, nunca estendendo/encurtando no meio do assunto. Última sessão pode ser menor. */
-  const len=L=>L>PG_STRETCH+.6?1e4:L>PG_HI?.35+(L-PG_HI)*.35:L===PG_HI?0:L>=PG_LO?(PG_HI-L)*(PG_HI-L)*2.2+(PG_HI-L)*2:40+(PG_LO-L)*8;
-  const lastLen=L=>L>PG_STRETCH+.6?1e4:L>PG_HI?.35+(L-PG_HI)*.35:(PG_HI-L)*.35; /* última sessão pode ser menor ou estender até 18 p/ fechar/incluir assunto */
+  const len=(L,a)=>{const T=pgTgt(a);return L>T+2.6?1e4:L>T?.35+(L-T)*.35:Math.abs(L-T)<.6?0:L>=T-3?(T-L)*(T-L)*2.2+(T-L)*2:40+(T-3-L)*8};
+  const lastLen=(L,a)=>{const T=pgTgt(a);return L>T+2.6?1e4:L>T?.35+(L-T)*.35:(T-L)*.35}; /* última sessão pode ser menor ou estender até 18 p/ fechar/incluir assunto */
   /* bônus: sessão estendida que fecha incluindo inteiro um assunto pequeno (começa na reta final
      da sessão e tem até ~6 páginas) — é o "pegar um pouco mais do outro assunto, se ele for pequeno" */
-  const smallBonus=(a,b)=>{if(b-a<=PG_HI+.6)return 0;let h=null;(S.hd||[]).forEach(x=>{const v=psPos(x.p,x.y);if(x.l<3&&v>a+10&&v<b-.3)h=v});
+  const smallBonus=(a,b)=>{if(b-a<=pgTgt(a)+.6)return 0;let h=null;(S.hd||[]).forEach(x=>{const v=psPos(x.p,x.y);if(x.l<3&&v>a+10&&v<b-.3)h=v});
     return h&&b-h<=6.6?-3:0};
-  const segCost=(a,o)=>{const L=o.x-a;return(o.end?(o.man?len(L):lastLen(L)):len(L))+o.c+smallBonus(a,o.x)};
+  const segCost=(a,o)=>{const L=o.x-a;return(o.end?(o.man?len(L,a):lastLen(L,a)):len(L,a))+o.c+smallBonus(a,o.x)};
   const N=P.length,best=new Array(N).fill(Infinity),prev=new Array(N).fill(-1);
   /* corte no meio do assunto (fim de página) só na sessão cheia de 16: nunca estender nem encurtar
      cortando no meio — estender é para incluir assunto pequeno inteiro, encurtar é até a fronteira anterior */
-  const peOk=(a,o)=>!o.pe||Math.abs(o.x-a-PG_HI)<=.6;
+  const peOk=(a,o)=>!o.pe||Math.abs(o.x-a-pgTgt(a))<=.6;
   for(let j=0;j<N;j++){best[j]=peOk(A,P[j])?segCost(A,P[j]):Infinity;
     for(let i=0;i<j;i++){if(!isFinite(best[i])||!peOk(P[i].x,P[j]))continue;const L=P[j].x-P[i].x;if(L<3||L>PG_STRETCH+.6)continue;const c=best[i]+segCost(P[i].x,P[j])+.2;if(c<best[j]){best[j]=c;prev[j]=i}}}
   const seq=[];let j=N-1;while(j>=0){seq.unshift(j);j=prev[j]}
@@ -5824,19 +5824,19 @@ const PG_MIN=13,PG_MAX=16,PG_ONE=16;
 function chunk15(p,a,tgt){if(stOk(p)){try{const r=stChunk(p,a);if(r)return r}catch(e){console.error(e)}}
   const r=chunkPg(p,Math.floor(+a||1),tgt);return{a:r.a,b:r.b,ya:0,yb:null,n:r.b-r.a+1,next:r.b+1}}
 function chunkPg(p,a,tgt){
-  const st0=p.ts||1;if(a<st0)a=st0;const end=teoEnd(p),rem=end-a+1;
-  if(rem<=PG_STRETCH)return{a,b:end}; /* última parte: pode ser menor que 13, ou estender até 18 p/ incluir o resto/assunto pequeno inteiro */
+  const st0=p.ts||1;if(a<st0)a=st0;const end=teoEnd(p),rem=end-a+1,T=pgTgt(a);
+  if(rem<=T+2)return{a,b:end}; /* última parte: pode ser menor que 13, ou estender até 18 p/ incluir o resto/assunto pequeno inteiro */
   /* sessões cheias de 16 em sequência, sem equilibrar (nada de 15/15/15 se cabe 16/16/resto);
      encurtar abaixo de 16 custa caro (só em último caso, nunca abaixo de 13); estender só até 18 (teto duro)
      cortando antes de um título é barato, e incluir inteiro um assunto pequeno ganha bônus */
   const secs=(p.secs||[]).map(x=>x.p).sort((x,y)=>x-y),st=new Set(secs),qo=new Set(p.qo||[]);
   let best=null;
-  for(let n=PG_MIN;n<=PG_STRETCH;n++){const b=a+n-1;if(b>=end)continue;const rest=end-b;
+  for(let n=Math.max(10,T-3);n<=Math.min(PG_STRETCH,T+2);n++){const b=a+n-1;if(b>=end)continue;const rest=end-b;
     const head=st.has(b+1),lastSec=[...secs].filter(x=>x>a+10&&x<=b).pop();
-    const bonus=n>PG_MAX&&head&&lastSec&&b+1-lastSec<=7?-3:0;
-    const sc=(n>PG_MAX?(head?.35+(n-PG_MAX)*.35:60):n===PG_MAX?0:(PG_MAX-n)*(PG_MAX-n)*2.2+(PG_MAX-n)*2)+(head?0:4)+(qo.has(b)&&!head?3:0)+(rest<PG_MIN?(PG_MIN-rest)*.1:0)+bonus;
+    const bonus=n>T&&head&&lastSec&&b+1-lastSec<=7?-3:0;
+    const sc=(n>T?(head?.35+(n-T)*.35:60):n===T?0:(T-n)*(T-n)*2.2+(T-n)*2)+(head?0:4)+(qo.has(b)&&!head?3:0)+(rest<PG_MIN?(PG_MIN-rest)*.1:0)+bonus;
     if(!best||sc<best.sc)best={n,sc}}
-  const n=best?best.n:Math.min(PG_MAX,rem);
+  const n=best?best.n:Math.min(T,rem);
   return{a,b:a+n-1};
 }
 
@@ -5994,100 +5994,85 @@ function planMeta(ctx,sim){
   const cfg=core().cfg,B=cfg.hrs*cfg.dias*60,out=[];
   const mk=o=>{const t=Object.assign({id:uid(),done:null},o);out.push(t);return t};
   ED.forEach(x=>skipKnown(x.id,ctx.prog[x.id]));
-  /* pós-edital: reta final nos últimos 30 dias (só revisão, questões e simulados); no pré, a regra do plano 85% */
   const PSE=POS(),reta=!sim&&!provaTBD()&&((m85On()&&daysToExam()<=21)||(PSE&&daysToExam()<=30));
   const AC=matActive(ctx);
   const left=sid=>!reta&&(!AC||AC.has(sid))&&ctx.prog[sid].i<AU(sid).length;
   const anyT=ED.some(s=>left(s.id));
-  const pIn=(ctx.pend||[]).map(x=>Object.assign({st:"R"},x)),pOut=[];
+  /* Fluxo por assunto/tópico, independente por matéria:
+     Teoria (sessões sequenciais) -> Revisão -> Mapeamento -> Questões -> Resumo de direcionamento.
+     Um único passo do ciclo por matéria em cada meta; o passo seguinte só entra na meta seguinte.
+     Assim as matérias não andam juntas: quem tem PDF curto entra em Revisão enquanto outra ainda está na Teoria. */
+  const seen=new Set(),pIn=[];
+  (ctx.pend||[]).forEach(x=>{const st=x.st||"R",k=x.sid+"|"+x.c+"|"+st;if(seen.has(k))return;seen.add(k);pIn.push(Object.assign({},x,{st}))});
+  const pOut=[],pendSid=new Set(pIn.map(x=>x.sid));
   if(!anyT&&!pIn.length&&(sim||!accDue(ctx,new Set()).length))return null;
-  /* 1) revisão, mapeamento e questões pendentes */
-  const cap=anyT&&!PSE?Math.round(NT()*2/3):NT(),groups=[];/* no pós-edital, revisões, mapeamentos e questões vêm sempre primeiro */
-  pIn.forEach(x=>{let g=groups.find(g=>g.sid===x.sid&&g.st===x.st);if(!g)groups.push(g={sid:x.sid,st:x.st,items:[]});g.items.push(x)});
-  groups.sort((a,b)=>"RMQ".indexOf(b.st)-"RMQ".indexOf(a.st));/* questões e mapeamentos mais antigos primeiro */
-  /* tarefas de um passo do ciclo (R, M ou Q) para um conjunto de aulas da mesma matéria */
   const cyclePlan=(sid,cs,st)=>{const z=rmqSize(EDI[sid]),aus=cs.map(c=>auOf(sid,c)).filter(Boolean),k=1+.5*(cs.length-1),plan=[];
     if(st==="R")plan.push({ph:"R",sid,aula:cs[0],aulas:cs,min:clamp(r5(z.R*k),20,120)});
+    else if(st==="S")plan.push({ph:"R",sum:1,sid,aula:cs[0],aulas:cs,min:clamp(r5(z.R*k),25,90)});
     else if(st==="M"){const sem=[];aus.forEach(a=>{const p=pdfOfAula(sid,a.c)||(pdfForTopicAula(sid,a)||{}).p;if(!p){sem.push(a.c);return}const ms=partsOf(sid,a.c).filter(q=>q.qc);(ms.length?ms:[p]).forEach(q=>plan.push({ph:"M",sid,aula:a.c,pdf:q.id,pa:q.qc||0,pb:q.qc?q.pages:0,min:z.M}))});
       if(sem.length)plan.push({ph:"M",sid,aula:sem[0],aulas:sem,pdf:"",pa:0,pb:0,min:clamp(r5(z.M*k),25,120)})}
     else if(st==="Q"){const nq=QNQ(Math.round(z.nq*k));plan.push({ph:"Q",sid,aula:cs[0],aulas:cs,nq,min:nq*MINQ,quiz:aus.map(a=>a.q).filter(Boolean).join(", ")})}
     return plan};
-  groups.forEach(g=>{
-    const aus=g.items.map(x=>auOf(g.sid,x.c)).filter(Boolean),cs=aus.map(a=>a.c);
-    let plan=[];
-    if(g.st==="X"){aus.forEach(a=>plan.push({ph:"T",sid:g.sid,aula:a.c,whole:1,xo:1,min:45}))}
-    else{/* ciclo planejado desde o início, na mesma meta e travado por ordem: R → M → Q (não um passo por meta) */
-      const chain=g.st==="R"?["R","M","Q"]:g.st==="M"?["M","Q"]:["Q"];
-      chain.forEach(st=>plan.push(...cyclePlan(g.sid,cs,st)))}
-    const need=ED.filter(x=>x.id!==g.sid&&left(x.id)&&!out.some(t=>t.sid===x.id)).length;
-    if(out.length&&(out.length+plan.length>NT()||out.length+plan.length+Math.min(need,3)>NT()+3)){g.items.forEach(x=>pOut.push(x));return}
-    plan.forEach(mk);
-  });
-  /* 1b) revisões acumuladas das aulas anteriores */
-  if(!sim){const busy=new Set([...pIn,...pOut].map(x=>x.sid+":"+x.c));out.forEach(t=>aSet(t).forEach(a=>busy.add(t.sid+":"+a)));
-    const due=accDue(ctx,busy),bySid={};due.forEach(x=>{(bySid[x.sid]=bySid[x.sid]||[]).push(x)});
-    const maxAcc=anyT||pIn.length?Math.max(1,Math.round(NT()/(PSE?3:6))):NT();let made=0;ctx.rq=ctx.rq||{};
-    Object.values(bySid).sort((a,b)=>a[0].due<b[0].due?-1:1).forEach(L=>{if(made>=maxAcc||out.length>=NT()-1)return;const g=L.slice(0,3),cs=g.map(x=>x.au.c);
-      mk({ph:"R",sid:g[0].sid,aula:cs[0],aulas:cs.length>1?cs:undefined,acc:1,min:clamp(r5(15+10*cs.length),20,60)});g.forEach(x=>{ctx.rq[x.k]=x.st+1});made++})}
-  /* 2) teoria nas vagas restantes */
-  const tgt0=clamp(Math.round(B/NT()/MINPG),3,15),tgt=PSE?clamp(Math.round(tgt0*.6),3,10):tgt0,wmin=clamp(r5((PSE?.7:1)*tgt0*MINPG),15,60);
-  /* pós-edital: pouca teoria e muita questão. Blocos de teoria menores e, logo depois de cada um, as questões do mesmo assunto, na mesma meta (desde a Meta 01) */
-  /* ordem obrigatória do ciclo (todo concurso, inclusive pós-edital): leitura → revisão → mapeamento → questões.
-     Nada de questões logo depois da teoria: elas entram pela fila de pendências, depois de R e M. */
-  const pq=t=>{};
-  const mkT=o=>{const t=mk(o);pq(t);return t};
-  const cnt=ctx.cnt,used=new Set(),completed=[];
-  /* aulas que terminam nesta meta ganham revisão, mapeamento e questões TEC 22–30 já nesta meta,
-     travados por ordem, depois que todas as matérias ganharam teoria. O que não couber vai para a próxima. */
-  const flushCycles=()=>{for(let i=completed.length-1;i>=0;i--){const{sid,au}=completed[i];
-    if(out.length+3<=NT()&&!out.some(t=>t.sid===sid&&t.ph!=="T"&&aSet(t).includes(au.c))){
-      ["R","M","Q"].forEach(st=>cyclePlan(sid,[au.c],st).forEach(mk));completed.splice(i,1)}}};
-  /* peso da teoria: incidência × nível × relevância da aula; o que o aluno diz que sabe (Meu Perfil › Conhecimentos) e, no pós-edital, os erros dele na matéria */
   const KN=core().conh||{},ERR=PSE?(()=>{const m={};try{REV().forEach(x=>{if(x.tq||x.k==="err")m[x.sid]=(m[x.sid]||0)+1})}catch(e){}return m})():{};
   const W=sid=>{const i=EDI[sid],L=AU(sid),pr=ctx.prog[sid],kn=KN[sid]==null?1:[1.2,1.05,.9,.7][+KN[sid]]||1,er=PSE?1+Math.min(.5,(ERR[sid]||0)*.04):1;return Math.max(.5,qOf(ED[i]))*LVS[lvl(i)].m*auRel(sid,pr&&L[pr.i])*mwOf(sid)*kn*er*(PSE?Math.max(.6,qOf(ED[i])/Math.max(1,100/ED.length)):1)};
-  const takeT=(sid,want)=>{
-    const L=AU(sid),pr=ctx.prog[sid];let n=0;
-    const done=au=>{pr.i++;pr.pg=1;if(au.tp&&au.tp.length)completed.push({sid,au})};
-    while(n<want&&pr.i<L.length){
+  const cnt=ctx.cnt;
+  const byWeight=(a,b)=>(cnt[a]||0)/W(a)-(cnt[b]||0)/W(b)||EDI[a]-EDI[b];
+  /* 1) um passo pendente por matéria (o assunto mais antigo da fila daquela matéria) */
+  const queue={};pIn.forEach(x=>{(queue[x.sid]=queue[x.sid]||[]).push(x)});
+  Object.values(queue).forEach(L=>L.sort((x,y)=>{const A=AU(x.sid),ia=A.findIndex(a=>a.c===x.c),ib=A.findIndex(a=>a.c===y.c);return (x.st==="X")-(y.st==="X")||ia-ib||"RMQSX".indexOf(x.st)-"RMQSX".indexOf(y.st)}));
+  Object.keys(queue).sort(byWeight).forEach(sid=>{
+    const L=queue[sid],x=L[0],au=auOf(sid,x.c);
+    if(!au){L.slice(1).forEach(y=>pOut.push(y));return}
+    if(out.length>=NT()){L.forEach(y=>pOut.push(y));return}
+    if(x.st==="X")mk({ph:"T",sid,aula:x.c,whole:1,xo:1,min:45});
+    else cyclePlan(sid,[x.c],x.st).forEach(mk);
+    cnt[sid]=(cnt[sid]||0)+1;
+    const nx={R:"M",M:"Q",Q:"S"}[x.st];if(nx)pOut.push({sid,c:x.c,st:nx});
+    L.slice(1).forEach(y=>pOut.push(y));
+  });
+  /* 2) teoria: uma sessão por matéria, só de quem não tem ciclo pendente */
+  const tgt0=clamp(Math.round(B/NT()/MINPG),3,15),tgt=PSE?clamp(Math.round(tgt0*.6),3,10):tgt0,wmin=clamp(r5((PSE?.7:1)*tgt0*MINPG),15,60);
+  const completed=[];
+  const estSession=(sid,au,pr)=>{
+    let a=pr.pg<=3?3:pr.pg;if(a>EST_PG)return false;
+    const b=Math.min(a<=4?16:a+15,EST_PG);
+    mk({ph:"T",sid,aula:au.c,pa:a,pb:b,open:1,min:r5((b-a+1)*MINPG)});
+    pr.pg=b+1;if(pr.pg>EST_PG){pr.i++;pr.pg=1;if(au.tp&&au.tp.length)completed.push({sid,au})}
+    return true};
+  const takeT=sid=>{
+    const L=AU(sid),pr=ctx.prog[sid];
+    while(pr.i<L.length){
       const au=L[pr.i],p=pdfOfAula(sid,au.c);
       if(aulaKnown(sid,au)){pr.i++;pr.pg=1;continue}
-      if(au.f==="v"){mkT({ph:"T",sid,aula:au.c,whole:1,min:clamp(wmin,30,60)});n++;done(au);continue}
+      const done=()=>{pr.i++;pr.pg=1;if(au.tp&&au.tp.length)completed.push({sid,au})};
+      if(au.f==="v"){mk({ph:"T",sid,aula:au.c,whole:1,min:clamp(wmin,30,60)});done();cnt[sid]=(cnt[sid]||0)+1;return 1}
       if(au.f==="t"&&!p){const sec=pdfForTopicAula(sid,au);
         if(sec){let a=(pr.pg>=sec.a&&pr.pg<=sec.b)?pr.pg:sec.a;const r=chunkRange(sec.p,a,sec.b,tgt);
-          mkT(Object.assign({ph:"T",sid,aula:au.c,pdf:sec.p.id,pa:r.a,pb:r.b,min:r5(r.n*MINPG)},r.ya?{ya:r.ya}:{},r.yb!=null?{yb:r.yb}:{},r.fin?{fin:1}:{}));n++;
-          pr.pg=r.next;if(r.fin||pr.pg>sec.b)done(au);continue}
-        mkT({ph:"T",sid,aula:au.c,whole:1,min:wmin});n++;done(au);continue}
+          mk(Object.assign({ph:"T",sid,aula:au.c,pdf:sec.p.id,pa:r.a,pb:r.b,min:r5(r.n*MINPG)},r.ya?{ya:r.ya}:{},r.yb!=null?{yb:r.yb}:{},r.fin?{fin:1}:{}));
+          pr.pg=r.next;if(r.fin||pr.pg>sec.b)done();cnt[sid]=(cnt[sid]||0)+1;return 1}
+        if(estSession(sid,au,pr)){cnt[sid]=(cnt[sid]||0)+1;return 1}
+        done();continue}
       if(p){
         const V=vParts(sid,au.c),loc=vAt(V,pr.pg);
-        if(!loc){done(au);continue}
-        let r=chunk15(loc.p,loc.a,tgt);const fast=m85Fast(sid,au.c);
-        if(fast){const l2=vAt(V,loc.off+r.next);if(l2&&l2.p.id===loc.p.id){const r2=chunk15(loc.p,l2.a,tgt);if(r2&&r2.b>r.b&&r.n+r2.n<=16)r={a:r.a,b:r2.b,ya:r.ya,yb:r2.yb,n:r.n+r2.n,next:r2.next}}}
-        mkT(Object.assign({ph:"T",sid,aula:au.c,pdf:loc.p.id,pa:r.a,pb:r.b,min:r5(r.n*MINPG*(fast?.5:1))},r.ya?{ya:r.ya}:{},r.yb!=null?{yb:r.yb}:{},fast?{fast:1}:{}));n++;
-        pr.pg=loc.off+r.next;if(!vAt(V,pr.pg))done(au);
-      }else{
-        if(pr.pg>EST_PG){done(au);continue}
-        const fst=m85Fast(sid,au.c);let a=pr.pg<=3?1:pr.pg;const sp=16;let b=Math.min(a+sp-1,EST_PG); /* sem PDF: sessão estimada cheia de 16 págs de conteúdo; a última pode ser menor */
-        mkT({ph:"T",sid,aula:au.c,pa:a,pb:b,open:1,min:r5((b-a+1)*MINPG)});n++;
-        pr.pg=b+1;if(pr.pg>EST_PG)done(au);
+        if(!loc){done();continue}
+        const r=chunk15(loc.p,loc.a,tgt),fast=m85Fast(sid,au.c);
+        mk(Object.assign({ph:"T",sid,aula:au.c,pdf:loc.p.id,pa:r.a,pb:r.b,min:r5(r.n*MINPG*(fast?.5:1))},r.ya?{ya:r.ya}:{},r.yb!=null?{yb:r.yb}:{},fast?{fast:1}:{}));
+        pr.pg=loc.off+r.next;if(!vAt(V,pr.pg))done();
+        cnt[sid]=(cnt[sid]||0)+1;return 1;
       }
+      if(estSession(sid,au,pr)){cnt[sid]=(cnt[sid]||0)+1;return 1}
+      done();
     }
-    cnt[sid]=(cnt[sid]||0)+Math.max(n,1);return n;
+    return 0;
   };
-  /* 2a) todas as matérias na meta: quem ainda não tem atividade ganha uma teoria */
-  ED.forEach(x=>{if(out.length<NT()&&left(x.id)&&!out.some(t=>t.sid===x.id&&t.ph==="T"))takeT(x.id,1)});
-  flushCycles();
-  /* 2b) vagas restantes: mais teoria para as matérias de maior peso, em rodízio */
-  while(out.length<NT()-(PSE?1:0)&&ED.some(s=>left(s.id))){
-    /* não enche a meta só de teoria se ainda não há nenhum ciclo R/M/Q nela e dá para completar um */
-    if(out.length>=NT()-4&&!out.some(t=>t.ph!=="T"))break;
-    let cand=ED.filter(s=>left(s.id)&&!used.has(s.id));if(!cand.length){used.clear();cand=ED.filter(s=>left(s.id))}
-    cand.sort((a,b)=>(cnt[a.id]||0)/W(a.id)-(cnt[b.id]||0)/W(b.id)||EDI[a.id]-EDI[b.id]);
-    const sid=cand[0].id;used.add(sid);
-    if(!takeT(sid,PSE?1:Math.min(2,NT()-out.length))&&!left(sid))continue;
-  }
-  flushCycles();
-  if(!out.some(t=>t.ph!=="T")&&out.length+3<=NT()){const t0=out.find(t=>t.ph==="T"&&t.aula&&auOf(t.sid,t.aula)&&auOf(t.sid,t.aula).tp.length);
-    if(t0)["R","M","Q"].forEach(st=>cyclePlan(t0.sid,[t0.aula],st).forEach(mk))}
+  ED.map(x=>x.id).filter(sid=>left(sid)&&!pendSid.has(sid)&&!out.some(t=>t.sid===sid)).sort(byWeight)
+    .forEach(sid=>{if(out.length<NT())takeT(sid)});
+  /* 3) revisões acumuladas só preenchem vaga de matéria sem tarefa nesta meta (não aceleram o ciclo) */
+  if(!sim&&out.length<NT()){const busy=new Set([...pIn,...pOut].map(x=>x.sid+":"+x.c));out.forEach(t=>aSet(t).forEach(a=>busy.add(t.sid+":"+a)));
+    const due=accDue(ctx,busy).filter(x=>!out.some(t=>t.sid===x.sid)&&!pendSid.has(x.sid)),bySid={};
+    due.forEach(x=>{(bySid[x.sid]=bySid[x.sid]||[]).push(x)});ctx.rq=ctx.rq||{};
+    Object.values(bySid).sort((a,b)=>a[0].due<b[0].due?-1:1).forEach(L=>{if(out.length>=NT())return;const g=L.slice(0,3),cs=g.map(x=>x.au.c);
+      mk({ph:"R",sid:g[0].sid,aula:cs[0],aulas:cs.length>1?cs:undefined,acc:1,min:clamp(r5(15+10*cs.length),20,60)});g.forEach(x=>{ctx.rq[x.k]=x.st+1})})}
   completed.forEach(({sid,au})=>pushPend(pOut,sid,au,ctx.xq));
   if(!out.length)return null;
   ctx.pend=pOut;ctx.day=addDays(ctx.day||today(),Math.max(1,core().cfg.dias));
@@ -6116,11 +6101,12 @@ function applyPick(ctx,t){
     ctx.cnt[sid]=(ctx.cnt[sid]||0)+1;
     if(t.whole){pr.i=idx+1;pr.pg=1;push(t.aula);return}
     if(t.pdf){const p=pdf(t.pdf);if(t.fin||(p&&t.pb>=teoEnd(p)&&isLastPart(sid,t.aula,p.id))){pr.i=idx+1;pr.pg=1;push(t.aula)}else{pr.i=idx;pr.pg=(p&&p.aula===t.aula?vOff(sid,t.aula,p.id):0)+tNextPos(t)}return}
-    pr.i=idx;pr.pg=t.pb+1;return;
+    if(t.open&&t.pb>=EST_PG){pr.i=idx+1;pr.pg=1;push(t.aula)}else{pr.i=idx;pr.pg=t.pb+1}return;
   }
   if(t.gen)return;
-  aSet(t).forEach(c=>{const j=pend.findIndex(x=>x.sid===sid&&x.c===c&&(x.st||"R")===t.ph);if(j<0)return;pend.splice(j,1);
-    const a=auOf(sid,c);if(t.ph==="R")pend.push({sid,c,st:"M"});else if(t.ph==="M")pend.push({sid,c,st:"Q"})});
+  const st=t.sum?"S":t.ph;
+  aSet(t).forEach(c=>{const j=pend.findIndex(x=>x.sid===sid&&x.c===c&&(x.st||"R")===st);if(j<0)return;pend.splice(j,1);
+    if(st==="R")pend.push({sid,c,st:"M"});else if(st==="M")pend.push({sid,c,st:"Q"});else if(st==="Q")pend.push({sid,c,st:"S"})});
 }
 function addMore(k,day,only){
   const c=core(),r=curMeta();if(!r)return 0;
@@ -6226,8 +6212,8 @@ function replanCurrent(){
   const logged0=new Set(LOGS().map(l=>l.t));
   const keep=(md.tasks||[]).filter(t=>t.done||logged0.has(t.id));
   const oldPend=(md.tasks||[]).filter(t=>!keep.includes(t));
-  const sigOf=t=>[t.sid,t.ph,t.aula||"",aSet(t).join(","),t.whole?1:0,t.pa||0,t.pb||0,t.pdf||""].join("|");
-  const sameTask=(a,b)=>a.sid===b.sid&&a.ph===b.ph&&(aSet(a).some(x=>aSet(b).includes(x))||(!aSet(a).length&&!aSet(b).length&&(a.aula||"")===(b.aula||"")))&&(b.ph!=="T"||a.whole||b.whole||!a.pa||!b.pa||(a.pdf&&b.pdf&&a.pdf===b.pdf&&a.pa<=b.pb&&b.pa<=a.pb));
+  const sigOf=t=>[t.sid,t.ph,t.sum?1:0,t.aula||"",aSet(t).join(","),t.whole?1:0,t.pa||0,t.pb||0,t.pdf||""].join("|");
+  const sameTask=(a,b)=>a.sid===b.sid&&a.ph===b.ph&&!!a.sum===!!b.sum&&(aSet(a).some(x=>aSet(b).includes(x))||(!aSet(a).length&&!aSet(b).length&&(a.aula||"")===(b.aula||"")))&&(b.ph!=="T"||a.whole||b.whole||!a.pa||!b.pa||(a.pdf&&b.pdf&&a.pdf===b.pdf&&a.pa<=b.pb&&b.pa<=a.pb));
   const dupOf=t=>keep.some(k=>sameTask(k,t));
   c.rq=md.snap&&md.snap.rq?Object.assign({},md.snap.rq):(c.rq||{});c.prog=md.snap&&md.snap.prog?JSON.parse(JSON.stringify(md.snap.prog)):{};c.pend=md.snap&&md.snap.pend?JSON.parse(JSON.stringify(md.snap.pend)):[];c.tcnt=md.snap&&md.snap.cnt?Object.assign({},md.snap.cnt):{};c.xq=md.snap&&md.snap.xq?Object.assign({},md.snap.xq):(c.xq||{});
   const fu=(md.tasks||[]).filter(t=>t.fu);md.tasks=[];
@@ -6277,9 +6263,10 @@ function phaseLocks(ts){const M=JX_MEMO;if(M){const W=M.__pl||(M.__pl=new WeakMa
     const ts0=aSet(t),same=x=>x!==t&&!x.gen&&x.sid===t.sid&&aSet(x).some(c=>ts0.includes(c));
     let pre=null,why="";
     if(t.ph==="T"){pre=ts.filter(x=>same(x)&&x.ph==="T"&&x.aula===t.aula&&(x.pa||0)<(t.pa||0)).find(x=>!x.done);why="a parte anterior desta aula"}
+    else if(t.sum){pre=ts.find(x=>same(x)&&x.ph==="Q"&&!x.done)||ts.find(x=>same(x)&&(x.ph==="M"||(x.ph==="R"&&!x.sum))&&!x.done)||ts.find(x=>same(x)&&x.ph==="T"&&!x.done);why=pre&&pre.ph==="Q"?"as questões desta aula":pre&&pre.ph==="M"?"o mapeamento desta aula":pre&&pre.ph==="R"?"a revisão desta aula":"a leitura desta aula"}
     else if(t.ph==="R"){pre=ts.find(x=>same(x)&&x.ph==="T"&&!x.done);why="a leitura desta aula"}
-    else if(t.ph==="M"){pre=ts.find(x=>same(x)&&x.ph==="R"&&!x.done)||ts.find(x=>same(x)&&x.ph==="T"&&!x.done);why=pre&&pre.ph==="R"?"a revisão desta aula":"a leitura desta aula"}
-    else if(t.ph==="Q"){pre=ts.find(x=>same(x)&&x.ph==="M"&&!x.done)||ts.find(x=>same(x)&&x.ph==="R"&&!x.done)||ts.find(x=>same(x)&&x.ph==="T"&&!x.done);why=pre&&pre.ph==="M"?"o mapeamento "+(ts0.length>1?"destas aulas":"desta aula"):pre&&pre.ph==="R"?"a revisão desta aula":"a leitura desta aula"}
+    else if(t.ph==="M"){pre=ts.find(x=>same(x)&&x.ph==="R"&&!x.sum&&!x.done)||ts.find(x=>same(x)&&x.ph==="T"&&!x.done);why=pre&&pre.ph==="R"?"a revisão desta aula":"a leitura desta aula"}
+    else if(t.ph==="Q"){pre=ts.find(x=>same(x)&&x.ph==="M"&&!x.done)||ts.find(x=>same(x)&&x.ph==="R"&&!x.sum&&!x.done)||ts.find(x=>same(x)&&x.ph==="T"&&!x.done);why=pre&&pre.ph==="M"?"o mapeamento "+(ts0.length>1?"destas aulas":"desta aula"):pre&&pre.ph==="R"?"a revisão desta aula":"a leitura desta aula"}
     if(pre)lk[t.id]=why;
   });
   return lk;
@@ -6320,6 +6307,7 @@ function taskTitle(t){
   }
   if(t.rvFinal||+t.rv===1)return "Reforço · revisão do resumo final (7 dias) "+daLabel(t.sid,t.aula)+(d?" · "+d:"");
   if(t.rv)return t.rvLab+" "+daLabel(t.sid,t.aula)+(d?" · "+d:"");
+  if(t.sum)return"Resumo de direcionamento "+daLabel(t.sid,t.aula)+(d?" · "+d:"");
   if(t.ph==="R"&&t.acc)return"Revisão acumulada "+(aSet(t).length>1?grpDa(t):daLabel(t.sid,t.aula))+(aSet(t).length>1?"":" · "+d);
   if(t.ph==="R")return t.gen?"Revisão geral de "+s.n:aSet(t).length>1?"Revisão "+grpDa(t):t.aula?"Revisão "+daLabel(t.sid,t.aula)+" · "+d:"Revisão ativa: "+refTitle(t);
   const bk=bancaAtual(),nq=QNQ(t.nq||25),qLab=nq+" questões"+(bk?" "+bk:" do TEC");
@@ -7896,7 +7884,7 @@ function chunkRange(p,a0,end,tgt){const a=Math.max(a0,(p.st&&p.st.ts)||p.ts||1);
   let r=null;try{r=chunk15(p,a,tgt)}catch(e){}
   if(!r||r.b< a)r={a,b:Math.min(end,a+15),ya:0,yb:null,n:16,next:a+16};
   let b=Math.min(r.b,end);
-  if(b-a+1>PG_STRETCH)b=a+PG_STRETCH-1;
+  if(b-a+1>16)b=a+15;
   return{a,b,ya:r.ya||0,yb:b>=end?null:(r.yb!=null?r.yb:null),n:b-a+1,next:b+1,fin:b>=end?1:0}}
 /* migração ao abrir: PDF já ligado mantém TODOS os tópicos cobertos (tp unido + cov restaurado) */
 function fixMultiTopicPdfs(){let ch=false;const E=core().ed||{};
@@ -9951,7 +9939,7 @@ function render0(){
   if(READY&&!(DB&&!PULLED))try{obApplyCursos()}catch(e){}
   if(READY&&!(DB&&!PULLED)&&!core().metas.length&&createMeta())toast("Meta 01 liberada. Toque numa atividade para ver os comandos.");
   syncMeta();
-  applySkin();if(READY){const _ms=jxMigSig();if(_ms!==render.ms){render.ms=_ms;try{rv7Mig()}catch(e){console.error(e)}try{fixStalePdfs()}catch(e){console.error(e)}try{gjVidMig()}catch(e){console.error(e)}try{gjLinkAll()}catch(e){console.error(e)}try{fixMultiTopicPdfs()}catch(e){console.error(e)}try{alignTasks()}catch(e){console.error(e)}try{restdMeta()}catch(e){console.error(e)}try{fixStaleTheory()}catch(e){console.error(e)}try{nqMig()}catch(e){console.error(e)}if(!SCAN_BUSY&&!render.rsT)render.rsT=jxIdle(()=>{render.rsT=0;if(!SCAN_BUSY&&document.visibilityState==="visible")rescanPdfs()},10000)}}
+  applySkin();if(READY){const _ms=jxMigSig();if(_ms!==render.ms){render.ms=_ms;try{rv7Mig()}catch(e){console.error(e)}try{fixStalePdfs()}catch(e){console.error(e)}try{gjVidMig()}catch(e){console.error(e)}try{gjLinkAll()}catch(e){console.error(e)}try{fixMultiTopicPdfs()}catch(e){console.error(e)}try{alignTasks()}catch(e){console.error(e)}try{restdMeta()}catch(e){console.error(e)}try{flowMig()}catch(e){console.error(e)}try{fixStaleTheory()}catch(e){console.error(e)}try{nqMig()}catch(e){console.error(e)}if(!SCAN_BUSY&&!render.rsT)render.rsT=jxIdle(()=>{render.rsT=0;if(!SCAN_BUSY&&document.visibilityState==="visible")rescanPdfs()},10000)}}
   renderNav();renderTimerSel();drawClock();
   if(UI.lastTab!==TAB){if(UI.lastTab&&!UI.navBack){(window.NAVH=window.NAVH||[]).push(UI.lastTab);if(NAVH.length>30)NAVH.shift()}UI.navBack=0;UI.lastTab=TAB;const v=$("view");if(v&&!matchMedia("(prefers-reduced-motion: reduce)").matches){v.classList.remove("tabin","jx-sl","vt")}}
   const V={scribax:vScribax,meta:vMeta,jornada:vJornada,edital:vEdital,incidencia:vIncidencia,materiais:()=>vMateriais()+(VIS()?"":obSetupCard()),revisoes:vRevisoes,resumos:vResumos,fluxo:vFluxo,desempenho:vDesempenho,mural:vMural,motivacao:vMotivacao,comparativo:vComparativo,esquemas:vEsquemas,rotina:()=>{const h=vRotina(),k=afCardHTML()+actCardHTML();if(!k)return h;const i=h.indexOf("</div>",h.indexOf('class="hello"'));return i>0?h.slice(0,i+6)+k+h.slice(i+6):k+h},erradas:vErradas,compat:vCompat,concurso:vConcurso,discursiva:vDiscursiva,mapas:vMapas,reforcos:vReforcos,simulados:vSimulados,tutorial:vTutorial,leiseca:vLeiseca,arquivo:vArquivo,arena:vArena,pontos:vPontos,assinatura:vAssinatura,provas:vProvas,gestao:vGestao}[TAB]||(TAB="meta",vMeta);
@@ -11859,6 +11847,12 @@ function guide(t){
     G.dica=dica;
     G.steps.push({h:`1) REVISÃO DO RESUMO FINAL – releia o resumo final de ${E(ref)}, tendo como limite o tempo de ${fmtM(t.min)}:`,items:tp.length?li(tp):[E(d||s.n)]});
     G.steps.push({h:"2) Feche marcando o que ainda não ficou firme: esse ponto é o que deve voltar nos cards e nas próximas questões."});
+  }else if(t.sum){
+    const ref=au?lab+" ("+d+")":refTitle(t);
+    G.intro.push(`Chegou o <b>resumo de direcionamento</b> ${E(grpDa(t))}: é o fechamento do assunto, reunindo teoria, revisão, mapeamento e questões.`,"Ele mostra para onde direcionar o estudo daqui em diante: o que mais cai, onde você errou e o que precisa voltar no reforço.");
+    G.dica=dica;
+    G.steps.push({h:`1) RESUMO DE DIRECIONAMENTO – monte e confira o resumo final de ${E(ref)}, tendo como limite o tempo de ${fmtM(t.min)}:`,items:tp.length?li(tp):[E(d||s.n)]});
+    G.steps.push({h:"2) Destaque os pontos que mais caem, as erradas e as pegadinhas; o que ainda não ficou firme volta nos cards e no reforço de 7 dias."});
   }else if(t.ph==="R"){
     const ref=t.gen?"o conteúdo de "+s.n:aSet(t).length>1?grpLabel(t.sid,aSet(t)):(au?lab+" ("+d+")":refTitle(t)),rest=Math.max(10,t.min-10);
     G.intro.push(t.gen?"Querido aluno, você já concluiu a teoria desta matéria. Agora é hora de manter o conteúdo vivo.":t.acc?`Querido aluno, já faz um tempo que você estudou ${E(grpDa(t))}. Esta é uma <b>revisão acumulada</b>: retomar o conteúdo antigo agora evita que ele se perca enquanto a matéria avança.`:`Querido aluno, você concluiu a teoria ${E(grpDa(t))}. Vamos para a atividade de revisão.`,"Aproveite este momento para <b>reforçar seu material de revisão</b>, concentrando-se especialmente nos pontos em que você teve maior dificuldade de assimilar.","Além disso, <b>direcione sua revisão para os temas mais recorrentes</b>, identificados na teoria e no mapeamento de questões. Essa estratégia ajuda a <b>consolidar os conteúdos mais cobrados em prova</b>.","Vamos em frente!");
@@ -11902,7 +11896,7 @@ function cardsSec(t,op){
 /* O que ler: páginas e assunto, sempre visíveis */
 /* parte X de Y da teoria: quantas sessões de 16 páginas a teoria inteira tem e em qual o aluno está */
 function partXY(t){try{if(!t||t.ph!=="T"||!t.pa||!t.pb)return"";
-  if(t.open){const Y=Math.ceil(EST_PG/16),X=Math.min(Y,Math.floor((t.pa-1)/16)+1);return Y>1?"parte "+X+" de "+Y+" · ":""}
+  if(t.open){const Y=4,X=Math.min(Y,Math.floor((t.pa-1)/16)+1);return"parte "+X+" de "+Y+" · "}
   const p=t.pdf?pdf(t.pdf):null;if(!p)return"";
   let L=[];if(stOk(p))L=stPlan(p,null);
   else{let a=p.ts||1;const end=teoEnd(p);let guard=0;while(a<=end&&guard++<60){const r=chunkPg(p,a);L.push({pa:r.a,pb:r.b});a=r.b+1}}
@@ -12610,14 +12604,14 @@ function aulaPlan(sid,c){return jxMemo("aulaPlan|"+sid+"|"+c,()=>aulaPlan0(sid,c
   const p=pdfOfAula(sid,c)||(sec?sec.p:null),z=rmqSize(i),tgt=tgtPages(),T=[],PS=sec?[sec.p]:partsOf(sid,c);let est=false;
   if(sec&&p.pages>0){let a=sec.a,g=0;while(a<=sec.b&&g<60){const r=chunkRange(p,a,sec.b,tgt);T.push({pdf:p.id,part:0,pa:r.a,pb:r.b,ya:r.ya||0,yb:r.yb,min:r5(r.n*MINPG)});a=r.next;g++}}
   else if(p&&p.pages>0){PS.forEach((q,qi)=>{let a=q.ts||1;const e=teoEnd(q);let g=0;while(a<=e&&g<60){const r=chunk15(q,a,tgt);T.push({pdf:q.id,part:PS.length>1?qi+1:0,pa:r.a,pb:r.b,ya:r.ya||0,yb:r.yb,min:r5(r.n*MINPG)});a=r.next;g++}})}
-  else if(au.f!=="v"){est=true;const n=Math.max(1,Math.round(EST_PG/Math.max(8,tgt+3)));for(let k=0;k<n;k++)T.push({est:1,min:r5(EST_PG/n*MINPG)})}
+  else if(au.f!=="v"){est=true;[[3,16],[17,32],[33,48],[49,63]].forEach(([pa,pb])=>T.push({est:1,pa,pb,min:r5((pb-pa+1)*MINPG)}))}
   else T.push({video:1,min:45});
   const MS=PS.filter(q=>q.qc).map(q=>({pdf:q.id,part:PS.length>1?PS.indexOf(q)+1:0,pa:q.qc,pb:q.pages,min:z.M}));
   const M=au.f==="v"?null:MS.length?MS[0]:{min:z.M,est:!p};
   return{au,p,PS,T,est,R:{min:au.f==="v"?20:z.R},M,MS,Q:{nq:z.nq,min:z.Q},tgt}}
 function planHTML(sid,c){const P=aulaPlan(sid,c);if(!P||!P.au.tp.length&&!P.p)return"";
-  const tt=P.T.map((x,k)=>x.video?`<span class="apl-s T">Videoaula</span>`:x.est?`<span class="apl-s T">Teoria ${k+1}</span>`:`<button type="button" class="apl-s T" data-a="pdMap" data-id="${x.pdf}" title="${x.min} min · ver a divisão">Teoria ${k+1} <b>${x.part?"Parte "+x.part+" · ":""}págs. ${x.pa}–${x.pb}</b></button>`).join("");
-  return`<div class="apl"><span class="apl-l">${P.est?"Plano estimado (o PDF ajusta as páginas)":"Plano da aula"}</span>${tt}${P.p&&!P.est?`<button type="button" class="btn sm ghost" data-a="pdMap" data-id="${P.p.id}" style="padding:2px 8px">${ic("list")} Ver divisão</button>`:""}<span class="apl-ar">→</span><span class="apl-s R">Revisão <b>${P.R.min} min</b></span>${P.M?`<span class="apl-ar">→</span>`+(P.MS&&P.MS.length>1?P.MS.map(m=>`<span class="apl-s M">Mapeamento <b>Parte ${m.part} · págs. ${m.pa}–${m.pb}</b></span>`).join(""):`<span class="apl-s M">Mapeamento ${P.M.pa?`<b>${P.M.part?"Parte "+P.M.part+" · ":""}págs. ${P.M.pa}–${P.M.pb}</b>`:`<b>${P.M.min} min</b>`}</span>`):""}<span class="apl-ar">→</span><span class="apl-s Q">Questões <b>${P.Q.nq}</b></span></div>`}
+  const tt=P.T.map((x,k)=>x.video?`<span class="apl-s T">Videoaula</span>`:x.est?`<span class="apl-s T">Teoria ${k+1} <b>págs. ${x.pa}–${x.pb}</b></span>`:`<button type="button" class="apl-s T" data-a="pdMap" data-id="${x.pdf}" title="${x.min} min · ver a divisão">Teoria ${k+1} <b>${x.part?"Parte "+x.part+" · ":""}págs. ${x.pa}–${x.pb}</b></button>`).join("");
+  return`<div class="apl"><span class="apl-l">${P.est?"Plano estimado (o PDF ajusta as páginas)":"Plano da aula"}</span>${tt}${P.p&&!P.est?`<button type="button" class="btn sm ghost" data-a="pdMap" data-id="${P.p.id}" style="padding:2px 8px">${ic("list")} Ver divisão</button>`:""}<span class="apl-ar">→</span><span class="apl-s R">Revisão <b>${P.R.min} min</b></span>${P.M?`<span class="apl-ar">→</span>`+(P.MS&&P.MS.length>1?P.MS.map(m=>`<span class="apl-s M">Mapeamento <b>Parte ${m.part} · págs. ${m.pa}–${m.pb}</b></span>`).join(""):`<span class="apl-s M">Mapeamento ${P.M.pa?`<b>${P.M.part?"Parte "+P.M.part+" · ":""}págs. ${P.M.pa}–${P.M.pb}</b>`:`<b>${P.M.min} min</b>`}</span>`):""}<span class="apl-ar">→</span><span class="apl-s Q">Questões <b>${P.Q.nq}</b></span><span class="apl-ar">→</span><span class="apl-s R">Resumo de direcionamento</span></div>`}
 
 
 /* Contabilidade do Guruja: as "aulas" são os vídeos do Silvio Sande (aula N = vídeo N-1). Ajuste feito uma vez. */
@@ -12693,6 +12687,28 @@ function gxPagesFix(t){if(!t||t.done||!t.pa||!t.pb)return false;let ch=false;
       if(typeof v!=="string")return v;const x=pgTextFix(v,t.pa,t.pb);if(x!==v)ch=true;return x})})}
   if(t.bizu)fix(t.bizu,"txt");
   return ch}
+/* Voltar para a Meta 01 (testar o fluxo): guarda backup do estado de estudo e zera só metas/progresso.
+   PDFs, materiais, resumos, cards, cursos ligados, configurações e conta ficam intactos. */
+const M1_CORE=["metas","cur","prog","pend","rq","xq","tcnt","adone","carry","nextDraft","ed","qMot"];
+function m1Snap(){const c=core(),docs={};
+  Object.keys(D).filter(k=>D[k]&&(k.startsWith("m-")||k.startsWith("log-")||["rev","ref","rva"].includes(k)))
+    .forEach(k=>{docs[k]=JSON.parse(JSON.stringify(D[k]))});
+  const coreSnap={};M1_CORE.forEach(k=>{if(c[k]!==undefined)coreSnap[k]=JSON.parse(JSON.stringify(c[k]))});
+  return{at:Date.now(),day:today(),core:coreSnap,docs}}
+function m1Apply(snap){const c=core();
+  Object.keys(D).filter(k=>k.startsWith("m-")||k.startsWith("log-")).forEach(k=>{D[k]=undefined;touch(k)});
+  ["rev","ref","rva"].forEach(k=>{D[k]=snap&&snap.docs&&snap.docs[k]?JSON.parse(JSON.stringify(snap.docs[k])):{items:[]};touch(k)});
+  if(snap&&snap.docs)Object.keys(snap.docs).filter(k=>k.startsWith("m-")||k.startsWith("log-"))
+    .forEach(k=>{D[k]=JSON.parse(JSON.stringify(snap.docs[k]));touch(k)});
+  M1_CORE.forEach(k=>{if(snap&&snap.core&&snap.core[k]!==undefined)c[k]=JSON.parse(JSON.stringify(snap.core[k]));else delete c[k]});
+  if(!snap){c.metas=[];c.cur=0;c.prog={};c.pend=[];c.rq={};c.xq={};c.tcnt={};c.adone={};
+    const E=c.ed||{};Object.keys(E).forEach(k=>{const e=E[k];if(e&&e.cov){delete e.stud;delete e.man}else delete E[k]});c.ed=E}
+  c.flowV=1;TM={mode:"crono",run:false,t0:0,acc:0,tid:""};try{saveTM();clearInterval(tickI)}catch(e){}
+  UI.openT=null;simCache.key="";alignKey="";touch("core")}
+function m1BackupHTML(){const b=D.meta01bk;if(!b)return"";
+  return`<button class="btn" data-a="meta01Restore">Restaurar backup de ${dm(b.day||today())}</button><button class="btn ghost" data-a="meta01Down">Baixar backup</button>`}
+function flowMig(){const c=core();if(c.gj||(c.flowV||0)>=1)return;c.flowV=1;delete c.nextDraft;touch("core");
+  const r=curMeta();if(r&&!r.done)replanCurrent()}
 function fixStaleTheory(){const c=core();let any=false;
   if(!c.splitPrefV3){c.splitPrefV3=1;PDFS().forEach(p=>{if(p&&(p.aiCuts||p.aiSplitTried)){delete p.aiCuts;delete p.aiSplitTried;delete p.aiSplitNote;touch("pdf-"+p.id)}});PLC.clear();touch("core")} /* cortes da preferência antiga (encurtar) não valem mais: IA repropõe preferindo estender */
   const gxPass=()=>{metaKeys().forEach(k=>{let ch=false;(D[k].tasks||[]).forEach(t=>{if(t&&!t.done&&gxPagesFix(t))ch=true});
@@ -12712,13 +12728,15 @@ function fixStaleTheory(){const c=core();let any=false;
       if(!t.whole&&t.pdf===sec.p.id&&t.pa===r.a&&t.pb===r.b)return; /* já está na sessão cheia de 16 da sequência */t.pdf=sec.p.id;t.pa=r.a;t.pb=r.b;if(r.ya)t.ya=r.ya;else delete t.ya;
       if(r.yb!=null)t.yb=r.yb;else delete t.yb;if(r.fin)t.fin=1;else delete t.fin;
       delete t.whole;delete t.open;t.min=r5(r.n*MINPG);ch=true;return}
-    if(au.f==="t"){if(t.whole&&!t.pa&&!stalePdf)return;
-      t.whole=1;delete t.pa;delete t.pb;delete t.ya;delete t.yb;delete t.open;if(stalePdf)t.pdf="";
-      if(!(t.min>=30))t.min=60;ch=true;return}
-    const bad=stalePdf||!t.pa||!t.pb||n!==Math.min(16,EST_PG-(t.pa||1)+1)||(t.pa<=3&&!t.open);
+    const estB=a=>Math.min(a<=4?16:a+15,EST_PG);
+    if(au.f==="t"){const a=t.open&&t.pa>3?t.pa:3,b=estB(a);
+      if(t.open&&t.pa===a&&t.pb===b&&!t.whole&&!stalePdf)return;
+      t.pa=a;t.pb=b;t.open=1;delete t.whole;delete t.ya;delete t.yb;if(stalePdf)t.pdf="";
+      t.min=r5((b-a+1)*MINPG);ch=true;return}
+    const bad=stalePdf||!t.pa||!t.pb||t.pb!==estB(t.pa<=3?3:t.pa)||(t.pa<=3&&!t.open);
     if(!bad)return;
-    let a=t.open&&t.pa>3?t.pa:1;
-    let b=Math.min(a+15,EST_PG);
+    let a=t.open&&t.pa>3?t.pa:3;
+    let b=estB(a);
     t.pa=a;t.pb=b;t.open=1;delete t.whole;delete t.ya;delete t.yb;if(stalePdf)t.pdf="";
     t.min=r5((b-a+1)*MINPG);ch=true});
     if(ch){touch(k);any=true}});
@@ -15440,7 +15458,10 @@ function rvSchedule(sid,aula,from){if(!aula||RVA().some(x=>x.sid===sid&&x.aula==
   RV_OFF.forEach((o,i)=>{const x={id:uid(),sid,aula,step:i+1,due:addDays(base,o),done:null,meta:0,created:base};RVA().push(x);
     if(i===0)rv7Ensure(x)});touch("rva");touch("ref")}
 /* ciclo fechado: as quatro fases da aula concluídas, em qualquer meta */
-function cycleDone(sid,aula){const L=allTasks().filter(t=>t.sid===sid&&!t.ref&&!t.rv&&aSet(t).includes(aula));return["T","R","M","Q"].every(p=>L.some(t=>t.ph===p&&t.done))}
+function cycleDone(sid,aula){const L=allTasks().filter(t=>t.sid===sid&&!t.ref&&!t.rv&&aSet(t).includes(aula));
+  const base=["T","M","Q"].every(p=>L.some(t=>t.ph===p&&t.done))&&L.some(t=>t.ph==="R"&&!t.sum&&t.done);
+  const hasS=L.some(t=>t.sum)||(core().pend||[]).some(x=>x.sid===sid&&x.c===aula&&x.st==="S");
+  return base&&(!hasS||L.some(t=>t.sum&&t.done))}
 function rvTask(x,k){const lab=x.step===1?RV7_LAB:x.step?["","1ª","2ª","3ª"][x.step]+" revisão ("+RV_OFF[x.step-1]+" dias)":"Revisão rápida"+(x.pct!=null?" (acerto de "+x.pct+"%)":"");
   const t={id:uid(),fu:1,rv:x.step||"q",rva:x.id,ph:"R",sid:x.sid,aula:x.aula,aulas:[x.aula],rvLab:lab,min:x.step?30:25,k,done:null};
   return x.step===1?rv7Shape(t,x):t}
@@ -16749,7 +16770,7 @@ function vConcurso0(){
    <p class="muted small" style="margin:0">${canRe?"Mudar horas, prazo ou níveis refaz a meta atual, porque ela ainda não foi iniciada.":r?"A meta atual já começou: as mudanças valem a partir da próxima.":"As mudanças valem a partir da Meta 01."}</p></div></section></div></div>
   <section class="card"><div class="card-h"><h2>Nível por matéria</h2></div><div class="card-b lvl-g" style="padding-block:6px">${lv}</div><div class="card-b" style="border-top:1px solid var(--line);padding-block:12px"><p class="muted small" style="margin:0">Iniciante recebe mais teoria. Avançado recebe mais revisão ativa e baterias de questões.</p></div></section>
   ${tecCard()}
-  <section class="card"><div class="card-h"><h2>Seus dados</h2></div><div class="card-b row" style="justify-content:space-between;align-items:center"><span class="muted small" style="flex:1 1 280px">${DB?"Metas, materiais e progresso ficam salvos na sua conta e abrem em qualquer aparelho.":"Nesta visualização os dados ficam salvos só neste navegador."}</span><button class="btn danger" data-a="reset">Apagar tudo e recomeçar</button></div></section>`;
+  <section class="card"><div class="card-h"><h2>Seus dados</h2></div><div class="card-b row" style="justify-content:space-between;align-items:center"><span class="muted small" style="flex:1 1 280px">${DB?"Metas, materiais e progresso ficam salvos na sua conta e abrem em qualquer aparelho.":"Nesta visualização os dados ficam salvos só neste navegador."}</span><span class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" data-a="meta01">Voltar para a Meta 01</button>${m1BackupHTML()}<button class="btn danger" data-a="reset">Apagar tudo e recomeçar</button></span></div></section>`;
 }
 
 
@@ -18782,6 +18803,17 @@ const A={
   radd(){const l=$("rL").value.trim();if(!l){toast("Escreva a questão ou o assunto que você errou");return}addMiss("m:"+uid(),l,$("rS").value);toast("Revisões agendadas para 1, 7, 14, 30 e 60 dias");render()},
   rok(el){const r=REV().find(x=>x.id===el.dataset.id);if(!r)return;(r.hist=r.hist||[]).push(today());if(r.step>=4){r.done=today();toast("Ciclo de revisões concluído")}else{r.step++;toast("Próxima revisão em "+dm(addDays(r.d0,OFF[r.step])))}touch("rev");render()},
   rerr(el){const r=REV().find(x=>x.id===el.dataset.id);if(!r)return;(r.hist=r.hist||[]).push(today());r.d0=today();r.step=0;touch("rev");toast("Ciclo reiniciado: revisão amanhã");render()},
+  meta01(){if(core().gj){toast("Com o planejamento do Guruja, as metas vêm de lá; voltar para a Meta 01 não se aplica");return}
+    askConfirm("Voltar para a Meta 01?","As metas e o progresso de estudo voltam ao começo para você testar o fluxo. Antes, a plataforma guarda um backup do estado atual (dá para restaurar depois em Concurso › Seus dados). PDFs, materiais, resumos, cards, cursos ligados, configurações e sua conta NÃO são apagados.","Voltar para a Meta 01",async()=>{
+      D.meta01bk=m1Snap();touch("meta01bk");try{await flush()}catch(e){}
+      m1Apply(null);const ok=createMeta();TAB="meta";try{await flush()}catch(e){}
+      toast(ok?"Você voltou para a Meta 01. Backup guardado em Concurso › Seus dados":"Progresso reiniciado e backup guardado");render()},"pri")},
+  meta01Restore(){const b=D.meta01bk;if(!b)return;
+    askConfirm("Restaurar o backup?","O estado de estudo guardado em "+dm(b.day||today())+" volta (metas, progresso, revisões e tempo). O estado atual fica guardado como novo backup, então dá para voltar atrás. PDFs, materiais e conta não mudam.","Restaurar backup",async()=>{
+      const cur=m1Snap();m1Apply(b);D.meta01bk=cur;touch("meta01bk");TAB="meta";try{await flush()}catch(e){}
+      toast("Backup restaurado");render()},"pri")},
+  meta01Down(){const b=D.meta01bk;if(!b)return;const blob=new Blob([JSON.stringify(b,null,2)],{type:"application/json"});
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="a-jornada-backup-estudo-"+(b.day||today())+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},
   reset(){askConfirm("Apagar tudo e recomeçar?","Metas, atividades, PDFs, revisões e tempo de estudo serão apagados deste aparelho e da sua conta. Isso não pode ser desfeito.","Apagar tudo",async()=>{
     for(const p of PDFS()){if(ASSETS)for(const a of pAssetIds(p)){try{await ASSETS.delete(a)}catch(e){}}idbDel(p.id)}
     const keys=Object.keys(D),nm=core().cfg.name;D={core:defCore()};D.core.cfg.name=nm;keys.forEach(k=>{if(k!=="core")dirty.add(k)});touch("core");
