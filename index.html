@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612191600"></script>
-<script>const JX_BUILD="20261220194500";</script>
+<script>const JX_BUILD="20261220195500";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -9099,6 +9099,11 @@ function rsFundFixMd(txt,ctx){const L=String(txt||"").split("\n"),out=[];
    fundamento fica só com link — o artigo inteiro é transcrito aqui. Vale
    para preestabelecido, qai/txt, etapas r1/r2/fin e streaming (mdLite). */
 function rsDocFix(txt){let t=String(txt||"");
+  /* Frequência já está nas tabelas da Etapa 2 (maior -> menor); o parágrafo
+     "- **Frequência:** apareceu Nx... subtópicos (todos): ..." duplicava o
+     ranking dentro de cada assunto. Remove também do documento guardado. */
+  if(/\*\*Frequência:\*\*\s+apareceu\s+\d+x\s+nas questões do PDF/.test(t))
+    t=t.split("\n").filter(l=>!/^\s*-\s+\*\*Frequência:\*\*\s+apareceu\s+\d+x\s+nas questões do PDF/.test(l)).join("\n");
   if(/Índice do estudo reverso/.test(t)){const L=t.split("\n"),out=[];let skip=false;
     for(const l of L){
       if(/^(?:#{1,4}\s+.*|\s*(?:\d+[.)]\s*)?)Índice do estudo reverso\b/.test(l)){skip=true;continue}
@@ -9202,7 +9207,7 @@ function rsBaseOk(txt,ch){ /* rejeita IA que despeja lei crua ou inventa formato
     if(got[i][2]&&got[i][2]!==want[i][2])return false}
   const secs=t.split(/^### Assunto: /m).slice(1);
   const chN=norm(ch);
-  for(const sec of secs){if(!/\*\*Frequência:\*\*/.test(sec)||!/\*\*Regra jurídica/.test(sec))return false;
+  for(const sec of secs){if(/\*\*Frequência:\*\*/.test(sec)||!/\*\*Regra jurídica/.test(sec))return false; /* frequência fica só nas tabelas da Etapa 2 */
     const pontoLines=sec.split("\n").filter(l=>/\*\*Ponto/.test(l));
     if(!pontoLines.length)return false; /* síntese sem ponto rotulado não entra */
     let lastN=Infinity;
@@ -9257,11 +9262,11 @@ function rsPreBaseMd(sid,c,D){D=D||rsPreData(sid,c);const au=auOf(sid,c);rsQuest
     bySub.forEach((qs,lab)=>subRows.push({a:a.t,lab,n:qs.length,pad:rsPadroesTxt(qs)}))});
   rsOrdDesc(subRows,x=>x.n).forEach((r,i)=>out.push("| "+(i+1)+" | "+(r.a+" > "+r.lab).replace(/\|/g,"\\|")+" | "+r.n+" | "+pct1(r.n)+" | "+r.pad.replace(/\|/g,"\\|")+" |"));
   out.push("","Classificação pelo ponto exato cobrado na resposta correta de cada questão, na taxonomia do edital/teoria, mantendo Assunto > Subtópico. Sem confiança suficiente, a questão fica em “Outras questões da aula”, com motivo. Soma dos assuntos: "+D.assuntos.reduce((t,a)=>t+a.n,0)+" de "+D.n+" questões únicas.");
-  out.push("","## Etapa 3 — Caderno de estudo reverso, questão por questão","Na ordem pedida: primeiro o assunto > subtópico de cada ponto e de cada questão, depois quantas vezes o assunto e cada subtópico apareceram nas questões e, em cada questão, a resposta correta e o apontamento no próprio PDF que embasa a resposta. Nenhum ponto vem sem título e pontos de subtópicos diferentes não são agrupados. Quando o embasamento é lei seca, só o dispositivo cobrado vem escrito junto da questão (nunca o artigo inteiro, nunca «já transcrito acima»). Depois, o próximo assunto, até acabarem as questões do PDF.");
+  out.push("","## Etapa 3 — Caderno de estudo reverso, questão por questão","A frequência de cada assunto e subtópico está só nas tabelas da Etapa 2, do maior para o menor. Aqui, em cada ponto e em cada questão, vem o assunto > subtópico e, em cada questão, a resposta correta e o apontamento no próprio PDF que embasa a resposta. Nenhum ponto vem sem título e pontos de subtópicos diferentes não são agrupados. Quando o embasamento é lei seca, só o dispositivo cobrado vem escrito junto da questão (nunca o artigo inteiro, nunca «já transcrito acima»). Depois, o próximo assunto, até acabarem as questões do PDF.");
   /* fundamento junto de cada ponto/questão, repetido onde o ponto aparece */
-  D.assuntos.forEach(a=>{const pct=Math.round(a.n/D.n*100),subs=rsOrdDesc(Object.entries(a.subs||{}),x=>x[1]);
+  D.assuntos.forEach(a=>{const pct=Math.round(a.n/D.n*100);
     out.push("","### Assunto: "+a.t+" · "+a.n+" quest"+(a.n>1?"ões":"ão")+" ("+pct+"%)");
-    out.push("- **Frequência:** apareceu "+a.n+"x nas questões do PDF ("+pct+"% de "+D.n+")"+(subs.length?"; subtópicos (todos): "+subs.map(([t,n])=>t+" ("+n+"x)").join(", "):"")+".");
+    /* sem parágrafo de frequência aqui: ele duplicava as tabelas da Etapa 2 */
     const confs=rsOrdDesc(Object.entries(a.conf||{}),x=>x[1]);
     if(confs.length)out.push("- **Confiança da classificação:** "+confs.map(([t,n])=>t+" "+n+"x").join(" · ")+".");
     const mots=rsOrdDesc(Object.entries(a.reasons||{}),x=>x[1]);
@@ -9301,6 +9306,7 @@ function rsPreCompleto(txt,D){const t=String(txt||"");if(!t||!D||!D.n)return fal
   if(!/### Checklist de prova/.test(t)||!/Padrão de cobrança/.test(t))return false;
   if(/\*\*Fundamento:\*\*[^\n]*\]\(https?:/.test(t))return false; /* fundamento só com link não entra */
   if(/já transcrito acima/.test(t))return false; /* fundamento é junto do ponto, repetido */
+  if(/\*\*Frequência:\*\*\s+apareceu\s+\d+x\s+nas questões do PDF/.test(t))return false; /* frequência só nas tabelas da Etapa 2 */
   return true}
 function rsPreChunks(D){const chunks=[];let cur="";
   D.assuntos.forEach(a=>{let sec="### Assunto: "+a.t+" · "+a.n+" questões\n";
@@ -9325,7 +9331,7 @@ function rsPreMergeIA(base,parts,ctx){
     const m=L[i].match(/^### Assunto: (.+?)\s*·\s*\d+\s+questões/);
     if(!m){out.push(L[i]);continue}
     out.push(L[i]);
-    /* copia frequência/confiança/motivos até a síntese determinística */
+    /* copia confiança/motivos até a síntese determinística (frequência só nas tabelas) */
     i++;
     while(i<L.length&&!/^-\s+\*\*Síntese jurídica do assunto/.test(L[i])&&!/^####\s/.test(L[i])&&!/^###\s/.test(L[i])&&!/^##\s/.test(L[i])){out.push(L[i]);i++}
     const body=syn.get(qHeadNorm(m[1].trim()));
@@ -9342,7 +9348,7 @@ Regras obrigatórias:
 - Elenque assuntos e pontos SOMENTE a partir destas questões e das respostas corretas delas. Não use incidência genérica, não acrescente assunto, artigo, prazo, número, lei ou conceito que não esteja abaixo.
 - Mantenha a ordem de frequência e os títulos \"### Assunto: ... · N questões\" exatamente como estão, com a mesma contagem. Nunca renomeie, reagrupe ou crie assunto.
 - Para CADA assunto, nesta ordem:
-  - "- **Frequência:** apareceu Nx nas questões do PDF" + o que isso significa para a prioridade de estudo, em 1 frase.
+  - NÃO escreva linha de frequência: ela já está nas tabelas de ranking da Etapa 2 (assuntos e subtópicos, do maior para o menor) e repetir em parágrafo dentro do assunto duplica a informação.
   - Um bullet por ponto cobrado, do mais frequente ao menos, SEMPRE rotulado exatamente como nas questões abaixo: "- **Ponto: Assunto > Subtópico (Nx):** " + o ponto em frase curta. Nunca agrupe pontos de subtópicos diferentes num bullet só, nunca deixe ponto sem o rótulo "Assunto > Subtópico" e nunca crie subtópico novo.
   - Dentro de cada bullet de ponto, "**Regra jurídica:** " + a regra que a resposta correta daquele subtópico ensina, RESUMIDA em 1 a 3 frases próprias e diretas, com **negrito** no essencial. É resumo para fixar, não transcrição.
   - "- **Exceções/números essenciais (Assunto > Subtópico):** " só se houver exceção, ressalva, prazo, percentual ou número nas questões abaixo, sempre dizendo de qual subtópico é; liste de forma compacta. Se não houver, omita a linha.
@@ -9363,7 +9369,7 @@ ${ch}
 async function rsPreGen(sid,c){const key=resKey(sid,c);if(PRE_BUSY.has(key))return;let D=rsPreData(sid,c);
   if(D.n)await rsFundFetch(D.qs.map(q=>(q.ans||"")+" "+(q.com||"")+" "+(q.stem||"")),sid);
   let base=rsPreBaseMd(sid,c,D);
-  if(!D.n){const R0=resGet(sid,c);R0.pre={txt:base,at:Date.now(),v:21,src:"estudo-reverso-pdf",n:0,cats:{},sig:D.sig,ia:0};touch(key);toast(D.wait?"Ainda lendo todas as questões do PDF":"Sem questões do PDF ainda: não inventei a base");if(UI.openT)renderDrawer();if(TAB==="resumos"||TAB==="fluxo")render();return}
+  if(!D.n){const R0=resGet(sid,c);R0.pre={txt:base,at:Date.now(),v:22,src:"estudo-reverso-pdf",n:0,cats:{},sig:D.sig,ia:0};touch(key);toast(D.wait?"Ainda lendo todas as questões do PDF":"Sem questões do PDF ainda: não inventei a base");if(UI.openT)renderDrawer();if(TAB==="resumos"||TAB==="fluxo")render();return}
   PRE_BUSY.add(key);toast("IA fazendo o estudo reverso de "+D.n+" questões do PDF…");if(TAB==="resumos"||TAB==="fluxo")render();
   /* 2ª passagem por IA só para Outras: lista fechada de assuntos reais, pelo ponto
      jurídico cobrado; cargo/órgão/banca ignorados; incerteza continua em Outras. */
@@ -9383,7 +9389,7 @@ async function rsPreGen(sid,c){const key=resKey(sid,c);if(PRE_BUSY.has(key))retu
   try{if(SAMPLE){const t=await rsPreIA(sid,c,D,base);if(t){txt=t;ia=1}}}catch(e){aiBgStop(e)}
   finally{PRE_BUSY.delete(key)}
   if(!rsPreCompleto(txt,D)){txt=base;ia=0}
-  const R0=resGet(sid,c);R0.pre={txt,at:Date.now(),v:21,src:"estudo-reverso-pdf",n:D.n,cats:D.cats,sig:D.sig,ia};touch(key);
+  const R0=resGet(sid,c);R0.pre={txt,at:Date.now(),v:22,src:"estudo-reverso-pdf",n:D.n,cats:D.cats,sig:D.sig,ia};touch(key);
   toast(ia?"Resumo preestabelecido pronto: estudo reverso de "+D.n+" questões do PDF":"Base do estudo reverso pronta ("+D.n+" questões); IA indisponível agora");
   if(UI.openT)renderDrawer();if(TAB==="resumos"||TAB==="fluxo")render()}
 function rsPreMatData(sid){const all=AU(sid).map(a=>({a,D:rsPreData(sid,a.c)})),cats={},catsGab={},catsCom={};let n=0,comGab=0,comCom=0;
@@ -9399,7 +9405,7 @@ function rsPreMatMd(sid){try{const M=rsPreMatData(sid),out=["## Resumo preestabe
 async function rsPreMatGen(sid){let M=rsPreMatData(sid);
   if(M.n)await rsFundFetch(M.all.flatMap(x=>x.D.qs.map(q=>(q.ans||"")+" "+(q.com||""))),sid);
   M=rsPreMatData(sid);const base=rsPreMatMd(sid);
-  const R=resmGet(sid);R.pre={txt:base,at:Date.now(),v:21,src:"estudo-reverso-pdf",n:M.n,cats:M.cats,ia:0};touch(resmKey(sid));UI.rsmV="pre";
+  const R=resmGet(sid);R.pre={txt:base,at:Date.now(),v:22,src:"estudo-reverso-pdf",n:M.n,cats:M.cats,ia:0};touch(resmKey(sid));UI.rsmV="pre";
   toast(M.n?"Estudo reverso da matéria pronto: "+M.n+" questões, assunto por assunto, questão por questão":"Sem questões dos PDFs ainda");render()}
 function qResSync(sid,c){if(!rsTheoryClosed(sid,c))return;const X=qResData(sid,c);if(X.wait&&!X.groups.length)return;const R0=resGet(sid,c);if(R0.qsig===X.sig&&R0.v>=9)return;
   if(!(R0.qai&&R0.qai.sig===X.sig)||/\*\*Fundamento:\*\*[^\n]*\]\(https?:/.test(R0.qai.txt))R0.txt=qResMd(sid,c,"full");else R0.txt=R0.qai.txt;R0.qsig=X.sig;R0.v=9;R0.upd=Date.now();touch(resKey(sid,c))}
@@ -15533,7 +15539,7 @@ function r3InlineHTML(sid,c,n){
   if(sv&&r3Of(R0,sv)&&r3Of(R0,sv).txt){label="Etapa "+sv+" de 3 · "+RS_ST[sv-1][1];body=`<div class="rsout">${mdLite(rsCleanStored(r3Of(R0,sv).txt))}</div>`}
   else if(closed&&R0.qai&&R0.qai.txt)body=`<div class="rsout">${mdLite(rsCleanStored(R0.qai.txt))}</div>`;
   else if(closed&&R0.txt)body=`<div class="rsout">${mdLite(rsCleanStored(R0.txt))}</div>`;
-  else if(R0.pre&&R0.pre.txt){if((R0.pre.v||0)<21){try{const D=rsPreData(sid,c);if(D.n&&!D.wait){const RR=resGet(sid,c);RR.pre={txt:rsPreBaseMd(sid,c,D),at:Date.now(),v:21,src:"estudo-reverso-pdf",n:D.n,cats:D.cats,sig:D.sig,ia:0};R0.pre=RR.pre;touch(resKey(sid,c))}}catch(e){}}
+  else if(R0.pre&&R0.pre.txt){if((R0.pre.v||0)<22){try{const D=rsPreData(sid,c);if(D.n&&!D.wait){const RR=resGet(sid,c);RR.pre={txt:rsPreBaseMd(sid,c,D),at:Date.now(),v:22,src:"estudo-reverso-pdf",n:D.n,cats:D.cats,sig:D.sig,ia:0};R0.pre=RR.pre;touch(resKey(sid,c))}}catch(e){}}
     label="Resumo preestabelecido · o que mais cai";body=`<div class="rsout">${mdLite(rsCleanStored(R0.pre.txt))}</div>`}
   else if(!closed){label="Sugestão de partida · o que mais cai";body=rsIncSuggestHTML(sid,c)||`<p class="muted" style="margin:0">${RS_GATE_MSG}</p><div><button class="btn sm pri" data-a="rsPre" data-s="${sid}" data-c="${esc(c)}">${ic("bulb")} Gerar resumo preestabelecido</button></div>`}
   else{let X=null;try{X=qResData(sid,c)}catch(e){}
@@ -15670,7 +15676,7 @@ function resmAggHTML(sid,vw){const out=[];AU(sid).forEach(a=>{let X;try{X=qResDa
   if(vw==="err"){const RM=resmDoc(sid),L=(RM&&RM.errTec)||[];if(L.length)out.push(`<div class="rsm-au"><h3>Questões do TEC erradas (sem aula ligada)</h3>${L.map(e=>`<div class="rse"><div><b>${esc(e.tema||"Questão")}</b>${e.motivo?`<p><b>Por que errei:</b> ${esc(e.motivo)}</p>`:""}<p><b>Regra:</b> ${esc(e.regra||"")}</p>${e.link?`<p><a href="${esc(e.link)}" target="_blank" rel="noopener">Refazer no TEC ↗</a></p>`:""}</div></div>`).join("")}</div>`)}
   return out.length?out.join(""):`<p class="muted" style="margin:0">${vw==="err"?"Você ainda não errou questões nesta matéria (ou ainda não registrou). 👏":"Ainda não há questões nas aulas desta matéria. Elas aparecem aqui conforme você resolve as questões de cada aula."}</p>`}
 function vResumoMat(sid){const s=SUB(sid),k=resmKey(sid),R=resmDoc(sid)||{own:[]};
-  if(R.pre&&R.pre.txt&&(R.pre.v||0)<21){try{const M=rsPreMatData(sid);if(M.n){const RR=resmGet(sid);RR.pre={txt:rsPreMatMd(sid),at:Date.now(),v:21,src:"estudo-reverso-pdf",n:M.n,cats:M.cats,ia:0};R.pre=RR.pre;touch(k)}}catch(e){}}busy=RESM_BUSY.has(k),C=resmCaderno(sid),vw=["res","pre","cad","cai","err"].includes(UI.rsmV)?UI.rsmV:"res";
+  if(R.pre&&R.pre.txt&&(R.pre.v||0)<22){try{const M=rsPreMatData(sid);if(M.n){const RR=resmGet(sid);RR.pre={txt:rsPreMatMd(sid),at:Date.now(),v:22,src:"estudo-reverso-pdf",n:M.n,cats:M.cats,ia:0};R.pre=RR.pre;touch(k)}}catch(e){}}busy=RESM_BUSY.has(k),C=resmCaderno(sid),vw=["res","pre","cad","cai","err"].includes(UI.rsmV)?UI.rsmV:"res";
   const old=R.fin&&R.fin.sig!==resmSig(sid),own=R.own||[];
   const tabs=[["res","Tudo"],["pre","Preestabelecido"],["cai","Só o que cai"],["err","Só o que errei"],["cad","Caderno em PDF"]];
   let main="";
@@ -15734,7 +15740,7 @@ function vResumos(){
   UI.rsAula=c;const key=resKey(sid,c);UI.rsKey=key;
   try{qResSync(sid,c)}catch(e){}
   const R0=resDoc(sid,c)||{txt:"",tq:[]},p=pdfOfAula(sid,c),au=auOf(sid,c),X=qResData(sid,c),stg=rsStage(R0),busyQ=RES_BUSY.has(key);
-  if(R0.pre&&R0.pre.txt&&(R0.pre.v||0)<21&&!X.wait){try{const D=rsPreData(sid,c);if(D.n){const nt=rsPreBaseMd(sid,c,D),RR=resGet(sid,c);RR.pre={txt:nt,at:Date.now(),v:21,src:"estudo-reverso-pdf",n:D.n,cats:D.cats,sig:D.sig,ia:0};R0.pre=RR.pre;touch(key)}}catch(e){}}
+  if(R0.pre&&R0.pre.txt&&(R0.pre.v||0)<22&&!X.wait){try{const D=rsPreData(sid,c);if(D.n){const nt=rsPreBaseMd(sid,c,D),RR=resGet(sid,c);RR.pre={txt:nt,at:Date.now(),v:22,src:"estudo-reverso-pdf",n:D.n,cats:D.cats,sig:D.sig,ia:0};R0.pre=RR.pre;touch(key)}}catch(e){}}
   const aiOk=R0.qai&&R0.qai.txt,aiOld=aiOk&&R0.qai.sig!==X.sig,closed=rsTheoryClosed(sid,c);
   if(closed&&SAMPLE&&resAIOn()&&!busyQ&&(X.groups.length||X.extra.length)&&(!aiOk||aiOld)&&!X.wait)setTimeout(()=>qResAI(sid,c),50);
   const fl=["tudo","cai","err"].includes(UI.rsF)?UI.rsF:"tudo",sv=UI.rsSt&&UI.rsSt<=stg&&r3Of(R0,UI.rsSt)?UI.rsSt:stg,busyN=[3,2,1].find(n=>r3Busy(sid,c,n))||0;
