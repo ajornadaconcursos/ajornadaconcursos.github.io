@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612191600"></script>
-<script>const JX_BUILD="20261220183000";</script>
+<script>const JX_BUILD="20261220190000";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -8786,12 +8786,25 @@ function rsSubEntries(a){
   entries.forEach(en=>{en.label=rsSubDisplay(en.variants);
     en.x=en.xs.slice().sort((u,v)=>v.qs.length-u.qs.length)[0]||en.x;delete en.seen;delete en.variants});
   return rsOrdDesc(entries,en=>en.qs.length)}
-function rsPreData(sid,c){const X=qResData(sid,c),pts=[],seenQ=new Map();
+/* Padrão de cobrança (estudo reverso estrito): como a banca cobra o ponto,
+   lido só do enunciado/resposta/comentário do próprio PDF. */
+function rsPadraoCobranca(q){const txt=norm([q&&q.stem,q&&q.ans,q&&q.com].filter(Boolean).join(" ").slice(0,2500)),out=[];
+  if(/competencia|compete privativamente|legislar sobre/.test(txt))out.push("competência x órgão/ente");
+  if(/excecao|salvo|ressalvad|vedad|proibid|inconstitucional/.test(txt))out.push("exceção/vedação");
+  if(/\b\d+\s*(dias|meses|anos|horas)\b|%|dois tercos|maioria|quorum|intersticio/.test(txt))out.push("número/quórum/prazo");
+  if(/lei complementar|lei organica|lei estadual|lei municipal|medida provisoria|decreto/.test(txt))out.push("instrumento normativo");
+  if(/\bstf\b|sumula|jurisprudencia|\badi\b|\bre\s*\d|tema\s*\d/.test(txt))out.push("jurisprudência");
+  if(/eficacia suspensa|revogad|suspens/.test(txt))out.push("eficácia suspensa x revogação");
+  if(/^(certo|errado)\b/.test(norm(q&&q.ans||"")))out.push("certo/errado literal");
+  return out.length?out:["literalidade do texto"]}
+function rsPadroesTxt(qs){const c={};(qs||[]).forEach(q=>rsPadraoCobranca(q).forEach(x=>c[x]=(c[x]||0)+1));
+  return rsOrdDesc(Object.entries(c),x=>x[1]).slice(0,3).map(([k,n])=>k+" ("+n+"x)").join(", ")}
+function rsPreData(sid,c){const X=qResData(sid,c),pts=[],seenQ=new Map(),repetidas=[];let bruto=0;
   (X.groups||[]).forEach(g=>(g.pts||[]).forEach(pt=>{const qs=[];
-    (pt.qs||[]).filter(q=>q.src==="PDF").forEach(q=>{const stem=norm(q.stem||"").replace(/\s+/g," ").trim();
+    (pt.qs||[]).filter(q=>q.src==="PDF").forEach(q=>{bruto++;const stem=norm(q.stem||"").replace(/\s+/g," ").trim();
       const key=stem.length>=25?stem+"|"+norm(q.ans||q.gab||""):"id|"+(q.id||"")+"|"+(q.n||"")+"|"+(q.p||"");
       const old=seenQ.get(key);
-      if(old){old.cats=[...new Set([...(old.cats||[old.cat]),...(q.cats||[q.cat])].filter(Boolean))];
+      if(old){repetidas.push({id:q.id||"",n:q.n||"",p:q.p||0,stem:String(q.stem||"").slice(0,180),gab:q.gab||"",assunto:g.t});old.cats=[...new Set([...(old.cats||[old.cat]),...(q.cats||[q.cat])].filter(Boolean))];
         if(!old.ans&&q.ans)old.ans=q.ans;if(!old.gab&&q.gab)old.gab=q.gab;
         if(String(q.com||"").length>String(old.com||"").length)old.com=q.com;
         if(!old.trecho&&q.trecho){old.trecho=q.trecho;old.trechoP=q.trechoP}
@@ -8827,7 +8840,7 @@ function rsPreData(sid,c){const X=qResData(sid,c),pts=[],seenQ=new Map();
     const canon=new Map([...variants.entries()].map(([k,v])=>[k,rsSubDisplay(v)]));
     a.pts.forEach(x=>x.qs.forEach(q=>{q.subTop=canon.get(rsSubKey(q.subTop))||q.subTop;
       a.subs[q.subTop]=(a.subs[q.subTop]||0)+1}))});
-  const comGab=qs.filter(q=>q.ans).length,comCom=qs.filter(q=>q.com).length;return{X,pts,qs,cats,catsGab,catsCom,assuntos,main:mainInfo,n:qs.length,comGab,comCom,semGab:qs.length-comGab,wait:!!X.wait,sig:X.sig}}
+  const comGab=qs.filter(q=>q.ans).length,comCom=qs.filter(q=>q.com).length,pgs=[...qs,...repetidas].map(q=>q.p||0).filter(Boolean);return{X,pts,qs,cats,catsGab,catsCom,assuntos,main:mainInfo,n:qs.length,bruto:bruto||qs.length,repetidas,comGab,comCom,semGab:qs.length-comGab,pagMin:pgs.length?Math.min(...pgs):0,pagMax:pgs.length?Math.max(...pgs):0,wait:!!X.wait,sig:X.sig}}
 const rsCatTxt=(cats,gab,com)=>rsOrdDesc(Object.entries(cats),x=>x[1]).map(([k,n])=>(RS_CAT[k]||k)+" "+n+(gab?" ("+(gab[k]||0)+" com gabarito"+(com?", "+(com[k]||0)+" com comentário":"")+")":"")).join(" · ");
 
 /* Base inicial = mapa do conteúdo PELAS QUESTÕES: frequência do assunto +
@@ -9028,7 +9041,8 @@ function rsQuestaoMd(item,i,total,assunto){
   out.push("","#### Questão "+i+" de "+total+" neste assunto · "+rot+(q.n?" · questão "+q.n+" do PDF":"")+(cats?" · "+cats:"")+(q.p?" · p. "+q.p:"")+(q.banca?" · "+q.banca+(q.ano?" "+q.ano:""):""));
   out.push("- **Assunto > subtópico:** "+rot+".");
   if(q.stem)out.push("- **Enunciado:** "+txtCleanSym(q.stem).replace(/\s+/g," ").trim());
-  out.push(q.ans?"- **Resposta correta:** "+txtCleanSym(q.ans).replace(/\s+/g," ").trim():"- **Resposta correta:** sem gabarito legível no PDF — não inventei resposta.");
+  out.push(q.ans?"- **Resposta correta:** "+txtCleanSym(q.ans).replace(/\s+/g," ").trim():"- **Resposta correta:** SEM GABARITO LEGÍVEL / INCOMPLETA — não inventei resposta.");
+  out.push("- **Padrão de cobrança:** "+rsPadraoCobranca(q).join(", ")+".");
   const trecho=txtCleanSym(q.trecho||"").replace(/\s+/g," ").trim();
   const lei=rsLeiSeca(q,pt);
   if(trecho)out.push("- **Apontamento no próprio PDF"+(q.trechoP?" (p. "+q.trechoP+" da teoria)":"")+" que embasa a resposta:** "+trecho);
@@ -9061,16 +9075,47 @@ function rsBaseOk(txt,ch){ /* rejeita IA que despeja lei crua ou inventa formato
   if(/\*\*Fundamento[^*]*\*\*:?[^\n]*\]\(https?:/.test(t))return false; /* fundamento só com link: rejeita */
   const artsCh=new Set([...ch.matchAll(/\bart\.?\s*(\d+)/gi)].map(m=>m[1]));
   for(const m of t.matchAll(/\bart\.?\s*(\d+)/gi))if(!artsCh.has(m[1]))return false; /* artigo inventado */
+  const anosCh=new Set([...ch.matchAll(/\b(?:19|20)\d\d\b/g)].map(m=>m[0]));
+  for(const m of t.matchAll(/\b(?:19|20)\d\d\b/g))if(!anosCh.has(m[0]))return false; /* ano inventado */
   return true}
+/* Etapa 4: resumo operacional só com pontos que sustentam os gabaritos. */
+function rsResumoOperacional(D){const entries=[];
+  (D.assuntos||[]).forEach(a=>rsSubEntries(a).forEach(en=>entries.push({a,en,R:rsCondensaPonto({pt:en.x.pt,xs:en.xs,qs:en.qs},a.t)})));
+  const top=rsOrdDesc(entries,x=>x.en.qs.length),out=["","## Etapa 4 — Resumo operacional de acerto","","### Regras centrais (o que mais sustenta os gabaritos)"];
+  top.slice(0,6).forEach(x=>out.push("- **"+rsAssuntoCurto(x.a.t)+" > "+x.en.label+" ("+x.en.qs.length+"x):** "+x.R.regra));
+  out.push("","### Exceções e pegadinhas");
+  const exc=[];top.slice(0,14).forEach(x=>{const peg=x.en.qs.map(q=>q.peg).find(Boolean);
+    if(x.R.exc)exc.push("- **"+x.en.label+":** "+x.R.exc);
+    else if(peg)exc.push("- **"+x.en.label+":** "+peg);
+    if(x.R.nums.length)exc.push("- **Números essenciais — "+x.en.label+":** "+x.R.nums.join(" · ")+".")});
+  out.push(...(exc.length?[...new Set(exc)].slice(0,10):["- Nenhuma exceção/pegadinha expressa foi localizada nos comentários das questões mais frequentes."]));
+  out.push("","### Checklist de prova","1. Qual é o ponto exato da resposta correta: assunto e subtópico, sem deixar cargo, órgão ou banca rotularem a questão?",
+    "2. O instrumento normativo, o ente competente e o órgão citados são exatamente os do gabarito/comentário?",
+    "3. Há exceção, ressalva, vedação ou troca de quórum/prazo/número escondida na alternativa?",
+    "4. O efeito descrito é o mesmo do comentário (suspensão, revogação, inconstitucionalidade, suplementação ou delegação)?",
+    "5. Se faltar gabarito legível, marque SEM GABARITO LEGÍVEL / INCOMPLETA — nunca complete a resposta por incidência genérica.");
+  return out}
 function rsPreBaseMd(sid,c,D){D=D||rsPreData(sid,c);const au=auOf(sid,c);rsQuestaoMd._seen=new Set();
   const out=["## Resumo preestabelecido · estudo reverso das questões do PDF · "+SUB(sid).n+(au?" · "+auLabel(sid,c)+" – "+au.d:""),""];
   if(!D.n){out.push(D.wait?"Ainda estou lendo/separando todas as questões deste PDF (meio da teoria, comentadas e fixação). Aguarde a leitura terminar e gere de novo — a base nasce das respostas corretas dessas questões, não de incidência genérica.":"Ainda não há questões separadas do PDF desta aula. Envie/ligue o PDF em Materiais: o resumo preestabelecido é o estudo reverso de todas as questões dele (meio da teoria, comentadas e fixação), elencando assuntos e pontos pelas respostas corretas. Sem essas questões, não invento a base.");return out.join("\n")}
-  out.push("Base inicial montada por estudo reverso de **todas as "+D.n+" questões do PDF** ("+rsCatTxt(D.cats,D.catsGab,D.catsCom)+"). No total: "+D.comGab+" com gabarito ("+D.comCom+" com comentário do próprio PDF"+(D.cats.lista?"; as da lista final entram só com o gabarito da página final, sem comentário":"")+") e "+D.semGab+" sem gabarito legível no PDF (para essas, não inventei resposta). Assuntos, subtópicos e pontos abaixo estão do maior para o menor número de incidência nessas questões; a base de cada ponto é a resposta correta (gabarito/comentário do PDF), não incidência genérica nem TEC.","","## Assuntos elencados pelas questões do PDF (frequência)");
+  const bruto=D.bruto||D.n,repN=(D.repetidas||[]).length,pct1=n=>String(Math.round(n/D.n*1000)/10).replace(".",",")+"%";
+  out.push("## Sumário executivo","- **Total bruto:** "+bruto+" ocorrências de questões do PDF ("+rsCatTxt(D.cats,D.catsGab,D.catsCom)+").",
+    "- **Total único:** "+D.n+" questões após deduplicação; **repetidas:** "+repN+"; **sem gabarito legível / incompletas:** "+D.semGab+" (para essas, não inventei resposta).",
+    "- **Com gabarito:** "+D.comGab+" de "+D.n+"; **com comentário do próprio PDF:** "+D.comCom+" de "+D.n+(D.cats.lista?"; as da lista final entram só com o gabarito da página final, sem comentário":"")+".",
+    "- **Cobertura das questões:** "+(D.pagMin?"páginas "+D.pagMin+" a "+D.pagMax+" do PDF":"páginas não informadas pelo parser")+". Assuntos, subtópicos e pontos estão do maior para o menor número de incidência nas questões únicas; a base é a resposta correta (gabarito/comentário do PDF), não incidência genérica nem TEC.","",
+    "## Etapa 1 — Inventário e deduplicação","Todas as questões separadas do PDF (meio da teoria, comentadas, fixação e lista final) foram inventariadas com página, origem, banca/ano quando legíveis, enunciado, gabarito e status na Etapa 3. Repetição de enunciado+gabarito entra uma vez no ranking e fica registrada aqui:");
+  if(repN)(D.repetidas||[]).slice(0,30).forEach(q=>out.push("- **Repetida:** "+(q.n?"questão "+q.n+" do PDF":"questão repetida")+(q.p?" · p. "+q.p:"")+" · "+q.assunto+" — "+txtCleanSym(q.stem).replace(/\s+/g," ").trim()));
+  else out.push("- Nenhuma questão repetida foi localizada na deduplicação.");
+  out.push("","## Etapa 2 — Classificação e frequência (o que mais cai)");
   if(D.main)out.push("**Assunto do PDF:** "+D.main.t+" — identificado pelo "+D.main.why+". Abaixo, cada assunto/subtópico do PDF vem separado, com a frequência dele, e no estudo reverso cada um aparece com todas as suas questões — nada é fundido no assunto principal.","");
-  D.assuntos.forEach((a,i)=>{const subs=rsOrdDesc(Object.entries(a.subs||{}),x=>x[1]);
-    out.push("- **"+(i+1)+". "+a.t+"** — "+a.n+" quest"+(a.n>1?"ões":"ão")+" ("+Math.round(a.n/D.n*100)+"%)"+(subs.length?" · subtópicos (todos): "+subs.map(([t,n])=>t+" ("+n+"x)").join(", "):""))});
-  out.push("","Classificação pelo ponto cobrado na resposta correta de cada questão, na taxonomia do edital/teoria (subassunto agrupado no assunto). Sem confiança suficiente, a questão fica em “Outras questões da aula”. Soma dos assuntos: "+D.assuntos.reduce((t,a)=>t+a.n,0)+" de "+D.n+" questões.");
-  out.push("","## Estudo reverso por assunto, questão por questão","Na ordem pedida: primeiro o assunto > subtópico de cada ponto e de cada questão, depois quantas vezes o assunto e cada subtópico apareceram nas questões e, em cada questão, a resposta correta e o apontamento no próprio PDF que embasa a resposta. Nenhum ponto vem sem título e pontos de subtópicos diferentes não são agrupados. Quando o embasamento é lei seca, o texto legal completo localizado no PDF vem junto. Depois, o próximo assunto, até acabarem as questões do PDF.");
+  out.push("| # | Assunto | Questões únicas | % |","|---:|---|---:|---:|");
+  D.assuntos.forEach((a,i)=>out.push("| "+(i+1)+" | "+a.t.replace(/\|/g,"\\|")+" | "+a.n+" | "+pct1(a.n)+" |"));
+  out.push("","| # | Assunto > Subtópico | Questões únicas | % | Padrão de cobrança |","|---:|---|---:|---:|---|");
+  const subRows=[];D.assuntos.forEach(a=>{const bySub=new Map();a.pts.forEach(x=>x.qs.forEach(q=>{const lab=q.subTop||rsSubLabel(a.t,q,x.pt);if(!bySub.has(lab))bySub.set(lab,[]);bySub.get(lab).push(q)}));
+    bySub.forEach((qs,lab)=>subRows.push({a:a.t,lab,n:qs.length,pad:rsPadroesTxt(qs)}))});
+  rsOrdDesc(subRows,x=>x.n).forEach((r,i)=>out.push("| "+(i+1)+" | "+(r.a+" > "+r.lab).replace(/\|/g,"\\|")+" | "+r.n+" | "+pct1(r.n)+" | "+r.pad.replace(/\|/g,"\\|")+" |"));
+  out.push("","Classificação pelo ponto exato cobrado na resposta correta de cada questão, na taxonomia do edital/teoria, mantendo Assunto > Subtópico. Sem confiança suficiente, a questão fica em “Outras questões da aula”, com motivo. Soma dos assuntos: "+D.assuntos.reduce((t,a)=>t+a.n,0)+" de "+D.n+" questões únicas.");
+  out.push("","## Etapa 3 — Caderno de estudo reverso, questão por questão","Na ordem pedida: primeiro o assunto > subtópico de cada ponto e de cada questão, depois quantas vezes o assunto e cada subtópico apareceram nas questões e, em cada questão, a resposta correta e o apontamento no próprio PDF que embasa a resposta. Nenhum ponto vem sem título e pontos de subtópicos diferentes não são agrupados. Quando o embasamento é lei seca, o texto legal completo localizado no PDF vem junto. Depois, o próximo assunto, até acabarem as questões do PDF.");
   const fundSeen=new Set(); /* fundamento repetido não repete no documento */
   D.assuntos.forEach(a=>{const pct=Math.round(a.n/D.n*100),subs=rsOrdDesc(Object.entries(a.subs||{}),x=>x[1]);
     out.push("","### Assunto: "+a.t+" · "+a.n+" quest"+(a.n>1?"ões":"ão")+" ("+pct+"%)");
@@ -9092,7 +9137,7 @@ function rsPreBaseMd(sid,c,D){D=D||rsPreData(sid,c);const au=auOf(sid,c);rsQuest
     rsOrdDesc([...byLab.entries()],x=>x[1].length).forEach(([lab,items])=>{
       out.push("","#### Subtópico: "+rsAssuntoCurto(a.t)+" > "+lab+" ("+items.length+" quest"+(items.length>1?"ões":"ão")+")");
       items.forEach(item=>{qi++;out.push(...rsQuestaoMd(item,qi,itens.length,a.t))})})});
-  out.push("","## Como usar","- Comece a teoria pelos assuntos mais frequentes nas questões do próprio PDF.","- Depois da teoria, revisão, mapeamento e questões finais, este mapa vira o resumo final do assunto.");
+  out.push(...rsResumoOperacional(D));out.push("","## Como usar","- Comece a teoria pelos assuntos mais frequentes nas questões do próprio PDF.","- Depois da teoria, revisão, mapeamento e questões finais, este mapa vira o resumo final do assunto.");
   return out.join("\n")}
 function rsPreMd(sid,c){try{return rsPreBaseMd(sid,c)}catch(e){return""}}
 const rsAnchor=t=>norm(String(t||"").replace(/<[^>]+>/g,"")).replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,90);
@@ -9107,12 +9152,17 @@ function rsPreCompleto(txt,D){const t=String(txt||"");if(!t||!D||!D.n)return fal
   for(let i=0;i<D.assuntos.length;i++)if(qHeadNorm(heads[i][1])!==qHeadNorm(D.assuntos[i].t)||+heads[i][2]!==D.assuntos[i].n)return false;
   if((t.match(/^#### Questão \d+ de \d+ neste assunto/gm)||[]).length!==D.n)return false;
   if(/## Índice do estudo reverso/.test(t))return false; /* índice removido a pedido do Raphael */
+  const bruto=D.bruto||D.n,repN=(D.repetidas||[]).length;
+  if(bruto!==D.n+repN)return false;
+  if(!t.includes("**Total bruto:** "+bruto)||!t.includes("**Total único:** "+D.n)||!t.includes("**repetidas:** "+repN))return false;
+  if(!/## Etapa 1 — Inventário e deduplicação/.test(t)||!/## Etapa 2 — Classificação e frequência/.test(t)||!/## Etapa 3 — Caderno de estudo reverso/.test(t)||!/## Etapa 4 — Resumo operacional de acerto/.test(t))return false;
+  if(!/### Checklist de prova/.test(t)||!/Padrão de cobrança/.test(t))return false;
   if(/\*\*Fundamento:\*\*[^\n]*\]\(https?:/.test(t))return false; /* fundamento só com link não entra */
   return true}
 function rsPreChunks(D){const chunks=[];let cur="";
   D.assuntos.forEach(a=>{let sec="### Assunto: "+a.t+" · "+a.n+" questões\n";
     rsSubEntries(a).forEach(en=>{sec+="- Ponto: "+rsAssuntoCurto(a.t)+" > "+en.label+" ("+en.qs.length+"x): "+rsCondensaPonto({pt:en.x.pt,xs:en.xs,qs:en.qs},a.t).regra+"\n";
-      en.qs.forEach(q=>{const lei=rsLeiSeca(q,en.x.pt);sec+="  - Questão "+(q.n||"")+" ["+rsAssuntoCurto(a.t)+" > "+en.label+" · "+(q.cats||[q.cat]).map(k=>RS_CAT[k]||k).join("+")+(q.p?" · p. "+q.p:"")+"]: "+String(q.stem||"").slice(0,500)+"\n    Resposta correta: "+(q.ans||"sem gabarito legível")+(q.trecho?"\n    Apontamento no PDF"+(q.trechoP?" (p. "+q.trechoP+" da teoria)":"")+": "+String(q.trecho).replace(/\s+/g," ").slice(0,1200):"")+(q.com?"\n    Comentário do PDF: "+String(q.com).replace(/\s+/g," ").slice(0,1200):"")+(lei?"\n    Lei seca localizada no PDF: "+lei.slice(0,1600):"")+"\n"})});
+      en.qs.forEach(q=>{const lei=rsLeiSeca(q,en.x.pt);sec+="  - Questão "+(q.n||"")+" ["+rsAssuntoCurto(a.t)+" > "+en.label+" · "+(q.cats||[q.cat]).map(k=>RS_CAT[k]||k).join("+")+(q.p?" · p. "+q.p:"")+(q.banca?" · "+q.banca+(q.ano?" "+q.ano:""):"")+" · status: "+(q.ans?"completa":"SEM GABARITO LEGÍVEL / INCOMPLETA")+" · padrão: "+rsPadraoCobranca(q).join(", ")+"]: "+String(q.stem||"").slice(0,500)+"\n    Resposta correta: "+(q.ans||"sem gabarito legível")+(q.trecho?"\n    Apontamento no PDF"+(q.trechoP?" (p. "+q.trechoP+" da teoria)":"")+": "+String(q.trecho).replace(/\s+/g," ").slice(0,1200):"")+(q.com?"\n    Comentário do PDF: "+String(q.com).replace(/\s+/g," ").slice(0,1200):"")+(lei?"\n    Lei seca localizada no PDF: "+lei.slice(0,1600):"")+"\n"})});
     if(cur&&cur.length+sec.length>34000){chunks.push(cur);cur=""}cur+=sec+"\n"});
   if(cur)chunks.push(cur);return chunks}
 
@@ -9144,7 +9194,7 @@ function rsPreMergeIA(base,parts,ctx){
   return rsFundFixMd(out.join("\n"),ctx||[])}
 async function rsPreIA(sid,c,D,base){const chunks=rsPreChunks(D),parts=[];
   for(const ch of chunks){const prompt=`Você monta o RESUMO PREESTABELECIDO de uma aula por ESTUDO REVERSO das questões do PDF (meio da teoria, comentadas e fixação), como especialista em concurso público.
-Abaixo estão TODAS as questões desta parte, já agrupadas por assunto/ponto, com frequência, resposta correta, apontamento no próprio PDF, comentário e lei seca quando houver. Você escreve SOMENTE a síntese jurídica de cada assunto: a lista questão por questão, com resposta correta e apontamento no PDF, é montada separadamente e NÃO deve ser repetida, resumida nem cortada por você.
+REGRA DE OURO: use exclusivamente as questões abaixo como fonte de fatos, enunciados, gabaritos, comentários e fundamentos. Nunca invente gabarito, banca, ano ou artigo; questão sem gabarito legível continua marcada SEM GABARITO LEGÍVEL / INCOMPLETA. Inventário já deduplicado pela plataforma: ${D.bruto||D.n} ocorrências brutas, ${D.n} únicas, ${(D.repetidas||[]).length} repetidas, ${D.semGab} sem gabarito. Abaixo estão TODAS as questões desta parte, já agrupadas por assunto/ponto, com frequência, resposta correta, apontamento no próprio PDF, comentário e lei seca quando houver. Você escreve SOMENTE a síntese jurídica de cada assunto: a lista questão por questão, com resposta correta e apontamento no PDF, é montada separadamente e NÃO deve ser repetida, resumida nem cortada por você.
 Regras obrigatórias:
 - Elenque assuntos e pontos SOMENTE a partir destas questões e das respostas corretas delas. Não use incidência genérica, não acrescente assunto, artigo, prazo, número, lei ou conceito que não esteja abaixo.
 - Mantenha a ordem de frequência e os títulos \"### Assunto: ... · N questões\" exatamente como estão, com a mesma contagem. Nunca renomeie, reagrupe ou crie assunto.
@@ -9170,7 +9220,7 @@ ${ch}
 async function rsPreGen(sid,c){const key=resKey(sid,c);if(PRE_BUSY.has(key))return;let D=rsPreData(sid,c);
   if(D.n)await rsFundFetch(D.qs.map(q=>(q.ans||"")+" "+(q.com||"")+" "+(q.stem||"")),sid);
   let base=rsPreBaseMd(sid,c,D);
-  if(!D.n){const R0=resGet(sid,c);R0.pre={txt:base,at:Date.now(),v:18,src:"estudo-reverso-pdf",n:0,cats:{},sig:D.sig,ia:0};touch(key);toast(D.wait?"Ainda lendo todas as questões do PDF":"Sem questões do PDF ainda: não inventei a base");if(UI.openT)renderDrawer();if(TAB==="resumos"||TAB==="fluxo")render();return}
+  if(!D.n){const R0=resGet(sid,c);R0.pre={txt:base,at:Date.now(),v:19,src:"estudo-reverso-pdf",n:0,cats:{},sig:D.sig,ia:0};touch(key);toast(D.wait?"Ainda lendo todas as questões do PDF":"Sem questões do PDF ainda: não inventei a base");if(UI.openT)renderDrawer();if(TAB==="resumos"||TAB==="fluxo")render();return}
   PRE_BUSY.add(key);toast("IA fazendo o estudo reverso de "+D.n+" questões do PDF…");if(TAB==="resumos"||TAB==="fluxo")render();
   /* 2ª passagem por IA só para Outras: lista fechada de assuntos reais, pelo ponto
      jurídico cobrado; cargo/órgão/banca ignorados; incerteza continua em Outras. */
@@ -9190,7 +9240,7 @@ async function rsPreGen(sid,c){const key=resKey(sid,c);if(PRE_BUSY.has(key))retu
   try{if(SAMPLE){const t=await rsPreIA(sid,c,D,base);if(t){txt=t;ia=1}}}catch(e){aiBgStop(e)}
   finally{PRE_BUSY.delete(key)}
   if(!rsPreCompleto(txt,D)){txt=base;ia=0}
-  const R0=resGet(sid,c);R0.pre={txt,at:Date.now(),v:18,src:"estudo-reverso-pdf",n:D.n,cats:D.cats,sig:D.sig,ia};touch(key);
+  const R0=resGet(sid,c);R0.pre={txt,at:Date.now(),v:19,src:"estudo-reverso-pdf",n:D.n,cats:D.cats,sig:D.sig,ia};touch(key);
   toast(ia?"Resumo preestabelecido pronto: estudo reverso de "+D.n+" questões do PDF":"Base do estudo reverso pronta ("+D.n+" questões); IA indisponível agora");
   if(UI.openT)renderDrawer();if(TAB==="resumos"||TAB==="fluxo")render()}
 function rsPreMatData(sid){const all=AU(sid).map(a=>({a,D:rsPreData(sid,a.c)})),cats={},catsGab={},catsCom={};let n=0,comGab=0,comCom=0;
@@ -9206,7 +9256,7 @@ function rsPreMatMd(sid){try{const M=rsPreMatData(sid),out=["## Resumo preestabe
 async function rsPreMatGen(sid){let M=rsPreMatData(sid);
   if(M.n)await rsFundFetch(M.all.flatMap(x=>x.D.qs.map(q=>(q.ans||"")+" "+(q.com||""))),sid);
   M=rsPreMatData(sid);const base=rsPreMatMd(sid);
-  const R=resmGet(sid);R.pre={txt:base,at:Date.now(),v:18,src:"estudo-reverso-pdf",n:M.n,cats:M.cats,ia:0};touch(resmKey(sid));UI.rsmV="pre";
+  const R=resmGet(sid);R.pre={txt:base,at:Date.now(),v:19,src:"estudo-reverso-pdf",n:M.n,cats:M.cats,ia:0};touch(resmKey(sid));UI.rsmV="pre";
   toast(M.n?"Estudo reverso da matéria pronto: "+M.n+" questões, assunto por assunto, questão por questão":"Sem questões dos PDFs ainda");render()}
 function qResSync(sid,c){if(!rsTheoryClosed(sid,c))return;const X=qResData(sid,c);if(X.wait&&!X.groups.length)return;const R0=resGet(sid,c);if(R0.qsig===X.sig&&R0.v>=7)return;
   if(!(R0.qai&&R0.qai.sig===X.sig)||/\*\*Fundamento:\*\*[^\n]*\]\(https?:/.test(R0.qai.txt))R0.txt=qResMd(sid,c,"full");else R0.txt=R0.qai.txt;R0.qsig=X.sig;R0.v=7;R0.upd=Date.now();touch(resKey(sid,c))}
@@ -15340,7 +15390,7 @@ function r3InlineHTML(sid,c,n){
   if(sv&&r3Of(R0,sv)&&r3Of(R0,sv).txt){label="Etapa "+sv+" de 3 · "+RS_ST[sv-1][1];body=`<div class="rsout">${mdLite(rsCleanStored(r3Of(R0,sv).txt))}</div>`}
   else if(closed&&R0.qai&&R0.qai.txt)body=`<div class="rsout">${mdLite(rsCleanStored(R0.qai.txt))}</div>`;
   else if(closed&&R0.txt)body=`<div class="rsout">${mdLite(rsCleanStored(R0.txt))}</div>`;
-  else if(R0.pre&&R0.pre.txt){if((R0.pre.v||0)<18){try{const D=rsPreData(sid,c);if(D.n&&!D.wait){const RR=resGet(sid,c);RR.pre={txt:rsPreBaseMd(sid,c,D),at:Date.now(),v:18,src:"estudo-reverso-pdf",n:D.n,cats:D.cats,sig:D.sig,ia:0};R0.pre=RR.pre;touch(resKey(sid,c))}}catch(e){}}
+  else if(R0.pre&&R0.pre.txt){if((R0.pre.v||0)<19){try{const D=rsPreData(sid,c);if(D.n&&!D.wait){const RR=resGet(sid,c);RR.pre={txt:rsPreBaseMd(sid,c,D),at:Date.now(),v:19,src:"estudo-reverso-pdf",n:D.n,cats:D.cats,sig:D.sig,ia:0};R0.pre=RR.pre;touch(resKey(sid,c))}}catch(e){}}
     label="Resumo preestabelecido · o que mais cai";body=`<div class="rsout">${mdLite(rsCleanStored(R0.pre.txt))}</div>`}
   else if(!closed){label="Sugestão de partida · o que mais cai";body=rsIncSuggestHTML(sid,c)||`<p class="muted" style="margin:0">${RS_GATE_MSG}</p><div><button class="btn sm pri" data-a="rsPre" data-s="${sid}" data-c="${esc(c)}">${ic("bulb")} Gerar resumo preestabelecido</button></div>`}
   else{let X=null;try{X=qResData(sid,c)}catch(e){}
@@ -15477,7 +15527,7 @@ function resmAggHTML(sid,vw){const out=[];AU(sid).forEach(a=>{let X;try{X=qResDa
   if(vw==="err"){const RM=resmDoc(sid),L=(RM&&RM.errTec)||[];if(L.length)out.push(`<div class="rsm-au"><h3>Questões do TEC erradas (sem aula ligada)</h3>${L.map(e=>`<div class="rse"><div><b>${esc(e.tema||"Questão")}</b>${e.motivo?`<p><b>Por que errei:</b> ${esc(e.motivo)}</p>`:""}<p><b>Regra:</b> ${esc(e.regra||"")}</p>${e.link?`<p><a href="${esc(e.link)}" target="_blank" rel="noopener">Refazer no TEC ↗</a></p>`:""}</div></div>`).join("")}</div>`)}
   return out.length?out.join(""):`<p class="muted" style="margin:0">${vw==="err"?"Você ainda não errou questões nesta matéria (ou ainda não registrou). 👏":"Ainda não há questões nas aulas desta matéria. Elas aparecem aqui conforme você resolve as questões de cada aula."}</p>`}
 function vResumoMat(sid){const s=SUB(sid),k=resmKey(sid),R=resmDoc(sid)||{own:[]};
-  if(R.pre&&R.pre.txt&&(R.pre.v||0)<18){try{const M=rsPreMatData(sid);if(M.n){const RR=resmGet(sid);RR.pre={txt:rsPreMatMd(sid),at:Date.now(),v:18,src:"estudo-reverso-pdf",n:M.n,cats:M.cats,ia:0};R.pre=RR.pre;touch(k)}}catch(e){}}busy=RESM_BUSY.has(k),C=resmCaderno(sid),vw=["res","pre","cad","cai","err"].includes(UI.rsmV)?UI.rsmV:"res";
+  if(R.pre&&R.pre.txt&&(R.pre.v||0)<19){try{const M=rsPreMatData(sid);if(M.n){const RR=resmGet(sid);RR.pre={txt:rsPreMatMd(sid),at:Date.now(),v:19,src:"estudo-reverso-pdf",n:M.n,cats:M.cats,ia:0};R.pre=RR.pre;touch(k)}}catch(e){}}busy=RESM_BUSY.has(k),C=resmCaderno(sid),vw=["res","pre","cad","cai","err"].includes(UI.rsmV)?UI.rsmV:"res";
   const old=R.fin&&R.fin.sig!==resmSig(sid),own=R.own||[];
   const tabs=[["res","Tudo"],["pre","Preestabelecido"],["cai","Só o que cai"],["err","Só o que errei"],["cad","Caderno em PDF"]];
   let main="";
@@ -15541,7 +15591,7 @@ function vResumos(){
   UI.rsAula=c;const key=resKey(sid,c);UI.rsKey=key;
   try{qResSync(sid,c)}catch(e){}
   const R0=resDoc(sid,c)||{txt:"",tq:[]},p=pdfOfAula(sid,c),au=auOf(sid,c),X=qResData(sid,c),stg=rsStage(R0),busyQ=RES_BUSY.has(key);
-  if(R0.pre&&R0.pre.txt&&(R0.pre.v||0)<18&&!X.wait){try{const D=rsPreData(sid,c);if(D.n){const nt=rsPreBaseMd(sid,c,D),RR=resGet(sid,c);RR.pre={txt:nt,at:Date.now(),v:18,src:"estudo-reverso-pdf",n:D.n,cats:D.cats,sig:D.sig,ia:0};R0.pre=RR.pre;touch(key)}}catch(e){}}
+  if(R0.pre&&R0.pre.txt&&(R0.pre.v||0)<19&&!X.wait){try{const D=rsPreData(sid,c);if(D.n){const nt=rsPreBaseMd(sid,c,D),RR=resGet(sid,c);RR.pre={txt:nt,at:Date.now(),v:19,src:"estudo-reverso-pdf",n:D.n,cats:D.cats,sig:D.sig,ia:0};R0.pre=RR.pre;touch(key)}}catch(e){}}
   const aiOk=R0.qai&&R0.qai.txt,aiOld=aiOk&&R0.qai.sig!==X.sig,closed=rsTheoryClosed(sid,c);
   if(closed&&SAMPLE&&resAIOn()&&!busyQ&&(X.groups.length||X.extra.length)&&(!aiOk||aiOld)&&!X.wait)setTimeout(()=>qResAI(sid,c),50);
   const fl=["tudo","cai","err"].includes(UI.rsF)?UI.rsF:"tudo",sv=UI.rsSt&&UI.rsSt<=stg&&r3Of(R0,UI.rsSt)?UI.rsSt:stg,busyN=[3,2,1].find(n=>r3Busy(sid,c,n))||0;
