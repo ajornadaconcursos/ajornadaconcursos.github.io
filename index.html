@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612191600"></script>
-<script>const JX_BUILD="20261221185000";</script>
+<script>const JX_BUILD="20261221193000";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -8619,7 +8619,7 @@ function qResData(sid,c){const PS=partsOf(sid,c),R0=resDoc(sid,c)||{},cf=hlCfg()
   const tec=[...(R0.tecQs||[]).map(q=>({n:q.n,as:q.as,cob:q.cob,ans:q.r,why:q.pq,err:q.res==="erro",done:q.res!=="?"})),...(R0.tq||[]).map(q=>({n:q.n,as:q.as,cob:q.q,ans:q.gab,why:q.com,err:q.k==="err",done:true}))];
   const allPts=[...G.values()].flatMap(g=>g.pts.map(pt=>({g,pt,k:new Set(pvTok(pt.s))})));
   tec.forEach(t=>{nq++;const k=new Set(pvTok((t.as||"")+" "+(t.cob||"")+" "+(t.why||"")));let best=null;allPts.forEach(x=>{let v=0;x.k.forEach(w=>{if(k.has(w))v++});if(v>=4&&(!best||v>best.v))best={v,x}});
-    const qq={n:t.n,src:"TEC",stem:txtCleanSym(t.cob).trim(),ans:t.ans,peg:qPeg(t.why),err:t.err,done:t.done};
+    const qq={n:t.n,src:"TEC",stem:txtCleanSym(t.cob).trim(),ans:t.ans,peg:qPeg(t.why),err:t.err,done:t.done,as:t.as||"",why:t.why||"",com:t.why||""};
     if(best){best.x.pt.qs.push(qq);return}
     let hg=null;[...G.values()].forEach(g=>{const hk=new Set(pvTok(g.t));let v=0;hk.forEach(w=>{if(k.has(w))v++});if(v>=2&&(!hg||v>hg.v))hg={v,g}});
     if(hg){hg.g.pts.push({s:qPtClean(t.why||t.cob,hg.g.t),p:0,qs:[qq],src:"TEC"});return}
@@ -8690,7 +8690,7 @@ function rsIncSuggestHTML(sid,c){try{const au=auOf(sid,c),S=ED[EDI[sid]];if(!S)r
   if(!js.length)return"";const mx=Math.max(1,...js.map(j=>P[j]||0)),closed=rsTheoryClosed(sid,c);
   return`<div class="hlbox" style="display:grid;gap:8px"><div class="row" style="justify-content:space-between;gap:10px"><b>${ic("target")} Sugestão de partida · o que mais cai neste assunto</b><span class="chip ${closed?"ok":"warn"}">${closed?"teoria fechada · resumo liberado":"antes da teoria · estudo reverso do PDF"}</span></div>
   <span class="muted small">${has?"Base inicial pelo estudo reverso de todas as questões do PDF (meio da teoria, comentadas e fixação), elencada pelas respostas corretas. O resumo completo libera depois da teoria toda.":"Ainda não há incidência medida desta matéria: esta é a ordem sugerida dos assuntos do edital. O resumo completo por IA só é montado depois que você fechar a teoria toda da aula."}</span>
-  <div style="display:grid;gap:6px">${js.map((j,i)=>`<div class="row" style="gap:8px;align-items:center"><span class="chip">${i+1}</span><span style="flex:1 1 220px"><b>${esc(S.t[j][0])}</b></span>${has?`<span class="muted small">≈${pv1(P[j]||0)}% das questões</span><span style="flex:0 1 140px;height:6px;border-radius:99px;background:var(--line);overflow:hidden"><i style="display:block;height:100%;width:${Math.max(4,Math.round((P[j]||0)/mx*100))}%;background:var(--lime)"></i></span>`:""}</div>`).join("")}</div><div class="row" style="gap:8px"><button class="btn sm pri" data-a="rsPre" data-s="${sid}" data-c="${esc(c)}">${ic("bulb")} Gerar resumo preestabelecido</button></div></div>`}catch(e){return""}}
+  <div style="display:grid;gap:6px">${js.map((j,i)=>`<div class="row" style="gap:8px;align-items:center"><span class="chip">${i+1}</span><span style="flex:1 1 220px"><b>${esc(S.t[j][0])}</b></span>${has?`<span class="muted small">≈${pv1(P[j]||0)}% das questões</span><span style="flex:0 1 140px;height:6px;border-radius:99px;background:var(--line);overflow:hidden"><i style="display:block;height:100%;width:${Math.max(4,Math.round((P[j]||0)/mx*100))}%;background:var(--lime)"></i></span>`:""}</div>`).join("")}</div><div class="row" style="gap:8px;align-items:center">${(resDoc(sid,c)||{}).pre?`<button class="btn sm" data-a="rscGoPre">${ic("bulb")} Ver o resumo preestabelecido</button><span class="muted small">Gerado e salvo na sua conta${(resDoc(sid,c).pre.at)?" · atualizado em "+new Date(resDoc(sid,c).pre.at).toLocaleDateString("pt-BR"):""}</span>`:`<button class="btn sm pri" data-a="rsPre" data-s="${sid}" data-c="${esc(c)}">${ic("bulb")} Gerar resumo preestabelecido</button>`}</div></div>`}catch(e){return""}}
 /* Resumo preestabelecido = estudo reverso por IA de TODAS as questões do PDF da aula:
    meio da teoria, comentadas, fixação e lista final. Assuntos e pontos são elencados
    pela frequência real dessas questões e pela RESPOSTA CORRETA de cada uma (gabarito
@@ -15928,7 +15928,7 @@ function vResumos(){
   const nxt=closed&&SAMPLE&&stg&&stg<3?`<button class="btn sm ghost" data-a="r3Gen" data-s="${sid}" data-c="${esc(c)}" data-n="${stg+1}" ${busyN?"disabled":""}>Adiantar a etapa ${stg+1}</button>`:"";
   const pdfB=sv&&fl==="tudo"?`<button class="btn sm" data-a="r3Pdf" data-n="${sv}">${ic("dl")} PDF</button>`:R0.txt?`<button class="btn sm" data-a="rsPdf">${ic("dl")} PDF</button>`:"";
   const main=`<section class="card"><div class="card-h"><h2>${esc(auLabel(sid,c))}${au?" · "+esc(au.d.slice(0,70)):""}</h2><span class="r muted small">${stg?"etapa "+stg+" de 3":"ainda sem etapa"}</span></div>
-    <div class="card-b" style="display:grid;gap:12px">${rsIncSuggestHTML(sid,c)}${R0.pre?`<div class="rsout" id="rsPreOut" data-k="${key}:pre">${mdLite(rsCleanStored(R0.pre.txt))}</div>`:""}${steps}${closed||sv?filt:""}${body}
+    <div class="card-b" style="display:grid;gap:12px">${rsIncSuggestHTML(sid,c)}${R0.pre?`<div class="rsout" id="rsPreOut" data-k="${key}:pre">${typeof rsPreLive==="function"?rsPreLive(sid,c):mdLite(rsCleanStored(R0.pre.txt))}</div>`:""}${steps}${closed||sv?filt:""}${body}
       ${nv&&fl==="tudo"?`<p class="rs-new">Entraram ${nv} novidade${nv>1?"s":""} desde a última versão (questões, erros ou anotações).</p>`:""}
       <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm ${R0.pre?"ghost":"pri"}" data-a="rsPre" data-s="${sid}" data-c="${esc(c)}">${ic("bulb")} ${R0.pre?"Refazer resumo preestabelecido":"Gerar resumo preestabelecido"}</button>${R0.pre?`<button class="btn sm" data-a="rsPrePdf" data-t="rsPreOut" data-n="${esc("Resumo preestabelecido · "+SUB(sid).n+" · "+auLabel(sid,c)+(au?" – "+au.d:""))}">${ic("dl")} Baixar o preestabelecido em PDF</button>`:""}${upd}${pdfB}${closed&&SAMPLE&&(R0.txt||stg)?`<button class="btn sm ghost" data-a="mmFromRes" data-s="${sid}" data-c="${c}" ${UI.mmBusy?"disabled":""}>${ic("brain")} Mapa mental</button>`:""}${SAMPLE?`<button class="btn sm ghost" data-a="duvOpen" data-s="${sid}" data-c="${esc(c||"")}">🎓 Tirar dúvida</button>`:""}${p?`<button class="btn sm ghost" data-a="rsQz">${ic("list")} Resolver as questões desta aula</button>`:""}${nxt}</div>
     </div></section>`;
@@ -22617,7 +22617,7 @@ function janela(L,i){let a=i,b=i,t=L[i].s;
 const ROM="[IVXLC]+";
 function dispParse(d){d=clean(d);const m=d.match(/art(?:igo)?\.?\s*(\d{1,3})(?:\s*-\s*([A-Z]))?/i);if(!m)return null;
   const o={art:m[1]+(m[2]?"-"+m[2]:"")},r=d.slice(m.index+m[0].length);
-  const pu=/par[aá]grafo\s+[uú]nico/i.test(r),pa=r.match(/§\s*(\d{1,2})/),inc=r.match(new RegExp("(?:inc(?:iso)?\\.?\\s*|,\\s*)("+ROM+")\\b")),al=r.match(/al[ií]nea\s*["“]?([a-z])\b|,\s*([a-z])\)?\s*$/i);
+  const pu=/par[aá]grafo\s+[uú]nico/i.test(r),pa=r.match(/§\s*(\d{1,2})/),inc=r.match(new RegExp("(?:inc(?:iso)?\\.?\\s*|,\\s*)("+ROM+")\\b")),al=r.match(/[aA]l[ií]nea\s*["“]?([a-z])\b|,\s*([a-z])\)?\s*$/);
   if(pu)o.pu=1;if(pa)o.par=pa[1];if(inc)o.inc=inc[1];if(al)o.al=(al[1]||al[2]).toLowerCase();return o}
 function dispNoPdf(T,d){const D=dispParse(d);if(!D)return null;const pages=Object.keys(T.pages).map(Number).sort((a,b)=>a-b);
   let all="",idx=[];pages.forEach(pg=>{idx.push([all.length,pg]);all+=" "+T.pages[pg].join(" ").replace(/\s+/g," ")});
@@ -22781,10 +22781,26 @@ function itensDe(sid,c){const X=qResData(sid,c),seen=new Set(),out=[];
   X.groups.forEach(g=>g.pts.forEach(pt=>pt.qs.forEach(q=>{const k=q.id!=null?"id"+q.id+"|"+(q.pid||""):"s"+cl(q.stem).slice(0,120);if(seen.has(k))return;seen.add(k);out.push({g,pt,q,tec:0})})));
   X.extra.forEach(g=>g.pts.forEach(pt=>pt.qs.forEach(q=>out.push({g,pt,q,tec:1}))));
   return{X,L:out}}
-function rotulos(sid,c,it){const au=auOf(sid,c),J=it.q.just||{},tema=au?au.d:auLabel(sid,c);
-  const top=it.tec?"Questões do TEC (fora do material)":okT(J.top)?J.top:okT(it.g.t)?it.g.t:"Outros pontos desta aula";
-  const as=okT(J.as)?J.as:okT(it.q.subTop)&&!/ponto específico/i.test(it.q.subTop)?it.q.subTop:top;return{tema,top,as,rot:J.rot||""}}
+function rotulos(sid,c,it){const au=auOf(sid,c);if(it.q.src==="TEC"&&!it.q.just){const TJ=(resDoc(sid,c)||{}).tecJ||{};const k=tecKey(it.q);if(TJ[k])it.q.just=TJ[k]}
+  const J=it.q.just||{},tema=au?au.d:auLabel(sid,c);
+  const top=okT(J.top)?J.top:!it.tec&&okT(it.g.t)?it.g.t:it.tec&&okT(it.q.as)?it.q.as:au?au.d:"Outros pontos desta aula";
+  const as=okT(J.as)?J.as:okT(it.q.subTop)&&!/ponto específico/i.test(it.q.subTop)?it.q.subTop:it.q.src==="TEC"&&okT(it.q.as)?it.q.as:top;return{tema,top,as,rot:J.rot||""}}
+const tecKey=q=>"t"+norm(String(q.stem||"")).replace(/[^a-z0-9]/g,"").slice(0,80);
+/* questões do TEC também ganham tópico, assunto, artigo exato e "para acertar" pela IA (guardado no resumo da aula) */
+const TEC_BUSY=new Set(),TEC_TRIED=new Set();
+async function tecJustAll(sid,c,L){const key=resKey(sid,c);if(TEC_BUSY.has(key)||TEC_TRIED.has(key)||typeof SAMPLE!=="function")return;
+  const R0=resGet(sid,c);R0.tecJ=R0.tecJ||{};const fila=L.filter(x=>x.q.src==="TEC"&&x.q.stem&&!R0.tecJ[tecKey(x.q)]).map(x=>x.q);if(!fila.length)return;
+  TEC_BUSY.add(key);TEC_TRIED.add(key);let tema="";try{tema=(auOf(sid,c)||{}).d||""}catch(e){}
+  try{for(let b=0;b<fila.length;b+=8){const lote=fila.slice(b,b+8);
+    const prompt="Você é professor especialista em concursos públicos"+(tema?" e esta aula é sobre: "+tema:"")+". Para cada questão abaixo responda:\n- topico: o tópico do edital (2 a 7 palavras, inicial maiúscula).\n- assunto: o ponto específico cobrado na resposta correta (2 a 8 palavras). Nunca use cargo, órgão, banca ou cidade.\n- disp: o dispositivo legal EXATO que fundamenta a resposta (ex.: \"art. 18, § 4º\", \"art. 5º, VII\"; com a lei se não for a Constituição). Vazio se não houver.\n- lei: o texto literal SÓ desse dispositivo (só o parágrafo, inciso ou alínea). Vazio se não tiver certeza absoluta.\n- para: 1 ou 2 frases ligando a regra à resposta correta.\n- peg: a pegadinha real da questão, em 1 frase. Vazio se não houver.\nResponda só com JSON: {\"<n>\":{\"topico\":\"\",\"assunto\":\"\",\"disp\":\"\",\"lei\":\"\",\"para\":\"\",\"peg\":\"\"}}\n\n"+
+      lote.map((q,i)=>"### n: "+i+"\nEnunciado: "+cl(q.stem).slice(0,900)+"\nResposta correta: "+cl(q.ans).slice(0,300)+(q.why?"\nComentário: "+cl(q.why).slice(0,600):"")).join("\n\n");
+    let o=null;try{const r=await SAMPLE(prompt,{modelTier:IA_LEVE});const m=String(r&&r.text||"").match(/\{[\s\S]*\}/);o=m?JSON.parse(m[0]):null}catch(e){o=null}
+    if(!o)continue;lote.forEach((q,i)=>{const r=o[i]||o[String(i)];if(!r)return;const x={x:1,top:cl(r.topico).slice(0,90),as:cl(r.assunto).slice(0,110),disp:cl(r.disp).slice(0,80),para:cl(r.para).slice(0,500),peg:cl(r.peg).slice(0,300)};
+      if(x.disp){x.rot=window.dispRot?dispRot(x.disp):x.disp;if(cl(r.lei).length>=15)x.lei={txt:cl(r.lei).slice(0,1500),src:"ia"}}R0.tecJ[tecKey(q)]=x});
+    touch(key)}}catch(e){}finally{TEC_BUSY.delete(key)}
+  if(TAB==="resumos")render()}
 function capMd(sid,c,view,num){const{X,L:all}=itensDe(sid,c),au=auOf(sid,c),out=[];
+  if(all.some(x=>x.q.src==="TEC"))setTimeout(()=>tecJustAll(sid,c,all),120);
   let L=all;if(view==="err")L=all.filter(x=>x.q.err);
   if(!L.length)return null;
   L.forEach(x=>Object.assign(x,rotulos(sid,c,x)));
@@ -22811,18 +22827,18 @@ function capMd(sid,c,view,num){const{X,L:all}=itensDe(sid,c),au=auOf(sid,c),out=
         let tre="",prov=0,pg=0;if(J.t){const t=T_(J.t),d=J.d?T_(J.d):"",k=d?t.indexOf(d):-1;tre=k>=0?t.slice(0,k)+"**"+d+"**"+t.slice(k+d.length):t;pg=J.p}
         else if(!J.x&&!y.tec&&q.trecho){tre=T_(q.trecho);prov=1;pg=q.trechoP}
         if(tre&&tre!==lastT){out.push("::pd-aula\t"+(prov?"Trecho provável da aula (a A Jornada ainda vai conferir)":"Explicação da aula")+(pg?" · p. "+pg:"")+"\t"+tre+"\t"+prov);lastT=tre}
-        const meta=[q.banca?q.banca+(q.ano?" "+q.ano:""):"",y.tec?"TEC":"",q.n?"questão "+q.n+" do PDF":"",q.p?"p. "+q.p:""].filter(Boolean).join(" · ");
+        const meta=[q.banca?q.banca+(q.ano?" "+q.ano:""):"",q.src==="TEC"?"questão do TEC":"",q.n?"questão "+q.n+" do PDF":"",q.p?"p. "+q.p:""].filter(Boolean).join(" · ");
         out.push("::pd-q\tQuestão "+(yi+1)+" · "+T_(as)+(J.rot?" ("+J.rot+")":"")+"\t"+meta+"\t"+(q.err?1:0));
         if(q.stem)out.push("::en\t"+T_(q.stem));
         if(q.alts&&q.alts.length>1)q.alts.forEach(a=>out.push("::alt\t"+a[0]+"\t"+T_(a[1])+"\t"+(a[0]===q.k?1:0)));
         else if(q.ce)out.push("::ans\tGabarito: "+(q.k==="C"?"Certo":"Errado"));
         else if(q.ans)out.push("::ans\tResposta: "+T_(q.ans));
-        const pa=J.para||paraDe(q)||(y.tec?T_(q.why||""):"");if(pa)out.push("::para\t"+T_(pa));
+        const pa=J.para||paraDe(q)||T_(q.why||"");if(pa)out.push("::para\t"+T_(pa));
         if(J.peg)out.push("::peg\t"+T_(J.peg));
         out.push("::/pd-q")})})});
   return{md:out.join("\n"),X,L}}
 function rsPadraoMd(sid,c,view){view=view||"full";font();const R=capMd(sid,c,view);if(!R)return"";const out=[R.md];
-  const falta=R.L.filter(x=>!x.tec&&!(x.q.just)).length,busy=partsOf(sid,c).some(p=>window.qJustAll&&qJustAll.busy&&qJustAll.busy(p.id));
+  const falta=R.L.filter(x=>x.q.src!=="TEC"&&!(x.q.just)).length,busy=partsOf(sid,c).some(p=>window.qJustAll&&qJustAll.busy&&qJustAll.busy(p.id));
   if(falta)out.unshift("::pd-nota\t"+(busy?"A A Jornada está conferindo trechos, assuntos e artigos desta aula: ":"Conferência da IA pendente: ")+(R.L.length-falta)+" de "+R.L.length+" questões prontas. As demais aparecem com o trecho provável.");
   if(view==="full"){if(R.X.semQ.length){out.push("::pd-bar\tAssuntos desta aula que ainda não caíram");R.X.semQ.forEach(h=>out.push("- "+T_(h.t)+(h.p?" (p. "+h.p+")":"")))}
     if(R.X.own.length){out.push("","### Suas marcações");R.X.own.slice(0,30).forEach(h=>out.push("- **"+((HLC[h.c]||["Marcação"])[0])+"** (p. "+(h.p||"")+"): "+T_(h.t)))}}
@@ -22867,14 +22883,20 @@ mdLite=mdPadrao;
 const rcsOld=rsCleanStored;rsCleanStored=function(t){return/^::pd-/m.test(String(t||""))?String(t):rcsOld(t)};
 /* tela: o resumo pelas questões segue o padrão */
 const qrhOld=qResHTML;
-qResHTML=function(sid,c,view){try{const md=rsPadraoMd(sid,c,view||"full");if(md)return mdPadrao(md)}catch(e){console.error("padrao",e)}return qrhOld(sid,c,view)};
+qResHTML=function(sid,c,view){try{if((view||"full")==="full"){const R0=resDoc(sid,c);if(R0&&R0.pre)return`<p class="muted small" style="margin:0">O resumo completo desta aula está logo acima, no padrão do caderno, e fica salvo na sua conta.</p>`}const md=rsPadraoMd(sid,c,view||"full");if(md)return mdPadrao(md)}catch(e){console.error("padrao",e)}return qrhOld(sid,c,view)};
 /* preestabelecido = mesmo padrão (determinístico, sem reescrita da IA por cima) */
 rsPreBaseMd=function(sid,c){return rsPadraoMd(sid,c,"full")||"Ainda não há questões separadas do PDF desta aula. Envie ou ligue o PDF em Materiais."};
 rsPreIA=async function(){return null};
 rsPreMatMd=function(sid){return rsPadraoMatMd(sid)||"Ainda não há questões dos PDFs desta matéria."};
 window.rsPadraoMd=rsPadraoMd;
+/* preestabelecido gerado fica: mostra a versão viva e guarda a última na conta; se os dados
+   do PDF ainda não carregaram, mostra a guardada (nunca some) */
+window.rsPreLive=function(sid,c){const R0=resDoc(sid,c);if(!R0||!R0.pre)return"";let md="";try{md=rsPadraoMd(sid,c,"full")}catch(e){}
+  if(md&&/^::pd-/m.test(md)){const st=md.replace(/^::pd-nota\t.*\n?/m,"");if(st!==R0.pre.txt){const RR=resGet(sid,c);RR.pre=Object.assign({},RR.pre,{txt:st,at:Date.now(),v:28});touch(resKey(sid,c))}return mdPadrao(md)}
+  return mdLite(rsCleanStored(R0.pre.txt))};
 /* PDF = o que está na tela */
 const pdfTela=(id,nome)=>{const b=document.createElement("button");b.dataset.t=id;b.dataset.n=nome;A.rsPrePdf(b)};
+A.rscGoPre=function(){const e=document.getElementById("rsPreOut");if(e)e.scrollIntoView({behavior:"smooth",block:"start"})};
 A.rsPdf=function(){const sid=UI.rsSid||ED[0].id,c=UI.rsAula;pdfTela(document.getElementById("rsOut")?"rsOut":"rsPreOut","Resumo · "+SUB(sid).n+" · "+auLabel(sid,c))};
 A.r3Pdf=function(el){const sid=UI.rsSid||ED[0].id,c=UI.rsAula;pdfTela("rsOut",(R3N[+el.dataset.n]||"Resumo")+" · "+SUB(sid).n+" · "+auLabel(sid,c))};
 })();
