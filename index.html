@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612191600"></script>
-<script>const JX_BUILD="20261221214000";</script>
+<script>const JX_BUILD="20261221215000";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -560,6 +560,7 @@ html body{font-variation-settings:"wdth" 90}
 }
 .arq-tb .tpc{min-width:128px;box-sizing:border-box}
 </style>
+<style id="jx-arq-lista">.arq-al{box-shadow:none!important;margin:0}</style>
 </head><body>
 <style>#jx-splash{position:fixed;inset:0;z-index:2147483550;display:grid;place-items:center;color:#f1ecff;font:600 15px Figtree,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(900px 620px at 50% 40%,rgba(160,107,255,.30),transparent 62%),linear-gradient(160deg,#120d2b 0%,#0c0a1d 55%,#0a0817 100%);transition:opacity .28s ease}
 #jx-splash.out{opacity:0;pointer-events:none}
@@ -12301,7 +12302,9 @@ function metaNums(m){const ts=tasksOf(m.n),mbt=minutesByTask(),td=today();let mi
   const dn=ts.filter(t=>t.done).length,late=ts.filter(t=>!t.done&&td>m.end).length,pend=ts.length-dn-late;
   const end=m.done||(td<m.end?td:m.end),dias=Math.max(1,dbet(m.start,end)+1);
   return{ts,dn,late,pend,min,f,a,acc:f?Math.round(a/f*1000)/10:null,dias,avg:min/dias,dev:m.done?dbet(m.end,m.done):td>m.end?dbet(m.end,td):0}}
-function arqTaskRows(ts){const mbt=minutesByTask();
+/* a lista de atividades do Arquivo usa a mesma lista da tela Hoje (mesmas colunas, etiquetas e medidores) */
+function arqTaskRows(ts){try{return`<div class="card alcard arq-al">${rowsHTML(ts,{},minutesByTask(),false,true)}</div>`}catch(e){console.error(e);return arqTaskRows0(ts)}}
+function arqTaskRows0(ts){const mbt=minutesByTask();
   return`<div class="arq-tw"><table class="arq-tb"><thead><tr><th>#</th><th>Disciplina</th><th>Tipo</th><th>Título</th><th>Relevância</th><th>Tempo</th><th>Desempenho</th><th>Código</th></tr></thead><tbody>${ts.map((t,i)=>{const s=SUB(t.sid),st=core().gj&&t.rel?t.rel:relInfo(t).n,sp=mbt[t.id]||t.gsp||0,pf=t.q&&t.q.f?Math.round((t.q.a||0)/t.q.f*1000)/10+"%":"–";
     return`<tr data-a="openT" data-id="${t.id}" class="arq-r"><td class="arq-st"><button type="button" class="arq-dot qdot ${t.done?"ok":""}" data-a="qfOpen" data-id="${t.id}" title="${t.done?"Editar desempenho":"Finalizar sem abrir a tarefa"}" aria-label="${t.done?"Editar desempenho da tarefa":"Finalizar a tarefa pela bolinha"}: ${esc(taskTitle(t))}"></button><span class="arq-i">${t.k||i+1}</span></td><td class="arq-ds" data-l="Disciplina">${esc(s.n)}</td><td data-l="Tipo"><span class="tpc ${t.ref?"F":t.ph}">${ic(TPI[t.ref?"F":t.ph]||"book")}${esc(t.ref?"Reforço":PHN[t.ph]||"Atividade")}</span></td><td class="arq-ttl" data-l="Título"><span>${esc(taskTitle(t))}</span></td><td data-l="Relevância"><span class="stars ${relCls(st)}">${"★".repeat(st)}<s>${"★".repeat(5-st)}</s></span></td><td data-l="Tempo">${sp?fmtH(sp):"–"}</td><td data-l="Desempenho">${pf}</td><td class="arq-cd" data-l="Código">${esc(tcode(t))}</td></tr>`}).join("")}</tbody></table></div>`}
 function vArquivo(){const c=core(),q=norm(UI.arqQ||""),ms=[...(c.metas||[])].sort((a,b)=>b.n-a.n),open=UI.arqOpen;
