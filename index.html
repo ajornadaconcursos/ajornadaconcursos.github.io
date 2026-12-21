@@ -8613,7 +8613,7 @@ function qResData(sid,c){const PS=partsOf(sid,c),R0=resDoc(sid,c)||{},cf=hlCfg()
       else{g.reasons=g.reasons||{};const mot=qOutrasMotivo(TAX,F,m?m.p:0,q);g.reasons[mot]=(g.reasons[mot]||0)+1}
       const regra=qPtClean(m?m.s:String(q.c||"").split(/(?<=[.!?])\s+/).find(t=>t.length>40&&!/^(gabarito|letra|coment)/i.test(t))||"",hT||(auOf(sid,c)||{}).d);
       let pt=g.pts.find(x=>x.s===regra);if(!pt){pt={s:regra,p:m?m.p:q.p||0,qs:[],src:"PDF"};g.pts.push(pt)}
-      pt.qs.push({id:q.id,n:q.n,src:"PDF",sub:cls?cls.sub:"",conf:cls?cls.conf:"",cat:q.cat||(q.c?"comentadas":"teoria"),cats:q.cats||[q.cat||(q.c?"comentadas":"teoria")],p:q.p||0,stem:txtCleanSym(M.stem).trim(),ans:qAns(q),gab:q.k||"",com:String(q.c||"").slice(0,6000),trecho:m?txtCleanSym(m.s).trim():"",trechoP:m?m.p:0,just:(Z.just&&Z.just.q&&Z.just.q[q.id])||null,peg:qPeg(q.c),err:!!(a&&!a.ok),done:!!a,banca:M.banca,ano:M.ano})});
+      pt.qs.push({id:q.id,n:q.n,src:"PDF",sub:cls?cls.sub:"",conf:cls?cls.conf:"",cat:q.cat||(q.c?"comentadas":"teoria"),cats:q.cats||[q.cat||(q.c?"comentadas":"teoria")],p:q.p||0,stem:txtCleanSym(M.stem).trim(),ans:qAns(q),gab:q.k||"",com:String(q.c||"").slice(0,6000),trecho:m?txtCleanSym(m.s).trim():"",trechoP:m?m.p:0,just:(Z.just&&Z.just.q&&Z.just.q[q.id])||null,alts:(Array.isArray(q.o)?q.o:[]).filter(o=>o&&o[0]).map(o=>[o[0],txtCleanSym(String(o[1]||"")).replace(/\s+/g," ").trim()]),k:q.k||"",ce:!!q.ce,pid:p.id,peg:qPeg(q.c),err:!!(a&&!a.ok),done:!!a,banca:M.banca,ano:M.ano})});
     TAX.filter(nd=>nd.src==="teoria"&&!used.has(norm(nd.t))&&!semQ.some(x=>norm(x.t)===norm(nd.t))).forEach(nd=>semQ.push({t:nd.t,p:nd.p||0}))});
   /* questões do TEC: reforçam um ponto do PDF, entram no assunto certo ou ficam como "fora do material" */
   const tec=[...(R0.tecQs||[]).map(q=>({n:q.n,as:q.as,cob:q.cob,ans:q.r,why:q.pq,err:q.res==="erro",done:q.res!=="?"})),...(R0.tq||[]).map(q=>({n:q.n,as:q.as,cob:q.q,ans:q.gab,why:q.com,err:q.k==="err",done:true}))];
@@ -9528,7 +9528,7 @@ ${ch}
 async function rsPreGen(sid,c){const key=resKey(sid,c);if(PRE_BUSY.has(key))return;let D=rsPreData(sid,c);
   if(D.n)await rsFundFetch(D.qs.map(q=>(q.ans||"")+" "+(q.com||"")+" "+(q.stem||"")),sid);
   let base=rsPreBaseMd(sid,c,D);
-  if(!D.n){const R0=resGet(sid,c);R0.pre={txt:base,at:Date.now(),v:27,src:"estudo-reverso-pdf",n:0,cats:{},sig:D.sig,ia:0};touch(key);toast(D.wait?"Ainda lendo todas as questões do PDF":"Sem questões do PDF ainda: não inventei a base");if(UI.openT)renderDrawer();if(TAB==="resumos"||TAB==="fluxo")render();return}
+  if(!D.n){const R0=resGet(sid,c);R0.pre={txt:base,at:Date.now(),v:28,src:"estudo-reverso-pdf",n:0,cats:{},sig:D.sig,ia:0};touch(key);toast(D.wait?"Ainda lendo todas as questões do PDF":"Sem questões do PDF ainda: não inventei a base");if(UI.openT)renderDrawer();if(TAB==="resumos"||TAB==="fluxo")render();return}
   PRE_BUSY.add(key);toast("IA fazendo o estudo reverso de "+D.n+" questões do PDF…");if(TAB==="resumos"||TAB==="fluxo")render();
   /* 2ª passagem por IA só para Outras: lista fechada de assuntos reais, pelo ponto
      jurídico cobrado; cargo/órgão/banca ignorados; incerteza continua em Outras. */
@@ -9548,7 +9548,7 @@ async function rsPreGen(sid,c){const key=resKey(sid,c);if(PRE_BUSY.has(key))retu
   try{if(SAMPLE){const t=await rsPreIA(sid,c,D,base);if(t){txt=t;ia=1}}}catch(e){aiBgStop(e)}
   finally{PRE_BUSY.delete(key)}
   if(!rsPreCompleto(txt,D)){txt=base;ia=0}
-  const R0=resGet(sid,c);R0.pre={txt,at:Date.now(),v:27,src:"estudo-reverso-pdf",n:D.n,cats:D.cats,sig:D.sig,ia};touch(key);
+  const R0=resGet(sid,c);R0.pre={txt,at:Date.now(),v:28,src:"estudo-reverso-pdf",n:D.n,cats:D.cats,sig:D.sig,ia};touch(key);
   toast(ia?"Resumo preestabelecido pronto: estudo reverso de "+D.n+" questões do PDF":"Base do estudo reverso pronta ("+D.n+" questões); IA indisponível agora");
   if(UI.openT)renderDrawer();if(TAB==="resumos"||TAB==="fluxo")render()}
 function rsPreMatData(sid){const all=AU(sid).map(a=>({a,D:rsPreData(sid,a.c)})),cats={},catsGab={},catsCom={};let n=0,comGab=0,comCom=0;
@@ -9564,7 +9564,7 @@ function rsPreMatMd(sid){try{const M=rsPreMatData(sid),out=["## Resumo preestabe
 async function rsPreMatGen(sid){let M=rsPreMatData(sid);
   if(M.n)await rsFundFetch(M.all.flatMap(x=>x.D.qs.map(q=>(q.ans||"")+" "+(q.com||""))),sid);
   M=rsPreMatData(sid);const base=rsPreMatMd(sid);
-  const R=resmGet(sid);R.pre={txt:base,at:Date.now(),v:27,src:"estudo-reverso-pdf",n:M.n,cats:M.cats,ia:0};touch(resmKey(sid));UI.rsmV="pre";
+  const R=resmGet(sid);R.pre={txt:base,at:Date.now(),v:28,src:"estudo-reverso-pdf",n:M.n,cats:M.cats,ia:0};touch(resmKey(sid));UI.rsmV="pre";
   toast(M.n?"Estudo reverso da matéria pronto: "+M.n+" questões, assunto por assunto, questão por questão":"Sem questões dos PDFs ainda");render()}
 function qResSync(sid,c){if(!rsTheoryClosed(sid,c))return;const X=qResData(sid,c);if(X.wait&&!X.groups.length)return;const R0=resGet(sid,c);if(R0.qsig===X.sig&&R0.v>=12)return;
   if(!(R0.qai&&R0.qai.sig===X.sig)||/\*\*Fundamento:\*\*[^\n]*\]\(https?:/.test(R0.qai.txt))R0.txt=qResMd(sid,c,"full");else R0.txt=R0.qai.txt;R0.qsig=X.sig;R0.v=12;R0.upd=Date.now();touch(resKey(sid,c))}
@@ -15707,7 +15707,7 @@ function r3InlineHTML(sid,c,n){
   if(sv&&r3Of(R0,sv)&&r3Of(R0,sv).txt){label="Etapa "+sv+" de 3 · "+RS_ST[sv-1][1];body=`<div class="rsout">${mdLite(rsCleanStored(r3Of(R0,sv).txt))}</div>`}
   else if(closed&&R0.qai&&R0.qai.txt)body=`<div class="rsout">${mdLite(rsCleanStored(R0.qai.txt))}</div>`;
   else if(closed&&R0.txt)body=`<div class="rsout">${mdLite(rsCleanStored(R0.txt))}</div>`;
-  else if(R0.pre&&R0.pre.txt){if((R0.pre.v||0)<27){try{const D=rsPreData(sid,c);if(D.n&&!D.wait){const RR=resGet(sid,c);RR.pre={txt:rsPreBaseMd(sid,c,D),at:Date.now(),v:27,src:"estudo-reverso-pdf",n:D.n,cats:D.cats,sig:D.sig,ia:0};R0.pre=RR.pre;touch(resKey(sid,c))}}catch(e){}}
+  else if(R0.pre&&R0.pre.txt){if((R0.pre.v||0)<28){try{const D=rsPreData(sid,c);if(D.n&&!D.wait){const RR=resGet(sid,c);RR.pre={txt:rsPreBaseMd(sid,c,D),at:Date.now(),v:28,src:"estudo-reverso-pdf",n:D.n,cats:D.cats,sig:D.sig,ia:0};R0.pre=RR.pre;touch(resKey(sid,c))}}catch(e){}}
     label="Resumo preestabelecido · o que mais cai";body=`<div class="rsout">${mdLite(rsCleanStored(R0.pre.txt))}</div>`}
   else if(!closed){label="Sugestão de partida · o que mais cai";body=rsIncSuggestHTML(sid,c)||`<p class="muted" style="margin:0">${RS_GATE_MSG}</p><div><button class="btn sm pri" data-a="rsPre" data-s="${sid}" data-c="${esc(c)}">${ic("bulb")} Gerar resumo preestabelecido</button></div>`}
   else{let X=null;try{X=qResData(sid,c)}catch(e){}
@@ -15846,7 +15846,7 @@ function resmAggHTML(sid,vw){const out=[];AU(sid).forEach(a=>{let X;try{X=qResDa
   if(vw==="err"){const RM=resmDoc(sid),L=(RM&&RM.errTec)||[];if(L.length)out.push(`<div class="rsm-au"><h3>Questões do TEC erradas (sem aula ligada)</h3>${L.map(e=>`<div class="rse"><div><b>${esc(e.tema||"Questão")}</b>${e.motivo?`<p><b>Por que errei:</b> ${esc(e.motivo)}</p>`:""}<p><b>Regra:</b> ${esc(e.regra||"")}</p>${e.link?`<p><a href="${esc(e.link)}" target="_blank" rel="noopener">Refazer no TEC ↗</a></p>`:""}</div></div>`).join("")}</div>`)}
   return out.length?out.join(""):`<p class="muted" style="margin:0">${vw==="err"?"Você ainda não errou questões nesta matéria (ou ainda não registrou). 👏":"Ainda não há questões nas aulas desta matéria. Elas aparecem aqui conforme você resolve as questões de cada aula."}</p>`}
 function vResumoMat(sid){const s=SUB(sid),k=resmKey(sid),R=resmDoc(sid)||{own:[]};
-  if(R.pre&&R.pre.txt&&(R.pre.v||0)<27){try{const M=rsPreMatData(sid);if(M.n){const RR=resmGet(sid);RR.pre={txt:rsPreMatMd(sid),at:Date.now(),v:27,src:"estudo-reverso-pdf",n:M.n,cats:M.cats,ia:0};R.pre=RR.pre;touch(k)}}catch(e){}}const busy=RESM_BUSY.has(k),C=resmCaderno(sid),vw=["res","pre","cad","cai","err"].includes(UI.rsmV)?UI.rsmV:"res";
+  if(R.pre&&R.pre.txt&&(R.pre.v||0)<28){try{const M=rsPreMatData(sid);if(M.n){const RR=resmGet(sid);RR.pre={txt:rsPreMatMd(sid),at:Date.now(),v:28,src:"estudo-reverso-pdf",n:M.n,cats:M.cats,ia:0};R.pre=RR.pre;touch(k)}}catch(e){}}const busy=RESM_BUSY.has(k),C=resmCaderno(sid),vw=["res","pre","cad","cai","err"].includes(UI.rsmV)?UI.rsmV:"res";
   const old=R.fin&&R.fin.sig!==resmSig(sid),own=R.own||[];
   const tabs=[["res","Tudo"],["pre","Preestabelecido"],["cai","Só o que cai"],["err","Só o que errei"],["cad","Caderno em PDF"]];
   let main="";
@@ -15911,7 +15911,7 @@ function vResumos(){
   UI.rsAula=c;const key=resKey(sid,c);UI.rsKey=key;
   try{qResSync(sid,c)}catch(e){}
   const R0=resDoc(sid,c)||{txt:"",tq:[]},p=pdfOfAula(sid,c),au=auOf(sid,c),X=qResData(sid,c),stg=rsStage(R0),busyQ=RES_BUSY.has(key);
-  if(R0.pre&&R0.pre.txt&&(R0.pre.v||0)<27&&!X.wait){try{const D=rsPreData(sid,c);if(D.n){const nt=rsPreBaseMd(sid,c,D),RR=resGet(sid,c);RR.pre={txt:nt,at:Date.now(),v:27,src:"estudo-reverso-pdf",n:D.n,cats:D.cats,sig:D.sig,ia:0};R0.pre=RR.pre;touch(key)}}catch(e){}}
+  if(R0.pre&&R0.pre.txt&&(R0.pre.v||0)<28&&!X.wait){try{const D=rsPreData(sid,c);if(D.n){const nt=rsPreBaseMd(sid,c,D),RR=resGet(sid,c);RR.pre={txt:nt,at:Date.now(),v:28,src:"estudo-reverso-pdf",n:D.n,cats:D.cats,sig:D.sig,ia:0};R0.pre=RR.pre;touch(key)}}catch(e){}}
   const aiOk=R0.qai&&R0.qai.txt,aiOld=aiOk&&R0.qai.sig!==X.sig,closed=rsTheoryClosed(sid,c);
   if(closed&&SAMPLE&&resAIOn()&&!busyQ&&(X.groups.length||X.extra.length)&&(!aiOk||aiOld)&&!X.wait)setTimeout(()=>qResAI(sid,c),50);
   const fl=["tudo","cai","err"].includes(UI.rsF)?UI.rsF:"tudo",sv=UI.rsSt&&UI.rsSt<=stg&&r3Of(R0,UI.rsSt)?UI.rsSt:stg,busyN=[3,2,1].find(n=>r3Busy(sid,c,n))||0;
@@ -22596,27 +22596,54 @@ html body .cad-row .qb-ctl.qb-vazio{opacity:.7;font-style:italic}
 @container (max-width:620px){html body .cad-row>.row{grid-template-columns:1fr}}
 </style>
 <script id="jx-trecho-js">
-/* Estudo reverso: trecho da aula (2 a 3 frases seguidas do PDF) que justifica a
-   resposta correta de cada questão. A busca separa os 3 melhores trechos e a IA
-   escolhe qual sustenta o gabarito. O texto mostrado é sempre o do próprio PDF;
-   a IA só escolhe e indica o pedaço a destacar, que precisa existir no trecho.
-   Fica na atividade do aluno (qz-<pdf>), só na conta dele. */
+/* Resumo no padrão aprovado (21/12): para cada questão do PDF da aula a A Jornada
+   guarda, na conta do aluno (qz-<pdf>.just):
+   - o trecho da aula que justifica a resposta (texto idêntico ao do PDF, 2 a 5 frases
+     seguidas), escolhido pela IA entre os 3 melhores candidatos da busca;
+   - tópico e assunto corretos (IA, pelo ponto cobrado na resposta);
+   - o dispositivo exato (ex.: art. 18, § 4º) e o texto SÓ desse dispositivo,
+     procurado no próprio PDF; se o PDF não traz, a IA transcreve e o resumo avisa;
+   - "para acertar" e a pegadinha, só quando existe de verdade. */
 (function(){
-const BUSY=new Set(),TRIED=new Set(),MAXC=560;
+const BUSY=new Set(),TRIED=new Set(),MAXC=900,JV=2;
 const clean=t=>String(t||"").replace(/\s+/g," ").trim();
-/* frases sem cortar abreviações (art., inc., nº, § ...): o trecho sai inteiro, como no PDF */
 function frases(items){return items.join(" ").replace(/\s+/g," ").replace(/\s+([,.;:)])/g,"$1").replace(/([(])\s+/g,"$1").replace(/([a-zà-ú])\s+-\s+([a-zà-ú])/g,"$1-$2")
   .split(/(?<!\b(?:[Aa]rts?|[Ii]ncs?|[Aa]l|[Nn]|[Pp]ar|[Cc]f|[Ee]x|[Pp]p?|[Pp]ág|Min|Rel|Dec|[Ss]r|[Ss]ra|Dr|Dra|[Ll]etra|[A-Z]))[.!?]\s+(?=[A-ZÁ-ÚÀÂÊÔÃÕÇ0-9"“(§])/).map((x,i,L)=>x.trim()+(i<L.length-1&&!/[.!?]$/.test(x.trim())?".":"")).map(x=>x.replace(/^(\d{1,3}\s+){1,3}(?=[A-ZÁ-Ú§])/,"")).filter(x=>x.length>=8)}
 function janela(L,i){let a=i,b=i,t=L[i].s;
-  while(true){const nx=b+1<L.length&&!L[b+1].j?L[b+1].s:"",pv=a>0&&!L[a-1].j?L[a-1].s:"";
-    if(nx&&t.length+nx.length+1<=MAXC){b++;t=t+" "+nx}else if(pv&&t.length+pv.length+1<=MAXC&&b-a<2){a--;t=pv+" "+t}else break;
-    if(b-a>=2)break}
+  while(b-a<4){const nx=b+1<L.length&&!L[b+1].j?L[b+1].s:"",pv=a>0&&!L[a-1].j?L[a-1].s:"";
+    if(nx&&t.length+nx.length+1<=MAXC){b++;t=t+" "+nx}else if(pv&&t.length+pv.length+1<=MAXC){a--;t=pv+" "+t}else break}
   return t}
+/* dispositivo exato no texto do PDF: "art. 18, § 4º", "art. 5º, VII", "art. 19, I" */
+const ROM="[IVXLC]+";
+function dispParse(d){d=clean(d);const m=d.match(/art(?:igo)?\.?\s*(\d{1,3})(?:\s*-\s*([A-Z]))?/i);if(!m)return null;
+  const o={art:m[1]+(m[2]?"-"+m[2]:"")},r=d.slice(m.index+m[0].length);
+  const pu=/par[aá]grafo\s+[uú]nico/i.test(r),pa=r.match(/§\s*(\d{1,2})/),inc=r.match(new RegExp("(?:inc(?:iso)?\\.?\\s*|,\\s*)("+ROM+")\\b")),al=r.match(/al[ií]nea\s*["“]?([a-z])\b|,\s*([a-z])\)?\s*$/i);
+  if(pu)o.pu=1;if(pa)o.par=pa[1];if(inc)o.inc=inc[1];if(al)o.al=(al[1]||al[2]).toLowerCase();return o}
+function dispNoPdf(T,d){const D=dispParse(d);if(!D)return null;const pages=Object.keys(T.pages).map(Number).sort((a,b)=>a-b);
+  let all="",idx=[];pages.forEach(pg=>{idx.push([all.length,pg]);all+=" "+T.pages[pg].join(" ").replace(/\s+/g," ")});
+  const pgAt=pos=>{let p=pages[0];for(const[x,pg]of idx){if(x<=pos)p=pg;else break}return p};
+  const reA=new RegExp("\\bArt\\.?\\s*"+D.art.replace("-","\\s*-\\s*")+"\\s*[º°o]?\\.?\\s+(?=[A-ZÁ-ÚÀ-Ý§(])","g");let m,best=null;
+  while((m=reA.exec(all))){let end=all.slice(m.index+m[0].length).search(/\bArt\.?\s*\d{1,3}\s*[º°o]?\.?\s+[A-ZÁ-Ú]/);end=end<0?Math.min(all.length,m.index+6000):m.index+m[0].length+end;
+    const blk=all.slice(m.index,Math.min(end,m.index+6000));
+    let seg=blk,off=m.index;
+    const cut=(re,from)=>{const k=seg.search(re);if(k<0)return false;seg=seg.slice(k);off+=k;return true};
+    const stop=re=>{const k=seg.slice(3).search(re);if(k>=0)seg=seg.slice(0,k+3)};
+    if(D.par){if(!cut(new RegExp("§\\s*"+D.par+"\\s*[º°o]?\\.?\\s")))continue;stop(/§\s*\d|\bArt\.?\s*\d/)}
+    else if(D.pu){if(!cut(/Par[aá]grafo\s+[uú]nico/i))continue;stop(/\bArt\.?\s*\d/)}
+    if(D.inc){if(!cut(new RegExp("(?:^|\\s)"+D.inc+"\\s*[-–—]\\s")))continue;seg=seg.trim();stop(new RegExp("\\s"+ROM+"\\s*[-–—]\\s|§\\s*\\d|\\bArt\\.?\\s*\\d"))}
+    else if(!D.par&&!D.pu){stop(/§\s*\d|Par[aá]grafo\s+[uú]nico|\sI\s*[-–—]\s/)}
+    if(D.al){const k=seg.search(new RegExp("(?:^|\\s)"+D.al+"\\)\\s"));if(k>=0){seg=seg.slice(k);const e=seg.slice(3).search(/\s[a-z]\)\s|§\s*\d/);if(e>=0)seg=seg.slice(0,e+3)}}
+    seg=clean(seg).replace(/^Art\.?\s*\d+[^\s]*\s*/,"").replace(/^(§\s*\d+\s*[º°o]?\.?|Par[aá]grafo\s+[uú]nico\.?|[IVXLC]+\s*[-–—]|[a-z]\))\s*/,"");if(seg.length<15||seg.length>1800)continue;
+    if(!best||seg.length<best.txt.length)best={txt:seg,p:pgAt(off)}}
+  if(!best)return null;
+  return Object.assign(best,{src:"pdf"})}
+function dispRot(d){const D=dispParse(d);if(!D)return clean(d);return"Art. "+D.art+(D.par?", § "+D.par+"º":D.pu?", parágrafo único":"")+(D.inc?", "+D.inc:"")+(D.al?", "+D.al:"")}
 async function qJustAll(p){const Z=qzDoc(p.id);if(!Z||!Z.L.length||BUSY.has(p.id)||typeof SAMPLE!=="function")return;BUSY.add(p.id);TRIED.add(p.id);
   try{const T=await qzTimeout(qdocTxt(p),90000);if(!T)return;const pages=Object.keys(T.pages).map(Number),S={},df={};
     for(let pi=0;pi<pages.length;pi++){const pg=pages[pi];S[pg]=frases(T.pages[pg]).map(x=>({s:x,k:new Set(pvTok(x)),j:x.length<35||QJUNK.test(x)}));const u=new Set();S[pg].forEach(x=>x.k.forEach(w=>u.add(w)));u.forEach(w=>df[w]=(df[w]||0)+1);if(pi&&pi%24===0)await yieldUI()}
     const N=pages.length||1,idf=w=>Math.log((N+1)/((df[w]||0)+.5));
-    Z.just=Z.just&&Z.just.v===1?Z.just:{v:1,n:0,q:{}};const J=Z.just.q,fila=[];
+    Z.just=Z.just&&Z.just.v===JV?Z.just:{v:JV,n:0,q:{}};const J=Z.just.q,fila=[];
+    let tema="";try{const au=auOf(p.sid,p.aula);tema=au?au.d:""}catch(e){}
     for(let qi=0;qi<Z.L.length;qi++){const q=Z.L[qi];if(!q||J[q.id]||!q.k||q.k==="X")continue;if(qi%3===0)await yieldUI();
       const right=q.o?((q.o.find(o=>o[0]===q.k)||[])[1]||""):"",Q=new Set(pvTok(q.s+" "+right+" "+String(q.c||"").slice(0,900))),QS=new Set(pvTok(q.s+" "+(q.o||[]).map(o=>o[1]).join(" ")));
       const qArts=new Set();(q.s+" "+right+" "+String(q.c||"")).replace(/\barts?\.?\s*(\d{1,3})/gi,(m,a)=>{qArts.add(a);return m});
@@ -22624,27 +22651,39 @@ async function qJustAll(p){const Z=qzDoc(p.id);if(!Z||!Z.L.length||BUSY.has(p.id
         let v=0,n=0;x.k.forEach(w=>{if(Q.has(w)){v+=idf(w);n++}});
         if(qArts.size)x.s.replace(/\barts?\.?\s*(\d{1,3})/gi,(m,a)=>{if(qArts.has(a))v+=2.5;return m});
         if(n>=3)all.push({v,p:pg,i})}));
-      all.sort((a,b)=>b.v-a.v);const C=[],seen=new Set();
-      for(const c of all){const k=c.p+":"+c.i;if([...seen].some(s=>{const[pp,ii]=s.split(":").map(Number);return pp===c.p&&Math.abs(ii-c.i)<=2}))continue;seen.add(k);C.push({p:c.p,t:janela(S[c.p],c.i)});if(C.length>=3)break}
-      if(!C.length){J[q.id]={x:1};continue}
+      all.sort((a,b)=>b.v-a.v);const C=[],seen=[];
+      for(const c of all){if(seen.some(s=>s.p===c.p&&Math.abs(s.i-c.i)<=3))continue;seen.push(c);C.push({p:c.p,t:janela(S[c.p],c.i)});if(C.length>=3)break}
       fila.push({q,right,C})}
-    for(let b=0;b<fila.length;b+=8){const lote=fila.slice(b,b+8);
-      const prompt="Você é professor de concursos. Para cada questão abaixo, diga qual trecho da aula (A, B ou C) JUSTIFICA a resposta correta — o trecho que um aluno leria para acertar. Se nenhum justifica, use X. Em \"dest\", copie, SEM MUDAR NENHUMA LETRA, a parte do trecho escolhido (até 200 caracteres) que sustenta a resposta.\nResponda só com JSON no formato {\"<id>\":{\"op\":\"A\",\"dest\":\"...\"}}.\n\n"+
-        lote.map(({q,right,C})=>"### id: "+q.id+"\nEnunciado: "+clean(q.s).slice(0,600)+"\nResposta correta: "+clean(qAns(q)||right).slice(0,300)+(q.c?"\nComentário do PDF: "+clean(q.c).slice(0,500):"")+"\n"+C.map((c,i)=>"ABC"[i]+") "+c.t).join("\n")).join("\n\n");
+    for(let b=0;b<fila.length;b+=6){const lote=fila.slice(b,b+6);
+      const prompt="Você é professor especialista em concursos públicos"+(tema?" e esta aula é sobre: "+tema:"")+". Para cada questão abaixo, responda:\n"+
+        "- op: qual trecho da aula (A, B ou C) JUSTIFICA a resposta correta, o trecho que um aluno leria para acertar a questão. Se nenhum justifica, X.\n"+
+        "- dest: copie, SEM MUDAR NENHUMA LETRA, a parte do trecho escolhido (até 220 caracteres) que sustenta a resposta. Vazio se op for X.\n"+
+        "- topico: o tópico do edital a que a questão pertence (2 a 7 palavras, com inicial maiúscula, ex.: \"Organização político-administrativa\").\n"+
+        "- assunto: o ponto específico cobrado na resposta correta (2 a 8 palavras, ex.: \"Criação de Municípios\"). Nunca use cargo, órgão, banca ou cidade como assunto.\n"+
+        "- disp: o dispositivo legal EXATO que fundamenta a resposta, no formato \"art. 18, § 4º\" ou \"art. 5º, VII\" ou \"art. 19, I\" (com a lei, se não for a Constituição, ex.: \"art. 3º do CTN\"). Vazio se não houver.\n"+
+        "- lei: o texto literal SÓ desse dispositivo (só o parágrafo, inciso ou alínea cobrado; não o artigo inteiro). Vazio se não tiver certeza absoluta do texto.\n"+
+        "- para: 1 ou 2 frases curtas ligando a regra à alternativa correta, como um professor explicaria para o aluno acertar.\n"+
+        "- peg: a pegadinha REAL desta questão (a troca que a banca fez nas erradas), em 1 frase. Vazio se não houver.\n"+
+        "Responda só com JSON: {\"<id>\":{\"op\":\"A\",\"dest\":\"\",\"topico\":\"\",\"assunto\":\"\",\"disp\":\"\",\"lei\":\"\",\"para\":\"\",\"peg\":\"\"}}\n\n"+
+        lote.map(({q,right,C})=>"### id: "+q.id+"\nEnunciado: "+clean(q.s).slice(0,900)+"\nAlternativas: "+(q.o||[]).map(o=>o[0]+") "+clean(o[1]).slice(0,220)).join(" | ")+"\nResposta correta: "+clean(qAns(q)||right).slice(0,300)+(q.c?"\nComentário do PDF: "+clean(q.c).slice(0,700):"")+"\n"+(C.length?C.map((c,i)=>"ABC"[i]+") "+c.t).join("\n"):"(sem trecho candidato: use op X)")).join("\n\n");
       let o=null;try{const r=await SAMPLE(prompt,{modelTier:IA_LEVE});const t=String(r&&r.text||"");const m=t.match(/\{[\s\S]*\}/);o=m?JSON.parse(m[0]):null}catch(e){o=null}
       if(!o)continue;
       lote.forEach(({q,C})=>{const r=o[q.id]||o[String(q.id)];if(!r)return;const i="ABC".indexOf(String(r.op||"").trim().toUpperCase());
-        if(i<0||!C[i]){J[q.id]={x:1};return}
-        let d=clean(r.dest);if(d&&(d.length<12||!C[i].t.includes(d)))d="";
-        J[q.id]={p:C[i].p,t:C[i].t,d}});
+        const x={top:clean(r.topico).slice(0,90),as:clean(r.assunto).slice(0,110),disp:clean(r.disp).slice(0,80),para:clean(r.para).slice(0,500),peg:clean(r.peg).slice(0,300)};
+        if(i>=0&&C[i]){let d=clean(r.dest);if(d&&(d.length<12||!C[i].t.includes(d)))d="";Object.assign(x,{p:C[i].p,t:C[i].t,d})}else x.x=1;
+        if(x.disp){const L=dispNoPdf(T,x.disp);if(L)x.lei={txt:L.txt,p:L.p,src:"pdf"}}
+        if(!x.lei&&x.disp&&clean(r.lei).length>=15)x.lei={txt:clean(r.lei).slice(0,1500),src:"ia"};
+        if(x.disp)x.rot=dispRot(x.disp);
+        J[q.id]=x});
       touch("qz-"+p.id);await yieldUI()}
     Z.just.n=Z.L.filter(q=>q&&J[q.id]).length;touch("qz-"+p.id);
-    try{const R0=resDoc(p.sid,p.aula);if(R0&&R0.pre&&R0.pre.v===27&&!R0.pre.ia){R0.pre.v=26;touch(resKey?resKey(p.sid,p.aula):"")}}catch(e){}
+    try{const R0=resDoc(p.sid,p.aula);if(R0&&R0.pre){R0.pre.v=0;touch(resKey(p.sid,p.aula))}const RM=resmDoc(p.sid);if(RM&&RM.pre){RM.pre.v=0;touch(resmKey(p.sid))}}catch(e){}
   }catch(e){}finally{BUSY.delete(p.id)}
   if(TAB==="resumos")render()}
-qJustAll.want=(p,Z)=>{if(BUSY.has(p.id)||TRIED.has(p.id))return;const J=Z.just&&Z.just.v===1&&Z.just.q||{};
+qJustAll.want=(p,Z)=>{if(BUSY.has(p.id)||TRIED.has(p.id))return;const J=Z.just&&Z.just.v===JV&&Z.just.q||{};
   if(Z.L.some(q=>q&&q.k&&q.k!=="X"&&!J[q.id]))setTimeout(()=>qJustAll(p),80)};
-
+qJustAll.busy=id=>BUSY.has(id);
+window.qJustAll=qJustAll;window.dispNoPdf=dispNoPdf;window.dispRot=dispRot;
 /* PDF do resumo preestabelecido = exatamente o que está na tela: o mesmo HTML
    (mesmos títulos, tabelas, quadros e trechos), no tema claro para imprimir.
    Abre a janela de impressão do aparelho; lá o aluno escolhe "Salvar como PDF". */
@@ -22666,7 +22705,171 @@ A.rsPrePdf=function(el){const src=document.getElementById(el.dataset.t);if(!src)
   const go=()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){toast("Não consegui abrir a impressão agora")}setTimeout(()=>f.remove(),60000)};
   (d.fonts&&d.fonts.ready?d.fonts.ready:Promise.resolve()).then(()=>setTimeout(go,350));
   toast("Na janela que abrir, escolha “Salvar como PDF”")};
-window.qJustAll=qJustAll;
+})();
+</script>
+<style id="jx-padrao-css">
+/* Resumo no padrão aprovado (21/12): mesma cara na tela e no PDF */
+.rsout{--pd-ink:var(--fg,#ece8ff);--pd-ink2:#cfc8ea;--pd-mut:#a49dc2;--pd-line:rgba(255,255,255,.1);--pd-card:rgba(255,255,255,.035);--pd-band:#2b2168;--pd-roxo:#a78bfa;--pd-bar1:#7c4dff;--pd-bar2:#a78bfa;--pd-track:rgba(255,255,255,.08);--pd-teal:#5eead4;--pd-tealbg:rgba(20,184,166,.09);--pd-tealbd:rgba(94,234,212,.35);--pd-amb:#fbbf24;--pd-ambbg:rgba(251,191,36,.07);--pd-ambbd:rgba(251,191,36,.35);--pd-artbg:#d08a0c;--pd-lar:#f97316;--pd-larbg:rgba(249,115,22,.07);--pd-okbg:rgba(16,185,129,.14);--pd-ok:#6ee7b7;--pd-pegbg:rgba(244,63,94,.08);--pd-pegbd:rgba(244,63,94,.35);--pd-peg:#fda4af;--pd-qh:rgba(167,139,250,.1);--pd-mark:rgba(253,224,71,.28)}
+:root[data-lav="1"] .rsout{--pd-ink:#1c1830;--pd-ink2:#3d3854;--pd-mut:#7d7893;--pd-line:#e3dff0;--pd-card:#fff;--pd-band:#1e1744;--pd-roxo:#5b2bd6;--pd-bar1:#5b2bd6;--pd-bar2:#7c4dff;--pd-track:#eeeaf8;--pd-teal:#0d8a7d;--pd-tealbg:#f2fbf9;--pd-tealbd:#bfe7df;--pd-amb:#b45309;--pd-ambbg:#fffbf1;--pd-ambbd:#f1dfb3;--pd-artbg:#d08a0c;--pd-lar:#ea6a1f;--pd-larbg:#fffaf5;--pd-okbg:#ecfaf3;--pd-ok:#065f46;--pd-pegbg:#fff4f5;--pd-pegbd:#f9d0d6;--pd-peg:#be123c;--pd-qh:#f5f2ff;--pd-mark:#fde9a9}
+.rsout .pd-cap{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--pd-line);padding-bottom:6px;margin:6px 0 4px}
+.rsout .pd-cap b{font-family:var(--f-display,inherit);font-size:24px;font-weight:600;color:var(--pd-ink);line-height:1.25}.rsout .pd-cap small{color:var(--pd-teal);font-weight:600;font-size:12.5px}
+.rsout .pd-bar,.rsout .pd-gr,.rsout .pd-q,.rsout .pd-aula,.rsout .pd-lei{height:auto!important;max-height:none!important;overflow:visible!important}
+.rsout .pd-q{overflow:hidden!important}
+.rsout .pd-ref{font-family:"Source Serif 4",Georgia,serif;font-style:italic;color:var(--pd-mut);margin:-4px 0 14px;font-size:14px}
+.rsout .pd-gr{border:1px solid var(--pd-line);border-radius:14px;padding:12px 16px 8px;margin:4px 0 18px;background:var(--pd-card);counter-reset:pdg;break-inside:avoid}
+.rsout .pd-gr-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.rsout .pd-gr-h b{font-family:var(--f-display,inherit);font-size:16px;font-weight:600;color:var(--pd-ink)}.rsout .pd-gr-h small{color:var(--pd-mut);font-size:12px}
+.rsout .pd-gr-r{display:grid;grid-template-columns:22px minmax(0,230px) 1fr 58px;align-items:center;gap:12px;padding:7px 0;border-top:1px solid var(--pd-line)}
+.rsout .pd-gr-r::before{content:counter(pdg);counter-increment:pdg;font-family:var(--f-display,inherit);font-weight:700;color:var(--pd-roxo);text-align:center}
+.rsout .pd-gr-l b{display:block;font-size:13.5px;font-weight:600;line-height:1.3;color:var(--pd-ink)}.rsout .pd-gr-l small{color:var(--pd-mut);font-size:12px}
+.rsout .pd-gr-t{height:10px;background:var(--pd-track);border-radius:5px;overflow:hidden}.rsout .pd-gr-t i{display:block;height:100%;background:linear-gradient(90deg,var(--pd-bar1),var(--pd-bar2));border-radius:5px}
+.rsout .pd-gr-v{text-align:right;line-height:1.05}.rsout .pd-gr-v b{display:block;font-family:var(--f-display,inherit);font-size:19px;font-weight:700;color:var(--pd-ink)}.rsout .pd-gr-v small{color:var(--pd-mut);font-size:11.5px}
+@media(max-width:640px){.rsout .pd-gr-r{grid-template-columns:20px 1fr 52px}.rsout .pd-gr-t{grid-column:2/4;order:5}}
+.rsout .pd-bar{background:var(--pd-band);color:#fff;padding:7px 13px;font-family:var(--f-display,inherit);font-weight:600;margin:22px 0 12px;font-size:17px;border-radius:8px;letter-spacing:.01em}
+.rsout .pd-sh{break-inside:avoid;break-after:avoid;margin:22px 0 6px}
+.rsout .pd-sub{font-family:var(--f-display,inherit);font-size:17.5px;font-weight:600;color:var(--pd-ink);padding-bottom:4px;border-bottom:2px solid var(--pd-line);margin:0 0 8px}
+.rsout .pd-sub small{font-family:var(--f-body,inherit);font-weight:500;font-size:12.5px;color:var(--pd-mut);margin-left:6px}
+.rsout .pd-tag{display:inline-block;font-size:12px;font-weight:600;color:var(--pd-roxo);background:var(--pd-qh);border-radius:999px;padding:1px 10px;margin:0 4px 6px 0}
+.rsout .pd-tag.f{color:var(--pd-lar);background:var(--pd-larbg)}
+.rsout .pd-aula{background:var(--pd-tealbg);border:1px solid var(--pd-tealbd);border-left:4px solid var(--pd-teal);border-radius:10px;padding:10px 15px;margin:10px 0}
+.rsout .pd-aula h5,.rsout .pd-lei h5{margin:0 0 5px;font-family:var(--f-display,inherit);font-size:12.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.rsout .pd-aula h5{color:var(--pd-teal)}.rsout .pd-aula p{margin:0;color:var(--pd-ink);line-height:1.65}
+.rsout .pd-aula.pd-prov{border-style:dashed}
+.rsout mark{background:var(--pd-mark);color:inherit;padding:0 3px;border-radius:3px;font-weight:600}
+.rsout .pd-lei{background:var(--pd-ambbg);border:1px solid var(--pd-ambbd);border-left:4px solid var(--pd-artbg);border-radius:10px;padding:10px 15px;margin:10px 0}
+.rsout .pd-lei h5{color:var(--pd-amb)}
+.rsout .pd-lei p{margin:0;font-family:"Source Serif 4",Georgia,serif;font-size:15.5px;line-height:1.6;color:var(--pd-ink)}
+.rsout .pd-lei .pd-art{display:inline-block;background:var(--pd-artbg);color:#fff;font-family:var(--f-display,inherit);font-weight:600;border-radius:5px;padding:0 8px;margin-right:7px;font-size:13.5px;letter-spacing:.02em}
+.rsout .pd-lei small{display:block;margin-top:5px;color:var(--pd-mut);font-size:12px}
+.rsout .pd-q{border:1px solid var(--pd-line);border-radius:14px;margin:12px 0;break-inside:avoid;overflow:hidden;background:var(--pd-card)}
+.rsout .pd-q.err{border-color:var(--pd-pegbd)}
+.rsout .pd-qh{background:var(--pd-qh);padding:7px 15px;font-size:12.5px;color:var(--pd-mut);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--pd-line)}
+.rsout .pd-qh b{font-family:var(--f-display,inherit);font-weight:600;font-size:14.5px;color:var(--pd-roxo)}
+.rsout .pd-qb{padding:11px 15px}
+.rsout .pd-en{margin:0 0 8px;color:var(--pd-ink);line-height:1.6}
+.rsout .pd-alts{margin:0 0 6px;padding:0;list-style:none}
+.rsout .pd-alts li{margin:3px 0;padding:3px 10px 3px 34px;position:relative;border-radius:8px;color:var(--pd-ink2);line-height:1.5}
+.rsout .pd-alts li i{position:absolute;left:7px;top:4px;width:19px;height:19px;border-radius:50%;border:1px solid var(--pd-line);font-style:normal;font-weight:600;font-size:11.5px;line-height:17px;text-align:center;color:var(--pd-mut)}
+.rsout .pd-alts li.ok{background:var(--pd-okbg);color:var(--pd-ok);font-weight:600}.rsout .pd-alts li.ok i{background:#10b981;border-color:#10b981;color:#fff}
+.rsout .pd-ans{margin:0 0 6px;font-weight:600;color:var(--pd-ok)}
+.rsout .pd-pa{border-top:1px dashed var(--pd-line);margin-top:8px;padding-top:8px}
+.rsout .pd-pa p{margin:0 0 6px;color:var(--pd-ink);line-height:1.6}.rsout .pd-pa b.l{color:var(--pd-roxo)}
+.rsout .pd-peg{background:var(--pd-pegbg);border:1px solid var(--pd-pegbd);border-radius:9px;padding:7px 13px;margin:6px 0 0;color:var(--pd-ink)}
+.rsout .pd-peg b{color:var(--pd-peg)}
+.rsout .pd-erro{display:inline-block;font-size:11.5px;font-weight:700;color:var(--pd-peg);background:var(--pd-pegbg);border-radius:999px;padding:0 9px}
+.rsout .pd-nota{font-size:12.5px;color:var(--pd-mut);border:1px dashed var(--pd-line);border-radius:10px;padding:7px 12px;margin:8px 0}
+@media print{.rsout .pd-sh,.rsout .pd-bar{break-before:page}.rsout .pd-bar+.pd-sh{break-before:avoid}.rsout .pd-bar{break-after:avoid}}
+</style>
+<script id="jx-padrao-js">
+(function(){
+const cl=t=>String(t||"").replace(/\s+/g," ").trim();
+const okT=t=>{t=cl(t);if(t.length<6||t.length>120)return false;if(!/^[A-ZÁ-ÚÀ-Ý0-9]/.test(t))return false;
+  const w=t.split(/\s+/).filter(x=>/[a-zà-úA-ZÁ-Ú]{3,}/.test(x));return w.length>=2&&!/^(outras quest|quest[õo]es d|resposta|gabarito|coment|professor)/i.test(t)&&!/\.\s*$/.test(t.replace(/\b(art|arts|inc|n)\.\s*$/i,""))};
+const pad=n=>String(n).padStart(2,"0");
+const T_=t=>cl(t).replace(/\t/g," ");
+let fontOk=0;function font(){if(fontOk)return;fontOk=1;try{const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap";document.head.appendChild(l)}catch(e){}}
+/* primeira frase útil do comentário, sem "professor:" e afins */
+function paraDe(q){const c=cl(q.com).replace(/^(coment[aá]rios?|professor|gabarito)\s*:?\s*/i,"");const f=c.split(/(?<=[.!?])\s+/).filter(x=>x.length>=40&&!/^(gabarito|letra\s+[a-e]\b|alternativa\s+[a-e]\s*(est|[.:]))/i.test(x));return f.slice(0,2).join(" ").slice(0,420)}
+function itensDe(sid,c){const X=qResData(sid,c),seen=new Set(),out=[];
+  X.groups.forEach(g=>g.pts.forEach(pt=>pt.qs.forEach(q=>{const k=q.id!=null?"id"+q.id+"|"+(q.pid||""):"s"+cl(q.stem).slice(0,120);if(seen.has(k))return;seen.add(k);out.push({g,pt,q,tec:0})})));
+  X.extra.forEach(g=>g.pts.forEach(pt=>pt.qs.forEach(q=>out.push({g,pt,q,tec:1}))));
+  return{X,L:out}}
+function rotulos(sid,c,it){const au=auOf(sid,c),J=it.q.just||{},tema=au?au.d:auLabel(sid,c);
+  const top=it.tec?"Questões do TEC (fora do material)":okT(J.top)?J.top:okT(it.g.t)?it.g.t:"Outros pontos desta aula";
+  const as=okT(J.as)?J.as:okT(it.q.subTop)&&!/ponto específico/i.test(it.q.subTop)?it.q.subTop:top;return{tema,top,as,rot:J.rot||""}}
+function capMd(sid,c,view,num){const{X,L:all}=itensDe(sid,c),au=auOf(sid,c),out=[];
+  let L=all;if(view==="err")L=all.filter(x=>x.q.err);
+  if(!L.length)return null;
+  L.forEach(x=>Object.assign(x,rotulos(sid,c,x)));
+  const NN=pad(num||((AU(sid).findIndex(a=>a.c===c)+1)||1));
+  out.push("::pd-cap\t"+NN+". "+(au?T_(au.d):auLabel(sid,c))+"\t"+auLabel(sid,c)+" · "+SUB(sid).n);
+  const rots=[...new Set(L.map(x=>x.rot).filter(Boolean))];
+  out.push("::pd-ref\t"+(rots.length?"Referências: "+rots.slice(0,10).join(" · "):auLabel(sid,c)+" · "+SUB(sid).n));
+  const cnt=new Map();L.forEach(x=>{const k=x.as;if(!cnt.has(k))cnt.set(k,{n:0,rots:new Set()});const o=cnt.get(k);o.n++;if(x.rot)o.rots.add(x.rot)});
+  const rank=[...cnt.entries()].sort((a,b)=>b[1].n-a[1].n),tot=L.length;
+  out.push("::pd-graf\tQuanto cai cada assunto\t"+tot+" quest"+(tot>1?"ões":"ão")+(view==="err"?" que você errou":" desta aula")+" · do que mais cai para o que menos cai");
+  rank.slice(0,14).forEach(([k,o])=>out.push("::g\t"+T_(k)+"\t"+[...o.rots].slice(0,2).join(" · ")+"\t"+o.n+"\t"+Math.round(o.n/tot*100)));
+  out.push("::/pd-graf");
+  const tops=new Map();L.forEach(x=>{if(!tops.has(x.top))tops.set(x.top,[]);tops.get(x.top).push(x)});
+  [...tops.entries()].sort((a,b)=>b[1].length-a[1].length).forEach(([top,xs],ti)=>{
+    const TN=NN+"."+pad(ti+1);out.push("::pd-bar\t"+TN+". "+T_(top));
+    const ass=new Map();xs.forEach(x=>{if(!ass.has(x.as))ass.set(x.as,[]);ass.get(x.as).push(x)});
+    [...ass.entries()].sort((a,b)=>b[1].length-a[1].length).forEach(([as,ys],ai)=>{
+      const n=ys.length,rr=[...new Set(ys.map(y=>y.rot).filter(Boolean))];
+      out.push("::pd-sub\t"+TN+"."+pad(ai+1)+". "+T_(as)+"\t"+n+" quest"+(n>1?"ões":"ão")+(ai===0&&ti===0&&n>1?" · o que mais cai":""));
+      out.push("::pd-tags\tTema: "+T_(ys[0].tema)+"\tTópico: "+T_(top)+"\tAssunto: "+T_(as)+(rr.length?" ("+rr.join("; ")+")":""));
+      const leis=new Map();ys.forEach(y=>{const J=y.q.just||{};if(J.lei&&J.rot&&!leis.has(J.rot))leis.set(J.rot,J.lei)});
+      leis.forEach((l,r)=>out.push("::pd-lei\t"+T_(r)+"\t"+T_(l.txt)+"\t"+(l.src==="pdf"?"Texto do próprio PDF da aula"+(l.p?", p. "+l.p:""):"Transcrito pela IA: confira no texto oficial da lei")));
+      let lastT="";ys.sort((a,b)=>(a.q.p||9999)-(b.q.p||9999)).forEach((y,yi)=>{const q=y.q,J=q.just||{};
+        let tre="",prov=0,pg=0;if(J.t){const t=T_(J.t),d=J.d?T_(J.d):"",k=d?t.indexOf(d):-1;tre=k>=0?t.slice(0,k)+"**"+d+"**"+t.slice(k+d.length):t;pg=J.p}
+        else if(!J.x&&!y.tec&&q.trecho){tre=T_(q.trecho);prov=1;pg=q.trechoP}
+        if(tre&&tre!==lastT){out.push("::pd-aula\t"+(prov?"Trecho provável da aula (a A Jornada ainda vai conferir)":"Explicação da aula")+(pg?" · p. "+pg:"")+"\t"+tre+"\t"+prov);lastT=tre}
+        const meta=[q.banca?q.banca+(q.ano?" "+q.ano:""):"",y.tec?"TEC":"",q.n?"questão "+q.n+" do PDF":"",q.p?"p. "+q.p:""].filter(Boolean).join(" · ");
+        out.push("::pd-q\tQuestão "+(yi+1)+" · "+T_(as)+(J.rot?" ("+J.rot+")":"")+"\t"+meta+"\t"+(q.err?1:0));
+        if(q.stem)out.push("::en\t"+T_(q.stem));
+        if(q.alts&&q.alts.length>1)q.alts.forEach(a=>out.push("::alt\t"+a[0]+"\t"+T_(a[1])+"\t"+(a[0]===q.k?1:0)));
+        else if(q.ce)out.push("::ans\tGabarito: "+(q.k==="C"?"Certo":"Errado"));
+        else if(q.ans)out.push("::ans\tResposta: "+T_(q.ans));
+        const pa=J.para||paraDe(q)||(y.tec?T_(q.why||""):"");if(pa)out.push("::para\t"+T_(pa));
+        if(J.peg)out.push("::peg\t"+T_(J.peg));
+        out.push("::/pd-q")})})});
+  return{md:out.join("\n"),X,L}}
+function rsPadraoMd(sid,c,view){view=view||"full";font();const R=capMd(sid,c,view);if(!R)return"";const out=[R.md];
+  const falta=R.L.filter(x=>!x.tec&&!(x.q.just)).length,busy=partsOf(sid,c).some(p=>window.qJustAll&&qJustAll.busy&&qJustAll.busy(p.id));
+  if(falta)out.unshift("::pd-nota\t"+(busy?"A A Jornada está conferindo trechos, assuntos e artigos desta aula: ":"Conferência da IA pendente: ")+(R.L.length-falta)+" de "+R.L.length+" questões prontas. As demais aparecem com o trecho provável.");
+  if(view==="full"){if(R.X.semQ.length){out.push("::pd-bar\tAssuntos desta aula que ainda não caíram");R.X.semQ.forEach(h=>out.push("- "+T_(h.t)+(h.p?" (p. "+h.p+")":"")))}
+    if(R.X.own.length){out.push("","### Suas marcações");R.X.own.slice(0,30).forEach(h=>out.push("- **"+((HLC[h.c]||["Marcação"])[0])+"** (p. "+(h.p||"")+"): "+T_(h.t)))}}
+  return out.join("\n")}
+function rsPadraoMatMd(sid){font();const caps=[],all=[];AU(sid).forEach((a,i)=>{let R=null;try{R=capMd(sid,a.c,"full",i+1)}catch(e){}if(R){caps.push(R.md);all.push(...R.L)}});
+  if(!caps.length)return"";const cnt=new Map();all.forEach(x=>{const k=x.as;cnt.set(k,(cnt.get(k)||0)+1)});const tot=all.length;
+  const head=["::pd-graf\tQuanto cai cada assunto na matéria inteira\t"+tot+" questões dos PDFs · do que mais cai para o que menos cai",...[...cnt.entries()].sort((a,b)=>b[1]-a[1]).slice(0,16).map(([k,n])=>"::g\t"+T_(k)+"\t\t"+n+"\t"+Math.round(n/tot*100)),"::/pd-graf"];
+  return head.join("\n")+"\n\n"+caps.join("\n\n")}
+/* marcadores ::pd-* viram os quadros do padrão; o resto segue o mdLite de sempre */
+const E=t=>esc(String(t||""));
+const inl=(t,tag)=>E(t).replace(/\*\*([^*]+)\*\*/g,`<${tag||"b"}>$1</${tag||"b"}>`);
+const mdOld=mdLite;
+function mdPadrao(t){t=String(t||"");if(!/^::pd-/m.test(t))return mdOld(t);
+  const L=t.split("\n"),h=[];let buf=[],q=null,g=null;
+  const flush=()=>{if(buf.length){h.push(mdOld(buf.join("\n")));buf=[]}};
+  const closeQ=()=>{if(!q)return;h.push(`<div class="pd-q${q.err?" err":""}"><div class="pd-qh"><b>${E(q.h)}</b><span>${q.err?'<span class="pd-erro">você errou</span> ':""}${E(q.m)}</span></div><div class="pd-qb">${q.b.join("")}${q.alts.length?`<ol class="pd-alts">${q.alts.join("")}</ol>`:""}${q.pa.length?`<div class="pd-pa">${q.pa.join("")}</div>`:""}</div></div>`);q=null};
+  for(const ln of L){const f=ln.split("\t"),k=f[0];
+    if(q&&/^::(en|alt|ans|para|peg|\/pd-q)$/.test(k)){
+      if(k==="::en")q.b.push(`<p class="pd-en">${inl(f[1])}</p>`);
+      else if(k==="::alt")q.alts.push(`<li${f[3]==="1"?' class="ok"':""}><i>${E(f[1])}</i>${inl(f[2])}${f[3]==="1"?" ✓":""}</li>`);
+      else if(k==="::ans")q.b.push(`<p class="pd-ans">${inl(f[1])}</p>`);
+      else if(k==="::para")q.pa.push(`<p><b class="l">Para acertar:</b> ${inl(f[1])}</p>`);
+      else if(k==="::peg")q.pa.push(`<div class="pd-peg"><b>Pegadinha:</b> ${inl(f[1])}</div>`);
+      else closeQ();continue}
+    if(g&&k==="::g"){const n=+f[3]||0;g.r.push({l:f[1],ref:f[2],n,p:f[4]});continue}
+    if(g&&k==="::/pd-graf"){const mx=Math.max(1,...g.r.map(r=>r.n));h.push(`<div class="pd-gr"><div class="pd-gr-h"><b>${E(g.t)}</b><small>${E(g.s)}</small></div>${g.r.map(r=>`<div class="pd-gr-r"><div class="pd-gr-l"><b>${E(r.l)}</b>${r.ref?`<small>${E(r.ref)}</small>`:""}</div><div class="pd-gr-t"><i style="width:${Math.round(r.n/mx*100)}%"></i></div><div class="pd-gr-v"><b>${r.n}x</b><small>${E(r.p)}%</small></div></div>`).join("")}</div>`);g=null;continue}
+    if(/^::pd-/.test(k)){flush();closeQ();
+      if(k==="::pd-graf")g={t:f[1],s:f[2]||"",r:[]};
+      else if(k==="::pd-cap")h.push(`<div class="pd-cap"><b>${E(f[1])}</b>${f[2]?`<small>${E(f[2])}</small>`:""}</div>`);
+      else if(k==="::pd-ref")h.push(`<p class="pd-ref">${E(f[1])}</p>`);
+      else if(k==="::pd-bar")h.push(`<div class="pd-bar">${E(f[1])}</div>`);
+      else if(k==="::pd-sub")h.push(`<div class="pd-sh"><div class="pd-sub">${E(f[1])}${f[2]?`<small>${E(f[2])}</small>`:""}</div>`);
+      else if(k==="::pd-tags"){h.push(f.slice(1).map(x=>`<span class="pd-tag">${E(x)}</span>`).join("")+"</div>")}
+      else if(k==="::pd-aula")h.push(`<div class="pd-aula${f[3]==="1"?" pd-prov":""}"><h5>${E(f[1])}</h5><p>${inl(f[2],"mark")}</p></div>`);
+      else if(k==="::pd-lei")h.push(`<div class="pd-lei"><h5>Lei seca · dispositivo exato</h5><p><span class="pd-art">${E(f[1])}.</span>${E(f[2])}</p>${f[3]?`<small>${E(f[3])}</small>`:""}</div>`);
+      else if(k==="::pd-q")q={h:f[1],m:f[2]||"",err:f[3]==="1",b:[],alts:[],pa:[]};
+      else if(k==="::pd-nota")h.push(`<p class="pd-nota">${E(f[1])}</p>`);
+      continue}
+    buf.push(ln)}
+  flush();closeQ();return h.join("")}
+mdLite=mdPadrao;
+const rcsOld=rsCleanStored;rsCleanStored=function(t){return/^::pd-/m.test(String(t||""))?String(t):rcsOld(t)};
+/* tela: o resumo pelas questões segue o padrão */
+const qrhOld=qResHTML;
+qResHTML=function(sid,c,view){try{const md=rsPadraoMd(sid,c,view||"full");if(md)return mdPadrao(md)}catch(e){console.error("padrao",e)}return qrhOld(sid,c,view)};
+/* preestabelecido = mesmo padrão (determinístico, sem reescrita da IA por cima) */
+rsPreBaseMd=function(sid,c){return rsPadraoMd(sid,c,"full")||"Ainda não há questões separadas do PDF desta aula. Envie ou ligue o PDF em Materiais."};
+rsPreIA=async function(){return null};
+rsPreMatMd=function(sid){return rsPadraoMatMd(sid)||"Ainda não há questões dos PDFs desta matéria."};
+window.rsPadraoMd=rsPadraoMd;
+/* PDF = o que está na tela */
+const pdfTela=(id,nome)=>{const b=document.createElement("button");b.dataset.t=id;b.dataset.n=nome;A.rsPrePdf(b)};
+A.rsPdf=function(){const sid=UI.rsSid||ED[0].id,c=UI.rsAula;pdfTela(document.getElementById("rsOut")?"rsOut":"rsPreOut","Resumo · "+SUB(sid).n+" · "+auLabel(sid,c))};
+A.r3Pdf=function(el){const sid=UI.rsSid||ED[0].id,c=UI.rsAula;pdfTela("rsOut",(R3N[+el.dataset.n]||"Resumo")+" · "+SUB(sid).n+" · "+auLabel(sid,c))};
 })();
 </script>
 </body></html>
