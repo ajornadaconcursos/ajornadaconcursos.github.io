@@ -10246,7 +10246,7 @@ function mmAIModal(){const ESQ=UI.mmOut==="esq";const sid=UI.mmSid,S=ED[EDI[sid]
    ${mmTopicField(S,tv)}
    <div class="field"><span class="small" style="font-weight:600">Base ${ESQ?"do esquema":"do mapa"}</span><div class="mm-src" role="radiogroup">${MM_SRC.map(([k,l,d])=>{const c={ambos:nR+nE,res:nR,esq:nE}[k];return`<button role="radio" aria-checked="${src===k}" data-a="mmSrc" data-v="${k}"><b>${l}</b><small>${d}</small><span class="chip">${k==="ambos"?nR+" resumo"+(nR===1?"":"s")+" · "+nE+" esquema"+(nE===1?"":"s"):k==="res"?nR+" resumo"+(nR===1?"":"s"):nE+" esquema"+(nE===1?"":"s")}</span></button>`}).join("")}</div>
     ${n?"":`<span class="small" style="color:var(--warn)">${src==="esq"?"Nenhum esquema desta matéria ainda. Envie os PDFs em “Adicionar mapa”.":src==="res"?"Nenhum resumo pronto desta matéria ainda. Eles nascem na aba Resumos, ao carregar o PDF da aula.":"Ainda não há resumos nem esquemas desta matéria."} Você pode colar um texto abaixo.</span>`}</div>
-   <div class="field"><label for="mmTx">Texto extra (opcional)</label><textarea class="inp" id="mmTx" rows="3" placeholder="Cole um trecho para entrar junto ${ESQ?"no esquema":"no mapa"}"></textarea></div>
+   <div class="field"><label for="mmTx">Conteúdo extra (opcional)</label><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><label class="btn sm" style="cursor:pointer">${ic("materiais")} Enviar PDF com conteúdo<input type="file" accept="application/pdf,.pdf" data-c="mmTxPdf" hidden></label><span class="muted small" id="mmTxSt">O texto do PDF entra aqui embaixo e ${ESQ?"o esquema":"o mapa"} é montado com ele.</span></div><textarea class="inp" id="mmTx" rows="4" placeholder="Cole um trecho ou envie um PDF para entrar ${ESQ?"no esquema":"no mapa"}"></textarea></div>
    <label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="mmPdfToo" ${core().mmPdf?"checked":""}> Também baixar ${ESQ?"o esquema":"o mapa"} em PDF quando ficar pronto</label>
    <p class="small muted" style="margin:0">${ESQ?"O esquema":"O mapa"} usa só o seu material: nada de conteúdo de fora. Itens com números que não estão no material são descartados.</p>
    <div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-a="volClose">Cancelar</button><button class="btn pri" data-a="mmGen" ${b?"disabled":""}>${ic("bulb")} ${b?(ESQ?"Montando o esquema…":"Montando o mapa…"):(ESQ?"Gerar esquema":"Gerar mapa")}</button></div></div></div>`}
@@ -14923,7 +14923,7 @@ function jxSkyMat(SID,part){try{if(!ED.length)return"";const P=progData(),mx=Mat
     return`<div class="jt-r"><span class="jt-d" data-s="${d?"ok":o?"on":"fu"}">${d?"✓":""}</span><b style="color:${s.col}">${esc(auLabel(cur,a.c))}</b><span class="jt-t">${esc(a.d||"")}</span><span class="jt-i" title="${has?(incEst(cur)?"Fonte: guia TEC da SRFB 2023 (percentuais dentro da matéria) + histórico FGV da área fiscal nos demais assuntos.":"Incidência medida dos assuntos desta aula"):""}"><i><em style="width:${has?Math.max(4,Math.min(100,iv/im*100)).toFixed(1):0}%"></em></i><small>${has?(iv>0?(incEst(cur)?"≈":"")+pv1(iv)+"% da matéria · "+(iv>=(100/Math.max(1,A.length))*1.6?"cai muito":iv>=(100/Math.max(1,A.length))*0.8?"cai médio":"cai pouco")+(incEst(cur)?" · guia TEC SRFB 2023":""):"não caiu nas provas"):"incidência ainda não medida"}</small></span><span class="jt-c">${(()=>{if(p){const f=p.warn&&p.warn.length?p.warn[0]:pdfFit(p);return`<button class="chip jt-k jt-pdf has${f?" warn":""}" data-a="lxOpen" data-pid="${p.id}" data-pa="1" title="${f?esc(f.msg):"PDF ligado a esta aula: toque para abrir"}"><i aria-hidden="true">✓</i>${f?"PDF ≠":"PDF"}</button>`}
       const j=a.f==="t"?(a.tp||[])[0]:undefined,o=j===undefined?null:pdfsOf(cur).find(x=>!semLugar(x)&&!x.raw&&pdfTopics(x).includes(j));
       return o?`<button class="chip jt-k jt-pdf has" data-a="lxOpen" data-pid="${o.id}" data-pa="${pdfTopicPg(o,j)}" title="PDF ligado: este tópico está no ${esc(o.name)}, a partir da p. ${pdfTopicPg(o,j)}"><i aria-hidden="true">✓</i>PDF</button>`:`<button class="chip jt-k jt-pdf add" data-a="gtab" data-t="materiais" title="Ainda não há PDF ligado a esta aula. Toque para enviar em Estudar › Aulas e PDFs"><i aria-hidden="true">+</i>PDF</button>`})()}${(()=>{let r=false,m=0;try{const R=resDoc(cur,a.c);r=!!(R&&((R.fin&&R.fin.txt)||(R.r2&&R.r2.txt)||(R.r1&&R.r1.txt)||R.txt))}catch(e){}try{m=MM().items.filter(x=>x.sid===cur&&x.tp!=null&&(a.tp||[]).includes(x.tp)).length}catch(e){}
-      return`<button class="chip jt-k jt-res ${r?"has":"add"}" data-a="gtab" data-t="resumos" title="${r?"Esta aula já tem resumo: toque para abrir":"Ainda não há resumo desta aula. Toque para criar"}"><i aria-hidden="true">${r?"✓":"+"}</i>Resumo</button><button class="chip jt-k jt-map ${m?"has":"add"}" data-a="gtab" data-t="mapas" title="${m?m+(m>1?" mapas ligados":" mapa ligado")+" a esta aula: toque para abrir":"Ainda não há mapa mental desta aula. Toque para adicionar"}"><i aria-hidden="true">${m?"✓":"+"}</i>Mapa${m>1?` <small>${m}</small>`:""}</button>`})()}${estVideoBtn(cur,a.c,"chip")}<button class="btn sm ghost" data-a="tecQuick" data-s="${cur}" data-topic="${esc(tShort(a.d))}" data-n="30" title="Finalizar: tempo, feitas, acertos e erradas">${ic("check")} Finalizar</button></span></div>`}).join("");
+      return`<button class="chip jt-k jt-res ${r?"has":"add"}" data-a="rsAbrir" data-s="${cur}" data-c="${esc(a.c)}" title="${r?"Esta aula já tem resumo: toque para abrir":"Ainda não há resumo desta aula. Toque para criar"}"><i aria-hidden="true">${r?"✓":"+"}</i>Resumo</button><button class="chip jt-k jt-map ${m?"has":"add"}" data-a="gtab" data-t="mapas" title="${m?m+(m>1?" mapas ligados":" mapa ligado")+" a esta aula: toque para abrir":"Ainda não há mapa mental desta aula. Toque para adicionar"}"><i aria-hidden="true">${m?"✓":"+"}</i>Mapa${m>1?` <small>${m}</small>`:""}</button>`})()}${estVideoBtn(cur,a.c,"chip")}<button class="btn sm ghost" data-a="tecQuick" data-s="${cur}" data-topic="${esc(tShort(a.d))}" data-n="30" title="Finalizar: tempo, feitas, acertos e erradas">${ic("check")} Finalizar</button></span></div>`}).join("");
   const top=has?S.t.map((t,j)=>({t:t[0],p:Pi[j]})).sort((a,b)=>b.p-a.p).slice(0,5):[],tm=Math.max(1e-6,...top.map(o=>o.p));
   if(part!=="trail"){const tp=jxTopo(cur);if(tp)return tp}
   if(part!=="trail")return`<section class="jx-msky" style="--h:${skyLay(n,12).h}px;--hm:${skyLay(n,5).h}px" aria-label="Constelações do Edital"><span class="jm-t">${POS()?"Sóis do Edital em chamas: cada sol é uma matéria, do tamanho do quanto cai · toque para abrir a trilha dela abaixo":"Constelações do Edital: cada estrela é uma matéria, do tamanho do quanto cai · toque para abrir a trilha dela abaixo"}</span>${st}</section>`;
@@ -15427,7 +15427,7 @@ function mdLite(t){t=String(t||"");
         else if(!q&&i+1<L.length&&/^&gt;\s?/.test(L[i+1].trim()))i++;
         else break}
       i--;
-      h+=`<blockquote class="lei">${Q.map(q=>`<div class="lei-l">${q.replace(/^(Art\.?\s*\d+(?:-[A-Za-z])?[ºo]?\.|§\s*\d+[ºo]?|Parágrafo único|inciso\s+[IVXLCDM]+\s*-|alínea\s+[a-z]\))/,"<b class=\"lei-rot\">$1</b>")}</div>`).join("")}</blockquote>`;continue}
+      h+=`<blockquote class="lei">${Q.map(q=>`<div class="lei-l">${q.replace(/^(Art\.?\s*\d+(?:-[A-Za-z])?[ºo]?\.|§\s*\d+[ºo]?|Parágrafo único|inciso\s+[IVXLCDM]+\s*-|alínea\s+[a-z]\))/,(_,r)=>`<b class="lei-rot${/^Art/i.test(r)?" art":""}">${r}</b>`)}</div>`).join("")}</blockquote>`;continue}
     {const m=y.match(/^(?:<b>)?(Exce[çc][ãa]o|Pegadinha|Dica|Como cai|Como caiu|Base para acertar)(?:<\/b>)?\s*:\s*(?:<\/b>)?\s*/i);if(m){close();const k=m[1].toLowerCase().normalize("NFD").replace(/[^a-z ]/g,"").replace(/ /g,""),cls={excecao:"exc",pegadinha:"peg",dica:"dic",comocai:"cai",comocaiu:"cai",baseparaacertar:"dic"}[k]||"dic";h+=`<div class="cal cal-${cls}"><b>${m[1]}</b><span>${y.slice(m[0].length)}</span></div>`;continue}}
     if(/^Esquema:/i.test(y)){close();const z=y.replace(/^Esquema:\s*/i,"");h+=`<div class="flow">${z.split(/\s*;\s*/).filter(Boolean).map((p,k)=>"<span><em>"+(k+1)+"</em>"+p+"</span>").join("")}</div>`;continue}
     if(/^[-•*]\s+/.test(x)){if(ls!=="ul"){close();h+="<ul>";ls="ul"}h+="<li>"+y+"</li>";continue}
@@ -15796,7 +15796,9 @@ function resmCaderno(sid){const s=SUB(sid),L=AU(sid),it=resmItems(sid),own=resmD
   if(own.length)parts.push("# Seus resumos da matéria\n"+own.map(o=>"## "+(o.t||"Resumo")+"\n"+o.txt).join("\n\n"));
   return{n:it.length,tot:L.length,own:own.length,md:parts.length?"## Sumário\n"+sum.join("\n")+"\n\n"+parts.join("\n\n"):"",s}}
 /* trecho do resumo do aluno mais ligado à aula, para entrar nos prompts das aulas */
-function resmOwnTxt(sid,c,max){const all=resmOwnAll(sid);if(!all)return"";if(all.length<=max)return all;
+function resmOwnTxt(sid,c,max){const all=resmOwnAll(sid);if(!all)return"";
+  /* resumo do aluno separado por assunto: entra primeiro a parte ligada a esta aula */
+  try{if(c&&typeof rsOwnOf==="function"){const M=rsOwnOf(sid,c);if(M.length){const t=M.map(x=>"## "+x.num+" "+x.title+"\n"+x.txt).join("\n\n"),cap=Math.max(max,6000);return t.length>cap?t.slice(0,cap):t}}}catch(e){}if(all.length<=max)return all;
   const au=c?auOf(sid,c):null,q=[...new Set(norm(au?au.d:"").split(/[^a-z0-9]+/).filter(w=>w.length>3))];
   const ps=all.split(/\n\s*\n/).map((t,i)=>{const n=norm(t);return{t,i,s:q.reduce((k,w)=>k+(n.includes(w)?1:0),0)}});
   ps.sort((a,b)=>b.s-a.s||a.i-b.i);const out=[];let n=0;for(const p of ps){if(n+p.t.length>max)continue;out.push(p);n+=p.t.length+2;if(n>max*.95)break}
@@ -15825,7 +15827,7 @@ function resmAggHTML(sid,vw){const out=[];AU(sid).forEach(a=>{let X;try{X=qResDa
   if(vw==="err"){const RM=resmDoc(sid),L=(RM&&RM.errTec)||[];if(L.length)out.push(`<div class="rsm-au"><h3>Questões do TEC erradas (sem aula ligada)</h3>${L.map(e=>`<div class="rse"><div><b>${esc(e.tema||"Questão")}</b>${e.motivo?`<p><b>Por que errei:</b> ${esc(e.motivo)}</p>`:""}<p><b>Regra:</b> ${esc(e.regra||"")}</p>${e.link?`<p><a href="${esc(e.link)}" target="_blank" rel="noopener">Refazer no TEC ↗</a></p>`:""}</div></div>`).join("")}</div>`)}
   return out.length?out.join(""):`<p class="muted" style="margin:0">${vw==="err"?"Você ainda não errou questões nesta matéria (ou ainda não registrou). 👏":"Ainda não há questões nas aulas desta matéria. Elas aparecem aqui conforme você resolve as questões de cada aula."}</p>`}
 function vResumoMat(sid){const s=SUB(sid),k=resmKey(sid),R=resmDoc(sid)||{own:[]};
-  if(R.pre&&R.pre.txt&&(R.pre.v||0)<26){try{const M=rsPreMatData(sid);if(M.n){const RR=resmGet(sid);RR.pre={txt:rsPreMatMd(sid),at:Date.now(),v:26,src:"estudo-reverso-pdf",n:M.n,cats:M.cats,ia:0};R.pre=RR.pre;touch(k)}}catch(e){}}busy=RESM_BUSY.has(k),C=resmCaderno(sid),vw=["res","pre","cad","cai","err"].includes(UI.rsmV)?UI.rsmV:"res";
+  if(R.pre&&R.pre.txt&&(R.pre.v||0)<26){try{const M=rsPreMatData(sid);if(M.n){const RR=resmGet(sid);RR.pre={txt:rsPreMatMd(sid),at:Date.now(),v:26,src:"estudo-reverso-pdf",n:M.n,cats:M.cats,ia:0};R.pre=RR.pre;touch(k)}}catch(e){}}const busy=RESM_BUSY.has(k),C=resmCaderno(sid),vw=["res","pre","cad","cai","err"].includes(UI.rsmV)?UI.rsmV:"res";
   const old=R.fin&&R.fin.sig!==resmSig(sid),own=R.own||[];
   const tabs=[["res","Tudo"],["pre","Preestabelecido"],["cai","Só o que cai"],["err","Só o que errei"],["cad","Caderno em PDF"]];
   let main="";
@@ -15852,7 +15854,7 @@ function vResumoMat(sid){const s=SUB(sid),k=resmKey(sid),R=resmDoc(sid)||{own:[]
       ${ol?`<div style="display:grid;gap:8px"><b class="small">Seus resumos desta matéria (${own.length})</b>${ol}</div>`:""}
       <button class="btn sm ghost" data-a="gtab" data-t="esquemas">${ic("list")} Ver todos os esquemas e a base de conhecimento</button></div></section></div>`}
 function resmOwnPush(sid,t,txt,src){txt=String(txt||"").replace(/\r/g,"").replace(/\n{3,}/g,"\n\n").trim();if(txt.length<40){toast("O resumo está muito curto.");return false}
-  const R=resmGet(sid);R.own.push({id:"o"+Date.now().toString(36),t:String(t||"").trim().slice(0,120)||("Resumo "+(R.own.length+1)),txt:txt.slice(0,150000),src,at:Date.now()});touch(resmKey(sid));return true}
+  const R=resmGet(sid);R.own.push({id:"o"+Date.now().toString(36),t:String(t||"").trim().slice(0,120)||("Resumo "+(R.own.length+1)),txt:txt.slice(0,src==="pdf"?320000:150000),src,at:Date.now()});touch(resmKey(sid));try{setTimeout(()=>{if(typeof rsOwnMapAI==="function")rsOwnMapAI(sid)},400)}catch(e){}return true}
 document.addEventListener("change",async e=>{const i=e.target;if(!i||!i.dataset||i.dataset.c!=="rsmPdf")return;const f=i.files&&i.files[0];i.value="";if(!f)return;
   const sid=UI.rsSid||ED[0].id,st=$("rsmSt");if(st)st.textContent="Lendo o PDF…";
   try{const r=await edPdfText(await f.arrayBuffer(),(a,b)=>{if(st&&b)st.textContent="Lendo o PDF… pág. "+a+" de "+b});
@@ -15877,14 +15879,15 @@ function rsPagesMd(sid,c,pa,pb){const b=resBest(sid,c);if(!b||b.k==="txt"||b.k==
 function vResumos(){
   const sid=UI.rsSid&&ED.some(s=>s.id===UI.rsSid)?UI.rsSid:(ED.find(s=>AU(s.id).length)||ED[0]).id,L=AU(sid);UI.rsSid=sid;
   if(!L.length)return`<div class="hello"><h1>Resumos</h1><p><button class="btn sm pri" data-a="gtab" data-t="fluxo">Fluxo completo do assunto</button></p><p>Ainda não há aulas cadastradas para esta matéria. Envie os PDFs em Estudar → Aulas e PDFs.</p></div>`;
-  const MAT=UI.rsAula==="__mat",sopt=ED.map(s=>`<option value="${s.id}" ${s.id===sid?"selected":""}>${esc(s.n)}</option>`).join("");
-  const c=MAT?"":(UI.rsAula&&L.some(a=>a.c===UI.rsAula)?UI.rsAula:(L.find(a=>pdfOfAula(sid,a.c))||L[Math.min(progOf(sid).i,L.length-1)]||L[0]).c);
+  const MAT=UI.rsAula==="__mat",CAD=UI.rsAula==="__cad"||UI.rsAula==null,sopt=ED.map(s=>`<option value="${s.id}" ${s.id===sid?"selected":""}>${esc(s.n)}</option>`).join("");
+  const c=MAT||CAD?"":(UI.rsAula&&L.some(a=>a.c===UI.rsAula)?UI.rsAula:(L.find(a=>pdfOfAula(sid,a.c))||L[Math.min(progOf(sid).i,L.length-1)]||L[0]).c);
   const aopt=L.map(a=>`<option value="${a.c}" ${a.c===c?"selected":""}>${esc(auLabel(sid,a.c))} · ${esc(a.d.slice(0,60))}${pdfOfAula(sid,a.c)?"":" · sem PDF"}</option>`).join("");
-  const head=`<div class="hello"><h1>Resumos</h1><p>${MAT?"O resumo da matéria inteira junta os resumos das aulas pelos tópicos do edital, para a véspera. Os filtros são os mesmos da aula.":"Um resumo por aula, em duas entradas: antes, a sugestão do que mais cai no assunto; o resumo completo por IA só depois que você fechar a teoria toda da aula."}</p></div>
+  const head=`<div class="hello"><h1>Resumos</h1><p>${CAD?"O caderno da matéria, organizado como um resumo de curso: sumário, orientações, cadernos de questões, análise de cobrança e cada assunto numerado com o resumo da Jornada e o seu material.":MAT?"O resumo da matéria inteira junta os resumos das aulas pelos tópicos do edital, para a véspera. Os filtros são os mesmos da aula.":"Um resumo por aula, em duas entradas: antes, a sugestão do que mais cai no assunto; o resumo completo por IA só depois que você fechar a teoria toda da aula."}</p></div>
   <section class="card"><div class="card-b" style="display:grid;gap:8px"><div class="row" style="align-items:flex-end">
     <div class="field" style="flex:1 1 220px"><label for="rsS">Matéria</label><select class="inp" id="rsS" data-c="rsSid">${sopt}</select></div>
-    ${MAT?"":`<div class="field" style="flex:2 1 320px"><label for="rsA">Aula</label><select class="inp" id="rsA" data-c="rsAula">${aopt}</select></div>`}</div>
-    <div class="tabs2" role="group" aria-label="Aula ou matéria inteira"><button data-a="rsScope" data-v="aula" aria-pressed="${!MAT}">Esta aula</button><button data-a="rsScope" data-v="mat" aria-pressed="${MAT}">Matéria inteira</button></div></div></section>`;
+    ${MAT||CAD?"":`<div class="field" style="flex:2 1 320px"><label for="rsA">Aula</label><select class="inp" id="rsA" data-c="rsAula">${aopt}</select></div>`}</div>
+    <div class="tabs2" role="group" aria-label="Como ver os resumos"><button data-a="rsScope" data-v="cad" aria-pressed="${CAD}">Caderno da matéria</button><button data-a="rsScope" data-v="aula" aria-pressed="${!MAT&&!CAD}">Por assunto</button><button data-a="rsScope" data-v="mat" aria-pressed="${MAT}">Matéria inteira</button></div></div></section>`;
+  if(CAD){UI.rsKey="";return head+(typeof vResumoCad==="function"?vResumoCad(sid):vResumoMat(sid))}
   if(MAT){UI.rsKey="";return head+vResumoMat(sid)}
   UI.rsAula=c;const key=resKey(sid,c);UI.rsKey=key;
   try{qResSync(sid,c)}catch(e){}
@@ -19366,7 +19369,7 @@ const A={
    if(!f||!b){toast("Preencha frente e verso do card");return}
    addCard({sid,tid:"",aula:c,as:auLabel(sid,c),tags:[SUB(sid).n+"::"+auLabel(sid,c)],f:f.slice(0,600),b:b.slice(0,1500),src:"meu"});
    toast("Card criado na Trilha: "+SUB(sid).n+"::"+auLabel(sid,c));render()},
-  rsScope(el){if(el.dataset.v==="mat"){if(UI.rsAula!=="__mat")UI.rsAulaPrev=UI.rsAula;UI.rsAula="__mat"}else UI.rsAula=UI.rsAulaPrev||"";render()},
+  rsScope(el){const v=el.dataset.v,cur=UI.rsAula;if(cur&&cur!=="__mat"&&cur!=="__cad")UI.rsAulaPrev=cur;UI.rsAula=v==="mat"?"__mat":v==="cad"?"__cad":(UI.rsAulaPrev||"");render()},
   rsCai(el){UI.rsSid=el.dataset.s;UI.rsAula=el.dataset.c;UI.rsF="cai";UI.rsSt=0;A.tab({dataset:{t:"resumos"}})},
   adOpen(el){const d=el.dataset||{},sid=d.s&&EDI[d.s]!=null?d.s:(TAB==="resumos"&&UI.rsSid)||ED[0].id;UI.ad={sid,c:d.c||"",fx:!!d.s,k:d.k||"q",m:d.m||""};if(UI.ad.k==="bat")UI.tb={sid,rows:[],aula:d.c||""};adModal()},
   adK(el){if(!UI.ad)return;UI.ad.k=el.dataset.v;if(el.dataset.v==="bat")UI.tb={sid:UI.ad.sid,rows:[],aula:UI.ad.c};adModal()},
@@ -22340,6 +22343,14 @@ a.btn[data-tecgo] svg{color:currentColor}
 .ctp .ctp-n:hover .ctp-s,.ctp .ctp-n:focus .ctp-s,.ctp .ctp-n:focus-visible .ctp-s,.ctp .ctp-n.on .ctp-s{opacity:1}
 .ctp .ctp-n:hover,.ctp .ctp-n:focus-visible{outline:none}
 .ctp-lg span{line-height:1}.ctp-lg i{flex:none}
+/* Caderno da Jornada e quizzes: a barra "Resolver questão" fica por cima da lista com fundo sólido; a última alternativa não aparece mais por trás do botão */
+html body .modal .qz-solve[class]{position:sticky;bottom:0;z-index:3;background:linear-gradient(var(--panel),var(--panel)),linear-gradient(var(--bg,#0b0820),var(--bg,#0b0820));box-shadow:0 -18px 18px -8px var(--bg,#0b0820)}
+.modal>.box .qz-os{padding-bottom:6px}
+/* Lei seca nos resumos: o número do artigo chama a atenção (âmbar), incisos, parágrafos e alíneas em lilás */
+.rsout blockquote.lei .lei-rot{color:#c9b2ff;font-family:var(--f-body,inherit);font-weight:800;letter-spacing:.01em}
+.rsout blockquote.lei .lei-rot.art{color:#1b1000;background:#ffd166;border-radius:6px;padding:1px 7px;margin-right:4px;box-shadow:0 0 0 1px rgba(255,209,102,.4),0 0 14px -4px rgba(255,209,102,.7)}
+:root[data-lav="1"] .rsout blockquote.lei .lei-rot{color:#5b21d6}
+:root[data-lav="1"] .rsout blockquote.lei .lei-rot.art{color:#fff;background:#b7791f;box-shadow:none}
 @media (prefers-reduced-motion:reduce){html body .modal.jx-abre,html body .modal.jx-abre>.box,html body .av-scrim.jx-abre,html body .av-scrim.jx-abre>.av,html body #view.jx-entra>*{animation:none!important}}
 </style>
 <script id="jx-harmonia-js">/* marca a janela que acabou de abrir e a tela que acabou de trocar, uma vez só */
@@ -22361,6 +22372,175 @@ a.btn[data-tecgo] svg{color:currentColor}
   function centraAba(){try{var b=document.querySelector('.mtabs button[aria-current="page"]');if(!b)return;var c=b.parentElement;while(c&&c!==document.body&&c.scrollWidth<=c.clientWidth+1)c=c.parentElement;if(!c||c===document.body)return;var r=b.getBoundingClientRect(),cr=c.getBoundingClientRect();if(r.left<cr.left+8||r.right>cr.right-8)c.scrollTo({left:c.scrollLeft+(r.left-cr.left)-(cr.width-r.width)/2,behavior:"smooth"})}catch(e){}}
   function go(){watchLayer("layer3");watchLayer("layer");watchView()}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();
+})();
+</script>
+<style id="jx-rsc-css">/* Resumos no modelo "caderno da matéria" (21/12): capa, sumário, orientações, cadernos, análise de cobrança e capítulos numerados */
+.rsc{display:grid;gap:16px}
+.rsc-capa{position:relative;overflow:hidden;border-radius:18px;padding:22px 24px;border:1px solid color-mix(in srgb,var(--lime,#a06bff) 35%,transparent);background:radial-gradient(90% 120% at 100% 0%,rgba(160,107,255,.22),transparent 60%),linear-gradient(180deg,rgba(28,20,70,.9),rgba(19,12,51,.9))}
+.rsc-capa small{display:block;font:700 11.5px/1 var(--f-cond,inherit);letter-spacing:.16em;text-transform:uppercase;color:#c9b2ff}
+.rsc-capa h2{margin:8px 0 4px;font:600 clamp(26px,3.2vw,38px)/1.05 var(--f-display);text-transform:uppercase;letter-spacing:.01em}
+.rsc-capa p{margin:0;color:var(--fg2)}
+.rsc-kpi{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.rsc-kpi span{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);font-size:12.5px}
+.rsc-kpi b{font-variant-numeric:tabular-nums}
+.rsc-grid{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:16px;align-items:start}
+.rsc-sum{position:sticky;top:96px;max-height:calc(100vh - 120px);overflow:auto;padding:14px 12px;border-radius:16px;border:1px solid var(--line);background:var(--panel)}
+.rsc-sum h3{margin:0 0 8px;font:700 12px/1 var(--f-cond,inherit);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.rsc-sum button{display:flex;align-items:baseline;gap:8px;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:6px 8px;color:var(--fg);font:500 13px/1.3 var(--f-body,inherit);cursor:pointer}
+.rsc-sum button:hover{background:rgba(160,107,255,.14)}
+.rsc-sum button i{font-style:normal;font-variant-numeric:tabular-nums;color:#c9b2ff;font-weight:700;flex:none}
+.rsc-sum button.sub{padding-left:22px;font-size:12px;color:var(--fg2)}
+.rsc-sum button em{margin-left:auto;font-style:normal;font-size:10.5px;color:var(--mute);flex:none}
+.rsc-sum button.ok em{color:var(--ok,#41d18b)}
+.rsc-sum hr{border:0;border-top:1px dashed var(--line);margin:8px 0}
+.rsc-doc{display:grid;gap:16px;min-width:0}
+.rsc-sec{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:18px 20px;display:grid;gap:12px;scroll-margin-top:96px}
+.rsc-sec>h3{margin:0;display:flex;align-items:baseline;gap:10px;font:600 20px/1.2 var(--f-display);text-transform:uppercase;letter-spacing:.01em}
+.rsc-sec>h3 i{font-style:normal;color:#c9b2ff}
+.rsc-sec>h3 span{margin-left:auto;white-space:nowrap;font:500 12px var(--f-body,inherit);text-transform:none;color:var(--mute)}
+.rsc-sec p{margin:0}
+.rsc-ref{font-size:13px;color:var(--fg2);border-left:3px solid #c9b2ff;padding:4px 0 4px 10px}
+.rsc-sub{display:grid;gap:4px}
+.rsc-sub div{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-size:13.5px}
+.rsc-sub div i{font-style:normal;font-weight:700;color:#c9b2ff;font-variant-numeric:tabular-nums}
+.rsc-sub div small{color:var(--mute);font-variant-numeric:tabular-nums}
+.rsc-tb{width:100%;border-collapse:collapse;font-size:13.5px}
+.rsc-tb th,.rsc-tb td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.rsc-tb th{font:700 11px/1 var(--f-cond,inherit);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.rsc-tb td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rsc-bar{display:block;height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;min-width:60px}
+.rsc-bar b{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#8f5cff,#ff5f8f)}
+.rsc-blk{border:1px solid var(--line);border-radius:12px;background:var(--raise);overflow:hidden}
+.rsc-blk>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:10px 12px;font-weight:700}
+.rsc-blk>summary::-webkit-details-marker{display:none}
+.rsc-blk>summary::before{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);flex:none;opacity:.7}
+.rsc-blk[open]>summary::before{transform:rotate(45deg)}
+.rsc-blk>summary small{margin-left:auto;font-weight:500;color:var(--mute)}
+.rsc-blk>div{padding:4px 14px 14px;max-height:70vh;overflow:auto}
+.rsc-blk.own{border-color:rgba(45,212,191,.45)}
+.rsc-blk.own>summary{color:#5eead4}
+.rsc-blk .own-t{white-space:pre-wrap;font-size:14px;line-height:1.6}
+.rsc-blk .own-h{font:700 13px var(--f-body,inherit);margin:12px 0 4px;color:#99f6e4}
+.rsc-empty{border:1.5px dashed var(--line2,rgba(200,190,240,.3));border-radius:12px;padding:12px 14px;color:var(--mute);font-size:13.5px}
+.rsc-act{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rsc-tag{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:99px;font-size:11.5px;font-weight:700;border:1px solid var(--line)}
+.rsc-tag.ok{color:var(--ok,#41d18b);border-color:color-mix(in srgb,var(--ok,#41d18b) 50%,transparent)}
+.rsc-tag.hot{color:#ff8fb0;border-color:rgba(255,95,143,.5)}
+@media (max-width:900px){.rsc-grid{grid-template-columns:1fr}.rsc-sum{position:static;max-height:none}.rsc-sec{padding:14px}.rsc-tb .hide-m{display:none}}
+:root[data-lav="1"] .rsc-capa{background:linear-gradient(180deg,#f3eeff,#ebe3ff);border-color:#c9b8ee}
+:root[data-lav="1"] .rsc-capa small{color:#5b21d6}:root[data-lav="1"] .rsc-capa h2{color:#170d33}
+:root[data-lav="1"] .rsc-kpi span{background:#fff;border-color:#c9b8ee;color:#2a1a52}
+:root[data-lav="1"] .rsc-sum button i,:root[data-lav="1"] .rsc-sec>h3 i,:root[data-lav="1"] .rsc-sub div i{color:#5b21d6}
+:root[data-lav="1"] .rsc-blk.own>summary,:root[data-lav="1"] .rsc-blk .own-h{color:#0b5e55}
+</style>
+<script id="jx-rsc-js">/* Resumos organizados no modelo do caderno da matéria + o resumo que o aluno enviou, separado por assunto e ligado a cada aula */
+(function(){
+  const two=n=>String(n).padStart(2,"0");
+  const STOP=new Set("para pela pelo pelos pelas como mais entre sobre seus suas dos das nos nas aos com sem que uma umas uns por art arts lei leis norma normas geral gerais parte partes".split(" "));
+  const toks=t=>[...new Set(norm(t).split(/[^a-z0-9]+/).filter(w=>w.length>3&&!STOP.has(w)))];
+  const OWN_CACHE=new Map();
+  /* separa o texto enviado pelos títulos numerados (01. / 01.01 / 04.02.05) e liga cada parte à aula do edital mais parecida */
+  window.rsOwnSecs=function(sid){try{
+    const R=resmDoc(sid),own=(R&&R.own)||[];if(!own.length)return[];
+    const L=AU(sid)||[],osig=own.map(o=>o.id+":"+o.txt.length).join(","),MAP=R.ownMap&&R.ownMap.sig===osig?R.ownMap.m||{}:null,sig=osig+"|"+L.length+"|"+(MAP?"ia":"");const hit=OWN_CACHE.get(sid);if(hit&&hit.sig===sig)return hit.v;
+    const S=ED[EDI[sid]]||{t:[]};
+    const AT=L.map(a=>({c:a.c,w:new Set(toks(a.d+" "+(a.tp||[]).map(j=>(S.t[j]||[""])[0]).join(" ")))}));
+    const out=[];
+    own.forEach(o=>{
+      let lines=String(o.txt).split("\n");
+      const cnt=new Map();lines.forEach(l=>{const k=l.trim();if(k.length>4)cnt.set(k,(cnt.get(k)||0)+1)});
+      lines=lines.filter(l=>{const k=l.trim();return!(k.length>4&&cnt.get(k)>=5)&&!/^\d{1,3}$/.test(k)&&!/^(licenciado para|protegido por|acesso r[aá]pido ao sum[aá]rio)/i.test(k)});
+      const H=/^\s*(\d{2}\.\d{2}(?:\.\d{2}){0,2})\.?\s+([A-ZÁÉÍÓÚÂÊÔÃÕÇ][^\n]{2,140})$/;
+      let cur=null;const secs=[];
+      lines.forEach(l=>{const m=l.match(H);if(m&&!/\.{4,}|…{2,}/.test(m[2])&&!/\s\d{1,3}\s*$/.test(m[2].trim())){cur={num:m[1].replace(/\.$/,""),title:m[2].trim(),txt:[],src:o.t||"Seu resumo"};secs.push(cur)}else if(cur)cur.txt.push(l)});
+      const best=new Map();
+      secs.forEach(x=>{x.txt=x.txt.join("\n").replace(/\n{3,}/g,"\n\n").trim();if(x.txt.length<60)return;const b=best.get(x.num);if(!b||x.txt.length>b.txt.length)best.set(x.num,x)});
+      /* peso de cada palavra: rara entre as aulas vale mais ("constituinte" pesa mais que "poder") */
+      const DF=new Map();AT.forEach(a=>a.w.forEach(w=>DF.set(w,(DF.get(w)||0)+1)));const idf=w=>DF.has(w)?Math.log(1+AT.length/DF.get(w)):0;
+      const pick=(ws,min,dom)=>{const sc=AT.map(a=>({c:a.c,s:ws.reduce((m,w)=>m+(a.w.has(w)?idf(w):0),0)})).sort((a,b)=>b.s-a.s);const b0=sc[0]||{s:0},b1=sc[1]||{s:0};return b0.s>=min&&b0.s>=b1.s*dom?b0:null};
+      [...best.values()].forEach(x=>{let r=pick(toks(x.title),1.9,1.25);
+        /* sem par pelo título: tenta pelo começo do texto, com regra mais dura */
+        if(!r){r=pick(toks(x.title+" "+x.txt.slice(0,400)),4.5,1.6);if(r)x.txtm=1}
+        x.c=r?r.c:"";x.sc=r?r.s:0;
+        /* a IA já ligou as partes às aulas: vale a escolha dela */
+        if(MAP&&Object.prototype.hasOwnProperty.call(MAP,x.num)){const c=MAP[x.num];x.c=c&&L.some(a=>a.c===c)?c:"";x.ia=1}
+        out.push(x)});
+    });
+    /* parte sem par herda a aula do título de cima (01.02.03 → 01.02 → 01) */
+    const byNum=new Map(out.map(x=>[x.num,x]));
+    out.forEach(x=>{if(x.c)return;let n=x.num;while(n.includes(".")){n=n.slice(0,n.lastIndexOf("."));const p=byNum.get(n);if(p&&p.c){x.c=p.c;x.herd=1;break}}});
+    out.sort((a,b)=>natcmp(a.num,b.num));
+    OWN_CACHE.set(sid,{sig,v:out});return out}catch(e){return[]}};
+  window.rsOwnOf=(sid,c)=>rsOwnSecs(sid).filter(x=>x.c===c);
+  const MAP_BUSY=new Set();
+  window.rsOwnMapAI=async function(sid){try{
+    if(!SAMPLE||MAP_BUSY.has(sid))return;const R=resmDoc(sid),own=(R&&R.own)||[];if(!own.length)return;
+    const osig=own.map(o=>o.id+":"+o.txt.length).join(",");if(R.ownMap&&R.ownMap.sig===osig)return;
+    const secs=rsOwnSecs(sid);if(!secs.length)return;const L=AU(sid);if(!L.length)return;
+    MAP_BUSY.add(sid);try{if(TAB==="resumos")render()}catch(e){}
+    const aulas=L.map(a=>a.c+" = "+a.d).join("\n"),partes=secs.map(x=>x.num+" = "+x.title+" | "+x.txt.slice(0,160).replace(/\s+/g," ")).join("\n");
+    const prompt=`Ligue cada parte de um resumo de ${SUB(sid).n} à aula do edital que trata do mesmo assunto.\n<aulas>\n${aulas}\n</aulas>\n<partes>\n${partes}\n</partes>\nResponda só com um objeto JSON no formato {"numero_da_parte":"codigo_da_aula"}, usando os códigos da lista de aulas (antes do "="). Se a parte não tratar de nenhuma aula da lista, use "". Inclua todas as partes.`;
+    const r=await SAMPLE(prompt,{modelTier:IA_LEVE});const t=String(r&&r.text||""),j=t.slice(t.indexOf("{"),t.lastIndexOf("}")+1);
+    const m=JSON.parse(j),ok={};Object.keys(m).forEach(k=>{const c=String(m[k]||"");ok[k]=L.some(a=>a.c===c)?c:""});
+    const RR=resmGet(sid);RR.ownMap={sig:osig,m:ok,at:Date.now()};touch(resmKey(sid));OWN_CACHE.delete(sid);
+    const n=Object.values(ok).filter(Boolean).length;toast(n+" partes do seu resumo ligadas aos assuntos");
+  }catch(e){}finally{MAP_BUSY.delete(sid);try{if(TAB==="resumos")render()}catch(e){}}};
+  window.rsOwnMapBusy=sid=>MAP_BUSY.has(sid);
+
+  function incAula(sid,a,P){return(a.tp||[]).reduce((m,j)=>m+(P[j]||0),0)}
+  window.vResumoCad=function(sid){
+    const S=ED[EDI[sid]],L=AU(sid),P=(()=>{try{return incShow(sid)||[]}catch(e){return[]}})(),has=(()=>{try{return incHas(sid)}catch(e){return false}})();
+    const own=rsOwnSecs(sid),ownOn=own.filter(x=>x.c).length;
+    const info=L.map((a,i)=>{let b=null,R=null;try{R=resDoc(sid,a.c);b=resBest(sid,a.c)}catch(e){}let es=[];try{es=esqOfAula(sid,a.c)}catch(e){}
+      return{a,i,b,stg:(()=>{try{return rsStage(R)}catch(e){return 0}})(),es,own:own.filter(x=>x.c===a.c),inc:incAula(sid,a,P)}});
+    const nRes=info.filter(x=>x.b).length,nEs=info.reduce((m,x)=>m+x.es.length,0);
+    const ranks=info.slice().sort((x,y)=>y.inc-x.inc),hot=new Set(has?ranks.slice(0,Math.max(1,Math.round(L.length/5))).filter(x=>x.inc>0).map(x=>x.a.c):[]);
+    let cargo="";try{cargo=dsCargo()}catch(e){}
+    const capa=`<div class="rsc-capa"><small>Resumo regular · caderno da matéria</small><h2>${esc(S.n)}</h2><p>Cada assunto numerado traz, num lugar só, o que mais cai, o resumo da Jornada, o seu material e os esquemas.</p>
+      <div class="rsc-kpi"><span><b>${L.length}</b> ${L.length===1?"assunto":"assuntos"}</span><span><b>${nRes}</b> com resumo</span><span><b>${nEs}</b> esquemas</span><span><b>${ownOn}</b> partes do seu material ligadas</span></div></div>`;
+    const sumBtn=(id,num,t,cls,em)=>`<button class="${cls||""}" data-a="rscGo" data-id="${id}"><i>${num}</i><span>${esc(t)}</span>${em?`<em>${em}</em>`:""}</button>`;
+    const sum=`<nav class="rsc-sum" aria-label="Sumário do resumo"><h3>Sumário</h3>${sumBtn("rsc-ori","·","Orientações iniciais")}${sumBtn("rsc-cad","·","Cadernos de questões")}${sumBtn("rsc-cob","·","Análise de cobrança")}<hr>
+      ${info.map(x=>sumBtn("rsc-a"+x.i,two(x.i+1)+".",x.a.d||auLabel(sid,x.a.c),x.b?"ok":"",x.b?"✓":"")+((x.a.tp||[]).length<2?"":(x.a.tp||[]).slice(0,6).map((j,k)=>sumBtn("rsc-a"+x.i,two(x.i+1)+"."+two(k+1),(S.t[j]||[""])[0],"sub")).join(""))).join("")}</nav>`;
+    const ementa=(S.t||[]).map(t=>esc(t[0])).join("; ");
+    const ori=`<section class="rsc-sec" id="rsc-ori"><h3><i>·</i>Orientações iniciais</h3>
+      <p><b>Ementa.</b> ${ementa||"Os tópicos aparecem aqui quando o edital da matéria estiver cadastrado."}</p>
+      <p class="muted small">Cada assunto abaixo segue a mesma ordem: referências, o que mais cai, o resumo da Jornada, o seu material sobre o assunto e os esquemas. O resumo de cada aula sai em 3 etapas (teoria, já caiu e reta final) conforme você estuda.</p></section>`;
+    const cad=`<section class="rsc-sec" id="rsc-cad"><h3><i>·</i>Cadernos de questões</h3><table class="rsc-tb"><thead><tr><th>Caderno</th><th>Assunto</th><th class="n">TEC</th></tr></thead><tbody>
+      ${info.map(x=>{let lk="";try{lk=tecLinkBtn(sid,tShort(x.a.d||""),30,"",x.a.c,"ghost")}catch(e){}return`<tr><td class="n" style="text-align:left">${two(x.i+1)}</td><td>${esc(x.a.d||auLabel(sid,x.a.c))}</td><td class="n">${lk||'<span class="muted small">sem link ainda</span>'}</td></tr>`}).join("")}</tbody></table>
+      <p class="muted small">Os links do TEC aparecem quando o caderno do assunto estiver montado em Estudar › Aulas e PDFs.</p></section>`;
+    const tops=(S.t||[]).map((t,j)=>({j,n:t[0],p:P[j]||0})).sort((a,b)=>b.p-a.p),mx=Math.max(1e-6,...tops.map(x=>x.p));
+    const cob=`<section class="rsc-sec" id="rsc-cob"><h3><i>·</i>Análise de cobrança<span>${has?"peso de cada assunto nas questões":"estimativa pelo edital"}</span></h3>
+      <table class="rsc-tb"><thead><tr><th>Assunto</th><th class="n">%</th><th class="hide-m"></th></tr></thead><tbody>${tops.map(x=>`<tr><td>${esc(x.n)}</td><td class="n">${pv1(x.p)}%</td><td class="hide-m" style="width:30%"><span class="rsc-bar"><b style="width:${Math.max(3,x.p/mx*100).toFixed(1)}%"></b></span></td></tr>`).join("")}</tbody></table></section>`;
+    const caps=info.map(x=>{const a=x.a,num=two(x.i+1),p=(()=>{try{return pdfOfAula(sid,a.c)}catch(e){return null}})();
+      const refs=[p?"Material: "+esc((()=>{try{return pdfDisp(p)}catch(e){return p.name||"PDF da aula"}})()):"",(a.tp||[]).length?"Edital: "+(a.tp||[]).map(j=>esc(tShort((S.t[j]||[""])[0]))).join("; "):""].filter(Boolean).join(" · ");
+      const subs=(a.tp||[]).length<2?"":(a.tp||[]).map((j,k)=>`<div><i>${num}.${two(k+1)}</i><span>${esc((S.t[j]||[""])[0])}</span><small>${has||P[j]?pv1(P[j]||0)+"%":""}</small></div>`).join("");
+      const res=x.b?`<details class="rsc-blk"${x.i===0?" open":""}><summary>Resumo da Jornada<small>${esc(x.b.l)}</small></summary><div class="rsout">${mdLite(rsCleanStored(x.b.txt))}</div></details>`:`<div class="rsc-empty">Ainda sem resumo deste assunto. Ele sai sozinho quando você fechar a teoria da aula, ou toque em <b>Abrir o resumo deste assunto</b> para gerar o preestabelecido.</div>`;
+      const ow=x.own.length?`<details class="rsc-blk own"><summary>Do seu material<small>${x.own.length} ${x.own.length===1?"parte":"partes"} · ${esc(x.own[0].src)}</small></summary><div>${x.own.map(o=>`<div class="own-h">${esc(o.num)} ${esc(o.title)}</div><div class="own-t">${esc(o.txt.length>12000?o.txt.slice(0,12000)+"…":o.txt)}</div>`).join("")}</div></details>`:"";
+      const es=x.es.length?`<details class="rsc-blk"><summary>Esquemas<small>${x.es.length}</small></summary><div>${x.es.map(e=>`<div class="own-h">${esc(e.ti||"Esquema")}</div>${e.md||e.txt?`<div class="rsout">${mdLite(String(e.md||e.txt).slice(0,6000))}</div>`:""}`).join("")}</div></details>`:"";
+      let lk="";try{lk=tecLinkBtn(sid,tShort(a.d||""),30,"",a.c,"ghost")}catch(e){}
+      return`<section class="rsc-sec" id="rsc-a${x.i}"><h3><i>${num}.</i>${esc(a.d||auLabel(sid,a.c))}<span>${esc(auLabel(sid,a.c))}</span></h3>
+        <div class="rsc-act">${x.stg?`<span class="rsc-tag ok">✓ etapa ${x.stg} de 3</span>`:x.b?`<span class="rsc-tag ok">✓ resumo</span>`:`<span class="rsc-tag">sem resumo</span>`}${hot.has(a.c)?`<span class="rsc-tag hot">cai muito · ${pv1(x.inc)}%</span>`:x.inc?`<span class="rsc-tag">${pv1(x.inc)}% da matéria</span>`:""}</div>
+        ${refs?`<p class="rsc-ref"><b>Referências.</b> ${refs}</p>`:""}${subs?`<div class="rsc-sub">${subs}</div>`:""}
+        ${res}${ow}${es}
+        <div class="rsc-act"><button class="btn sm pri" data-a="rsAbrir" data-s="${sid}" data-c="${esc(a.c)}">Abrir o resumo deste assunto</button><button class="btn sm ghost" data-a="rsCai" data-s="${sid}" data-c="${esc(a.c)}">★ Veja como já foi cobrado</button>${lk}</div></section>`}).join("");
+    const Rm=resmDoc(sid)||{},iaOk=own.length&&own.every(x=>x.ia);
+    const ownBusy=typeof rsOwnMapBusy==="function"&&rsOwnMapBusy(sid);
+    const ownIA=own.length&&!iaOk?`<div class="rsc-act">${ownBusy?'<span class="muted small"><span class="spin"></span> A IA está ligando cada parte do seu resumo ao assunto certo…</span>':SAMPLE?`<button class="btn sm" data-a="rsOwnMap" data-s="${sid}">Ligar meu material aos assuntos com a IA</button><span class="muted small">Hoje a ligação foi feita pelas palavras dos títulos.</span>`:""}</div>`:"";
+    const ownTip=ownIA+(own.length?(ownOn<own.length?`<p class="muted small" style="margin:0">${own.length-ownOn} parte${own.length-ownOn>1?"s":""} do seu material não ${own.length-ownOn>1?"bateram":"bateu"} com nenhum assunto do edital e ficam em Matéria inteira › Tudo.</p>`:""):`<div class="rsc-empty">Tem um resumo seu desta matéria (PDF ou texto)? Envie em <button class="lnk" data-a="adOpen" data-s="${sid}" data-k="meu" data-m="mat">Adicionar ao resumo › Meu material</button>. A Jornada separa pelos títulos numerados (01., 01.01…), coloca cada parte no assunto certo e usa esse conteúdo para completar o resumo que ela gera.</div>`);
+    return`<div class="rsc">${capa}${ownTip}<div class="rsc-grid">${sum}<div class="rsc-doc">${ori}${cad}${cob}${caps}</div></div></div>`};
+
+  /* Mapas mentais: PDF de conteúdo vira texto da base do mapa/esquema gerado pela IA */
+  document.addEventListener("change",async e=>{const i=e.target;if(!i||!i.dataset||i.dataset.c!=="mmTxPdf")return;const f=i.files&&i.files[0];i.value="";if(!f)return;const st=$("mmTxSt");
+    try{if(st)st.textContent="Lendo o PDF…";const r=await edPdfText(await f.arrayBuffer(),(a,b)=>{if(st&&b)st.textContent="Lendo o PDF… pág. "+a+" de "+b});const t=String(r&&r.txt||"").trim();
+      if(t.replace(/\s/g,"").length<200){if(st)st.textContent="Este PDF não tem texto legível (só imagem?). Envie como mapa pronto em “Enviar mapa”.";return}
+      const x=$("mmTx");if(x){const cur=x.value.trim();x.value=((cur?cur+"\n\n":"")+"### "+f.name.replace(/\.pdf$/i,"")+"\n"+t).slice(0,45000)}
+      if(st)st.textContent="PDF lido ("+(r.n||"")+" págs.). Toque em Gerar"+(t.length>45000?"; entram as primeiras 45 mil letras.":".")}
+    catch(err){if(st)st.textContent="Não consegui ler este PDF. Cole o texto no campo abaixo."}});
+  Object.assign(A,{
+    rsOwnMap(el){const sid=el.dataset.s;const R=resmDoc(sid);if(R)delete R.ownMap;rsOwnMapAI(sid)},
+    rscGo(el){const t=document.getElementById(el.dataset.id);if(t)t.scrollIntoView({behavior:"smooth",block:"start"})},
+    rsAbrir(el){const d=el.dataset;if(d.s&&EDI[d.s]!=null)UI.rsSid=d.s;UI.rsAula=d.c||"";UI.rsF="tudo";UI.rsSt=0;if(TAB!=="resumos")A.tab({dataset:{t:"resumos"}});else{render();window.scrollTo(0,0)}}
+  });
 })();
 </script>
 </body></html>
