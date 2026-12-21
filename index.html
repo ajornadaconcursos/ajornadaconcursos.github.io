@@ -22763,6 +22763,7 @@ html body .arq-dot.qdot.ok::after{content:"✓";position:absolute;inset:0;displa
 .tb-k{display:inline-block;font-size:.72em;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:1px 7px;border-radius:99px;margin-bottom:3px;background:rgba(160,107,255,.16)}
 .tb-k.num{background:rgba(242,180,65,.2)}
 .tb-tr{display:block;color:var(--fg2);font-size:.88em;margin-top:3px}
+.tb-q mark{background:rgba(198,240,77,.28);color:inherit;border-radius:3px;padding:0 2px}
 @media (max-width:720px){.tb-t thead{display:none}.tb-t,.tb-t tbody,.tb-t tr,.tb-t td{display:block}.tb-t tr{border:1px solid var(--line);border-radius:12px;background:var(--sunk);padding:8px 10px;margin-bottom:8px}.tb-t td,.tb-t td:first-child,.tb-t td:last-child{border:0;border-radius:0;padding:3px 0;background:none;white-space:normal}}
 .tb-st{display:grid;gap:6px}
 .tb-sl{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 12px;border:1px solid var(--line);border-radius:10px}
@@ -22902,25 +22903,44 @@ ${mat}
       G.forEach(a=>T.seen.push(a.i));T.upd=Date.now();touch("lq-"+id);await new Promise(r=>setTimeout(r,500))}
     T.done=L.arts.every(a=>T.seen.includes(a.i));touch("lq-"+id);if(T.done)toast("Tabela pronta: "+T.items.length+" prazos e números de "+L.nome)}
   catch(e){toast("A IA parou no meio. Toque em Continuar para seguir de onde parou.")}finally{LEI_BUSY.delete("tb"+id);render()}}
-function tbLinhas(){const S=TB(),q=norm(S.q||"");const out=[];LEIS().forEach(L=>{if(S.lid!=="all"&&S.lid!==L.id)return;const T=tbDoc(L.id);if(!T)return;
-  T.items.forEach((z,x)=>{if(S.k!=="all"&&z.k!==S.k)return;if(q&&!norm(z.v+" "+z.d+" "+z.tr+" art "+z.n+" "+L.nome).includes(q))return;out.push(Object.assign({L,key:L.id+":"+x},z))})});return out}
+/* leitura automática do texto (sem IA, na hora): prazos, frações, percentuais e idades */
+const NW="(?:um|uma|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|treze|quatorze|catorze|quinze|dezesseis|dezessete|dezoito|dezenove|vinte|trinta|quarenta|cinquenta|sessenta|setenta|oitenta|noventa|cem|cento|duzentos|trezentos|quatrocentos|quinhentos|mil)(?:\\s+e\\s+(?:um|uma|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove|dez|vinte|trinta|quarenta|cinquenta|sessenta|setenta|oitenta|noventa|cinco))*";
+const NUM="(?:\\d{1,4}(?:[.,]\\d+)?(?:\\s*\\([^)]{2,40}\\))?|"+NW+")";
+const TB_RE=[["prazo",new RegExp("\\b"+NUM+"\\s+(?:dias?|meses|m[êe]s|anos?|horas?|semanas?)(?:\\s+(?:[úu]teis|corridos))?(?!\\s+de\\s+idade)\\b","gi")],
+  ["num",new RegExp("\\b"+NUM+"\\s+anos\\s+de\\s+idade\\b","gi")],
+  ["num",/\b(?:dois|tr[êe]s|quatro)\s+(?:ter[çc]os|quintos|quartos)\b|\bum\s+(?:ter[çc]o|quinto|quarto|d[ée]cimo)\b|\bmaioria\s+(?:absoluta|simples|relativa)\b|\bmetade\b/gi],
+  ["num",new RegExp("\\b"+NUM+"\\s*(?:%|por\\s+cento)","gi")],
+  ["num",new RegExp("\\b"+NUM+"\\s+(?:Ministros|membros|Deputados|Senadores|Ju[íi]zes|Desembargadores|Conselheiros|representantes|turnos|vagas|cargos)\\b","gi")]];
+const TB_AUTO=new Map();
+function tbAutoItens(L){const key=L.id+":"+L.arts.length;if(TB_AUTO.has(key))return TB_AUTO.get(key);const out=[];
+  L.arts.forEach(a=>{const tx=leiAnn(a.t),seen=new Set();TB_RE.forEach(([k,re])=>{re.lastIndex=0;let m;while((m=re.exec(tx))){const v=m[0].trim();if(v.length<3||/^\d{1,4}\s+(?:anos?)$/.test(v)&&/\b(lei|art)/i.test(tx.slice(Math.max(0,m.index-12),m.index)))continue;
+      const nk=norm(v);if(seen.has(nk))continue;seen.add(nk);
+      let s0=Math.max(tx.lastIndexOf(". ",m.index),tx.lastIndexOf("; ",m.index),tx.lastIndexOf(": ",m.index));s0=s0<0?0:s0+2;let e0=tx.slice(m.index).search(/[.;:](\s|$)/);e0=e0<0?tx.length:m.index+e0+1;
+      let tr=tx.slice(s0,e0).trim();if(/^([a-z]\)|[IVXLC]{1,6}\s*[-–])/.test(tr)){const c=tx.lastIndexOf(":",s0);if(c>0){let b0=Math.max(tx.lastIndexOf(". ",c-1),tx.lastIndexOf("; ",c-1),tx.lastIndexOf(": ",c-1));b0=b0<0?0:b0+2;const lead=tx.slice(b0,c+1).trim();if(lead&&lead.length<=140)tr=lead+" … "+tr}}if(tr.length>240){const c=m.index-s0;tr=(c>110?"…":"")+tr.slice(Math.max(0,c-110),c+130).trim()+"…"}
+      const kk=k==="prazo"&&/idade/i.test(tx.slice(Math.max(0,m.index-300),m.index+v.length+20))&&!/prazo|dentro de|ap[óo]s|contad/i.test(tx.slice(Math.max(0,m.index-40),m.index))?"num":k;out.push({k:kk,i:a.i,n:a.n,v:v.slice(0,60),d:"",tr,auto:1})}})});
+  TB_AUTO.set(key,out);return out}
+function tbItensLei(L){const T=tbDoc(L.id),seen=new Set(T?T.seen:[]),ia=T?T.items:[];return ia.concat(tbAutoItens(L).filter(z=>!seen.has(z.i))).sort((a,b)=>a.i-b.i)}
+function tbLinhas(){const S=TB(),q=norm(S.q||"");const out=[];LEIS().forEach(L=>{if(S.lid!=="all"&&S.lid!==L.id)return;
+  tbItensLei(L).forEach((z,x)=>{if(S.k!=="all"&&z.k!==S.k)return;if(q&&!norm(z.v+" "+z.d+" "+z.tr+" art "+z.n+" "+L.nome).includes(q))return;out.push(Object.assign({L,key:L.id+":"+z.i+":"+norm(z.v)},z))})});return out}
+const tbPed=L=>{let n=0,len=0;L.arts.forEach(a=>{const t=leiAnn(a.t).length;if(len+t>14000&&len){n++;len=0}len+=t+30});return n+(len?1:0)};
 function tbHTML(){const S=TB(),Ls=LEIS(),back=`<div class="row" style="gap:8px"><button class="btn sm ghost" data-a="lztX">← Lei seca</button></div>`;
-  const head=`<div class="hello"><h1>Tabela de prazos e números</h1><p>Todos os prazos, quóruns, idades, percentuais e valores das suas leis numa tabela só. Cada linha vem do texto oficial e leva ao artigo. Ligue “Esconder os números” para testar a memória.</p></div>`;
+  const head=`<div class="hello"><h1>Tabela de prazos e números</h1><p>Todos os prazos, quóruns, idades e percentuais das suas leis numa tabela só, tirados do texto oficial, cada um levando ao artigo. Ligue “Esconder os números” para testar a memória.</p></div>`;
   if(!Ls.length)return head+`<section class="card"><div class="card-b" style="display:grid;gap:10px">${back}<p class="muted" style="margin:0">Adicione uma lei na aba Lei seca para montar a tabela.</p></div></section>`;
-  const st=Ls.map(L=>{const T=tbDoc(L.id),busy=LEI_BUSY.has("tb"+L.id);return`<div class="tb-sl"><span><b>${esc(L.nome)}</b> <small class="muted">${T?T.items.length+" itens"+(T.done?"":" · "+Math.round(T.seen.length/L.arts.length*100)+"% lido"):"ainda sem tabela"}</small></span>
-    ${busy?`<span class="small"><span class="spin"></span> Lendo: parte ${T?T.cur:0} de ${T&&T.tot||"?"}</span>`:T&&T.done?"":SAMPLE?`<button class="btn sm ${T?"":"pri"}" data-a="tbGo" data-id="${esc(L.id)}">${ic("bulb")} ${T?"Continuar":"Montar a tabela"}</button>`:`<span class="muted small">IA indisponível agora</span>`}</div>`}).join("");
-  const rows=tbLinhas(),tot=Ls.reduce((s,L)=>s+((tbDoc(L.id)||{}).items||[]).length,0),lim=S.lim||80;
-  const tr=z=>{const sh=!S.hide||!!S.show[z.key];return`<tr><td class="tb-v"><span class="tb-k ${z.k}">${z.k==="prazo"?"prazo":"número"}</span><br>${S.hide?`<button data-a="tbVer" data-k="${esc(z.key)}" aria-pressed="${sh}" aria-label="${sh?"Esconder":"Mostrar"} o ${z.k==="prazo"?"prazo":"número"}">${esc(z.v)}</button>`:esc(z.v)}</td>
-    <td>${esc(z.d)}${!S.hide||sh?`<span class="tb-tr">“${esc(z.tr)}”</span>`:""}</td><td><button class="lnk" data-a="rxLer" data-l="${esc(z.L.id)}" data-i="${z.i}">${esc(curto(z.L.nome))} · Art. ${esc(z.n)}</button></td></tr>`};
+  const rows=tbLinhas(),cnt=L=>tbItensLei(L).length,tot=Ls.reduce((s,L)=>s+cnt(L),0),lim=S.lim||80;
+  const cur=S.lid!=="all"?D["lei-"+S.lid]:null,T=cur?tbDoc(cur.id):null,busy=cur&&LEI_BUSY.has("tb"+cur.id),anyBusy=Ls.find(L=>LEI_BUSY.has("tb"+L.id));
+  const iaBox=!SAMPLE?"":anyBusy?`<div class="edprev small"><span class="spin"></span> A IA está explicando os itens de ${esc(anyBusy.nome)}: parte ${(tbDoc(anyBusy.id)||{}).cur||0} de ${(tbDoc(anyBusy.id)||{}).tot||"?"}. A tabela já está aqui embaixo; as linhas explicadas vão aparecendo.</div>`
+    :cur&&!(T&&T.done)?`<div class="edprev small row" style="gap:10px;align-items:center"><span style="flex:1 1 260px">A tabela abaixo saiu direto do texto da lei. Se quiser, a IA escreve em cada linha “o que é” e acha números escritos de outro jeito. Usa cerca de ${tbPed(cur)} pedido${tbPed(cur)>1?"s":""} de IA do seu dia.</span><button class="btn sm" data-a="tbGo" data-id="${esc(cur.id)}">${ic("bulb")} ${T?"Continuar com a IA":"Explicar com a IA"}</button></div>`:"";
+  const tr=z=>{const sh=!S.hide||!!S.show[z.key];const trH=esc(z.tr).replace(esc(z.v),"<mark>"+esc(z.v)+"</mark>");return`<tr><td class="tb-v"><span class="tb-k ${z.k}">${z.k==="prazo"?"prazo":"número"}</span><br>${S.hide?`<button data-a="tbVer" data-k="${esc(z.key)}" aria-pressed="${sh}" aria-label="${sh?"Esconder":"Mostrar"} o ${z.k==="prazo"?"prazo":"número"}">${esc(z.v)}</button>`:esc(z.v)}</td>
+    <td>${z.d?esc(z.d)+(!S.hide||sh?`<span class="tb-tr">“${esc(z.tr)}”</span>`:""):(!S.hide||sh?`<span class="tb-q">${trH}</span>`:`<span class="tb-q">${esc(z.tr).replace(esc(z.v),"<b>_____</b>")}</span>`)}</td><td><button class="lnk" data-a="rxLer" data-l="${esc(z.L.id)}" data-i="${z.i}">${esc(curto(z.L.nome))} · Art. ${esc(z.n)}</button></td></tr>`};
   return head+`<section class="card"><div class="card-b" style="display:grid;gap:12px">${back}
-    <div class="lzt-f"><label>Lei<select class="inp" data-tb="lid"><option value="all">Todas as leis (${tot})</option>${Ls.map(L=>`<option value="${esc(L.id)}" ${S.lid===L.id?"selected":""}>${esc(L.nome)} (${((tbDoc(L.id)||{}).items||[]).length})</option>`).join("")}</select></label>
+    <div class="lzt-f"><label>Lei<select class="inp" data-tb="lid"><option value="all">Todas as leis (${tot})</option>${Ls.map(L=>`<option value="${esc(L.id)}" ${S.lid===L.id?"selected":""}>${esc(L.nome)} (${cnt(L)})</option>`).join("")}</select></label>
      <label>Tipo<select class="inp" data-tb="k">${[["all","Prazos e números"],["prazo","Só prazos"],["num","Só números"]].map(([v,l])=>`<option value="${v}" ${S.k===v?"selected":""}>${l}</option>`).join("")}</select></label>
      <label>Buscar<input class="inp" data-tb="q" value="${esc(S.q||"")}" placeholder="ex. recurso, 2/3, posse" autocomplete="off"></label>
      <span class="lzt-go row" style="gap:6px"><button class="btn sm ${S.hide?"pri":""}" data-a="tbHide" aria-pressed="${!!S.hide}">${S.hide?"Mostrar tudo":"Esconder os números"}</button><button class="btn sm" data-a="tbPdf" ${rows.length?"":"disabled"}>${ic("dl")} PDF</button></span></div>
-    <details ${tot?"":"open"}><summary class="small"><b>Suas leis</b> <span class="muted">(${Ls.filter(L=>(tbDoc(L.id)||{}).done).length} de ${Ls.length} com tabela pronta)</span></summary><div class="tb-st" style="margin-top:8px">${st}</div></details></div></section>
+    ${iaBox}</div></section>
    <section class="card"><div class="card-h"><h2>${ic("list")} ${rows.length} ${rows.length===1?"item":"itens"}</h2>${S.hide?`<span class="r muted small">toque no número para conferir</span>`:""}</div><div class="card-b">
     ${rows.length?`<table class="tb-t"><thead><tr><th>Prazo ou número</th><th>O que é</th><th>Onde está</th></tr></thead><tbody>${rows.slice(0,lim).map(tr).join("")}</tbody></table>${rows.length>lim?`<div class="row" style="justify-content:center"><button class="btn" data-a="tbMais">Mostrar mais (${rows.length-lim})</button></div>`:""}`
-     :`<p class="muted" style="margin:0">${tot?"Nada com esse filtro.":"Toque em “Montar a tabela” numa das suas leis. Uma lei média leva de 1 a 3 minutos."}</p>`}</div></section>`}
+     :`<p class="muted" style="margin:0">${tot?"Nada com esse filtro.":"Não achei prazos nem números no texto destas leis."}</p>`}</div></section>`}
 
 /* ============================== 3) DOUTRINA DAS BANCAS ============================== */
 const DT=()=>UI.dt||(UI.dt={sid:"",tema:"all",f:"all",lim:40});
@@ -23004,7 +23024,7 @@ Object.assign(A,{
   tbVer(el){const S=TB(),k=el.dataset.k;S.show[k]=!S.show[k];render()},
   tbMais(){TB().lim=(TB().lim||80)+80;render()},
   async tbPdf(){const rows=tbLinhas();if(!rows.length)return;const by={};rows.forEach(z=>{(by[z.L.nome]=by[z.L.nome]||[]).push(z)});
-    const md=Object.entries(by).map(([n,L2])=>"## "+n+"\n"+L2.map(z=>"- **"+z.v+"** ("+(z.k==="prazo"?"prazo":"número")+"): "+z.d+" · Art. "+z.n).join("\n")).join("\n\n");
+    const md=Object.entries(by).map(([n,L2])=>"## "+n+"\n"+L2.map(z=>"- **"+z.v+"** ("+(z.k==="prazo"?"prazo":"número")+"): "+(z.d||z.tr)+" · Art. "+z.n).join("\n")).join("\n\n");
     try{toast("Montando o PDF…");const b=await mdToPdf("Tabela de prazos e números","Tirada do texto oficial das suas leis",md,"A JORNADA · lei seca");await saveFile("Tabela de prazos e numeros.pdf",b)}catch(e){toast("Não consegui montar o PDF agora")}},
   dtTema(el){const X=DT();X.tema=el.dataset.v==="all"?"all":el.dataset.v;X.lim=40;render()},
   dtMark(el){const X=DT(),Dd=dtDoc(X.sid),id=el.dataset.id,v=el.dataset.v;Dd.st=Dd.st||{};if(Dd.st[id]===v)delete Dd.st[id];else Dd.st[id]=v;touch("dout-"+X.sid);render()},
@@ -23021,7 +23041,7 @@ document.addEventListener("change",e=>{const t=e.target;if(!t||!t.dataset)return
   else if(t.dataset.tb&&t.dataset.tb!=="q"){TB()[t.dataset.tb]=t.value;TB().lim=80;render()}
   else if(t.dataset.dt){const X=DT();X[t.dataset.dt]=t.value;if(t.dataset.dt==="sid")X.tema="all";X.lim=40;render()}});
 let tbT=0;document.addEventListener("input",e=>{const t=e.target;if(!t||!t.dataset||t.dataset.tb!=="q")return;clearTimeout(tbT);tbT=setTimeout(()=>{TB().q=t.value;const pos=t.selectionStart;render();const n=document.querySelector('[data-tb="q"]');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}}},250)});
-window.jxLeiFerramentas={minhasQs,rxCalc,tbLinhas,dtItens,bNorm};
+window.jxLeiFerramentas={minhasQs,rxCalc,tbLinhas,dtItens,bNorm,tbAutoItens};
 })();
 </script>
 <script id="jx-render-guard">/* Guarda global: erro de render nunca deixa a plataforma branca.
