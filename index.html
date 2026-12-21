@@ -22732,20 +22732,26 @@ html body .arq-dot.qdot.ok::after{content:"✓";position:absolute;inset:0;displa
 .lzt-f{display:grid;grid-template-columns:2fr 1.3fr 1.1fr auto;gap:8px;align-items:end}
 @media (max-width:820px){.lzt-f{grid-template-columns:1fr 1fr}.lzt-f>.lzt-go{grid-column:1/-1}}
 .lzt-f label{display:grid;gap:4px;font-size:.86em;color:var(--fg2)}
-.rx-sum{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.rx-l{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.rx-i{border:1px solid var(--line);border-radius:12px;background:var(--sunk);padding:10px 12px;display:grid;gap:6px}
-.rx-h{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center}
-.rx-n{font-weight:800;font-variant-numeric:tabular-nums;color:var(--fg2);text-align:center}
-.rx-t{display:grid;gap:3px;min-width:0}
-.rx-t small{color:var(--fg2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rx-heat{display:block;height:6px;border-radius:99px;background:var(--line);overflow:hidden}
-.rx-heat i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#7c4dff,#ff5f8f)}
-.rx-why{margin:0;font-size:.92em;line-height:1.5}
-.rx-qs{display:grid;gap:6px;margin:4px 0 0;padding:0;list-style:none}
-.rx-qs li{border-left:3px solid #a06bff;padding:4px 10px;font-size:.92em;line-height:1.5}
-.rx-qs small{display:block;color:var(--fg2)}
-.rx-a{display:flex;gap:6px;flex-wrap:wrap}
+.rxl-sum{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rxl-l{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rxl-i{border:1px solid var(--line);border-radius:12px;background:var(--sunk);padding:10px 12px;display:grid;gap:6px}
+.rxl-h{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center}
+.rxl-n{font-weight:800;font-variant-numeric:tabular-nums;color:var(--fg2);text-align:center}
+.rxl-t{display:grid;gap:3px;min-width:0}
+.rxl-t small{color:var(--fg2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rxl-heat{display:block;height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.rxl-heat i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#7c4dff,#ff5f8f)}
+.rxl-why{margin:0;font-size:.92em;line-height:1.5}
+.rxl-qs{display:grid;gap:6px;margin:4px 0 0;padding:0;list-style:none}
+.rxl-qs li{border-left:3px solid #a06bff;padding:4px 10px;font-size:.92em;line-height:1.5}
+.rxl-qs small{display:block;color:var(--fg2)}
+.rxl-a{display:flex;gap:6px;flex-wrap:wrap}
+.rxl-n{border-radius:99px;padding:4px 0;color:#fff;background:var(--line)}
+.rxl-n.b1{background:hsl(130 60% 42%)}.rxl-n.b2{background:hsl(48 85% 48%);color:#1a1530}.rxl-n.b3{background:hsl(18 80% 52%)}.rxl-n.b0{background:#6b6880}
+.rxl-band{font-size:.76em;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.rxl-band.b1{color:hsl(130 55% 55%)}.rxl-band.b2{color:hsl(48 85% 55%)}.rxl-band.b3{color:hsl(18 80% 62%)}.rxl-band.b0{color:var(--fg2)}
+.rxl-con{margin:0 0 10px;font-size:1.02em}
+.rxl-src{margin:10px 0 0;font-size:.82em;color:var(--fg2)}
 .tb-t{width:100%;border-collapse:separate;border-spacing:0 6px}
 .tb-t th{font-size:.8em;text-transform:uppercase;letter-spacing:.04em;color:var(--fg2);text-align:left;padding:0 10px}
 .tb-t td{background:var(--sunk);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:9px 10px;vertical-align:top;line-height:1.45}
@@ -22816,7 +22822,9 @@ function rxCalc(L,banca,ano){const bk=rxBk(banca),ns=new Set(L.arts.map(lqArtN))
   const Q=lqDoc(L.id),IA=((Q.rx||{})[bk]||{}).it||{},B=L.biz||{},first={};L.arts.forEach(a=>{const n=lqArtN(a);if(!first[n])first[n]=a});
   const rows=Object.keys(first).map(n=>{const a=first[n],r=(by[n]||[]).length,ia=IA[a.i]||null,bz=(B[a.i]||{}).v||0;
       const sc=r*2+(ia?ia.v:0)+(bz>=3?.5:0);return{a,n,r,ia,bz,sc,qs:by[n]||[]}}).filter(x=>x.sc>=1.5||x.r).sort((x,y)=>y.sc-x.sc||x.a.i-y.a.i);
-  return{rows,nq,nAll,anos:[...anos].sort((a,b)=>b-a),bancas,bk,iaDone:!!((Q.rx||{})[bk]||{}).done,iaPart:((Q.rx||{})[bk]||{}).seen}}
+  const useR=nq>0,val=r=>useR?r.r:r.sc,tot=rows.reduce((s,r)=>s+val(r),0);{let cum=0;rows.forEach(r=>{const v=val(r);if(!v){r.band=0;return}const pre=tot?cum/tot:0;cum+=v;r.band=pre<.5?1:pre<.8?2:3})}
+  const con={n:rows.filter(r=>r.band===1).length,m:L.arts.length,pct:tot?Math.round(rows.filter(r=>r.band===1).reduce((s,r)=>s+val(r),0)/tot*100):0,useR};
+  return{rows,nq,nAll,anos:[...anos].sort((a,b)=>b-a),bancas,bk,iaDone:!!((Q.rx||{})[bk]||{}).done,con,iaPart:((Q.rx||{})[bk]||{}).seen}}
 async function rxIA(lid,bk){const L=D["lei-"+lid];if(!L||!SAMPLE||LEI_BUSY.has("rx"+lid))return;LEI_BUSY.add("rx"+lid);const Q=lqDoc(lid);Q.rx=Q.rx||{};
   const X=Q.rx[bk]&&!Q.rx[bk].done?Q.rx[bk]:(Q.rx[bk]={it:{},seen:[],done:false,cur:0,tot:0});const seen=new Set(X.seen);render();
   try{const todo=L.arts.filter(a=>!seen.has(a.i)),groups=[];let g=[],len=0;
@@ -22847,11 +22855,11 @@ function rxHTML(){const R=RX(),Ls=LEIS();if(!R.lid||!D["lei-"+R.lid])R.lid=(UI.l
   const bOpts=[["__ed","Banca do edital"+(be?" ("+be+")":"")],["__all","Todas as bancas"]].concat([...new Set(Object.keys(C.bancas).concat(BANCAS.slice(0,8).map(b=>b[0])))].filter(b=>b!==be).map(b=>[b,b+(C.bancas[b]?" · "+C.bancas[b]+" quest.":"")]));
   const aOpts=[["all","Todos os anos"],["3","Últimos 3 anos"],["5","Últimos 5 anos"]].concat(C.anos.map(y=>[String(y),String(y)]));
   const max=Math.max(1,...C.rows.map(r=>r.sc)),lim=R.lim||25,rows=C.rows.slice(0,lim);
-  const row=(r,k)=>{const op=!!R.open[r.a.i];return`<li class="rx-i"><div class="rx-h"><span class="rx-n">${k+1}º</span><span class="rx-t"><b>${esc(lzLab(r.a))}</b><small>${esc(r.a.h||leiAnn(r.a.t).slice(0,120))}</small><span class="rx-heat" aria-hidden="true"><i style="width:${Math.round(r.sc/max*100)}%"></i></span></span>
-     <span class="rx-a"><button class="btn sm ghost" data-a="rxLer" data-l="${esc(L.id)}" data-i="${r.a.i}">Ler</button>${r.r?`<button class="btn sm" data-a="rxQs" data-i="${r.a.i}" aria-expanded="${op}">${r.r} quest${r.r>1?"ões":"ão"}</button>`:""}</span></div>
+  const row=(r,k)=>{const op=!!R.open[r.a.i];return`<li class="rxl-i"><div class="rxl-h"><span class="rxl-n b${r.band}">${k+1}º</span><span class="rxl-t"><span class="rxl-band b${r.band}">${["Não caiu na amostra","Comece por aqui","Depois","Revisão rápida"][r.band]}</span><b>${esc(lzLab(r.a))}</b><small>${esc(r.a.h||leiAnn(r.a.t).slice(0,120))}</small><span class="rxl-heat" aria-hidden="true"><i style="width:${Math.round(r.sc/max*100)}%"></i></span></span>
+     <span class="rxl-a"><button class="btn sm ghost" data-a="rxLer" data-l="${esc(L.id)}" data-i="${r.a.i}">Ler</button>${r.r?`<button class="btn sm" data-a="rxQs" data-i="${r.a.i}" aria-expanded="${op}">${r.r} quest${r.r>1?"ões":"ão"}</button>`:""}</span></div>
      <div class="row" style="gap:6px;flex-wrap:wrap">${r.r?`<span class="chip warn">caiu ${r.r}× nas suas questões${(()=>{const ys=[...new Set(r.qs.map(q=>(q.b||"")+(q.ano?" "+q.ano:"")).filter(s=>s.trim()))].slice(0,3);return ys.length?" ("+esc(ys.join(", "))+")":""})()}</span>`:""}${r.ia?`<span class="chip">estimativa da IA: ${r.ia.v>=3?"cai muito":"cai com frequência"}${bk!=="todas"?" na "+esc(bk):""}</span>`:""}${r.bz>=3&&!r.ia?`<span class="chip">bizu: cai muito</span>`:""}</div>
-     ${r.ia&&r.ia.w?`<p class="rx-why">${esc(r.ia.w)}</p>`:""}
-     ${op&&r.qs.length?`<ul class="rx-qs">${r.qs.slice(0,6).map(q=>`<li>${esc(String(q.s).slice(0,320))}${String(q.s).length>320?"…":""}<small>${esc(q.from||"")}${q.b?" · "+esc(q.b):""}${q.ano?" "+q.ano:""}</small></li>`).join("")}</ul>`:""}</li>`};
+     ${r.ia&&r.ia.w?`<p class="rxl-why">${esc(r.ia.w)}</p>`:""}
+     ${op&&r.qs.length?`<ul class="rxl-qs">${r.qs.slice(0,6).map(q=>`<li>${esc(String(q.s).slice(0,320))}${String(q.s).length>320?"…":""}<small>${esc(q.from||"")}${q.b?" · "+esc(q.b):""}${q.ano?" "+q.ano:""}</small></li>`).join("")}</ul>`:""}</li>`};
   const iaBox=!SAMPLE?"":busy?`<div class="edprev small"><span class="spin"></span> A IA está estimando os artigos que mais caem${bk!=="todas"?" na "+esc(bk):""}: parte ${X?X.cur:0} de ${X&&X.tot||"?"}. Pode continuar usando a plataforma.</div>`
     :!C.iaDone?`<div class="edprev small row" style="gap:10px;align-items:center"><span style="flex:1 1 260px">${X&&X.cur?"Estimativa da IA feita em parte.":"Quer completar com a estimativa da IA"+(bk!=="todas"?" para a "+esc(bk):"")+"? Ela marca os artigos que mais aparecem em provas e diz como a banca cobra. É estimativa, não estatística oficial."}</span><button class="btn sm pri" data-a="rxIA">${ic("bulb")} ${X&&X.cur?"Continuar":"Completar com a IA"}</button></div>`:"";
   return head+`<section class="card"><div class="card-b" style="display:grid;gap:12px">${back}
@@ -22859,11 +22867,11 @@ function rxHTML(){const R=RX(),Ls=LEIS();if(!R.lid||!D["lei-"+R.lid])R.lid=(UI.l
      <label>Banca<select class="inp" data-rx="banca">${bOpts.map(([v,l])=>`<option value="${esc(v)}" ${R.banca===v?"selected":""}>${esc(l)}</option>`).join("")}</select></label>
      <label>Ano<select class="inp" data-rx="ano">${aOpts.map(([v,l])=>`<option value="${esc(v)}" ${R.ano===v?"selected":""}>${esc(l)}</option>`).join("")}</select></label>
      <span class="lzt-go row" style="gap:6px"><button class="btn sm pri" data-a="rxTreino" ${C.rows.length?"":"disabled"}>🎯 Treinar o Raio-X</button><button class="btn sm" data-a="rxPdf" ${C.rows.length?"":"disabled"}>${ic("dl")} PDF</button></span></div>
-    <div class="rx-sum small"><span class="chip ${C.nq?"ok":""}">${C.nq} quest${C.nq===1?"ão sua":"ões suas"} ${bk!=="todas"?"da "+esc(bk)+" ":""}citam esta lei</span><span class="chip">${C.rows.length} artigos no Raio-X</span>${C.nAll>C.nq?`<span class="muted">${C.nAll} no total, sem o filtro</span>`:""}</div>
+    <div class="rxl-sum small"><span class="chip ${C.nq?"ok":""}">${C.nq} quest${C.nq===1?"ão sua":"ões suas"} ${bk!=="todas"?"da "+esc(bk)+" ":""}citam esta lei</span><span class="chip">${C.rows.length} artigos no Raio-X</span>${C.nAll>C.nq?`<span class="muted">${C.nAll} no total, sem o filtro</span>`:""}</div>
     ${iaBox}</div></section>
    <section class="card"><div class="card-h"><h2>${ic("target")} Artigos que mais caem</h2><span class="r muted small">${esc(L.nome)}</span></div><div class="card-b">
-    ${rows.length?`<ol class="rx-l">${rows.map(row).join("")}</ol>${C.rows.length>lim?`<div class="row" style="justify-content:center;margin-top:10px"><button class="btn" data-a="rxMais">Mostrar mais (${C.rows.length-lim})</button></div>`:""}`
-     :`<p class="muted" style="margin:0">${C.nAll?"Nenhuma questão sua com este filtro. Troque a banca ou o ano.":"Ainda não há questões suas citando artigos desta lei."}${SAMPLE&&!C.iaDone?" Use “Completar com a IA” para ver a estimativa da banca.":""}</p>`}</div></section>`}
+    ${rows.length&&C.con.n?`<p class="rxl-con"><b>${C.con.n} de ${C.con.m} artigos</b> somam <b>${C.con.pct}%</b> desta lei${C.con.useR?" nas suas questões":" na estimativa da IA"}. Comece por eles.</p>`:""}${rows.length?`<ol class="rxl-l">${rows.map(row).join("")}</ol>${C.rows.length>lim?`<div class="row" style="justify-content:center;margin-top:10px"><button class="btn" data-a="rxMais">Mostrar mais (${C.rows.length-lim})</button></div>`:""}`
+     :`<p class="muted" style="margin:0">${C.nAll?"Nenhuma questão sua com este filtro. Troque a banca ou o ano.":"Ainda não há questões suas citando artigos desta lei."}${SAMPLE&&!C.iaDone?" Use “Completar com a IA” para ver a estimativa da banca.":""}</p>`}<p class="rxl-src">fonte: suas questões na plataforma (PDFs das aulas, TEC e importadas)${Object.keys(((lqDoc(L.id).rx||{})[bk]||{}).it||{}).length?" + estimativa da IA":""} · ${C.nq} quest${C.nq===1?"ão analisada":"ões analisadas"}${L.url?` · <a href="${esc(L.url)}" target="_blank" rel="noopener">texto oficial</a>`:""}</p></div></section>`}
 
 /* ============================== 2) TABELA DE PRAZOS E NÚMEROS ============================== */
 const TB=()=>UI.tb||(UI.tb={lid:"all",k:"all",q:"",hide:false,show:{}});
@@ -22961,7 +22969,7 @@ function dtHTML(){const X=DT(),back=`<div class="row" style="gap:8px"><button cl
     <div class="lzt-f" style="grid-template-columns:2fr 1.3fr auto"><label>Matéria<select class="inp" data-dt="sid">${mats.map(s=>`<option value="${esc(s.id)}" ${s.id===S.id?"selected":""}>${esc(s.n)}</option>`).join("")}</select></label>
      <label>Mostrar<select class="inp" data-dt="f">${[["all","Todas"],["nova","Ainda não marcadas"],["rev","Para revisar ("+rev+")"]].map(([v,l])=>`<option value="${v}" ${X.f===v?"selected":""}>${l}</option>`).join("")}</select></label>
      <span class="lzt-go row" style="gap:6px"><button class="btn sm" data-a="dtPdf" ${it.length?"":"disabled"}>${ic("dl")} PDF</button></span></div>
-    <div class="rx-sum small"><span class="chip">${all.length} assertivas</span><span class="chip ok">${sei} já sei</span><span class="chip warn">${rev} para revisar</span><span class="rx-heat" style="flex:1 1 140px" aria-hidden="true"><i style="width:${all.length?Math.round(sei/all.length*100):0}%"></i></span></div>
+    <div class="rxl-sum small"><span class="chip">${all.length} assertivas</span><span class="chip ok">${sei} já sei</span><span class="chip warn">${rev} para revisar</span><span class="rxl-heat" style="flex:1 1 140px" aria-hidden="true"><i style="width:${all.length?Math.round(sei/all.length*100):0}%"></i></span></div>
     <div class="dt-temas" role="group" aria-label="Tema"><button data-a="dtTema" data-v="all" aria-pressed="${X.tema==="all"}">Todos os temas<small>${all.length}</small></button>${temas.map(([j,n])=>`<button data-a="dtTema" data-v="${j}" aria-pressed="${String(X.tema)===String(j)}" title="${esc(n)}">${esc(tShort(n))}<small>${cnt[j]||0}</small></button>`).join("")}${cnt[-1]?`<button data-a="dtTema" data-v="-1" aria-pressed="${String(X.tema)==="-1"}">Outros<small>${cnt[-1]}</small></button>`:""}</div>
     ${SAMPLE&&tj!=null&&tj>=0?`<div class="edprev small row" style="gap:10px;align-items:center"><span style="flex:1 1 260px">${busy?`<span class="spin"></span> A IA está escrevendo assertivas deste tema…`:`Quer mais deste tema? A IA escreve 12 assertivas no padrão das bancas, marcadas como síntese da IA.`}</span>${busy?"":`<button class="btn sm pri" data-a="dtIA">${ic("bulb")} Completar com a IA</button>`}</div>`:""}
     </div></section>
