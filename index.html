@@ -5941,10 +5941,10 @@ function secSources(sid,c,flag){const au=auOf(sid,c);return xFor(sid,au).filter(
 function pushPend(arr,sid,au,xq){if(au.tp&&au.tp.length)arr.push({sid,c:au.c,st:"R"});
   xFor(sid,au).forEach(a=>{if(a.course.metas&&!(xq&&xq[sid+"|"+a.x])){if(xq)xq[sid+"|"+a.x]=1;arr.push({sid,c:a.x,st:"X"})}})}
 function makeCtx(prevN){
-  const c=core(),prog={},lastT={};/* mk: número da última meta antes da que vai ser montada */
+  const c=core(),prog={},lastT={};
   ED.forEach(s=>{const p=(c.prog||{})[s.id]||{i:0,pg:1};prog[s.id]={i:p.i,pg:p.pg}});
   allTasks().forEach(t=>{if(t.ph==="T")lastT[t.sid]=t});
-  return{rq:Object.assign({},c.rq||{}),day:today(),prog,cnt:Object.assign({},c.tcnt||{}),xq:Object.assign({},c.xq||{}),pend:JSON.parse(JSON.stringify(c.pend||[])),prevT:groupT(tasksOf(prevN)),lastT,mk:+prevN||0};
+  return{rq:Object.assign({},c.rq||{}),day:today(),prog,cnt:Object.assign({},c.tcnt||{}),xq:Object.assign({},c.xq||{}),pend:JSON.parse(JSON.stringify(c.pend||[])),prevT:groupT(tasksOf(prevN)),lastT};
 }
 /* Corte da teoria: alvo pelas horas do dia (até 15), mas aceita de 1 até 18 páginas para terminar no fim de um assunto,
    nunca entra nas listas de questões do fim do PDF e não deixa sobra pequena para a próxima atividade */
@@ -6129,28 +6129,25 @@ function incOf(sid){const S=ED[EDI[sid]];if(!S)return[];const n=S.t.length;
 function auRel(sid,au){if(!au||!au.tp||!au.tp.length||!incHas(sid))return 1;const P=incOf(sid),avg=100/P.length,v=au.tp.reduce((a,j)=>a+(P[j]||0),0)/au.tp.length;return clamp(1+(v/avg-1)*.35,.85,1.3)}
 
 /* ================= Método da Jornada: do iniciante ao Expert =================
-   Ligado por concurso (core().mtd.on). O iniciante começa com 12 atividades e 4 matérias, várias vezes cada uma, e a
-   Jornada aumenta o volume e abre matérias novas aos poucos. O nível é de cada matéria: Aprendiz enquanto houver teoria
-   ou ciclo pendente; Expert quando tudo foi estudado (ou quando o aluno diz que domina), e aí ela volta só em testes.
+   Ligado por concurso (core().mtd.on). Todo aluno começa com pelo menos 8 matérias abertas; o ritmo só sobe quando ele
+   quiser. Matéria terminada abre vaga para a próxima. O nível é de cada matéria: Aprendiz enquanto houver teoria
+   ou ciclo pendente; Expert quando tudo foi estudado (ou quando o aluno diz que já terminou), e aí ela volta só em testes.
    As regras abaixo garantem o edital; o aluno pode fixar quantas vezes a matéria entra e o nível dela. */
 const mtdOn=()=>{const m=core().mtd;return!!(m&&m.on&&!core().gj)};
-/* [a partir da meta, atividades por meta, matérias abertas ao mesmo tempo] */
-const MTD_FASES=[[1,12,4],[5,12,5],[11,14,6],[16,16,7],[20,18,8],[21,20,9],[26,22,9],[30,24,9],[31,25,9]];
+/* ritmos: [atividades por meta, matérias abertas ao mesmo tempo]. core().mtd.adv guarda o ritmo escolhido */
+const MTD_RITMO=[[16,8],[18,9],[20,10],[22,11],[25,12]];
 const MTD_TST=3,MTD_BLOCO=6,MTD_NQ=30,MTD_MIN=45,MTD_MAXV=4;
 /* ordem de entrada na área fiscal; nas outras áreas vale o peso da matéria */
 const MTD_ORD=[/direito constitucional/,/direito administrativo/,/direito tributario/,/contabilidade geral/,/portugues/,/raciocinio logico/,/tecnologia da informacao/,/auditoria/,/matematica financeira/,/reforma tributaria|sobre o consumo/,/estatistica/,/legislacao tributaria/,/direito civil/,/direito empresarial/];
 const mtdOrdOf=s=>{const n=norm(s.n),i=MTD_ORD.findIndex(r=>r.test(n));return i<0?MTD_ORD.length:i};
-const mtdN=ctx=>Math.max(1,(ctx&&ctx.mk!=null?ctx.mk:+core().cur||0)+1-(+core().mtd.n0||0));
-/* com prova marcada e menos metas do que a escada pede, a escada anda mais depressa */
-function mtdFase(ctx){let k=mtdN(ctx);try{if(!provaTBD()){const c=core(),r=Math.floor(Math.max(0,daysToExam())/Math.max(1,c.cfg.dias)),tot=r+Math.max(0,(+c.cur||0)-(+c.mtd.n0||0));if(tot<60)k=Math.ceil(k*60/Math.max(4,tot))}}catch(e){}
-  k+=+core().mtd.adv||0;let f=MTD_FASES[0],i=0;MTD_FASES.forEach((x,j)=>{if(k>=x[0]){f=x;i=j}});return{k,i,nt:f[1],mat:f[2],ult:i===MTD_FASES.length-1}}
-const mtdNT=ctx=>{const f=mtdFase(ctx),u=+core().cfg.ntask||0;return u?Math.min(clamp(u,8,40),f.nt):f.nt};
+const mtdFase=()=>{const i=clamp(+core().mtd.adv||0,0,MTD_RITMO.length-1),f=MTD_RITMO[i];return{i,nt:f[0],mat:f[1],ult:i===MTD_RITMO.length-1}};
+const mtdNT=()=>{const f=mtdFase(),u=+core().cfg.ntask||0;return u?Math.min(clamp(u,8,40),f.nt):f.nt};
 const mtdDom=sid=>{const m=core().mtd||{},v=(m.lv||{})[sid];return v==="E"||(v!=="A"&&+(core().conh||{})[sid]>=2)};
 const mtdFim=(ctx,sid)=>mtdDom(sid)||!!(ctx.prog[sid]&&ctx.prog[sid].i>=AU(sid).length&&!(ctx.pend||[]).some(x=>x.sid===sid));
 const mtdPin=sid=>{const v=((core().mtd||{}).pin||{})[sid];return v>0?clamp(+v,1,MTD_MAXV):0};
 function mtdOrder(){const L=core().act||[],fisc=mentorArea()==="fiscal",R=ED.filter(s=>!L.includes(s.id)).sort((a,b)=>(fisc?mtdOrdOf(a)-mtdOrdOf(b):0)||qOf(b)-qOf(a)||EDI[a.id]-EDI[b.id]).map(s=>s.id);return[...L.filter(id=>EDI[id]!=null),...R]}
 /* matérias abertas agora: as fixadas sempre; as outras na ordem, até o número da fase. Quem termina abre vaga. */
-function mtdActive(ctx){const K=mtdFase(ctx).mat,S=new Set();let open=0;const O=mtdOrder();
+function mtdActive(ctx){const K=mtdFase().mat,S=new Set();let open=0;const O=mtdOrder();
   O.forEach(id=>{if(mtdFim(ctx,id))S.add(id);else if(mtdPin(id))S.add(id)});/* a fixada entra a mais: não tira a vaga de outra */
   O.forEach(id=>{if(S.has(id))return;const pr=ctx.prog[id],began=pr&&(pr.i>0||pr.pg>1)||(ctx.pend||[]).some(x=>x.sid===id);if(began){S.add(id);open++}});
   O.forEach(id=>{if(!S.has(id)&&open<K){S.add(id);open++}});return S}
@@ -6173,7 +6170,7 @@ function mtdSpread(ts){const q=new Map();ts.forEach(t=>{if(!q.has(t.sid))q.set(t
 /* quantas vezes cada matéria entra: todas as abertas entram uma vez; o que sobra vai para as de maior peso ainda pouco vistas */
 function mtdVezes(ctx,ids,nt,W0){const falta=s=>Math.max(1,AU(s).length-((ctx.prog[s]||{}).i||0)),ap0=ids.filter(s=>!mtdFim(ctx,s)),med=sum(ap0.map(falta))/Math.max(1,ap0.length)||1;
   /* peso na prova × quanto ainda falta estudar: matéria enorme não pode ficar para o fim */
-  const W=s=>W0(s)*(mtdFim(ctx,s)?1:clamp(Math.sqrt(falta(s)/med),.7,1.6)),max=mtdFase(ctx).mat<=7?Math.max(1,Math.ceil((nt-sum(ids.map(mtdPin)))/Math.max(1,ap0.filter(s=>!mtdPin(s)).length))):MTD_MAXV;
+  const W=s=>W0(s)*(mtdFim(ctx,s)?1:clamp(Math.sqrt(falta(s)/med),.7,1.6)),max=!mtdFase().i?Math.max(1,Math.ceil((nt-sum(ids.map(mtdPin)))/Math.max(1,ap0.filter(s=>!mtdPin(s)).length))):MTD_MAXV;
   const cnt=ctx.cnt,v={},O=ids.slice().sort((a,b)=>(cnt[a]||0)/W(a)-(cnt[b]||0)/W(b));let n=0;
   const exp=O.filter(s=>mtdFim(ctx,s)),apr=O.filter(s=>!mtdFim(ctx,s)),teto=apr.length?Math.min(exp.length,Math.max(1,Math.round(nt*.3))):nt;
   O.forEach(s=>{const p=mtdPin(s);if(p&&n+p<=nt){v[s]=p;n+=p}});
@@ -6181,7 +6178,6 @@ function mtdVezes(ctx,ids,nt,W0){const falta=s=>Math.max(1,AU(s).length-((ctx.pr
   exp.slice(0,teto).forEach(s=>{if(v[s]==null&&n<nt){v[s]=1;n++}});
   while(n<nt){const L=(apr.length?apr:exp).filter(s=>!mtdPin(s)&&(v[s]||0)<max);if(!L.length)break;const s=L.sort((a,b)=>((v[a]||0)+.5)/W(a)-((v[b]||0)+.5)/W(b))[0];v[s]=(v[s]||0)+1;n++}
   return v}
-const MTD_FN=["Começo","Mais uma matéria","Seis matérias","Sete matérias","Oito matérias","Nove matérias","Mais volume","Mais volume","Carga cheia"];
 function mtdWhy(ctx,sid,v){const S=ED[EDI[sid]],med=qTot()/Math.max(1,ED.length),p=mtdPin(sid),mw=core().mw,R=[];
   if(p)return"você fixou "+p+" por meta";
   if(mtdDom(sid))R.push("você disse que já terminou a teoria: entra direto nos testes");else if(mtdFim(ctx,sid))R.push("teoria terminada: agora só testes");
@@ -6190,9 +6186,9 @@ function mtdWhy(ctx,sid,v){const S=ED[EDI[sid]],med=qTot()/Math.max(1,ED.length)
   return R.join("; ")}
 /* Pergunta de entrada: o aluno é iniciante? A resposta define o ritmo inicial e o nível de cada matéria.
    O que ele já sabe fica em core().conh (0 nunca vi, 1 comecei, 2 terminei sem segurança, 3 domino), o mesmo da tela de nível. */
-const MTD_PERFIL={ini:{n:"Estou começando agora",d:"4 matérias e 12 atividades na primeira meta. O resto entra aos poucos.",adv:0},
-  meio:{n:"Já estudei algumas matérias",d:"Você diz o que já viu. A meta começa com 7 matérias e até 16 atividades.",adv:15},
-  exp:{n:"Já estudo há bastante tempo",d:"Carga cheia, com até 25 atividades. O que você já terminou entra direto nos testes.",adv:30}};
+const MTD_PERFIL={ini:{n:"Estou começando agora",d:"8 matérias e até 16 atividades por meta. Você aumenta quando quiser.",adv:0},
+  meio:{n:"Já estudei algumas matérias",d:"Você diz o que já viu. Até 10 matérias em teoria e 20 atividades por meta.",adv:2},
+  exp:{n:"Já estudo há bastante tempo",d:"Até 12 matérias em teoria e 25 atividades por meta. O que você já terminou entra direto nos testes.",adv:4}};
 const MTD_SABE=[[0,"Nunca vi"],[1,"Comecei a teoria"],[2,"Terminei, mas sem segurança"],[3,"Domino, falta revisar"]];
 function mtdAsk(){const X=UI.mtdq;if(!X){$("layer3").innerHTML="";return}const q2=X.p&&X.p!=="ini";
   const el0=document.querySelector("#layer3 .actl"),y=el0?el0.scrollTop:0;
@@ -6207,20 +6203,20 @@ function mtdAsk(){const X=UI.mtdq;if(!X){$("layer3").innerHTML="";return}const q
 document.addEventListener("change",e=>{const el=e.target;if(!UI.mtdq||!el||!el.dataset)return;if(el.dataset.c==="mtdSabe")UI.mtdq.sabe[el.dataset.s]=+el.value;if(el.dataset.c==="mtdHrs"&&+el.value>0)UI.mtdq.hrs=clamp(+el.value,1,14)});
 function mtdNext(){return makeCtx(Math.max(0,+core().cur||0))}
 function mtdCardHTML(){if(core().gj||!mtdVis())return"";const on=mtdOn();
-  if(!on)return`<section class="card"><div class="card-h"><h2>Método da Jornada</h2></div><div class="card-b" style="display:grid;gap:8px"><p class="muted small" style="margin:0">Comece com 4 matérias e 12 atividades. A Jornada aumenta aos poucos, repete as matérias mais pesadas e cobra o que você já estudou em testes.</p><div><button class="btn pri sm" data-a="mtdLiga">${ic("check")} Usar neste concurso</button></div></div></section>`;
-  const ctx=mtdNext(),f=mtdFase(ctx),A=[...mtdActive(ctx)],prox=mtdOrder().filter(id=>!A.includes(id));
-  return`<section class="card"><div class="card-h"><h2>Método da Jornada</h2><span class="r"><button class="btn sm" data-a="mtdOpen">Ajustar</button></span></div><div class="card-b" style="display:grid;gap:8px">
-   <p class="small" style="margin:0">Próxima meta: até <b>${mtdNT(ctx)}</b> atividades, com <b>${A.filter(i=>!mtdFim(ctx,i)).length}</b> matérias em teoria.</p>
+  if(!on)return`<section class="card"><div class="card-h"><h2>Método da Jornada</h2></div><div class="card-b" style="display:grid;gap:8px"><p class="muted small" style="margin:0">Comece com 8 matérias e aumente quando quiser. A Jornada repete as matérias mais pesadas e cobra o que você já estudou em testes.</p><div><button class="btn pri sm" data-a="mtdLiga">${ic("check")} Usar neste concurso</button></div></div></section>`;
+  const ctx=mtdNext(),f=mtdFase(),A=[...mtdActive(ctx)],prox=mtdOrder().filter(id=>!A.includes(id));
+  return`<section class="card"><div class="card-h"><h2>Método da Jornada</h2><span class="r" style="display:flex;gap:6px">${f.ult?"":`<button class="btn sm" data-a="mtdMais">Aumentar</button>`}<button class="btn sm" data-a="mtdOpen">Ajustar</button></span></div><div class="card-b" style="display:grid;gap:8px">
+   <p class="small" style="margin:0">Próxima meta: até <b>${mtdNT()}</b> atividades, com <b>${A.filter(i=>!mtdFim(ctx,i)).length}</b> matérias em teoria.</p>
    <div class="row" style="gap:6px;flex-wrap:wrap">${A.map(id=>`<span class="chip ${mtdFim(ctx,id)?"lime":"ok"}">${esc(SUB(id).c)} · ${mtdFim(ctx,id)?"Expert":"Aprendiz"}</span>`).join("")}</div>
    ${prox.length?`<span class="muted small">Entram depois: ${prox.slice(0,8).map(id=>esc(SUB(id).c)).join(", ")}${prox.length>8?" e mais "+(prox.length-8):""}</span>`:""}</div></section>`}
 const mtdVis=()=>{try{return mtdOn()||localStorage.getItem("jx-mtd")==="1"}catch(e){return mtdOn()}};
 function mtdModal(){const X=UI.mtd;if(!X){$("layer3").innerHTML="";return}const c=core(),keep=c.mtd;c.mtd=X;let html="";
-  try{const ctx=mtdNext(),f=mtdFase(ctx),A=mtdActive(ctx),O=mtdOrder(),n={};(planMeta(mtdNext(),false)||[]).forEach(t=>{n[t.sid]=(n[t.sid]||0)+1});
-    const fixas=Object.keys(X.pin||{}).filter(s=>X.pin[s]>0),soma=sum(fixas.map(s=>+X.pin[s])),nt=mtdNT(ctx),fora=[...A].filter(s=>!n[s]);
+  try{const ctx=mtdNext(),f=mtdFase(),A=mtdActive(ctx),O=mtdOrder(),n={};(planMeta(mtdNext(),false)||[]).forEach(t=>{n[t.sid]=(n[t.sid]||0)+1});
+    const fixas=Object.keys(X.pin||{}).filter(s=>X.pin[s]>0),soma=sum(fixas.map(s=>+X.pin[s])),nt=mtdNT(),fora=[...A].filter(s=>!n[s]);
     html=`<div class="modal" role="dialog" aria-modal="true" aria-label="Ajustar o método"><div class="box cs actm">
      <div class="vh"><h3>Ajustar o plano</h3><button class="ibtn" data-a="mtdX" aria-label="Fechar">${ic("close")}</button></div>
      <p class="muted small" style="margin:0">A Jornada propõe, você ajusta. O que você fixar aqui não muda sozinho.</p>
-     <label class="small">Ritmo <select class="inp" data-c="mtdAdv">${MTD_FASES.map((x,j)=>x).filter((x,j,L)=>!j||x[1]!==L[j-1][1]||x[2]!==L[j-1][2]).map(x=>{const v=x[0]-(f.k-(+X.adv||0));return`<option value="${v}" ${f.nt===x[1]&&f.mat===x[2]?"selected":""}>${x[2]} matérias, até ${x[1]} atividades</option>`}).join("")}</select></label>
+     <label class="small">Ritmo <select class="inp" data-c="mtdAdv">${MTD_RITMO.map((x,j)=>`<option value="${j}" ${f.i===j?"selected":""}>Até ${x[1]} matérias em teoria, ${x[0]} atividades</option>`).join("")}</select></label>
      <div class="actl">${O.map(id=>{const s=SUB(id),a=A.has(id),p=+(X.pin||{})[id]||0,lv=(X.lv||{})[id]||"";return`<div class="actr mtdr"><span class="code" style="border-color:${s.col}">${esc(s.c)}</span><span class="mtdn">${esc(s.n)}<small class="muted">${a?esc((n[id]||0)+" na próxima meta: "+mtdWhy(ctx,id)):"entra depois"}</small></span>
        <select class="inp" data-c="mtdPin" data-s="${id}" aria-label="Vezes por meta em ${esc(s.n)}"><option value="0">Automático</option>${[1,2,3,4].map(v=>`<option value="${v}" ${p===v?"selected":""}>Fixar ${v} por meta</option>`).join("")}</select>
        <select class="inp" data-c="mtdLv" data-s="${id}" aria-label="Nível em ${esc(s.n)}"><option value="">Nível: auto</option><option value="A" ${lv==="A"?"selected":""}>Aprendiz</option><option value="E" ${lv==="E"?"selected":""}>Expert (só testes)</option></select></div>`}).join("")}</div>
@@ -6232,7 +6228,7 @@ document.addEventListener("change",e=>{const el=e.target,k=el&&el.dataset&&el.da
 function mtdGrava(m,msg){const c=core();c.mtd=m;UI.mtd=null;delete c.nextDraft;touch("core");simCache.key="";$("layer3").innerHTML="";try{replanCurrent()}catch(e){console.error(e)}render();toast(msg)}
 
 function planMeta(ctx,sim){
-  const MT=mtdOn(),nMax=MT?mtdNT(ctx):NT();if(MT&&ctx.mk==null)ctx.mk=+core().cur||0;
+  const MT=mtdOn(),nMax=MT?mtdNT():NT();
   const cfg=core().cfg,B=cfg.hrs*cfg.dias*60,out=[];
   const mk=o=>{const t=Object.assign({id:uid(),done:null},o);out.push(t);return t};
   ED.forEach(x=>skipKnown(x.id,ctx.prog[x.id]));
@@ -6323,7 +6319,7 @@ function planMeta(ctx,sim){
     /* rodadas: uma de cada matéria por vez, até a quantidade dela, a meta encher ou acabarem as horas do aluno */
     for(let r=0;r<MTD_MAXV;r++)ids.slice().sort(byWeight()).forEach(sid=>{if((V[sid]||0)>r&&out.length<nMax&&(usado<B||!out.some(t=>t.sid===sid)))um(sid)});
     if(!out.length)return null;
-    ctx.pend=live;ctx.mk++;ctx.day=addDays(ctx.day||today(),Math.max(1,cfg.dias));
+    ctx.pend=live;ctx.day=addDays(ctx.day||today(),Math.max(1,cfg.dias));
     const o=mtdSpread(out);o.forEach((t,i)=>{t.k=i+1});ctx.prevT=groupT(o);return o}
   ED.map(x=>x.id).filter(sid=>left(sid)&&!pendSid.has(sid)&&!out.some(t=>t.sid===sid)).sort(byWeight())
     .forEach(sid=>{if(out.length<nMax)takeT(sid)});
@@ -13680,7 +13676,7 @@ async function autoCross(quiet){if(autoCross.busy||Date.now()-(autoCross.t||0)<3
 const asClone=o=>JSON.parse(JSON.stringify(o));
 const AS_KEEP=["id","day","done","skip","tm","gcode","gt","gid","carry","acc"];
 /* progresso de cada matéria no ponto da lista (o que as atividades anteriores já leram), para a página certa da atividade nova */
-function asCtx0(){const S=UI.as,c=core();if(S&&S.tg==="cur"&&!c.gj){const r=curMeta(),md=r&&metaDoc(r.n);if(md&&md.snap){const ctx={prog:asClone(md.snap.prog||{}),cnt:Object.assign({},md.snap.cnt||{}),pend:asClone(md.snap.pend||[]),rq:Object.assign({},md.snap.rq||{}),xq:{},mk:Math.max(0,r.n-1)};ED.forEach(x=>{if(!ctx.prog[x.id])ctx.prog[x.id]={i:0,pg:1}});ED.forEach(x=>skipKnown(x.id,ctx.prog[x.id]));return ctx}}const ctx=makeCtx(c.cur);ED.forEach(x=>skipKnown(x.id,ctx.prog[x.id]));return ctx}
+function asCtx0(){const S=UI.as,c=core();if(S&&S.tg==="cur"&&!c.gj){const r=curMeta(),md=r&&metaDoc(r.n);if(md&&md.snap){const ctx={prog:asClone(md.snap.prog||{}),cnt:Object.assign({},md.snap.cnt||{}),pend:asClone(md.snap.pend||[]),rq:Object.assign({},md.snap.rq||{}),xq:{}};ED.forEach(x=>{if(!ctx.prog[x.id])ctx.prog[x.id]={i:0,pg:1}});ED.forEach(x=>skipKnown(x.id,ctx.prog[x.id]));return ctx}}const ctx=makeCtx(c.cur);ED.forEach(x=>skipKnown(x.id,ctx.prog[x.id]));return ctx}
 function asProgBefore(i){const ctx=asCtx0();(UI.as?UI.as.rows:[]).slice(0,i).forEach(t=>{try{asReplay(ctx,t)}catch(e){}});return ctx.prog}
 function asNextAula(sid,prg){const L=AU(sid),pr=(prg&&prg[sid])||progOf(sid);return(L[Math.min(pr.i,L.length-1)]||L[0]||{}).c||""}
 function asMake(ph,sid,aula,keep,prg){const i=EDI[sid],z=rmqSize(i),au=aula?auOf(sid,aula):null,P=au?aulaPlan(sid,aula):null,t={ph,sid,aula:aula||"",min:30};
@@ -19688,7 +19684,8 @@ const A={
   mtdqP(el){if(!UI.mtdq)return;UI.mtdq.p=el.dataset.v;mtdAsk()},
   mtdqOk(){const X=UI.mtdq,c=core();if(!X||!MTD_PERFIL[X.p])return;UI.mtdq=null;c.cfg.hrs=X.hrs;const r=curMeta(),nova=r&&!r.done&&!started(r.n);
     c.conh=c.conh||{};if(X.p==="ini")ED.forEach(s=>{if(+c.conh[s.id]>=2)delete c.conh[s.id]});else ED.forEach(s=>{c.conh[s.id]=+X.sabe[s.id]||0});
-    mtdGrava(Object.assign({pin:{},lv:{}},c.mtd||{},{on:1,perfil:X.p,adv:MTD_PERFIL[X.p].adv,n0:Math.max(0,(+c.cur||0)-(nova?1:0))}),r&&!nova?"Plano pronto: vale a partir da próxima meta":"Plano pronto: a sua meta já segue o método")},
+    mtdGrava(Object.assign({pin:{},lv:{}},c.mtd||{},{on:1,perfil:X.p,adv:MTD_PERFIL[X.p].adv}),r&&!nova?"Plano pronto: vale a partir da próxima meta":"Plano pronto: a sua meta já segue o método")},
+  mtdMais(){const m=JSON.parse(JSON.stringify(core().mtd||{})),i=Math.min(MTD_RITMO.length-1,(+m.adv||0)+1);m.adv=i;mtdGrava(m,"Ritmo novo: até "+MTD_RITMO[i][1]+" matérias em teoria e "+MTD_RITMO[i][0]+" atividades")},
   mtdOpen(){UI.mtd=JSON.parse(JSON.stringify(core().mtd||{}));mtdModal()},
   mtdX(){UI.mtd=null;$("layer3").innerHTML=""},
   mtdZera(){if(!UI.mtd)return;UI.mtd.pin={};UI.mtd.lv={};UI.mtd.adv=(MTD_PERFIL[UI.mtd.perfil]||{adv:0}).adv;mtdModal()},
