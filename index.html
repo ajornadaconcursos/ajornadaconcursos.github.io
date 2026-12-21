@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612191600"></script>
-<script>const JX_BUILD="20261221183000";</script>
+<script>const JX_BUILD="20261221185000";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -22878,5 +22878,109 @@ const pdfTela=(id,nome)=>{const b=document.createElement("button");b.dataset.t=i
 A.rsPdf=function(){const sid=UI.rsSid||ED[0].id,c=UI.rsAula;pdfTela(document.getElementById("rsOut")?"rsOut":"rsPreOut","Resumo · "+SUB(sid).n+" · "+auLabel(sid,c))};
 A.r3Pdf=function(el){const sid=UI.rsSid||ED[0].id,c=UI.rsAula;pdfTela("rsOut",(R3N[+el.dataset.n]||"Resumo")+" · "+SUB(sid).n+" · "+auLabel(sid,c))};
 })();
+</script>
+<script id="jx-raio-x-prova">
+(()=>{if(typeof vProva!=="function"||typeof render!=="function"||window.__rxProva)return;window.__rxProva=1;
+const _vProva=vProva;
+window.RXSEEN=window.RXSEEN||new Set();
+const _render=render;render=function(){if(!(TAB==="concurso"&&UI.ctab==="prova"))RXSEEN.clear();const r=_render.apply(this,arguments);try{rxWake()}catch(e){}return r};
+const G=(k)=>RXSEEN.has(k)?" go":"";
+const TIERS=[["a","Comece por aqui","até metade da matéria"],["b","Depois","até 80%"],["c","Revisão rápida","o restante"],["z","Não caiu","na amostra"]];
+function tiersOf(s){const P=incShow(s.id),ord=s.t.map((t,j)=>({t:t[0],j,p:incMiss(s.id,j)?0:P[j]})).sort((a,b)=>b.p-a.p||a.j-b.j);let cum=0;const tot=ord.reduce((a,o)=>a+o.p,0)||1;
+  ord.forEach(o=>{o.p=o.p/tot*100;const b=cum;cum+=o.p;o.k=o.p<=0?"z":b<50-1e-9?"a":b<80-1e-9?"b":"c"});return ord}
+const donut=(pct,key,lab)=>{const C=2*Math.PI*30;return`<div class="rx-dn${G(key)}" data-rx="${key}" style="--c:${C};--v:${(C*(1-pct/100)).toFixed(1)}"><svg viewBox="0 0 76 76" aria-hidden="true"><circle class="bg" cx="38" cy="38" r="30"/><circle class="fg" cx="38" cy="38" r="30"/></svg><b data-n="${pct.toFixed(1)}" data-f="%">${G(key)?pv1(pct)+"%":"0%"}</b><small>${lab}</small></div>`};
+vProva=function(){
+  const orig=_vProva();if(UI.pvT||UI.pvP)return orig;
+  const cut=orig.indexOf('<section class="card"><div class="card-b row" style="align-items:center;gap:12px"><span style="flex:1 1 300px"><b>Assuntos que mais caem');
+  if(cut<0)return orig;const head=orig.slice(0,cut);
+  const T=qTot(),L=ED.map(s=>({s,q:qOf(s)})).sort((a,b)=>b.q-a.q||EDI[a.s.id]-EDI[b.s.id]),busy=UI.pvBusy,mq=Math.max(...L.map(x=>x.q),1);
+  const withD=L.filter(({s})=>incHas(s.id)),nD=withD.length,miss=L.length-nD;
+  const TO={};withD.forEach(({s})=>TO[s.id]=tiersOf(s));
+  const all=[];withD.forEach(({s,q})=>TO[s.id].forEach(o=>{if(o.p>0)all.push({s,t:o.t,eq:q*o.p/100,k:o.k})}));all.sort((a,b)=>b.eq-a.eq);
+  const top=all.slice(0,10),tq=top.reduce((a,x)=>a+x.eq,0),mt=Math.max(...top.map(x=>x.eq),1);
+  const firstQ=all.filter(x=>x.k==="a").reduce((a,x)=>a+x.eq,0),firstN=all.filter(x=>x.k==="a").length,totT=ED.reduce((a,s)=>a+s.t.length,0);
+  const src=x=>!x?"sem dados":x.src==="ia"?"estimativa da IA":x.seed?"levantamento A Jornada":x.src==="fonte"?(x.fonte||"dados colados"):"ajustado por você";
+  // mapa da prova
+  const map=L.map(({s,q},i)=>{const k="map"+s.id;const has=incHas(s.id);const seg=has?TIERS.map(([t])=>{const v=TO[s.id].filter(o=>o.k===t).reduce((a,o)=>a+o.p,0);return v>0?`<i class="sg t-${t}" style="flex:${v.toFixed(2)}" title="${pv1(v)}%"></i>`:""}).join(""):`<i class="sg nd" style="flex:1"></i>`;
+    return`<div class="rx-mr${G(k)}" data-rx="${k}" style="--i:${i}"><span class="code" style="border-color:${s.col}">${esc(s.c)}</span><span class="nm">${esc(s.n)}</span><span class="rx-st"><span class="bar" style="width:${(q/mq*100).toFixed(1)}%">${seg}</span></span><b>${q}</b></div>`}).join("");
+  const mats=L.map(({s,q},k)=>{const key="m"+s.id;
+    if(!incHas(s.id))return`<details class="card pv-s rx-m"><summary class="card-h"><span class="code" style="border-color:${s.col}">${esc(s.c)}</span><h2>${esc(s.n)}</h2><span class="r muted small">${q} questões · ainda sem Raio-X</span></summary><div class="card-b row" style="gap:8px"><button class="btn sm pri" data-a="pvAI" data-s="${s.id}" ${busy?"disabled":""}>${ic("bulb")} Gerar Raio-X com IA</button><button class="btn sm" data-a="pvPOpen" data-s="${s.id}">${ic("plus")} Colar dados de um site</button></div></details>`;
+    const x=incRec(s.id)||{},ord=TO[s.id],pm=Math.max(...ord.map(o=>o.p),1),fa=ord.filter(o=>o.k==="a"),fp=fa.reduce((a,o)=>a+o.p,0),zero=ord.filter(o=>o.k==="z").length;
+    const rows=ord.map((o,i)=>`<div class="rx-t t-${o.k}" style="--i:${i}"><span class="rk">${i+1}</span><span class="tt">${esc(o.t)}</span><span class="rx-h"><i style="--w:${(o.p/pm*100).toFixed(1)}%"></i></span><b data-n="${o.p.toFixed(1)}" data-f="%">${G(key)?pv1(o.p)+"%":"0%"}</b><small class="muted">${o.p>0?"≈ "+pv1(o.p/100*q)+" q.":""}</small></div>`).join("");
+    return`<details class="card pv-s rx-m" ${k<2?"open":""}><summary class="card-h"><span class="code" style="border-color:${s.col}">${esc(s.c)}</span><h2>${esc(s.n)}</h2><span class="r muted small">${q} questões · ${pv1(T?q/T*100:0)}% da prova</span></summary>
+     <div class="card-b rx-body${G(key)}" data-rx="${key}">
+      <div class="rx-top">${donut(fp,key+"d","da matéria")}<div class="rx-con"><b>${fa.length} de ${s.t.length} assuntos</b> somam <b>${pv1(fp)}%</b> desta matéria. Comece por eles.${zero?`<span>${zero} ${zero>1?"assuntos não caíram":"assunto não caiu"} na amostra: só revisão rápida.</span>`:""}</div></div>
+      <div class="rx-tb">${rows}</div>
+      <span class="muted small pv-src">${esc(src(x)[0].toUpperCase()+src(x).slice(1))}${x.n?" · "+x.n+" questões analisadas":""}${x.refs?" · "+x.refs.map(r=>`<a href="${esc(r[1])}" target="_blank" rel="noopener">${esc(r[0])}</a>`).join(", "):""}</span>
+      <div class="row" style="gap:8px"><button class="btn sm" data-a="pvPOpen" data-s="${s.id}">${ic("plus")} Colar dados de um site</button><button class="btn sm" data-a="pvAI" data-s="${s.id}">${ic("bulb")} Refazer com IA</button><button class="btn sm" data-a="pvTEd" data-s="${s.id}">Ajustar porcentagens</button></div></div></details>`}).join("");
+  const hk="hero";
+  return head+`<section class="card rx-hero${G(hk)}" data-rx="${hk}"><div class="rx-scan" aria-hidden="true"></div><div class="card-h"><h2>Raio-X da prova</h2><span class="r muted small">${esc(PLAN&&PLAN.banca||"")} · ${nD} de ${L.length} matérias com dados</span></div>
+   <div class="card-b rx-hg">
+    <div class="rx-kp"><div><b data-n="${firstN}" data-f="">${G(hk)?firstN:0}</b><span>assuntos para começar, de ${totT} no edital</span></div><div><b data-n="${firstQ.toFixed(1)}" data-f="q">${G(hk)?"≈ "+pv1(firstQ):0}</b><span>questões esperadas só neles, de ${T}</span></div><div><b data-n="${nD}" data-f="/${L.length}">${G(hk)?nD+"/"+L.length:0}</b><span>matérias com Raio-X</span></div></div>
+    <div class="rx-leg">${TIERS.map(([t,l,d])=>`<span><i class="t-${t}"></i><b>${l}</b> ${d}</span>`).join("")}</div>
+    <div class="rx-map"><div class="rx-mh"><span>Mapa da prova</span><small class="muted">largura = questões da matéria · cores = quanto de cada faixa</small></div>${map}</div>
+    ${miss?`<div class="rx-miss"><span>${miss} ${miss>1?"matérias ainda estão":"matéria ainda está"} sem Raio-X.</span><button class="btn sm pri" data-a="pvAI" data-s="*" ${busy?"disabled":""}>${ic("bulb")} Gerar o Raio-X que falta</button></div>`:""}
+   </div></section>
+   ${top.length?`<section class="card"><div class="card-h"><h2>Os 10 assuntos que mais valem na sua prova</h2><span class="r muted small">juntos, ≈ ${pv1(tq)} das ${T} questões</span></div><div class="card-b rx-tb rx-tp${G("top")}" data-rx="top">${top.map((o,i)=>`<div class="rx-g t-${o.k}" style="--i:${i}"><span class="rk">${i+1}</span><span class="code" style="border-color:${o.s.col}">${esc(o.s.c)}</span><span class="tt">${esc(o.t)}<span class="rx-h"><i style="--w:${(o.eq/mt*100).toFixed(1)}%"></i></span></span><b data-n="${o.eq.toFixed(1)}" data-f="qq">${G("top")?"≈ "+pv1(o.eq)+" q.":0}</b></div>`).join("")}</div></section>`:""}
+   ${mats}`};
+// anima quando aparece na tela, uma vez por visita
+const RED=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const fmt=(v,f)=>f==="%"?pv1(v)+"%":f==="q"?"≈ "+pv1(v):f==="qq"?"≈ "+pv1(v)+" q.":f.startsWith("/")?Math.round(v)+f:String(Math.round(v));
+function count(el){el.querySelectorAll("[data-n]").forEach(b=>{const t=+b.dataset.n,f=b.dataset.f;if(RED){b.textContent=fmt(t,f);return}const t0=performance.now(),D=900;const st=n=>{const k=Math.min(1,(n-t0)/D),e=1-Math.pow(1-k,3);b.textContent=fmt(t*e,f);if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)})}
+let IO=null;
+window.rxWake=function(){if(!IO)IO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target,k=el.dataset.rx;IO.unobserve(el);if(RXSEEN.has(k))return;RXSEEN.add(k);el.classList.add("go");count(el)}),{threshold:.15});
+  document.querySelectorAll("[data-rx]").forEach(el=>{if(RXSEEN.has(el.dataset.rx)){el.classList.add("go");return}IO.observe(el)})};
+document.addEventListener("toggle",e=>{if(e.target.matches&&e.target.matches("details.rx-m")&&e.target.open)rxWake()},true);
+const st=document.createElement("style");st.textContent=`
+.t-a{--tc:hsl(142 62% 44%)}.t-b{--tc:hsl(46 92% 52%)}.t-c{--tc:hsl(20 86% 56%)}.t-z{--tc:hsl(230 8% 58%)}
+.rx-hero{position:relative;overflow:hidden}
+.rx-scan{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 0,rgba(124,77,255,.0) 40%,rgba(124,77,255,.16) 50%,rgba(255,95,143,.0) 60%,transparent 100%);transform:translateY(-100%);opacity:0}
+.rx-hero.go .rx-scan{animation:rxScan 1.6s cubic-bezier(.3,.6,.2,1) .1s 1}
+@keyframes rxScan{0%{transform:translateY(-100%);opacity:1}100%{transform:translateY(100%);opacity:0}}
+.rx-hg{display:grid;gap:16px}
+.rx-kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.rx-kp>div{padding:12px 14px;border-radius:12px;background:linear-gradient(135deg,rgba(124,77,255,.14),rgba(255,95,143,.07));border:1px solid rgba(124,77,255,.25)}
+.rx-kp b{display:block;font:800 26px/1.1 var(--f-display);font-variant-numeric:tabular-nums;background:linear-gradient(90deg,#a98bff,#ff7aa6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rx-kp span{font-size:12.5px;color:var(--mute)}
+.rx-leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;color:var(--mute)}.rx-leg b{color:var(--ink,inherit);font-weight:600}
+.rx-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--tc)}
+.rx-map{display:grid;gap:6px}.rx-mh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font:600 13px var(--f-body)}
+.rx-mr{display:grid;grid-template-columns:54px minmax(120px,.9fr) minmax(0,2fr) 34px;gap:10px;align-items:center;font-size:13px}
+.rx-mr .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rx-mr b{text-align:right;font-variant-numeric:tabular-nums}
+.rx-st{height:16px;border-radius:6px;background:rgba(255,255,255,.04)}
+.rx-st .bar{display:flex;height:100%;border-radius:6px;overflow:hidden;gap:2px;transform-origin:left;transform:scaleX(0);transition:transform .9s cubic-bezier(.2,.8,.2,1) calc(var(--i)*60ms)}
+.rx-hero.go .rx-st .bar{transform:scaleX(1)}
+.rx-st .sg{display:block;height:100%;background:var(--tc)}.rx-st .sg.nd{background:repeating-linear-gradient(45deg,rgba(255,255,255,.08) 0 6px,rgba(255,255,255,.02) 6px 12px)}
+.rx-miss{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-radius:10px;border:1px dashed rgba(124,77,255,.45)}.rx-miss span{flex:1 1 240px;font-size:13.5px}
+.rx-tb{display:grid;gap:3px}
+.rx-t{display:grid;grid-template-columns:26px minmax(0,1fr) minmax(70px,.55fr) 56px 54px;gap:10px;align-items:center;padding:6px 8px;border-radius:9px;font-size:13.5px;transition:background .2s}
+.rx-t:hover,.rx-g:hover{background:rgba(124,77,255,.09)}
+.rx-t .rk,.rx-g .rk{color:#0c0b1d;background:var(--tc);border-radius:7px;font:800 11.5px/1 var(--f-display);text-align:center;padding:5px 0}
+.rx-t.t-a .tt{font-weight:600}.rx-t.t-z{opacity:.55}
+.rx-t b,.rx-g b{text-align:right;font-variant-numeric:tabular-nums}.rx-t small{text-align:right}
+.rx-h{display:block;height:8px;border-radius:5px;background:rgba(255,255,255,.06);overflow:hidden}
+.rx-h i{display:block;height:100%;width:var(--w);border-radius:5px;background:linear-gradient(90deg,#7c4dff,#ff5f8f);box-shadow:0 0 10px rgba(255,95,143,.35);transform-origin:left;transform:scaleX(0);transition:transform .8s cubic-bezier(.2,.8,.2,1) calc(var(--i)*45ms)}
+.go .rx-h i{transform:scaleX(1)}
+.rx-body .rx-t,.rx-tp .rx-g{opacity:0;transform:translateY(6px);transition:opacity .45s ease calc(var(--i)*45ms),transform .45s ease calc(var(--i)*45ms),background .2s}
+.rx-body.go .rx-t,.rx-tp.go .rx-g{opacity:1;transform:none}.rx-body.go .rx-t.t-z{opacity:.55}
+.rx-body{display:grid;gap:12px}
+.rx-top{display:flex;gap:16px;align-items:center}
+.rx-dn{position:relative;width:100px;height:100px;flex:0 0 100px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px}
+.rx-dn svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.rx-dn circle{fill:none;stroke-width:8}.rx-dn .bg{stroke:rgba(255,255,255,.07)}
+.rx-dn .fg{stroke:hsl(142 62% 44%);stroke-linecap:round;stroke-dasharray:var(--c);stroke-dashoffset:var(--c);transition:stroke-dashoffset 1.1s cubic-bezier(.2,.8,.2,1) .1s;filter:drop-shadow(0 0 4px hsl(142 62% 44% / .5))}
+.go .rx-dn .fg,.rx-dn.go .fg{stroke-dashoffset:var(--v)}
+.rx-dn b{position:relative;font:800 15px/1 var(--f-display);font-variant-numeric:tabular-nums}.rx-dn small{position:relative;font-size:10px;line-height:1;color:var(--mute)}
+.rx-con{flex:1;font-size:14px;line-height:1.5}.rx-con span{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
+.rx-g{display:grid;grid-template-columns:26px 54px minmax(0,1fr) 64px;gap:10px;align-items:center;padding:6px 8px;border-radius:9px;font-size:13.5px}
+.rx-g .tt{display:grid;gap:5px}.rx-g .rx-h{height:6px}
+@media (max-width:640px){.rx-kp{grid-template-columns:1fr 1fr}.rx-kp>div:last-child{grid-column:1/-1}.rx-kp b{font-size:22px}
+ .rx-mr{grid-template-columns:48px minmax(0,1fr) 30px}.rx-mr .nm{display:none}
+ .rx-t{grid-template-columns:24px minmax(0,1fr) 52px}.rx-t .rx-h,.rx-t small{display:none}
+ .rx-g{grid-template-columns:24px 46px minmax(0,1fr) 54px}.rx-dn{width:88px;height:88px;flex-basis:88px}.rx-g{grid-template-columns:24px minmax(0,1fr) 62px}.rx-g .code{display:none}}
+@media (prefers-reduced-motion:reduce){.rx-st .bar,.rx-h i,.rx-dn .fg,.rx-body .rx-t,.rx-tp .rx-g{transition:none}.rx-hero .rx-scan{display:none}}`;
+document.head.appendChild(st);
+})();
+
 </script>
 </body></html>
