@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612191600"></script>
-<script>const JX_BUILD="20261221224000";</script>
+<script>const JX_BUILD="20261221231000";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -574,7 +574,12 @@ html body{font-variation-settings:"wdth" 90}
 [data-lav="1"] .ibtn:not(.xs):not(.go):not(.sm):not(.skinbtn):not(.theme):hover,[data-lav="1"] .nx-gear:hover{color:#c2185b;box-shadow:0 0 0 1.5px #ff5f8f,0 0 0 5px rgba(255,95,143,.16),0 8px 18px rgba(123,60,255,.25)!important}
 @media (prefers-reduced-motion:reduce){.nx-gear:hover svg,.pf-gear:hover svg{transform:none}}
 </style><style id="jx-as-gj">.as-gj{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--raise)}.as-gj svg.i{width:15px;height:15px;vertical-align:-3px;margin-right:6px}</style><style id="jx-qb-celular">.qb-board{grid-template-columns:minmax(0,1fr)}.qb-board>*{min-width:0}@media (max-width:560px){.qb-score{flex-wrap:wrap;row-gap:10px}.qb-sc-pct{flex-basis:100%;margin-left:0;padding-left:0!important;border-left:0;text-align:left}.qb-sc-pct span{justify-items:start}.qb-sc-pct small{text-align:left}}</style><style id="jx-leve">/* tela cheia do Pomodoro aberta: o painel atrás dela não é redesenhado (antes disputava o processador e travava ao abrir e fechar) */
-body:has(>#pfWrap:not([hidden]))>.app{content-visibility:hidden}body:has(>#pfWrap:not([hidden]))>.app *,body:has(>#pfWrap:not([hidden]))>.app *::before,body:has(>#pfWrap:not([hidden]))>.app *::after{animation-play-state:paused!important}</style>
+body:has(>#pfWrap:not([hidden]))>.app{content-visibility:hidden}
+/* menu lateral: o pulso do ponto da aba atual é um anel que cresce e some (mesmo desenho, feito pela placa de vídeo) */
+:root[data-vis="jornada"]:not([data-navc="1"]) .nav>button[aria-current="page"]::before{animation:none!important}
+:root[data-vis="jornada"]:not([data-navc="1"]) .nav>button[aria-current="page"]::after{content:"";position:absolute;left:14px;top:50%;width:10px;height:10px;margin-top:-7px;border-radius:50%;background:rgba(255,95,143,.6);z-index:0;pointer-events:none;opacity:0;animation:jxRing 2.2s ease-out infinite;will-change:transform,opacity}
+@keyframes jxRing{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(2.4);opacity:0}}
+@media (prefers-reduced-motion:reduce){:root[data-vis="jornada"] .nav>button[aria-current="page"]::after{animation:none;display:none}}body:has(>#pfWrap:not([hidden]))>.app *,body:has(>#pfWrap:not([hidden]))>.app *::before,body:has(>#pfWrap:not([hidden]))>.app *::after{animation-play-state:paused!important}</style>
 </head><body>
 <style>#jx-splash{position:fixed;inset:0;z-index:2147483550;display:grid;place-items:center;color:#f1ecff;font:600 15px Figtree,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(900px 620px at 50% 40%,rgba(160,107,255,.30),transparent 62%),linear-gradient(160deg,#120d2b 0%,#0c0a1d 55%,#0a0817 100%);transition:opacity .28s ease}
 #jx-splash.out{opacity:0;pointer-events:none}
