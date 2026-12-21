@@ -5803,7 +5803,7 @@ document.addEventListener("change",async e=>{const el=e.target;if(!el||!el.datas
   if(c==="lzRate"){PLANS.ui=PLANS.ui||{};PLANS.ui.lzRate=+el.value||1;try{savePlans()}catch(e2){}}
   if(c==="cmpOn"){const C=core();C.comp=C.comp||{};C.comp.on=el.checked;C.comp.at=0;touch("core");if(el.checked){compSync(true).then(()=>compLoad())}else{try{window.jxComp&&window.jxComp.sair()}catch(e2){}UI.compG=null}render()}
   if(c==="cmpRank"){const C=core();C.comp=C.comp||{};C.comp.rank=el.checked;C.comp.at=0;touch("core");compSync(true).then(()=>compLoad());render()}
-  if(c==="tlSid"&&UI.tl){const x=UI.tl.L[+el.dataset.i];if(x){x.sid=el.value;tecLinkModal()}}
+  if(c==="tlSid"&&UI.tl){const x=UI.tl.L[+el.dataset.i];if(x){x.sid=el.value;tecGuiaModal()}}
   if(c==="prS"){UI.prS=el.value;render()}
   if(c==="motLegSel"){const M=MOT();M.leg=+el.value;M.legFix=1;UI.motI=M.leg;touch("core");render()}
   if(c==="pfCfg"){const k=el.dataset.k,v=clamp(parseInt(el.value,10)||1,1,k==="k"?8:120),cf=core().cfg;if(k==="f"){if(TM.run){toast("Pause o foco para mudar o tempo");pfDraw(true);return}cf.pomo=v}else if(k==="s")cf.pomoS=v;else if(k==="l")cf.pomoL=v;else cf.pomoN=v;touch("core");pfDraw(true)}
@@ -5932,6 +5932,10 @@ const INC_SEED=IS_TJ?{
  atu:Object.assign({p:[58.3,41.7],n:16},INC_OJ),
  mrl:Object.assign({p:[10.3,10.3,12.8,25.6,41],n:27},INC_OJ),
  inf:Object.assign({p:[25,15,25,25,10],n:12},INC_OJ)}:{};
+/* Analista-Tributário da Receita Federal 2026 (FGV): incidência levantada pela A Jornada para Legislação Tributária e Aduaneira.
+   Vale para planos criados pela ficha "rfb" da lista de concursos, no cargo de Analista, com os assuntos do edital. */
+const INC_ATRFB_SRC={"src": "fonte", "fonte": "Prova de Analista-Tributário da Receita Federal 2023 (FGV), classificada questão a questão (60%), combinada com o tamanho de cada assunto no edital de 2026 (40%). Estimativa: CBS e Imposto Seletivo não existiam em 2023.", "seed": "atrfb", "refs": [["Analista-Tributário 2023 · FGV · prova da tarde", "https://arquivos.qconcursos.com/prova/arquivo_prova/92312/fgv-2023-receita-federal-analista-tributario-tarde-prova.pdf"], ["Edital Receita Federal 2026 · FGV", "https://conhecimento.fgv.br/concursos/rfb26"]]},INC_ATRFB={"Legislação Tributária": {"p": [1.5, 12.7, 8.1, 6.5, 6.5, 10.0, 11.2, 6.5, 11.2, 11.2, 6.5, 1.9, 6.2], "n": 13}, "Legislação Aduaneira": {"p": [3.1, 0.4, 5.9, 1.9, 12.7, 10.3, 5.6, 27.9, 19.7, 2.7, 5.6, 1.9, 2.3], "n": 15}};
+if(!IS_TJ&&PLAN&&PLAN.cat==="rfb"&&/Analista/i.test(PLAN.cargo||""))ED.forEach(s=>{const x=INC_ATRFB[s.n];if(x&&x.p.length===s.t.length&&!INC_SEED[s.id])INC_SEED[s.id]=Object.assign({p:x.p.slice(),n:x.n},INC_ATRFB_SRC)});
 /* Incidência por assunto — Analista-Tributário RFB / FGV.
    Base: pesos do guia TEC da SRFB 2023 (percentuais dentro da matéria, em INC_RFB_TEC) +
    histórico FGV da área fiscal nos assuntos sem percentual no guia. Sem copiar questões do TEC:
@@ -7157,8 +7161,16 @@ function cadEnsure(sid,topic,n,silent){const st=qbStore(),k=cadKey(sid,topic),S=
 function cadTopics(S){const seen=new Set(),out=[];(S&&S.t||[]).forEach(t=>{const tp=Array.isArray(t)?t[0]:t;if(!tp)return;const k=qbNorm(tShort(tp)).slice(0,60);if(seen.has(k))return;seen.add(k);out.push(tp)});return out}
 function cadSync(){let mudou=0;const seenSub=new Set();(ED||[]).forEach(S=>{if(!S||!S.id||seenSub.has(S.id))return;seenSub.add(S.id);const antes=Object.keys(qbStore().cad).length;cadEnsure(S.id,"",30,1);cadTopics(S).forEach(tp=>cadEnsure(S.id,tp,30,1));if(Object.keys(qbStore().cad).length!==antes)mudou=1});if(mudou)touch("core");return mudou}
 function cadStats(sid,topic){const c=cadEnsure(sid,topic,30),st=qbStats(sid,topic);return{c,st}}
-function cadBtn(sid,topic,n){n=Math.max(20,Math.min(30,n||30));const{st}=cadStats(sid,topic);
- return`${tecLinkBtn(sid,topic||"",n,"","","ghost")}<button class="btn sm qb-go" data-qb="genOpen" data-cad="1" data-s="${sid}" data-topic="${esc(tShort(topic||""))}" data-n="${n}" title="Caderno da Jornada: abre aqui, em lote de ${n} sem repetir, com quadro e placar. Erro vai para Erradas, revisão e resumo."><span class="qb-ic">${phIc("Q")}</span> Caderno da Jornada · ${n}</button><span class="chip qb-ctl" title="Controle do caderno interno">${qbCtl(st," no banco")}</span>`}
+function cadBtn(sid,topic,n){n=Math.max(20,Math.min(30,n||30));const{st}=cadStats(sid,topic),tot=+st.total||0,falta=+st.faltam||0;
+ /* integridade (21/12): cada linha mostra o que é DELA. Assunto sem caderno próprio
+    no TEC não repete o da matéria; o Caderno da Jornada mostra o lote real que sai
+    do banco; banco vazio diz que está vazio. Colunas fixas: o layout não pula. */
+ const lk=tecLinkFor({sid,topic:topic||""}),tp=esc(tShort(topic||""));
+ const tec=lk&&(!topic||lk.scope!=="materia")?tecLinkBtn(sid,topic||"",n,"","","ghost tec-lk"):`<button class="btn sm ghost tec-lk tec-none" data-a="tecLinkOpen" data-s="${sid}" data-topic="${tp}" data-n="${n}" title="Este ${topic?"assunto":"conteúdo"} ainda não tem caderno próprio no TEC. Toque para colar o link do caderno e ligar aqui.">+ Ligar caderno do TEC${topic?" deste assunto":""}</button>`;
+ const lote=tot?Math.min(n,falta||tot):0;
+ const cad=`<button class="btn sm qb-go${tot?"":" qb-vazio"}" data-qb="genOpen" data-cad="1" data-s="${sid}" data-topic="${tp}" data-n="${n}" title="${tot?`Caderno da Jornada: abre aqui, em lote de ${lote} sem repetir, com quadro e placar. Erro vai para Erradas, revisão e resumo.`:"Ainda não há questões deste assunto no banco. Abra para importar as suas."}"><span class="qb-ic">${phIc("Q")}</span> ${tot?`Caderno da Jornada · ${lote}`:"Caderno · importar questões"}</button>`;
+ const ctl=`<span class="chip qb-ctl${tot?"":" qb-vazio"}" title="Controle do caderno interno">${tot?qbCtl(st," no banco"):"Ainda sem questões no banco"}</span>`;
+ return tec+cad+ctl}
 function jxSafeSec(fn,label){try{return fn()}catch(e){console.error(label||"secao",e);return`<section class="card"><div class="card-b"><b>${label||"Esta seção"}</b><p class="muted small" style="margin:6px 0 0">Não consegui montar esta parte agora, mas o resto da plataforma segue normal. Recarregue a página; se continuar, me avise.</p></div></section>`}}
 function cadernosHTML(){try{return cadernosHTML0()}catch(e){console.error("cadernosHTML",e);return jxSafeSec(()=>{throw e},"Cadernos da Jornada")}}
 function cadernosHTML0(){cadSync();const b=bancaAtual(),P=curPlan()||{};
@@ -8574,6 +8586,7 @@ function qResData(sid,c){const PS=partsOf(sid,c),R0=resDoc(sid,c)||{},cf=hlCfg()
   const TAXIA=(R0.taxIA&&R0.taxIA.map)||{}; /* 2ª passagem por IA, só p/ quem ficou em Outras */
   PS.forEach(p=>{const Z=qzDoc(p.id);if(!Z||(Z.pv||0)<9){if(!QZ_BUSY.has(p.id)&&!QB_TRIED.has(p.id)){QB_TRIED.add(p.id);setTimeout(()=>buildQuiz(p,!!Z),30)}wait=1;if(!Z)return}
     if(!Z.L.length)return;if(!qMapOk(p,Z)){if(!QMAP_FAIL.has(p.id)){setTimeout(()=>qMapAll(p),30);wait=1}}
+    else if(typeof qJustAll==="function")qJustAll.want(p,Z);
     const H=qHeads(p);
     const used=new Set();
     Z.L.forEach(q=>{q=q||{};nq++;const m=Z.map&&Z.map.q?Z.map.q[q.id]:null,a=(Z.ans||{})[q.id],M=qMeta(q);
@@ -8600,7 +8613,7 @@ function qResData(sid,c){const PS=partsOf(sid,c),R0=resDoc(sid,c)||{},cf=hlCfg()
       else{g.reasons=g.reasons||{};const mot=qOutrasMotivo(TAX,F,m?m.p:0,q);g.reasons[mot]=(g.reasons[mot]||0)+1}
       const regra=qPtClean(m?m.s:String(q.c||"").split(/(?<=[.!?])\s+/).find(t=>t.length>40&&!/^(gabarito|letra|coment)/i.test(t))||"",hT||(auOf(sid,c)||{}).d);
       let pt=g.pts.find(x=>x.s===regra);if(!pt){pt={s:regra,p:m?m.p:q.p||0,qs:[],src:"PDF"};g.pts.push(pt)}
-      pt.qs.push({id:q.id,n:q.n,src:"PDF",sub:cls?cls.sub:"",conf:cls?cls.conf:"",cat:q.cat||(q.c?"comentadas":"teoria"),cats:q.cats||[q.cat||(q.c?"comentadas":"teoria")],p:q.p||0,stem:txtCleanSym(M.stem).trim(),ans:qAns(q),gab:q.k||"",com:String(q.c||"").slice(0,6000),trecho:m?txtCleanSym(m.s).trim():"",trechoP:m?m.p:0,peg:qPeg(q.c),err:!!(a&&!a.ok),done:!!a,banca:M.banca,ano:M.ano})});
+      pt.qs.push({id:q.id,n:q.n,src:"PDF",sub:cls?cls.sub:"",conf:cls?cls.conf:"",cat:q.cat||(q.c?"comentadas":"teoria"),cats:q.cats||[q.cat||(q.c?"comentadas":"teoria")],p:q.p||0,stem:txtCleanSym(M.stem).trim(),ans:qAns(q),gab:q.k||"",com:String(q.c||"").slice(0,6000),trecho:m?txtCleanSym(m.s).trim():"",trechoP:m?m.p:0,just:(Z.just&&Z.just.q&&Z.just.q[q.id])||null,peg:qPeg(q.c),err:!!(a&&!a.ok),done:!!a,banca:M.banca,ano:M.ano})});
     TAX.filter(nd=>nd.src==="teoria"&&!used.has(norm(nd.t))&&!semQ.some(x=>norm(x.t)===norm(nd.t))).forEach(nd=>semQ.push({t:nd.t,p:nd.p||0}))});
   /* questões do TEC: reforçam um ponto do PDF, entram no assunto certo ou ficam como "fora do material" */
   const tec=[...(R0.tecQs||[]).map(q=>({n:q.n,as:q.as,cob:q.cob,ans:q.r,why:q.pq,err:q.res==="erro",done:q.res!=="?"})),...(R0.tq||[]).map(q=>({n:q.n,as:q.as,cob:q.q,ans:q.gab,why:q.com,err:q.k==="err",done:true}))];
@@ -9330,7 +9343,11 @@ function rsQuestaoMd(item,i,total,assunto){item=item||{};
   out.push("- **Padrão de cobrança:** "+rsPadraoCobranca(q).join(", ")+".");
   const trecho=txtCleanSym(q.trecho||"").replace(/\s+/g," ").trim();
   const lei=rsLeiSeca(q,pt);
-  if(trecho)out.push("- **Apontamento no próprio PDF"+(q.trechoP?" (p. "+q.trechoP+" da teoria)":"")+" que embasa a resposta:** "+trecho);
+  const J=q.just;
+  if(J&&J.t){const t=txtCleanSym(J.t).replace(/\s+/g," ").replace(/\*/g,"").trim(),d=J.d?txtCleanSym(J.d).replace(/\s+/g," ").replace(/\*/g,"").trim():"",k=d?t.indexOf(d):-1;
+    out.push("- **Trecho da aula que justifica"+(J.p?" (p. "+J.p+")":"")+":** "+(k>=0?t.slice(0,k)+"**"+d+"**"+t.slice(k+d.length):t))}
+  else if(J&&J.x)out.push("- **Trecho da aula que justifica:** não localizado com segurança neste PDF. Use o comentário abaixo; não inventei trecho.");
+  else if(trecho)out.push("- **Apontamento no próprio PDF"+(q.trechoP?" (p. "+q.trechoP+" da teoria)":"")+" que embasa a resposta:** "+trecho);
   else out.push("- **Apontamento no próprio PDF:** trecho da teoria não localizado automaticamente para esta questão"+(q.p?" (questão na p. "+q.p+")":"")+"; o embasamento abaixo é o comentário/gabarito do próprio PDF, sem inventar trecho.");
   const com=txtCleanSym(q.com||"").replace(/\s+/g," ").trim();
   if(com&&norm(com)!==norm(trecho))out.push("- **Comentário do PDF que embasa a resposta:** "+com);
@@ -9511,7 +9528,7 @@ ${ch}
 async function rsPreGen(sid,c){const key=resKey(sid,c);if(PRE_BUSY.has(key))return;let D=rsPreData(sid,c);
   if(D.n)await rsFundFetch(D.qs.map(q=>(q.ans||"")+" "+(q.com||"")+" "+(q.stem||"")),sid);
   let base=rsPreBaseMd(sid,c,D);
-  if(!D.n){const R0=resGet(sid,c);R0.pre={txt:base,at:Date.now(),v:26,src:"estudo-reverso-pdf",n:0,cats:{},sig:D.sig,ia:0};touch(key);toast(D.wait?"Ainda lendo todas as questões do PDF":"Sem questões do PDF ainda: não inventei a base");if(UI.openT)renderDrawer();if(TAB==="resumos"||TAB==="fluxo")render();return}
+  if(!D.n){const R0=resGet(sid,c);R0.pre={txt:base,at:Date.now(),v:27,src:"estudo-reverso-pdf",n:0,cats:{},sig:D.sig,ia:0};touch(key);toast(D.wait?"Ainda lendo todas as questões do PDF":"Sem questões do PDF ainda: não inventei a base");if(UI.openT)renderDrawer();if(TAB==="resumos"||TAB==="fluxo")render();return}
   PRE_BUSY.add(key);toast("IA fazendo o estudo reverso de "+D.n+" questões do PDF…");if(TAB==="resumos"||TAB==="fluxo")render();
   /* 2ª passagem por IA só para Outras: lista fechada de assuntos reais, pelo ponto
      jurídico cobrado; cargo/órgão/banca ignorados; incerteza continua em Outras. */
@@ -9531,7 +9548,7 @@ async function rsPreGen(sid,c){const key=resKey(sid,c);if(PRE_BUSY.has(key))retu
   try{if(SAMPLE){const t=await rsPreIA(sid,c,D,base);if(t){txt=t;ia=1}}}catch(e){aiBgStop(e)}
   finally{PRE_BUSY.delete(key)}
   if(!rsPreCompleto(txt,D)){txt=base;ia=0}
-  const R0=resGet(sid,c);R0.pre={txt,at:Date.now(),v:26,src:"estudo-reverso-pdf",n:D.n,cats:D.cats,sig:D.sig,ia};touch(key);
+  const R0=resGet(sid,c);R0.pre={txt,at:Date.now(),v:27,src:"estudo-reverso-pdf",n:D.n,cats:D.cats,sig:D.sig,ia};touch(key);
   toast(ia?"Resumo preestabelecido pronto: estudo reverso de "+D.n+" questões do PDF":"Base do estudo reverso pronta ("+D.n+" questões); IA indisponível agora");
   if(UI.openT)renderDrawer();if(TAB==="resumos"||TAB==="fluxo")render()}
 function rsPreMatData(sid){const all=AU(sid).map(a=>({a,D:rsPreData(sid,a.c)})),cats={},catsGab={},catsCom={};let n=0,comGab=0,comCom=0;
@@ -9547,7 +9564,7 @@ function rsPreMatMd(sid){try{const M=rsPreMatData(sid),out=["## Resumo preestabe
 async function rsPreMatGen(sid){let M=rsPreMatData(sid);
   if(M.n)await rsFundFetch(M.all.flatMap(x=>x.D.qs.map(q=>(q.ans||"")+" "+(q.com||""))),sid);
   M=rsPreMatData(sid);const base=rsPreMatMd(sid);
-  const R=resmGet(sid);R.pre={txt:base,at:Date.now(),v:26,src:"estudo-reverso-pdf",n:M.n,cats:M.cats,ia:0};touch(resmKey(sid));UI.rsmV="pre";
+  const R=resmGet(sid);R.pre={txt:base,at:Date.now(),v:27,src:"estudo-reverso-pdf",n:M.n,cats:M.cats,ia:0};touch(resmKey(sid));UI.rsmV="pre";
   toast(M.n?"Estudo reverso da matéria pronto: "+M.n+" questões, assunto por assunto, questão por questão":"Sem questões dos PDFs ainda");render()}
 function qResSync(sid,c){if(!rsTheoryClosed(sid,c))return;const X=qResData(sid,c);if(X.wait&&!X.groups.length)return;const R0=resGet(sid,c);if(R0.qsig===X.sig&&R0.v>=12)return;
   if(!(R0.qai&&R0.qai.sig===X.sig)||/\*\*Fundamento:\*\*[^\n]*\]\(https?:/.test(R0.qai.txt))R0.txt=qResMd(sid,c,"full");else R0.txt=R0.qai.txt;R0.qsig=X.sig;R0.v=12;R0.upd=Date.now();touch(resKey(sid,c))}
@@ -15428,6 +15445,8 @@ function mdLite(t){t=String(t||"");
         else break}
       i--;
       h+=`<blockquote class="lei">${Q.map(q=>`<div class="lei-l">${q.replace(/^(Art\.?\s*\d+(?:-[A-Za-z])?[ºo]?\.|§\s*\d+[ºo]?|Parágrafo único|inciso\s+[IVXLCDM]+\s*-|alínea\s+[a-z]\))/,(_,r)=>`<b class="lei-rot${/^Art/i.test(r)?" art":""}">${r}</b>`)}</div>`).join("")}</blockquote>`;continue}
+    {const tj=y.match(/^(?:<b>|\*\*)Trecho da aula que justifica([^:<*]*):?(?:<\/b>|\*\*)\s*:?\s*/);if(tj){close();const body=y.slice(tj[0].length).replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/<b>/g,"<mark>").replace(/<\/b>/g,"</mark>");
+      h+=/^não localizado/i.test(body.replace(/<[^>]+>/g,""))?`<div class="rs-tre rs-tre-x"><b>Trecho da aula</b><span>${body}</span></div>`:`<details class="rs-tre"><summary><b>Trecho da aula que justifica</b>${tj[1]?`<small>${tj[1].trim()}</small>`:""}</summary><p>${body}</p></details>`;continue}}
     {const m=y.match(/^(?:<b>)?(Exce[çc][ãa]o|Pegadinha|Dica|Como cai|Como caiu|Base para acertar)(?:<\/b>)?\s*:\s*(?:<\/b>)?\s*/i);if(m){close();const k=m[1].toLowerCase().normalize("NFD").replace(/[^a-z ]/g,"").replace(/ /g,""),cls={excecao:"exc",pegadinha:"peg",dica:"dic",comocai:"cai",comocaiu:"cai",baseparaacertar:"dic"}[k]||"dic";h+=`<div class="cal cal-${cls}"><b>${m[1]}</b><span>${y.slice(m[0].length)}</span></div>`;continue}}
     if(/^Esquema:/i.test(y)){close();const z=y.replace(/^Esquema:\s*/i,"");h+=`<div class="flow">${z.split(/\s*;\s*/).filter(Boolean).map((p,k)=>"<span><em>"+(k+1)+"</em>"+p+"</span>").join("")}</div>`;continue}
     if(/^[-•*]\s+/.test(x)){if(ls!=="ul"){close();h+="<ul>";ls="ul"}h+="<li>"+y+"</li>";continue}
@@ -15688,7 +15707,7 @@ function r3InlineHTML(sid,c,n){
   if(sv&&r3Of(R0,sv)&&r3Of(R0,sv).txt){label="Etapa "+sv+" de 3 · "+RS_ST[sv-1][1];body=`<div class="rsout">${mdLite(rsCleanStored(r3Of(R0,sv).txt))}</div>`}
   else if(closed&&R0.qai&&R0.qai.txt)body=`<div class="rsout">${mdLite(rsCleanStored(R0.qai.txt))}</div>`;
   else if(closed&&R0.txt)body=`<div class="rsout">${mdLite(rsCleanStored(R0.txt))}</div>`;
-  else if(R0.pre&&R0.pre.txt){if((R0.pre.v||0)<26){try{const D=rsPreData(sid,c);if(D.n&&!D.wait){const RR=resGet(sid,c);RR.pre={txt:rsPreBaseMd(sid,c,D),at:Date.now(),v:26,src:"estudo-reverso-pdf",n:D.n,cats:D.cats,sig:D.sig,ia:0};R0.pre=RR.pre;touch(resKey(sid,c))}}catch(e){}}
+  else if(R0.pre&&R0.pre.txt){if((R0.pre.v||0)<27){try{const D=rsPreData(sid,c);if(D.n&&!D.wait){const RR=resGet(sid,c);RR.pre={txt:rsPreBaseMd(sid,c,D),at:Date.now(),v:27,src:"estudo-reverso-pdf",n:D.n,cats:D.cats,sig:D.sig,ia:0};R0.pre=RR.pre;touch(resKey(sid,c))}}catch(e){}}
     label="Resumo preestabelecido · o que mais cai";body=`<div class="rsout">${mdLite(rsCleanStored(R0.pre.txt))}</div>`}
   else if(!closed){label="Sugestão de partida · o que mais cai";body=rsIncSuggestHTML(sid,c)||`<p class="muted" style="margin:0">${RS_GATE_MSG}</p><div><button class="btn sm pri" data-a="rsPre" data-s="${sid}" data-c="${esc(c)}">${ic("bulb")} Gerar resumo preestabelecido</button></div>`}
   else{let X=null;try{X=qResData(sid,c)}catch(e){}
@@ -15827,13 +15846,13 @@ function resmAggHTML(sid,vw){const out=[];AU(sid).forEach(a=>{let X;try{X=qResDa
   if(vw==="err"){const RM=resmDoc(sid),L=(RM&&RM.errTec)||[];if(L.length)out.push(`<div class="rsm-au"><h3>Questões do TEC erradas (sem aula ligada)</h3>${L.map(e=>`<div class="rse"><div><b>${esc(e.tema||"Questão")}</b>${e.motivo?`<p><b>Por que errei:</b> ${esc(e.motivo)}</p>`:""}<p><b>Regra:</b> ${esc(e.regra||"")}</p>${e.link?`<p><a href="${esc(e.link)}" target="_blank" rel="noopener">Refazer no TEC ↗</a></p>`:""}</div></div>`).join("")}</div>`)}
   return out.length?out.join(""):`<p class="muted" style="margin:0">${vw==="err"?"Você ainda não errou questões nesta matéria (ou ainda não registrou). 👏":"Ainda não há questões nas aulas desta matéria. Elas aparecem aqui conforme você resolve as questões de cada aula."}</p>`}
 function vResumoMat(sid){const s=SUB(sid),k=resmKey(sid),R=resmDoc(sid)||{own:[]};
-  if(R.pre&&R.pre.txt&&(R.pre.v||0)<26){try{const M=rsPreMatData(sid);if(M.n){const RR=resmGet(sid);RR.pre={txt:rsPreMatMd(sid),at:Date.now(),v:26,src:"estudo-reverso-pdf",n:M.n,cats:M.cats,ia:0};R.pre=RR.pre;touch(k)}}catch(e){}}const busy=RESM_BUSY.has(k),C=resmCaderno(sid),vw=["res","pre","cad","cai","err"].includes(UI.rsmV)?UI.rsmV:"res";
+  if(R.pre&&R.pre.txt&&(R.pre.v||0)<27){try{const M=rsPreMatData(sid);if(M.n){const RR=resmGet(sid);RR.pre={txt:rsPreMatMd(sid),at:Date.now(),v:27,src:"estudo-reverso-pdf",n:M.n,cats:M.cats,ia:0};R.pre=RR.pre;touch(k)}}catch(e){}}const busy=RESM_BUSY.has(k),C=resmCaderno(sid),vw=["res","pre","cad","cai","err"].includes(UI.rsmV)?UI.rsmV:"res";
   const old=R.fin&&R.fin.sig!==resmSig(sid),own=R.own||[];
   const tabs=[["res","Tudo"],["pre","Preestabelecido"],["cai","Só o que cai"],["err","Só o que errei"],["cad","Caderno em PDF"]];
   let main="";
   if(vw==="pre")main=`<p class="muted small" style="margin:0">Resumo preestabelecido da matéria: estudo reverso por IA de todas as questões dos PDFs (meio da teoria, comentadas e fixação), assunto por assunto, pelas respostas corretas.</p>
     <div class="rsout" id="rsmPreOut" data-k="${sid}:pre">${R.pre?mdLite(rsCleanStored(R.pre.txt)):'<p class="muted" style="margin:0">Ainda não gerado. Toque em “Gerar resumo preestabelecido da matéria”.</p>'}</div>
-    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm pri" data-a="rsmPre">${ic("bulb")} ${R.pre?"Refazer resumo preestabelecido da matéria":"Gerar resumo preestabelecido da matéria"}</button>${R.pre?`<span class="muted small">Feito em ${dmt(R.pre.at)}</span>`:""}</div>`;
+    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm pri" data-a="rsmPre">${ic("bulb")} ${R.pre?"Refazer resumo preestabelecido da matéria":"Gerar resumo preestabelecido da matéria"}</button>${R.pre?`<button class="btn sm" data-a="rsPrePdf" data-t="rsmPreOut" data-n="${esc("Resumo preestabelecido · "+s.n+" · matéria inteira")}">${ic("dl")} Baixar em PDF</button><span class="muted small">Feito em ${dmt(R.pre.at)}</span>`:""}</div>`;
   else if(vw==="res")main=`<p class="muted small" style="margin:0">Junta a etapa mais nova do resumo de cada aula${own.length?" e o resumo que você enviou":""}, reorganizado pelos tópicos do edital, para a véspera. Não relê os PDFs, por isso sai barato.</p>
     <div class="rsout" id="rsmOut" data-k="${sid}">${busy?(R.fin?mdLite(R.fin.txt):'<p class="muted"><span class="spin"></span> A IA está juntando os resumos das aulas…</p>'):R.fin?mdLite(R.fin.txt):`<p class="muted" style="margin:0">${C.n||own.length?`Há ${C.n} de ${C.tot} aulas com resumo${own.length?" e "+own.length+" resumo"+(own.length>1?"s":"")+" seu"+(own.length>1?"s":""):""}. Toque em “Montar o resumo da matéria”.`:"Ainda não há resumos das aulas desta matéria. Eles aparecem conforme você estuda cada aula — ou envie o seu resumo da matéria em “Adicionar ao resumo”."}</p>`}</div>
     <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button class="btn sm ${R.pre?"ghost":"pri"}" data-a="rsmPre">${ic("bulb")} ${R.pre?"Refazer resumo preestabelecido":"Gerar resumo preestabelecido da matéria"}</button>${SAMPLE?`<button class="btn sm ${R.fin&&!old?"ghost":"pri"}" data-a="rsmGen" ${busy||(!C.n&&!own.length)?"disabled":""}>${ic("bulb")} ${busy?"Montando…":R.fin?(old?"Atualizar o resumo da matéria":"Refazer o resumo da matéria"):"Montar o resumo da matéria"}</button>`:`<span class="muted small">O resumo da matéria precisa da IA. O caderno em PDF funciona sem ela.</span>`}${R.fin&&!busy?`<button class="btn sm" data-a="rsmPdf">${ic("dl")} Baixar em PDF</button><span class="muted small">Feito em ${dmt(R.fin.at)}${old?" · há resumos novos desde então":""}</span>`:""}</div>`;
@@ -15892,7 +15911,7 @@ function vResumos(){
   UI.rsAula=c;const key=resKey(sid,c);UI.rsKey=key;
   try{qResSync(sid,c)}catch(e){}
   const R0=resDoc(sid,c)||{txt:"",tq:[]},p=pdfOfAula(sid,c),au=auOf(sid,c),X=qResData(sid,c),stg=rsStage(R0),busyQ=RES_BUSY.has(key);
-  if(R0.pre&&R0.pre.txt&&(R0.pre.v||0)<26&&!X.wait){try{const D=rsPreData(sid,c);if(D.n){const nt=rsPreBaseMd(sid,c,D),RR=resGet(sid,c);RR.pre={txt:nt,at:Date.now(),v:26,src:"estudo-reverso-pdf",n:D.n,cats:D.cats,sig:D.sig,ia:0};R0.pre=RR.pre;touch(key)}}catch(e){}}
+  if(R0.pre&&R0.pre.txt&&(R0.pre.v||0)<27&&!X.wait){try{const D=rsPreData(sid,c);if(D.n){const nt=rsPreBaseMd(sid,c,D),RR=resGet(sid,c);RR.pre={txt:nt,at:Date.now(),v:27,src:"estudo-reverso-pdf",n:D.n,cats:D.cats,sig:D.sig,ia:0};R0.pre=RR.pre;touch(key)}}catch(e){}}
   const aiOk=R0.qai&&R0.qai.txt,aiOld=aiOk&&R0.qai.sig!==X.sig,closed=rsTheoryClosed(sid,c);
   if(closed&&SAMPLE&&resAIOn()&&!busyQ&&(X.groups.length||X.extra.length)&&(!aiOk||aiOld)&&!X.wait)setTimeout(()=>qResAI(sid,c),50);
   const fl=["tudo","cai","err"].includes(UI.rsF)?UI.rsF:"tudo",sv=UI.rsSt&&UI.rsSt<=stg&&r3Of(R0,UI.rsSt)?UI.rsSt:stg,busyN=[3,2,1].find(n=>r3Busy(sid,c,n))||0;
@@ -15911,7 +15930,7 @@ function vResumos(){
   const main=`<section class="card"><div class="card-h"><h2>${esc(auLabel(sid,c))}${au?" · "+esc(au.d.slice(0,70)):""}</h2><span class="r muted small">${stg?"etapa "+stg+" de 3":"ainda sem etapa"}</span></div>
     <div class="card-b" style="display:grid;gap:12px">${rsIncSuggestHTML(sid,c)}${R0.pre?`<div class="rsout" id="rsPreOut" data-k="${key}:pre">${mdLite(rsCleanStored(R0.pre.txt))}</div>`:""}${steps}${closed||sv?filt:""}${body}
       ${nv&&fl==="tudo"?`<p class="rs-new">Entraram ${nv} novidade${nv>1?"s":""} desde a última versão (questões, erros ou anotações).</p>`:""}
-      <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm ${R0.pre?"ghost":"pri"}" data-a="rsPre" data-s="${sid}" data-c="${esc(c)}">${ic("bulb")} ${R0.pre?"Refazer resumo preestabelecido":"Gerar resumo preestabelecido"}</button>${upd}${pdfB}${closed&&SAMPLE&&(R0.txt||stg)?`<button class="btn sm ghost" data-a="mmFromRes" data-s="${sid}" data-c="${c}" ${UI.mmBusy?"disabled":""}>${ic("brain")} Mapa mental</button>`:""}${SAMPLE?`<button class="btn sm ghost" data-a="duvOpen" data-s="${sid}" data-c="${esc(c||"")}">🎓 Tirar dúvida</button>`:""}${p?`<button class="btn sm ghost" data-a="rsQz">${ic("list")} Resolver as questões desta aula</button>`:""}${nxt}</div>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm ${R0.pre?"ghost":"pri"}" data-a="rsPre" data-s="${sid}" data-c="${esc(c)}">${ic("bulb")} ${R0.pre?"Refazer resumo preestabelecido":"Gerar resumo preestabelecido"}</button>${R0.pre?`<button class="btn sm" data-a="rsPrePdf" data-t="rsPreOut" data-n="${esc("Resumo preestabelecido · "+SUB(sid).n+" · "+auLabel(sid,c)+(au?" – "+au.d:""))}">${ic("dl")} Baixar o preestabelecido em PDF</button>`:""}${upd}${pdfB}${closed&&SAMPLE&&(R0.txt||stg)?`<button class="btn sm ghost" data-a="mmFromRes" data-s="${sid}" data-c="${c}" ${UI.mmBusy?"disabled":""}>${ic("brain")} Mapa mental</button>`:""}${SAMPLE?`<button class="btn sm ghost" data-a="duvOpen" data-s="${sid}" data-c="${esc(c||"")}">🎓 Tirar dúvida</button>`:""}${p?`<button class="btn sm ghost" data-a="rsQz">${ic("list")} Resolver as questões desta aula</button>`:""}${nxt}</div>
     </div></section>`;
   return head+qGerHTML(sid)+`<div class="grid2 rsg">${main}${rsInHTML(sid,c,R0)}</div>`}
 /* "O que já entrou neste resumo": contadores clicáveis, a chave das marcações e a porta única de entrada */
@@ -17805,12 +17824,12 @@ const tecDiscN=s=>norm(String(s||"").replace(/\s+para\s+.*$/i,"").replace(/\(.*?
 function tecGuess(n){const a=tecDiscN(n),aw=a.split(/[^a-z0-9]+/).filter(w=>w.length>=4&&!EST_STOP.has(w));let best="",bs=0;
   ED.forEach(s=>{const b=norm(s.n),bw=b.split(/[^a-z0-9]+/).filter(w=>w.length>=4&&!EST_STOP.has(w));let sc=0;if(a===b)sc=10;aw.forEach(w=>{if(bw.includes(w))sc+=2;else if(bw.some(x=>x.startsWith(w.slice(0,5))))sc+=1});if(sc>bs){bs=sc;best=s.id}});return bs>=2?best:""}
 async function tecLink(P){const L=(P.cads||[]).map(c=>({n:c.n,cid:+c.cid||0,u:c.u,q:c.q||0,sid:tecGuess(c.n)}));if(!L.length){toast("Não chegou nenhum caderno do TEC");return}
-  UI.tl={guia:P.guia||{},L,busy:SAMPLE&&L.some(x=>!x.sid)};tecLinkModal();
+  UI.tl={guia:P.guia||{},L,busy:SAMPLE&&L.some(x=>!x.sid)};tecGuiaModal();
   if(UI.tl.busy){try{const r=await SAMPLE.json(`Ligue cada caderno do TEC Concursos à matéria do edital do aluno que ele cobre.
 Matérias (id=nome): ${ED.map(s=>s.id+"="+s.n).join("; ").slice(0,3000)}
 Cadernos: ${JSON.stringify(L.map((x,i)=>({i,n:x.n}))).slice(0,6000)}
-Responda só com JSON: [{"i":0,"sid":"id da matéria, ou vazio se nenhuma serve"}]`,{modelTier:IA_LEVE});(Array.isArray(r)?r:[]).forEach(x=>{const c=L[+x.i];if(c&&!c.sid&&x.sid&&EDI[x.sid]!=null)c.sid=x.sid})}catch(e){}UI.tl.busy=false;tecLinkModal()}}
-function tecLinkModal(){const T=UI.tl;if(!T)return;const L=T.L;
+Responda só com JSON: [{"i":0,"sid":"id da matéria, ou vazio se nenhuma serve"}]`,{modelTier:IA_LEVE});(Array.isArray(r)?r:[]).forEach(x=>{const c=L[+x.i];if(c&&!c.sid&&x.sid&&EDI[x.sid]!=null)c.sid=x.sid})}catch(e){}UI.tl.busy=false;tecGuiaModal()}}
+function tecGuiaModal(){const T=UI.tl;if(!T)return;const L=T.L;
   $("layer3").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Ligar o TEC"><div class="box cs" style="max-width:760px">
    <div class="vh"><h3>Ligar o TEC às suas matérias</h3><button class="ibtn" data-a="volClose" aria-label="Fechar">${ic("close")}</button></div>
    <p class="muted" style="margin:0">Guia: <b>${esc(String(T.guia.t||"").replace(/\s*\|.*$/,""))}</b>. Confira a matéria de cada caderno. Os cadernos salvos na sua conta abrem direto nas questões; os outros abrem a página do caderno no guia, onde você toca em Salvar.${T.busy?' <span class="spin"></span> A IA está ligando os cadernos…':""}</p>
@@ -18501,7 +18520,7 @@ function plMenu(){
 /* ================= Busca de concursos (base do painel) =================
    O painel não navega na internet: esta base foi montada a partir dos sites de concursos
    (Estratégia, Direção, Gran, JC, editais da FCC e do Cebraspe) em CAT_UPD. Confira sempre no edital. */
-const CAT_UPD="2026-10-23";
+const CAT_UPD="2026-12-21";
 const P1SP=[["Administração Geral, Administração Pública e Auditoria Governamental",8],["Direito Administrativo",10],["Direito Constitucional",10],["Economia",4],["Língua Portuguesa",10],["Matemática Financeira e Estatística",6],["Administração Financeira e Orçamentária",8],["Contabilidade Geral e Pública",8],["Direito Financeiro e Finanças Públicas",8],["Fluência de Dados",8]];
 const TCEGO_CG=[["Língua Portuguesa",null,["Interpretação de textos","Redação oficial","Ortografia e acentuação","Crase","Morfossintaxe","Pontuação","Concordância","Regência","Coordenação e subordinação"]],["Matemática e Raciocínio Lógico",null,["Números racionais e frações","Proporções e regra de três","Porcentagem","Estruturas lógicas","Raciocínio sequencial"]],["Legislação Institucional",null,["Constituição Federal e Constituição do Estado de Goiás","Lei Orgânica e Regimento Interno do TCE-GO","Plano de Cargos (Lei 15.122/2005)","Regime Jurídico (Lei 20.756/2020)","Código de Ética"]]];
 const CAT=[
@@ -18536,7 +18555,10 @@ const CAT=[
   cg:[{n:"Auditor Fiscal",v:"100"},{n:"Agente de Tributos Estaduais",v:"100"}]},
  {id:"sefazdf",o:"SEFAZ DF",n:"Secretaria de Economia do DF (Receita do DF)",uf:"DF",b:"Cebraspe",st:"previsto",vg:"265 vagas",sal:"R$ 32.795,69",tags:"sefaz df distrito federal receita auditor fiscal economia fiscal",nota:"Edital ainda não publicado.",cg:[{n:"Auditor-Fiscal da Receita do DF"}]},
  {id:"sefazrs",o:"SEFAZ RS",n:"Receita Estadual do Rio Grande do Sul",uf:"RS",b:"FCC",st:"previsto",vg:"não divulgado",sal:"não divulgado",tags:"sefaz rs rio grande do sul receita estadual afre atre auditor fiscal analista tributario fiscal",nota:"Edital previsto.",cg:[{n:"Auditor Fiscal da Receita Estadual (AFRE)"},{n:"Analista Tributário da Receita Estadual (ATRE)"}]},
- {id:"rfb",o:"Receita Federal",n:"Receita Federal do Brasil",uf:"Federal",b:"",st:"previsto",vg:"não divulgado",sal:"",tags:"receita federal rfb auditor fiscal analista tributario fiscal",nota:"Novo edital solicitado; ainda sem autorização.",cg:[{n:"Auditor-Fiscal da Receita Federal"},{n:"Analista-Tributário da Receita Federal"}]},
+ {id:"rfb",o:"Receita Federal",n:"Receita Federal do Brasil (Carreira Tributária e Aduaneira)",uf:"Federal",b:"FGV",st:"aberto",ia:"2026-12-21",ib:"2027-02-04",pv:"2027-03-21",vg:"146 vagas (116 Analista, 30 Auditor)",sal:"R$ 12.735,99 (Analista) · R$ 22.921,71 (Auditor)",tags:"receita federal rfb auditor fiscal afrfb analista tributario atrfb fiscal fgv carreira tributaria aduaneira",full:1,nota:"Edital nº 1, DOU de 18/12/2026. Prova em 21/03/2027 (data provável): 60 questões básicas (peso 1) de manhã com a discursiva e 80 específicas (peso 2) à tarde. Mínimo de 50% nos básicos, 50% nos específicos e nenhuma disciplina zerada. Pedido de isenção até 05/01/2027.",
+  ed:"https://conhecimento.fgv.br/concursos/rfb26",
+  cg:[{n:"Analista-Tributário da Receita Federal",s:"Analista-Tributário",v:"116",ds:[["Língua Portuguesa", 10, ["Compreensão e interpretação de textos de gêneros variados", "Tipos de texto: narração, descrição e argumentação", "Coesão e coerência: referenciação, conectores e progressão das ideias", "Semântica: sentido das palavras, sinonímia, antonímia, polissemia e sentido figurado", "Morfologia: classes de palavras, formação e flexão, tempos e modos verbais", "Sintaxe: frase, oração, período, termos da oração, coordenação e subordinação", "Concordância nominal e verbal", "Transitividade e regência; colocação dos pronomes átonos", "Ortografia e acentuação gráfica", "Crase", "Pontuação e efeitos de sentido", "Reescrita de frases e parágrafos: substituição, deslocamento e paralelismo", "Variação linguística e norma-padrão"]], ["Língua Inglesa", 8, ["Compreensão de textos: ideias principais e secundárias", "Informações explícitas e implícitas; inferências", "Relações entre ideias no mesmo texto e entre textos", "Vocabulário em contexto, expressões idiomáticas e phrasal verbs", "Estruturas gramaticais na construção do sentido"]], ["Raciocínio Lógico-Matemático e Estatística", 8, ["Lógica: proposições, conectivos, equivalências e negações", "Quantificadores, predicados e diagramas lógicos", "Conjuntos e suas operações", "Números, porcentagem e juros", "Proporcionalidade e medidas", "Problemas de lógica: relações, raciocínio sequencial, orientação espacial e temporal", "Contagem e probabilidade", "Geometria básica e plano cartesiano", "Gráficos, tabelas e estatística descritiva (tendência central, dispersão e posição)", "Probabilidade condicional, Bayes e distribuições (binomial, Poisson, normal e exponencial)", "Inferência: amostragem, estimação, testes de hipóteses, valor-p e poder do teste", "Correlação e regressão (simples, múltipla e logística)"]], ["Direito Constitucional", 8, ["Teoria do Estado e da Constituição; supremacia, hierarquia e eficácia das normas", "Poder constituinte; emenda, reforma e revisão", "Princípios fundamentais da República", "Direitos e garantias fundamentais (art. 5º e remédios constitucionais)", "Direitos sociais, nacionalidade, direitos políticos e partidos", "Organização do Estado e repartição de competências", "Administração Pública e servidores públicos", "Poder Legislativo, processo legislativo, fiscalização e TCU", "Poder Executivo", "Poder Judiciário e funções essenciais à Justiça", "Controle de constitucionalidade", "Sistema Tributário Nacional e repartição das receitas", "Finanças públicas e orçamento", "Ordem econômica e ordem social", "Defesa do Estado, disposições gerais e ADCT"]], ["Direito Administrativo", 8, ["Princípios da Administração Pública", "Poderes administrativos e abuso de poder", "Ato administrativo", "Organização administrativa: direta, indireta, órgãos e entidades", "Consórcios públicos e terceiro setor", "Servidores públicos e Lei 8.112/1990: provimento, vacância, direitos e vantagens", "Regime disciplinar e processo administrativo disciplinar", "Processo administrativo (Lei 9.784/1999)", "Controle da Administração", "Responsabilidade civil do Estado", "Improbidade administrativa (Lei 8.429/1992)", "Licitações e contratos (Lei 14.133/2021)", "Serviços públicos e delegação", "Bens públicos", "Intervenção do Estado na propriedade", "LGPD (Lei 13.709/2018)", "Lei de Acesso à Informação (Lei 12.527/2011)"]], ["Administração Geral e Pública e Finanças Públicas", 8, ["Abordagens da administração: clássica, burocrática, relações humanas, sistêmica e contingencial", "Planejamento: níveis e ferramentas estratégicas", "Organização, direção e controle", "Comportamento organizacional: cultura, motivação, liderança, comunicação, equipes e conflitos", "Gestão de pessoas: força de trabalho, competências e desempenho", "Gestão por resultados, indicadores, processos (BPM), projetos e riscos", "Evolução da Administração Pública e Nova Gestão Pública", "Governança pública, transparência, accountability e controle social", "Governo digital, serviços com foco no usuário e inovação", "Ciclo de políticas públicas", "Funções econômicas do Estado: alocativa, distributiva e estabilizadora", "Financiamento do Estado: receitas públicas e tributação"]], ["Fluência em Dados", 10, ["Conceitos: atributos, métricas e transformação de dados (ETL, BI e data warehouse)", "Análise de dados: analytics, agrupamentos, tendências e projeções", "Visualização: Microsoft Fabric e bibliotecas para Python, R e JavaScript", "Governança e qualidade de dados", "Versionamento de código", "SQL", "Python e R", "Bancos de dados relacionais e não relacionais, modelagem e SGBDs", "Big Data e computação em nuvem", "Ciência de dados: ciclo de vida e papéis", "Inteligência artificial e aprendizado de máquina", "IA generativa: LLMs, alucinação, viés e engenharia de prompts", "Ética e governança de IA; Política de IA da RFB (Portaria 647/2026)", "Processamento de linguagem natural", "Segurança da informação, classificação, criptografia e engenharia social", "Segurança de dados em IA e automação"]], ["Contabilidade Geral", 16, ["Estrutura conceitual, patrimônio e equação patrimonial", "Ativo, passivo e patrimônio líquido: conceitos, classificação e avaliação", "Fatos contábeis, sistema de contas e plano de contas", "Escrituração, livros obrigatórios, SPED Contábil e balancete", "Provisões, passivos e ativos contingentes (NBC TG 25)", "Depreciação, amortização e exaustão (NBC TG 27)", "Operações financeiras, empréstimos e ajuste a valor presente", "Despesas e receitas antecipadas; folha de pagamento", "Operações com mercadorias e custo das vendas (NBC TG 16)", "Ativo intangível (NBC TG 04)", "Apuração e distribuição do resultado, dividendos, JCP e reservas", "Balanço patrimonial e DRE", "DRA e DMPL", "Demonstração do fluxo de caixa", "Demonstração do valor adicionado"]], ["Direito Tributário e Previdenciário", 20, ["Competência tributária", "Limitações ao poder de tributar: princípios constitucionais tributários", "Imunidades", "Tributo: conceito, espécies e classificação", "Tributos da União, dos Estados, do DF e dos Municípios", "Legislação tributária: fontes, vigência, aplicação, interpretação e integração", "Obrigação tributária, fato gerador, sujeição ativa e passiva e domicílio", "Responsabilidade tributária", "Crédito tributário e lançamento", "Suspensão, extinção e exclusão do crédito; repetição do indébito e compensação", "Garantias e privilégios do crédito tributário", "Administração tributária: fiscalização, dívida ativa, certidões e sigilo fiscal", "Código de Defesa do Contribuinte (LC 225/2026) e Processo Administrativo Fiscal (Decreto 70.235/1972)", "Seguridade social: conceitos, origem, organização e princípios", "Legislação previdenciária: fontes, aplicação e orientação dos tribunais", "Regimes previdenciários e RGPS: princípios, objetivos e CNPS", "Segurados obrigatórios e facultativos, filiação, inscrição e carência", "Qualidade de segurado, período de graça e dependentes", "Empresa, empregador doméstico e financiamento da seguridade social", "Salário de contribuição", "Arrecadação, recolhimento, responsabilidade solidária, isenções e parcelamentos", "Ilícito tributário e crimes contra a seguridade social"]], ["Legislação Tributária", 22, ["Imposto de Renda: conceitos e regras constitucionais", "IR Pessoa Física: fato gerador, deduções, isentos, carnê-leão e ajuste anual", "IRPJ: lucro real, presumido e arbitrado; despesas dedutíveis; apuração", "IRPJ: lucros no exterior, preços de transferência, equivalência, reorganizações e fonte", "CSLL", "PIS/Pasep e Cofins: regimes cumulativo e não cumulativo", "IPI", "IOF", "ITR", "CIDE-Combustíveis", "CBS: incidência, base, alíquotas, não cumulatividade e apuração", "Imposto Seletivo", "Simples Nacional"]], ["Legislação Aduaneira", 22, ["Jurisdição aduaneira, território, recintos alfandegados e intervenientes", "Controle aduaneiro de veículos", "Despacho aduaneiro de importação e exportação; Portal Único", "Normas especiais: abandono, mercadorias idênticas, tráfego postal e importação não autorizada", "Regimes especiais: trânsito, admissão e exportação temporária, depósitos e loja franca", "Aperfeiçoamento (drawback, Recof) e Repetro", "Áreas especiais: Zona Franca de Manaus, áreas de livre comércio e ZPE", "Imposto de Importação e Imposto de Exportação (incluindo valoração)", "IPI, IS, CBS e CIDE na importação; AFRMM e taxas Siscomex e Mercante", "Tributação diferenciada (RTE, RTS, RTU), extravio, acréscimo, restituição e compensação", "Infrações e penalidades aduaneiras", "Processos aduaneiros: salvaguardas, perdimento e sanções a intervenientes", "Facilitação do comércio (AFC/OMC, Quioto) e conformidade (OEA, Remessa Conforme)"]]]},
+      {n:"Auditor-Fiscal da Receita Federal",s:"Auditor-Fiscal",v:"30",ds:[["Língua Portuguesa", 10], ["Língua Inglesa", 6], ["Raciocínio Lógico-Matemático e Estatística", 6], ["Direito Constitucional", 8], ["Direito Administrativo", 8], ["Economia e Finanças Públicas", 6], ["Administração Geral e Pública", 6], ["Fluência em Dados", 10], ["Contabilidade Geral e Avançada", 12], ["Auditoria", 10], ["Direito Tributário", 12], ["Direito Previdenciário", 10], ["Legislação Tributária", 12], ["Comércio Internacional", 12], ["Legislação Aduaneira", 12]]}]},
  {id:"sefazgo26",o:"SEFAZ GO",n:"Secretaria da Economia de Goiás",uf:"GO",b:"",st:"encerrado",vg:"75 vagas",sal:"cerca de R$ 32 mil",tags:"sefaz go goias economia auditor fiscal fiscal",nota:"Inscrições encerradas em 2026.",cg:[{n:"Auditor Fiscal da Receita Estadual"}]},
  {id:"sefazce26",o:"SEFAZ CE",n:"Secretaria da Fazenda do Ceará",uf:"CE",b:"",st:"encerrado",vg:"100 vagas",sal:"mais de R$ 16 mil",tags:"sefaz ce ceara fazenda auditor fiscal fiscal",nota:"Edital publicado em abril de 2026.",cg:[{n:"Cargo do edital (ver edital)"}]},
  {id:"tjsp26",o:"TJ SP",n:"Tribunal de Justiça de São Paulo (Oficial de Justiça)",uf:"SP",b:"VUNESP",st:"aberto",ia:"2026-10-28",ib:"2026-12-10",pv:"2027-03-14",vg:"132 vagas",sal:"R$ 10.276,04",tags:"tj sp tjsp tribunal justica sao paulo oficial de justica",tj:1,cg:[{n:"Oficial de Justiça"}]}
@@ -22541,6 +22563,110 @@ html body .modal .qz-solve[class]{position:sticky;bottom:0;z-index:3;background:
     rscGo(el){const t=document.getElementById(el.dataset.id);if(t)t.scrollIntoView({behavior:"smooth",block:"start"})},
     rsAbrir(el){const d=el.dataset;if(d.s&&EDI[d.s]!=null)UI.rsSid=d.s;UI.rsAula=d.c||"";UI.rsF="tudo";UI.rsSt=0;if(TAB!=="resumos")A.tab({dataset:{t:"resumos"}});else{render();window.scrollTo(0,0)}}
   });
+})();
+</script>
+<style id="jx-trecho-css">
+.rsout details.rs-tre,.rsout .rs-tre-x{margin:6px 0 10px;border:1px solid rgba(94,234,212,.35);background:rgba(20,184,166,.08);border-radius:12px;padding:0}
+.rsout details.rs-tre>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;padding:8px 12px;font-size:13.5px}
+.rsout details.rs-tre>summary::-webkit-details-marker{display:none}
+.rsout details.rs-tre>summary::before{content:"▸";color:#5eead4;transition:transform .18s}
+.rsout details.rs-tre[open]>summary::before{transform:rotate(90deg)}
+.rsout details.rs-tre>summary b{color:#5eead4}
+.rsout details.rs-tre>summary small{opacity:.75}
+.rsout details.rs-tre>p{margin:0;padding:2px 14px 12px;line-height:1.6;font-style:italic}
+.rsout details.rs-tre mark{background:rgba(255,209,102,.28);color:inherit;font-style:normal;font-weight:700;border-radius:4px;padding:0 3px}
+.rsout .rs-tre-x{display:flex;gap:8px;padding:8px 12px;font-size:13.5px;border-style:dashed;opacity:.85}
+:root[data-lav="1"] .rsout details.rs-tre,:root[data-lav="1"] .rsout .rs-tre-x{border-color:rgba(13,148,136,.4);background:rgba(13,148,136,.07)}
+:root[data-lav="1"] .rsout details.rs-tre>summary b,:root[data-lav="1"] .rsout details.rs-tre>summary::before{color:#0f766e}
+:root[data-lav="1"] .rsout details.rs-tre mark{background:rgba(245,158,11,.25)}
+@media print{.rsout details.rs-tre>p{display:block!important}}
+
+/* Cadernos: colunas fixas alinhadas em todas as linhas (21/12) */
+.cad-sub{container-type:inline-size}
+html body .cad-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 14px}
+html body .cad-row>.row{display:grid!important;grid-template-columns:250px 236px 330px;gap:8px!important;align-items:stretch}
+html body .cad-row>.row>*{width:100%;min-width:0;justify-content:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+html body .cad-row>.row>.qb-ctl{display:flex;align-items:center;justify-content:center;font-size:12px}
+html body .cad-row .tec-none:not(#z){border:1px dashed rgba(94,234,212,.45)!important;color:#5eead4!important;background:transparent!important;font-weight:600}
+:root[data-lav="1"] html body .cad-row .tec-none:not(#z),:root[data-lav="1"] .cad-row .tec-none:not(#z){color:#0f766e!important;border-color:rgba(13,148,136,.5)!important}
+html body .cad-row .qb-go.qb-vazio:not(#z){background:transparent!important;background-image:none!important;box-shadow:none!important;border:1px dashed rgba(167,139,250,.7)!important;color:#c4b5fd!important}
+:root[data-lav="1"] .cad-row .qb-go.qb-vazio:not(#z){color:#5b21d6!important}
+html body .cad-row .qb-ctl.qb-vazio{opacity:.7;font-style:italic}
+@container (max-width:1060px){html body .cad-row{grid-template-columns:1fr}html body .cad-row>.row{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container (max-width:620px){html body .cad-row>.row{grid-template-columns:1fr}}
+</style>
+<script id="jx-trecho-js">
+/* Estudo reverso: trecho da aula (2 a 3 frases seguidas do PDF) que justifica a
+   resposta correta de cada questão. A busca separa os 3 melhores trechos e a IA
+   escolhe qual sustenta o gabarito. O texto mostrado é sempre o do próprio PDF;
+   a IA só escolhe e indica o pedaço a destacar, que precisa existir no trecho.
+   Fica na atividade do aluno (qz-<pdf>), só na conta dele. */
+(function(){
+const BUSY=new Set(),TRIED=new Set(),MAXC=560;
+const clean=t=>String(t||"").replace(/\s+/g," ").trim();
+/* frases sem cortar abreviações (art., inc., nº, § ...): o trecho sai inteiro, como no PDF */
+function frases(items){return items.join(" ").replace(/\s+/g," ").replace(/\s+([,.;:)])/g,"$1").replace(/([(])\s+/g,"$1").replace(/([a-zà-ú])\s+-\s+([a-zà-ú])/g,"$1-$2")
+  .split(/(?<!\b(?:[Aa]rts?|[Ii]ncs?|[Aa]l|[Nn]|[Pp]ar|[Cc]f|[Ee]x|[Pp]p?|[Pp]ág|Min|Rel|Dec|[Ss]r|[Ss]ra|Dr|Dra|[Ll]etra|[A-Z]))[.!?]\s+(?=[A-ZÁ-ÚÀÂÊÔÃÕÇ0-9"“(§])/).map((x,i,L)=>x.trim()+(i<L.length-1&&!/[.!?]$/.test(x.trim())?".":"")).map(x=>x.replace(/^(\d{1,3}\s+){1,3}(?=[A-ZÁ-Ú§])/,"")).filter(x=>x.length>=8)}
+function janela(L,i){let a=i,b=i,t=L[i].s;
+  while(true){const nx=b+1<L.length&&!L[b+1].j?L[b+1].s:"",pv=a>0&&!L[a-1].j?L[a-1].s:"";
+    if(nx&&t.length+nx.length+1<=MAXC){b++;t=t+" "+nx}else if(pv&&t.length+pv.length+1<=MAXC&&b-a<2){a--;t=pv+" "+t}else break;
+    if(b-a>=2)break}
+  return t}
+async function qJustAll(p){const Z=qzDoc(p.id);if(!Z||!Z.L.length||BUSY.has(p.id)||typeof SAMPLE!=="function")return;BUSY.add(p.id);TRIED.add(p.id);
+  try{const T=await qzTimeout(qdocTxt(p),90000);if(!T)return;const pages=Object.keys(T.pages).map(Number),S={},df={};
+    for(let pi=0;pi<pages.length;pi++){const pg=pages[pi];S[pg]=frases(T.pages[pg]).map(x=>({s:x,k:new Set(pvTok(x)),j:x.length<35||QJUNK.test(x)}));const u=new Set();S[pg].forEach(x=>x.k.forEach(w=>u.add(w)));u.forEach(w=>df[w]=(df[w]||0)+1);if(pi&&pi%24===0)await yieldUI()}
+    const N=pages.length||1,idf=w=>Math.log((N+1)/((df[w]||0)+.5));
+    Z.just=Z.just&&Z.just.v===1?Z.just:{v:1,n:0,q:{}};const J=Z.just.q,fila=[];
+    for(let qi=0;qi<Z.L.length;qi++){const q=Z.L[qi];if(!q||J[q.id]||!q.k||q.k==="X")continue;if(qi%3===0)await yieldUI();
+      const right=q.o?((q.o.find(o=>o[0]===q.k)||[])[1]||""):"",Q=new Set(pvTok(q.s+" "+right+" "+String(q.c||"").slice(0,900))),QS=new Set(pvTok(q.s+" "+(q.o||[]).map(o=>o[1]).join(" ")));
+      const qArts=new Set();(q.s+" "+right+" "+String(q.c||"")).replace(/\barts?\.?\s*(\d{1,3})/gi,(m,a)=>{qArts.add(a);return m});
+      const all=[];pages.forEach(pg=>S[pg].forEach((x,i)=>{if(x.j)return;if(x.k.size>=6){let c=0;x.k.forEach(w=>{if(QS.has(w))c++});if(c/x.k.size>.8)return}
+        let v=0,n=0;x.k.forEach(w=>{if(Q.has(w)){v+=idf(w);n++}});
+        if(qArts.size)x.s.replace(/\barts?\.?\s*(\d{1,3})/gi,(m,a)=>{if(qArts.has(a))v+=2.5;return m});
+        if(n>=3)all.push({v,p:pg,i})}));
+      all.sort((a,b)=>b.v-a.v);const C=[],seen=new Set();
+      for(const c of all){const k=c.p+":"+c.i;if([...seen].some(s=>{const[pp,ii]=s.split(":").map(Number);return pp===c.p&&Math.abs(ii-c.i)<=2}))continue;seen.add(k);C.push({p:c.p,t:janela(S[c.p],c.i)});if(C.length>=3)break}
+      if(!C.length){J[q.id]={x:1};continue}
+      fila.push({q,right,C})}
+    for(let b=0;b<fila.length;b+=8){const lote=fila.slice(b,b+8);
+      const prompt="Você é professor de concursos. Para cada questão abaixo, diga qual trecho da aula (A, B ou C) JUSTIFICA a resposta correta — o trecho que um aluno leria para acertar. Se nenhum justifica, use X. Em \"dest\", copie, SEM MUDAR NENHUMA LETRA, a parte do trecho escolhido (até 200 caracteres) que sustenta a resposta.\nResponda só com JSON no formato {\"<id>\":{\"op\":\"A\",\"dest\":\"...\"}}.\n\n"+
+        lote.map(({q,right,C})=>"### id: "+q.id+"\nEnunciado: "+clean(q.s).slice(0,600)+"\nResposta correta: "+clean(qAns(q)||right).slice(0,300)+(q.c?"\nComentário do PDF: "+clean(q.c).slice(0,500):"")+"\n"+C.map((c,i)=>"ABC"[i]+") "+c.t).join("\n")).join("\n\n");
+      let o=null;try{const r=await SAMPLE(prompt,{modelTier:IA_LEVE});const t=String(r&&r.text||"");const m=t.match(/\{[\s\S]*\}/);o=m?JSON.parse(m[0]):null}catch(e){o=null}
+      if(!o)continue;
+      lote.forEach(({q,C})=>{const r=o[q.id]||o[String(q.id)];if(!r)return;const i="ABC".indexOf(String(r.op||"").trim().toUpperCase());
+        if(i<0||!C[i]){J[q.id]={x:1};return}
+        let d=clean(r.dest);if(d&&(d.length<12||!C[i].t.includes(d)))d="";
+        J[q.id]={p:C[i].p,t:C[i].t,d}});
+      touch("qz-"+p.id);await yieldUI()}
+    Z.just.n=Z.L.filter(q=>q&&J[q.id]).length;touch("qz-"+p.id);
+    try{const R0=resDoc(p.sid,p.aula);if(R0&&R0.pre&&R0.pre.v===27&&!R0.pre.ia){R0.pre.v=26;touch(resKey?resKey(p.sid,p.aula):"")}}catch(e){}
+  }catch(e){}finally{BUSY.delete(p.id)}
+  if(TAB==="resumos")render()}
+qJustAll.want=(p,Z)=>{if(BUSY.has(p.id)||TRIED.has(p.id))return;const J=Z.just&&Z.just.v===1&&Z.just.q||{};
+  if(Z.L.some(q=>q&&q.k&&q.k!=="X"&&!J[q.id]))setTimeout(()=>qJustAll(p),80)};
+
+/* PDF do resumo preestabelecido = exatamente o que está na tela: o mesmo HTML
+   (mesmos títulos, tabelas, quadros e trechos), no tema claro para imprimir.
+   Abre a janela de impressão do aparelho; lá o aluno escolhe "Salvar como PDF". */
+A.rsPrePdf=function(el){const src=document.getElementById(el.dataset.t);if(!src){toast("Abra o resumo preestabelecido primeiro");return}
+  const cl=src.cloneNode(true);cl.removeAttribute("id");cl.querySelectorAll("details").forEach(d=>d.setAttribute("open",""));cl.querySelectorAll("button,.spin").forEach(b=>b.remove());
+  const css=[...document.querySelectorAll('style,link[rel="stylesheet"]')].map(x=>x.outerHTML).join("");
+  const tit=el.dataset.n||"Resumo preestabelecido";
+  const html=`<!doctype html><html lang="pt-BR" data-lav="1"><head><meta charset="utf-8"><title>${esc(tit)}</title>${css}<style>
+    html,body{background:#fff!important;color:#1d1630!important;height:auto!important;overflow:visible!important}
+    body{margin:0;padding:0 4px;font-size:13px}body::before,body::after{display:none!important}
+    .pp-h{border-bottom:2px solid #6d28d9;margin:0 0 14px;padding:0 0 8px}.pp-h b{display:block;font-size:18px;color:#3b1d8f}.pp-h small{color:#6b6480}
+    .rsout{max-height:none!important;overflow:visible!important;animation:none!important}
+    .rsout *{animation:none!important;transition:none!important}
+    h1,h2,h3,h4{break-after:avoid}table,blockquote,.rs-tre,.cal{break-inside:avoid}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    @page{margin:14mm 12mm}</style></head><body><div class="pp-h"><b>${esc(tit)}</b><small>A JORNADA · gerado em ${new Date().toLocaleDateString("pt-BR")}</small></div>${cl.outerHTML}</body></html>`;
+  const f=document.createElement("iframe");f.setAttribute("aria-hidden","true");f.style.cssText="position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0";
+  document.body.appendChild(f);const d=f.contentDocument;d.open();d.write(html);d.close();
+  const go=()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){toast("Não consegui abrir a impressão agora")}setTimeout(()=>f.remove(),60000)};
+  (d.fonts&&d.fonts.ready?d.fonts.ready:Promise.resolve()).then(()=>setTimeout(go,350));
+  toast("Na janela que abrir, escolha “Salvar como PDF”")};
+window.qJustAll=qJustAll;
 })();
 </script>
 </body></html>
