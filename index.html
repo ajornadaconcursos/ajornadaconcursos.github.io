@@ -2826,7 +2826,7 @@ html:root[data-lav="1"] .mr-n b{color:#1d1640!important;-webkit-text-fill-color:
 .pf-c{gap:10px;flex-wrap:wrap;justify-content:center}.pf-cfg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%}.pf-cfg label{display:grid;gap:4px;font-size:12px;opacity:.85}.pf-cfg .inp{text-align:center}
 @media (max-width:560px){.pf-cfg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .pm-r{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(80px,1fr) auto;gap:4px 10px;align-items:center;border-top:1px solid var(--line);padding-top:6px}.pm-r>small:last-child{grid-column:1/-1;opacity:.85}.pm-b{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.pm-b i{display:block;height:100%;background:linear-gradient(90deg,#f2b441,#ff7a45);animation:pxGrow .9s cubic-bezier(.2,.8,.2,1) both;transform-origin:left}
-.actm .vh{display:flex;align-items:center;justify-content:space-between;gap:12px}.actm .vh h3{margin:0}.actl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px;max-height:46vh;overflow:auto}.actr{display:flex;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer}.actr small{margin-left:auto}
+.mtdq{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}.mtdr{flex-wrap:wrap}.mtdn{flex:1 1 170px;display:grid}.mtdr .mtdn small{margin:0;text-align:left}.mtdr select{flex:1 1 120px;min-width:0}.actm:has(.mtdr) .actl{grid-template-columns:1fr}.actm .vh{display:flex;align-items:center;justify-content:space-between;gap:12px}.actm .vh h3{margin:0}.actl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px;max-height:46vh;overflow:auto}.actr{display:flex;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer}.actr small{margin-left:auto}
 .box.cs>*,.lkh,.lkst>div{min-width:0}.lkst .btn{max-width:100%;white-space:normal;text-align:left}.lkh-t svg{flex:none;margin-top:3px}
 .lkh{display:grid;gap:12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--sunk,rgba(0,0,0,.12))}.lkh-t{margin:0;display:flex;gap:8px;align-items:flex-start}.lks{display:grid;gap:10px}.lkst{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start;padding:12px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}.lkst>i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;background:var(--lime,#8f5cff);color:#fff}.lkst.ok>i{background:var(--ok,#4fd99a)}.lkst>div{display:grid;gap:6px;justify-items:start}.lkst span{color:var(--fg2,inherit);font-size:14px}.lkbm{font-size:16px;padding:10px 20px;cursor:grab;box-shadow:0 0 0 3px rgba(242,180,65,.35)}
 .ra{display:grid;gap:12px}
@@ -5941,10 +5941,10 @@ function secSources(sid,c,flag){const au=auOf(sid,c);return xFor(sid,au).filter(
 function pushPend(arr,sid,au,xq){if(au.tp&&au.tp.length)arr.push({sid,c:au.c,st:"R"});
   xFor(sid,au).forEach(a=>{if(a.course.metas&&!(xq&&xq[sid+"|"+a.x])){if(xq)xq[sid+"|"+a.x]=1;arr.push({sid,c:a.x,st:"X"})}})}
 function makeCtx(prevN){
-  const c=core(),prog={},lastT={};
+  const c=core(),prog={},lastT={};/* mk: número da última meta antes da que vai ser montada */
   ED.forEach(s=>{const p=(c.prog||{})[s.id]||{i:0,pg:1};prog[s.id]={i:p.i,pg:p.pg}});
   allTasks().forEach(t=>{if(t.ph==="T")lastT[t.sid]=t});
-  return{rq:Object.assign({},c.rq||{}),day:today(),prog,cnt:Object.assign({},c.tcnt||{}),xq:Object.assign({},c.xq||{}),pend:JSON.parse(JSON.stringify(c.pend||[])),prevT:groupT(tasksOf(prevN)),lastT};
+  return{rq:Object.assign({},c.rq||{}),day:today(),prog,cnt:Object.assign({},c.tcnt||{}),xq:Object.assign({},c.xq||{}),pend:JSON.parse(JSON.stringify(c.pend||[])),prevT:groupT(tasksOf(prevN)),lastT,mk:+prevN||0};
 }
 /* Corte da teoria: alvo pelas horas do dia (até 15), mas aceita de 1 até 18 páginas para terminar no fim de um assunto,
    nunca entra nas listas de questões do fim do PDF e não deixa sobra pequena para a próxima atividade */
@@ -6128,13 +6128,117 @@ function incOf(sid){const S=ED[EDI[sid]];if(!S)return[];const n=S.t.length;
 /* peso da aula pela incidência dos assuntos que ela cobre (1 = média da matéria) */
 function auRel(sid,au){if(!au||!au.tp||!au.tp.length||!incHas(sid))return 1;const P=incOf(sid),avg=100/P.length,v=au.tp.reduce((a,j)=>a+(P[j]||0),0)/au.tp.length;return clamp(1+(v/avg-1)*.35,.85,1.3)}
 
+/* ================= Método da Jornada: do iniciante ao Expert =================
+   Ligado por concurso (core().mtd.on). O iniciante começa com 12 atividades e 4 matérias, várias vezes cada uma, e a
+   Jornada aumenta o volume e abre matérias novas aos poucos. O nível é de cada matéria: Aprendiz enquanto houver teoria
+   ou ciclo pendente; Expert quando tudo foi estudado (ou quando o aluno diz que domina), e aí ela volta só em testes.
+   As regras abaixo garantem o edital; o aluno pode fixar quantas vezes a matéria entra e o nível dela. */
+const mtdOn=()=>{const m=core().mtd;return!!(m&&m.on&&!core().gj)};
+/* [a partir da meta, atividades por meta, matérias abertas ao mesmo tempo] */
+const MTD_FASES=[[1,12,4],[5,12,5],[11,14,6],[16,16,7],[20,18,8],[21,20,9],[26,22,9],[30,24,9],[31,25,9]];
+const MTD_TST=3,MTD_BLOCO=6,MTD_NQ=30,MTD_MIN=45,MTD_MAXV=4;
+/* ordem de entrada na área fiscal; nas outras áreas vale o peso da matéria */
+const MTD_ORD=[/direito constitucional/,/direito administrativo/,/direito tributario/,/contabilidade geral/,/portugues/,/raciocinio logico/,/tecnologia da informacao/,/auditoria/,/matematica financeira/,/reforma tributaria|sobre o consumo/,/estatistica/,/legislacao tributaria/,/direito civil/,/direito empresarial/];
+const mtdOrdOf=s=>{const n=norm(s.n),i=MTD_ORD.findIndex(r=>r.test(n));return i<0?MTD_ORD.length:i};
+const mtdN=ctx=>Math.max(1,(ctx&&ctx.mk!=null?ctx.mk:+core().cur||0)+1-(+core().mtd.n0||0));
+/* com prova marcada e menos metas do que a escada pede, a escada anda mais depressa */
+function mtdFase(ctx){let k=mtdN(ctx);try{if(!provaTBD()){const c=core(),r=Math.floor(Math.max(0,daysToExam())/Math.max(1,c.cfg.dias)),tot=r+Math.max(0,(+c.cur||0)-(+c.mtd.n0||0));if(tot<60)k=Math.ceil(k*60/Math.max(4,tot))}}catch(e){}
+  k+=+core().mtd.adv||0;let f=MTD_FASES[0],i=0;MTD_FASES.forEach((x,j)=>{if(k>=x[0]){f=x;i=j}});return{k,i,nt:f[1],mat:f[2],ult:i===MTD_FASES.length-1}}
+const mtdNT=ctx=>{const f=mtdFase(ctx),u=+core().cfg.ntask||0;return u?Math.min(clamp(u,8,40),f.nt):f.nt};
+const mtdDom=sid=>{const m=core().mtd||{},v=(m.lv||{})[sid];return v==="E"||(v!=="A"&&+(core().conh||{})[sid]>=2)};
+const mtdFim=(ctx,sid)=>mtdDom(sid)||!!(ctx.prog[sid]&&ctx.prog[sid].i>=AU(sid).length&&!(ctx.pend||[]).some(x=>x.sid===sid));
+const mtdPin=sid=>{const v=((core().mtd||{}).pin||{})[sid];return v>0?clamp(+v,1,MTD_MAXV):0};
+function mtdOrder(){const L=core().act||[],fisc=mentorArea()==="fiscal",R=ED.filter(s=>!L.includes(s.id)).sort((a,b)=>(fisc?mtdOrdOf(a)-mtdOrdOf(b):0)||qOf(b)-qOf(a)||EDI[a.id]-EDI[b.id]).map(s=>s.id);return[...L.filter(id=>EDI[id]!=null),...R]}
+/* matérias abertas agora: as fixadas sempre; as outras na ordem, até o número da fase. Quem termina abre vaga. */
+function mtdActive(ctx){const K=mtdFase(ctx).mat,S=new Set();let open=0;const O=mtdOrder();
+  O.forEach(id=>{if(mtdFim(ctx,id))S.add(id);else if(mtdPin(id))S.add(id)});/* a fixada entra a mais: não tira a vaga de outra */
+  O.forEach(id=>{if(S.has(id))return;const pr=ctx.prog[id],began=pr&&(pr.i>0||pr.pg>1)||(ctx.pend||[]).some(x=>x.sid===id);if(began){S.add(id);open++}});
+  O.forEach(id=>{if(!S.has(id)&&open<K){S.add(id);open++}});return S}
+/* aulas com o ciclo fechado, na ordem do curso: são elas que entram nos testes */
+const mtdFeitas=(ctx,sid,live)=>{const dom=mtdDom(sid),pr=ctx.prog[sid]||{i:0};return AU(sid).filter((a,i)=>a.tp&&a.tp.length&&!String(a.c).startsWith("x:")&&(dom||(i<pr.i&&!live.some(x=>x.sid===sid&&x.c===a.c&&"RMQ".includes(x.st)))))};
+/* próximo teste: 3 aulas → bloco de 6 → tudo. ctx.rq["@sid"] guarda até que aula já foi testada e "#sid" quantos testes houve */
+function mtdTeste(ctx,sid,live){const F=mtdFeitas(ctx,sid,live),rq=ctx.rq=ctx.rq||{},de=mtdDom(sid)&&+(core().conh||{})[sid]===3?F.length:rq["@"+sid]||0,/* quem domina pula os testes de 3 aulas e já começa nos blocos */n=rq["#"+sid]||0,fim=mtdFim(Object.assign({},ctx,{pend:live}),sid);
+  if(!F.length)return null;let L,tst=1,ate=de;
+  if(F.length-de>=MTD_TST||(fim&&F.length>de)){L=F.slice(de,de+MTD_TST);ate=de+L.length}
+  else if(fim){const nb=Math.ceil(F.length/MTD_BLOCO),k=n%(nb+1);tst=k<nb&&nb>1?2:3;L=tst===2?F.slice(k*MTD_BLOCO,(k+1)*MTD_BLOCO):F}
+  else return null;
+  return{t:{ph:"Q",sid,aula:L[0].c,aulas:L.map(a=>a.c),tst,nq:MTD_NQ,min:MTD_MIN},ate}}
+const mtdTesteOk=(ctx,t,ate)=>{const rq=ctx.rq=ctx.rq||{};if(ate!=null)rq["@"+t.sid]=ate;else if(t.tst===1)rq["@"+t.sid]=(rq["@"+t.sid]||0)+aSet(t).length;rq["#"+t.sid]=(rq["#"+t.sid]||0)+1};
+/* nunca duas seguidas da mesma matéria, enquanto houver outra para intercalar; a ordem dentro da matéria não muda */
+function mtdSpread(ts){const q=new Map();ts.forEach(t=>{if(!q.has(t.sid))q.set(t.sid,[]);q.get(t.sid).push(t)});const out=[],last={};
+  while(out.length<ts.length){const prev=out.length?out[out.length-1].sid:"";const C=[...q.keys()].filter(k=>q.get(k).length);
+    const L=C.filter(k=>k!==prev);const k=(L.length?L:C).sort((a,b)=>q.get(b).length-q.get(a).length||(last[a]==null?-1:last[a])-(last[b]==null?-1:last[b]))[0];
+    out.push(q.get(k).shift());last[k]=out.length}
+  return out}
+/* quantas vezes cada matéria entra: todas as abertas entram uma vez; o que sobra vai para as de maior peso ainda pouco vistas */
+function mtdVezes(ctx,ids,nt,W0){const falta=s=>Math.max(1,AU(s).length-((ctx.prog[s]||{}).i||0)),ap0=ids.filter(s=>!mtdFim(ctx,s)),med=sum(ap0.map(falta))/Math.max(1,ap0.length)||1;
+  /* peso na prova × quanto ainda falta estudar: matéria enorme não pode ficar para o fim */
+  const W=s=>W0(s)*(mtdFim(ctx,s)?1:clamp(Math.sqrt(falta(s)/med),.7,1.6)),max=mtdFase(ctx).mat<=7?Math.max(1,Math.ceil((nt-sum(ids.map(mtdPin)))/Math.max(1,ap0.filter(s=>!mtdPin(s)).length))):MTD_MAXV;
+  const cnt=ctx.cnt,v={},O=ids.slice().sort((a,b)=>(cnt[a]||0)/W(a)-(cnt[b]||0)/W(b));let n=0;
+  const exp=O.filter(s=>mtdFim(ctx,s)),apr=O.filter(s=>!mtdFim(ctx,s)),teto=apr.length?Math.min(exp.length,Math.max(1,Math.round(nt*.3))):nt;
+  O.forEach(s=>{const p=mtdPin(s);if(p&&n+p<=nt){v[s]=p;n+=p}});
+  apr.forEach(s=>{if(v[s]==null&&n<nt){v[s]=1;n++}});
+  exp.slice(0,teto).forEach(s=>{if(v[s]==null&&n<nt){v[s]=1;n++}});
+  while(n<nt){const L=(apr.length?apr:exp).filter(s=>!mtdPin(s)&&(v[s]||0)<max);if(!L.length)break;const s=L.sort((a,b)=>((v[a]||0)+.5)/W(a)-((v[b]||0)+.5)/W(b))[0];v[s]=(v[s]||0)+1;n++}
+  return v}
+const MTD_FN=["Começo","Mais uma matéria","Seis matérias","Sete matérias","Oito matérias","Nove matérias","Mais volume","Mais volume","Carga cheia"];
+function mtdWhy(ctx,sid,v){const S=ED[EDI[sid]],med=qTot()/Math.max(1,ED.length),p=mtdPin(sid),mw=core().mw,R=[];
+  if(p)return"você fixou "+p+" por meta";
+  if(mtdDom(sid))R.push("você disse que já terminou a teoria: entra direto nos testes");else if(mtdFim(ctx,sid))R.push("teoria terminada: agora só testes");
+  else if(qOf(S)>=med*1.25)R.push("peso alto na prova");else if(qOf(S)<=med*.75)R.push("peso menor na prova");else R.push("peso médio na prova");
+  if(mw&&mw.why&&mw.why[sid]&&mw.why[sid]!=="ritmo mantido")R.push(mw.why[sid]);
+  return R.join("; ")}
+/* Pergunta de entrada: o aluno é iniciante? A resposta define o ritmo inicial e o nível de cada matéria.
+   O que ele já sabe fica em core().conh (0 nunca vi, 1 comecei, 2 terminei sem segurança, 3 domino), o mesmo da tela de nível. */
+const MTD_PERFIL={ini:{n:"Estou começando agora",d:"4 matérias e 12 atividades na primeira meta. O resto entra aos poucos.",adv:0},
+  meio:{n:"Já estudei algumas matérias",d:"Você diz o que já viu. A meta começa com 7 matérias e até 16 atividades.",adv:15},
+  exp:{n:"Já estudo há bastante tempo",d:"Carga cheia, com até 25 atividades. O que você já terminou entra direto nos testes.",adv:30}};
+const MTD_SABE=[[0,"Nunca vi"],[1,"Comecei a teoria"],[2,"Terminei, mas sem segurança"],[3,"Domino, falta revisar"]];
+function mtdAsk(){const X=UI.mtdq;if(!X){$("layer3").innerHTML="";return}const q2=X.p&&X.p!=="ini";
+  const el0=document.querySelector("#layer3 .actl"),y=el0?el0.scrollTop:0;
+  $("layer3").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Seu ponto de partida"><div class="box cs actm">
+   <div class="vh"><h3>Você está começando agora?</h3><button class="ibtn" data-a="mtdqX" aria-label="Fechar">${ic("close")}</button></div>
+   <div class="mtdq" role="group" aria-label="Seu momento">${Object.entries(MTD_PERFIL).map(([k,v])=>`<button class="asmode ${X.p===k?"on":""}" aria-pressed="${X.p===k}" data-a="mtdqP" data-v="${k}"><b>${v.n}</b><small>${v.d}</small></button>`).join("")}</div>
+   <label class="small">Quantas horas por dia você consegue estudar? <input class="inp" type="number" min="1" max="14" step="0.5" data-c="mtdHrs" value="${X.hrs}" style="width:80px"></label>
+   ${q2?`<p class="small" style="margin:0"><b>O que você já sabe de cada matéria?</b> <span class="muted">Na dúvida, marque o menor nível.</span></p>
+   <div class="actl">${mtdOrder().map(id=>{const s=SUB(id),v=X.sabe[id];return`<div class="actr mtdr"><span class="code" style="border-color:${s.col}">${esc(s.c)}</span><span class="mtdn">${esc(s.n)}</span><select class="inp" data-c="mtdSabe" data-s="${id}" aria-label="O que você já sabe de ${esc(s.n)}">${MTD_SABE.map(([n,t])=>`<option value="${n}" ${(+v||0)===n?"selected":""}>${t}</option>`).join("")}</select></div>`}).join("")}</div>`:""}
+   <div class="row" style="justify-content:flex-end;gap:8px"><button class="btn pri" data-a="mtdqOk" ${X.p?"":"disabled"}>${ic("check")} Montar o meu plano</button></div></div></div>`;
+  const el=document.querySelector("#layer3 .actl");if(el)el.scrollTop=y}
+document.addEventListener("change",e=>{const el=e.target;if(!UI.mtdq||!el||!el.dataset)return;if(el.dataset.c==="mtdSabe")UI.mtdq.sabe[el.dataset.s]=+el.value;if(el.dataset.c==="mtdHrs"&&+el.value>0)UI.mtdq.hrs=clamp(+el.value,1,14)});
+function mtdNext(){return makeCtx(Math.max(0,+core().cur||0))}
+function mtdCardHTML(){if(core().gj||!mtdVis())return"";const on=mtdOn();
+  if(!on)return`<section class="card"><div class="card-h"><h2>Método da Jornada</h2></div><div class="card-b" style="display:grid;gap:8px"><p class="muted small" style="margin:0">Comece com 4 matérias e 12 atividades. A Jornada aumenta aos poucos, repete as matérias mais pesadas e cobra o que você já estudou em testes.</p><div><button class="btn pri sm" data-a="mtdLiga">${ic("check")} Usar neste concurso</button></div></div></section>`;
+  const ctx=mtdNext(),f=mtdFase(ctx),A=[...mtdActive(ctx)],prox=mtdOrder().filter(id=>!A.includes(id));
+  return`<section class="card"><div class="card-h"><h2>Método da Jornada</h2><span class="r"><button class="btn sm" data-a="mtdOpen">Ajustar</button></span></div><div class="card-b" style="display:grid;gap:8px">
+   <p class="small" style="margin:0">Próxima meta: até <b>${mtdNT(ctx)}</b> atividades, com <b>${A.filter(i=>!mtdFim(ctx,i)).length}</b> matérias em teoria.</p>
+   <div class="row" style="gap:6px;flex-wrap:wrap">${A.map(id=>`<span class="chip ${mtdFim(ctx,id)?"lime":"ok"}">${esc(SUB(id).c)} · ${mtdFim(ctx,id)?"Expert":"Aprendiz"}</span>`).join("")}</div>
+   ${prox.length?`<span class="muted small">Entram depois: ${prox.slice(0,8).map(id=>esc(SUB(id).c)).join(", ")}${prox.length>8?" e mais "+(prox.length-8):""}</span>`:""}</div></section>`}
+const mtdVis=()=>{try{return mtdOn()||localStorage.getItem("jx-mtd")==="1"}catch(e){return mtdOn()}};
+function mtdModal(){const X=UI.mtd;if(!X){$("layer3").innerHTML="";return}const c=core(),keep=c.mtd;c.mtd=X;let html="";
+  try{const ctx=mtdNext(),f=mtdFase(ctx),A=mtdActive(ctx),O=mtdOrder(),n={};(planMeta(mtdNext(),false)||[]).forEach(t=>{n[t.sid]=(n[t.sid]||0)+1});
+    const fixas=Object.keys(X.pin||{}).filter(s=>X.pin[s]>0),soma=sum(fixas.map(s=>+X.pin[s])),nt=mtdNT(ctx),fora=[...A].filter(s=>!n[s]);
+    html=`<div class="modal" role="dialog" aria-modal="true" aria-label="Ajustar o método"><div class="box cs actm">
+     <div class="vh"><h3>Ajustar o plano</h3><button class="ibtn" data-a="mtdX" aria-label="Fechar">${ic("close")}</button></div>
+     <p class="muted small" style="margin:0">A Jornada propõe, você ajusta. O que você fixar aqui não muda sozinho.</p>
+     <label class="small">Ritmo <select class="inp" data-c="mtdAdv">${MTD_FASES.map((x,j)=>x).filter((x,j,L)=>!j||x[1]!==L[j-1][1]||x[2]!==L[j-1][2]).map(x=>{const v=x[0]-(f.k-(+X.adv||0));return`<option value="${v}" ${f.nt===x[1]&&f.mat===x[2]?"selected":""}>${x[2]} matérias, até ${x[1]} atividades</option>`}).join("")}</select></label>
+     <div class="actl">${O.map(id=>{const s=SUB(id),a=A.has(id),p=+(X.pin||{})[id]||0,lv=(X.lv||{})[id]||"";return`<div class="actr mtdr"><span class="code" style="border-color:${s.col}">${esc(s.c)}</span><span class="mtdn">${esc(s.n)}<small class="muted">${a?esc((n[id]||0)+" na próxima meta: "+mtdWhy(ctx,id)):"entra depois"}</small></span>
+       <select class="inp" data-c="mtdPin" data-s="${id}" aria-label="Vezes por meta em ${esc(s.n)}"><option value="0">Automático</option>${[1,2,3,4].map(v=>`<option value="${v}" ${p===v?"selected":""}>Fixar ${v} por meta</option>`).join("")}</select>
+       <select class="inp" data-c="mtdLv" data-s="${id}" aria-label="Nível em ${esc(s.n)}"><option value="">Nível: auto</option><option value="A" ${lv==="A"?"selected":""}>Aprendiz</option><option value="E" ${lv==="E"?"selected":""}>Expert (só testes)</option></select></div>`}).join("")}</div>
+     ${soma>nt?`<p class="small warnt" style="margin:0">Você fixou ${soma} atividades e a meta tem ${nt}. As últimas ficam de fora.</p>`:fora.length?`<p class="small warnt" style="margin:0">Fora da próxima meta: ${fora.map(s=>esc(SUB(s).n)).join(", ")}.</p>`:""}
+     <div class="row" style="justify-content:flex-end;gap:8px"><button class="btn ghost" data-a="mtdLiga">Refazer a pergunta</button><button class="btn ghost" data-a="mtdDesl">Desligar o método</button><button class="btn ghost" data-a="mtdZera">Voltar ao plano da Jornada</button><button class="btn pri" data-a="mtdSalva">${ic("check")} Salvar</button></div></div></div>`}finally{c.mtd=keep}
+  const b=document.querySelector(".mtdr")&&document.querySelector("#layer3 .actl"),y=b?b.scrollTop:0;$("layer3").innerHTML=html;const z=document.querySelector("#layer3 .actl");if(z)z.scrollTop=y}
+document.addEventListener("change",e=>{const el=e.target,k=el&&el.dataset&&el.dataset.c;if(!UI.mtd||!["mtdPin","mtdLv","mtdAdv"].includes(k))return;
+  if(k==="mtdAdv")UI.mtd.adv=+el.value;else{const o=k==="mtdPin"?"pin":"lv";UI.mtd[o]=UI.mtd[o]||{};const v=o==="pin"?+el.value:el.value;if(v)UI.mtd[o][el.dataset.s]=v;else delete UI.mtd[o][el.dataset.s]}mtdModal()});
+function mtdGrava(m,msg){const c=core();c.mtd=m;UI.mtd=null;delete c.nextDraft;touch("core");simCache.key="";$("layer3").innerHTML="";try{replanCurrent()}catch(e){console.error(e)}render();toast(msg)}
+
 function planMeta(ctx,sim){
+  const MT=mtdOn(),nMax=MT?mtdNT(ctx):NT();if(MT&&ctx.mk==null)ctx.mk=+core().cur||0;
   const cfg=core().cfg,B=cfg.hrs*cfg.dias*60,out=[];
   const mk=o=>{const t=Object.assign({id:uid(),done:null},o);out.push(t);return t};
   ED.forEach(x=>skipKnown(x.id,ctx.prog[x.id]));
   const PSE=POS(),reta=!sim&&!provaTBD()&&((m85On()&&daysToExam()<=21)||(PSE&&daysToExam()<=30));
-  const AC=matActive(ctx);
-  const left=sid=>!reta&&(!AC||AC.has(sid))&&ctx.prog[sid].i<AU(sid).length;
+  const AC=MT?mtdActive(ctx):matActive(ctx);
+  const left=sid=>!reta&&(!AC||AC.has(sid))&&!(MT&&mtdDom(sid))&&ctx.prog[sid].i<AU(sid).length;
   const anyT=ED.some(s=>left(s.id));
   /* Fluxo por assunto/tópico, independente por matéria:
      Teoria (sessões sequenciais) -> Revisão -> Mapeamento -> Questões -> Resumo de direcionamento.
@@ -6143,7 +6247,7 @@ function planMeta(ctx,sim){
   const seen=new Set(),pIn=[];
   (ctx.pend||[]).forEach(x=>{const st=x.st||"R",k=x.sid+"|"+x.c+"|"+st;if(seen.has(k))return;seen.add(k);pIn.push(Object.assign({},x,{st}))});
   const pOut=[],pendSid=new Set(pIn.map(x=>x.sid));
-  if(!anyT&&!pIn.length&&(sim||!accDue(ctx,new Set()).length))return null;
+  if(!anyT&&!pIn.length&&(sim||(!MT&&!accDue(ctx,new Set()).length)))return null;
   const cyclePlan=(sid,cs,st)=>{const z=rmqSize(EDI[sid]),aus=cs.map(c=>auOf(sid,c)).filter(Boolean),k=1+.5*(cs.length-1),plan=[];
     if(st==="R")plan.push({ph:"R",sid,aula:cs[0],aulas:cs,min:clamp(r5(z.R*k),20,120)});
     else if(st==="S")plan.push({ph:"R",sum:1,sid,aula:cs[0],aulas:cs,min:clamp(r5(z.R*k),25,90)});
@@ -6158,10 +6262,10 @@ function planMeta(ctx,sim){
   /* 1) um passo pendente por matéria (o assunto mais antigo da fila daquela matéria) */
   const queue={};pIn.forEach(x=>{(queue[x.sid]=queue[x.sid]||[]).push(x)});
   Object.values(queue).forEach(L=>L.sort((x,y)=>{const A=AU(x.sid),ia=A.findIndex(a=>a.c===x.c),ib=A.findIndex(a=>a.c===y.c);return (x.st==="X")-(y.st==="X")||ia-ib||"RMQSX".indexOf(x.st)-"RMQSX".indexOf(y.st)}));
-  Object.keys(queue).sort(byWeight()).forEach(sid=>{
+  if(!MT)Object.keys(queue).sort(byWeight()).forEach(sid=>{
     const L=queue[sid],x=L[0],au=auOf(sid,x.c);
     if(!au){L.slice(1).forEach(y=>pOut.push(y));return}
-    if(out.length>=NT()){L.forEach(y=>pOut.push(y));return}
+    if(out.length>=nMax){L.forEach(y=>pOut.push(y));return}
     if(x.st==="X")mk({ph:"T",sid,aula:x.c,whole:1,xo:1,min:45});
     else cyclePlan(sid,[x.c],x.st).forEach(mk);
     cnt[sid]=(cnt[sid]||0)+1;
@@ -6169,7 +6273,7 @@ function planMeta(ctx,sim){
     L.slice(1).forEach(y=>pOut.push(y));
   });
   /* 2) teoria: uma sessão por matéria, só de quem não tem ciclo pendente */
-  const tgt0=clamp(Math.round(B/NT()/MINPG),3,15),tgt=PSE?clamp(Math.round(tgt0*.6),3,10):tgt0,wmin=clamp(r5((PSE?.7:1)*tgt0*MINPG),15,60);
+  const tgt0=clamp(Math.round(B/nMax/MINPG),3,15),tgt=PSE?clamp(Math.round(tgt0*.6),3,10):tgt0,wmin=clamp(r5((PSE?.7:1)*tgt0*MINPG),15,60);
   const completed=[];
   const estSession=(sid,au,pr)=>{
     let a=pr.pg<=3?3:pr.pg;if(a>EST_PG)return false;
@@ -6203,13 +6307,31 @@ function planMeta(ctx,sim){
     }
     return 0;
   };
+  /* método da Jornada: cada matéria segue o seu ciclo dentro da própria meta, e o teste acumulado tem vaga garantida */
+  if(MT){const live=[];ED.forEach(s=>(queue[s.id]||[]).forEach(x=>live.push(x)));
+    const ids=ED.map(s=>s.id).filter(sid=>left(sid)||live.some(x=>x.sid===sid)||mtdFeitas(ctx,sid,live).length&&mtdFim(ctx,sid));
+    const V=mtdVezes(Object.assign({},ctx,{pend:live}),ids,nMax,W);let usado=0;
+    const um=sid=>{const n0=out.length,ts=!out.some(t=>t.sid===sid&&t.tst)&&mtdTeste(ctx,sid,live);
+      if(ts){mk(ts.t);mtdTesteOk(ctx,ts.t,ts.ate);cnt[sid]=(cnt[sid]||0)+1}
+      else{const k=live.findIndex(x=>x.sid===sid);
+        if(k>=0){const x=live.splice(k,1)[0];if(!auOf(sid,x.c))return um(sid);
+          if(x.st==="X")mk({ph:"T",sid,aula:x.c,whole:1,xo:1,min:45});else cyclePlan(sid,[x.c],x.st).forEach(mk);
+          const nx={R:"M",M:"Q",Q:"S"}[x.st];if(nx)live.splice(k,0,{sid,c:x.c,st:nx});cnt[sid]=(cnt[sid]||0)+1}
+        else if(left(sid)){takeT(sid);completed.splice(0).forEach(o=>pushPend(live,o.sid,o.au,ctx.xq))}
+        else{const F=mtdTeste(ctx,sid,live);if(F){mk(F.t);mtdTesteOk(ctx,F.t,F.ate);cnt[sid]=(cnt[sid]||0)+1}}}
+      const m=sum(out.slice(n0).map(t=>t.min||0));usado+=m;return out.length>n0};
+    /* rodadas: uma de cada matéria por vez, até a quantidade dela, a meta encher ou acabarem as horas do aluno */
+    for(let r=0;r<MTD_MAXV;r++)ids.slice().sort(byWeight()).forEach(sid=>{if((V[sid]||0)>r&&out.length<nMax&&(usado<B||!out.some(t=>t.sid===sid)))um(sid)});
+    if(!out.length)return null;
+    ctx.pend=live;ctx.mk++;ctx.day=addDays(ctx.day||today(),Math.max(1,cfg.dias));
+    const o=mtdSpread(out);o.forEach((t,i)=>{t.k=i+1});ctx.prevT=groupT(o);return o}
   ED.map(x=>x.id).filter(sid=>left(sid)&&!pendSid.has(sid)&&!out.some(t=>t.sid===sid)).sort(byWeight())
-    .forEach(sid=>{if(out.length<NT())takeT(sid)});
+    .forEach(sid=>{if(out.length<nMax)takeT(sid)});
   /* 3) revisões acumuladas só preenchem vaga de matéria sem tarefa nesta meta (não aceleram o ciclo) */
-  if(!sim&&out.length<NT()){const busy=new Set([...pIn,...pOut].map(x=>x.sid+":"+x.c));out.forEach(t=>aSet(t).forEach(a=>busy.add(t.sid+":"+a)));
+  if(!sim&&out.length<nMax){const busy=new Set([...pIn,...pOut].map(x=>x.sid+":"+x.c));out.forEach(t=>aSet(t).forEach(a=>busy.add(t.sid+":"+a)));
     const due=accDue(ctx,busy).filter(x=>!out.some(t=>t.sid===x.sid)&&!pendSid.has(x.sid)),bySid={};
     due.forEach(x=>{(bySid[x.sid]=bySid[x.sid]||[]).push(x)});ctx.rq=ctx.rq||{};
-    Object.values(bySid).sort((a,b)=>a[0].due<b[0].due?-1:1).forEach(L=>{if(out.length>=NT())return;const g=L.slice(0,3),cs=g.map(x=>x.au.c);
+    Object.values(bySid).sort((a,b)=>a[0].due<b[0].due?-1:1).forEach(L=>{if(out.length>=nMax)return;const g=L.slice(0,3),cs=g.map(x=>x.au.c);
       mk({ph:"R",sid:g[0].sid,aula:cs[0],aulas:cs.length>1?cs:undefined,acc:1,min:clamp(r5(15+10*cs.length),20,60)});g.forEach(x=>{ctx.rq[x.k]=x.st+1})})}
   completed.forEach(({sid,au})=>pushPend(pOut,sid,au,ctx.xq));
   if(!out.length)return null;
@@ -6375,7 +6497,7 @@ function replanCurrent(){
   const keep=(md.tasks||[]).filter(t=>t.done||logged0.has(t.id));
   const oldPend=(md.tasks||[]).filter(t=>!keep.includes(t));
   const sigOf=t=>[t.sid,t.ph,t.sum?1:0,t.aula||"",aSet(t).join(","),t.whole?1:0,t.pa||0,t.pb||0,t.pdf||""].join("|");
-  const sameTask=(a,b)=>a.sid===b.sid&&a.ph===b.ph&&!!a.sum===!!b.sum&&(aSet(a).some(x=>aSet(b).includes(x))||(!aSet(a).length&&!aSet(b).length&&(a.aula||"")===(b.aula||"")))&&(b.ph!=="T"||a.whole||b.whole||!a.pa||!b.pa||(a.pdf&&b.pdf&&a.pdf===b.pdf&&a.pa<=b.pb&&b.pa<=a.pb));
+  const sameTask=(a,b)=>a.sid===b.sid&&a.ph===b.ph&&!!a.sum===!!b.sum&&(aSet(a).some(x=>aSet(b).includes(x))||(!aSet(a).length&&!aSet(b).length&&(a.aula||"")===(b.aula||"")))&&(b.ph!=="T"||a.whole||b.whole||!a.pa||!b.pa||(a.pdf&&b.pdf&&a.pdf===b.pdf&&a.pa<=b.pb&&b.pa<=a.pb)||(mtdOn()&&!a.pdf&&!b.pdf&&a.pa<=b.pb&&b.pa<=a.pb));
   const dupOf=t=>keep.some(k=>sameTask(k,t));
   c.rq=md.snap&&md.snap.rq?Object.assign({},md.snap.rq):(c.rq||{});c.prog=md.snap&&md.snap.prog?JSON.parse(JSON.stringify(md.snap.prog)):{};c.pend=md.snap&&md.snap.pend?JSON.parse(JSON.stringify(md.snap.pend)):[];c.tcnt=md.snap&&md.snap.cnt?Object.assign({},md.snap.cnt):{};c.xq=md.snap&&md.snap.xq?Object.assign({},md.snap.xq):(c.xq||{});
   const fu=(md.tasks||[]).filter(t=>t.fu);md.tasks=[];
@@ -6393,7 +6515,7 @@ function replanCurrent(){
 const previewMeta=()=>jxMemo("pvMeta",()=>planMeta(makeCtx(core().cur),false)||[]);
 let simCache={key:"",n:0};
 function simKey(){try{const c=core(),cfg=c.cfg||{};
-  return [ACTIVE,c.cur,c.metas.length,c.metas.filter(m=>m.done).length,cfg.hrs,cfg.dias,cfg.ntask||"",c.gj?1:0,POS()?1:0,today(),prova(),
+  return [ACTIVE,c.cur,c.metas.length,c.metas.filter(m=>m.done).length,cfg.hrs,cfg.dias,cfg.ntask||"",JSON.stringify(c.mtd||0),JSON.stringify(c.conh||0),c.gj?1:0,POS()?1:0,today(),prova(),
    JSON.stringify(c.prog||{}),JSON.stringify(c.rq||{}),JSON.stringify(c.xq||{}),JSON.stringify(c.tcnt||{}),JSON.stringify(c.qw||{}),
    (Array.isArray(c.pend)?c.pend:[]).map(x=>x.sid+"|"+x.c+"|"+(x.st||"")).join(","),(Array.isArray(c.act)?c.act.join(","):c.act||""),c.m85&&c.m85.on?(c.m85.fast||[]).length:-1,
    Object.keys(c.ed||{}).length,Object.keys(c.adone||{}).length,
@@ -6473,6 +6595,7 @@ function taskTitle(t){
   const ct=aSet(t).length>1?grpLabel(t.sid,aSet(t)):t.aula?lab+(d?" · "+d:""):s.n;
   if(t.rvFinal||+t.rv===1)return "Resumo final (7 dias) · "+ct;
   if(t.rv){const dd=String(t.rvLab||"").match(/(\d+) dias/);return ct+(dd?" · "+dd[1]+" dias":"")}
+  if(t.tst)return(t.tst===3?"Teste de todo o conteúdo":t.tst===2?"Teste em bloco · "+ct:"Teste acumulado · "+ct);
   if(t.sum)return"Resumo de direcionamento · "+ct;
   if(t.ph==="R")return t.gen?s.n:aSet(t).length>1||t.aula?ct:refTitle(t);
   if(t.ph==="M")return aSet(t).length>1||t.aula?ct+(t.pa?" (págs. "+t.pa+" a "+t.pb+")":""):t.pdf?pdfName(t.pdf)+" (págs. "+t.pa+" a "+t.pb+")":refTitle(t);
@@ -13557,7 +13680,7 @@ async function autoCross(quiet){if(autoCross.busy||Date.now()-(autoCross.t||0)<3
 const asClone=o=>JSON.parse(JSON.stringify(o));
 const AS_KEEP=["id","day","done","skip","tm","gcode","gt","gid","carry","acc"];
 /* progresso de cada matéria no ponto da lista (o que as atividades anteriores já leram), para a página certa da atividade nova */
-function asCtx0(){const S=UI.as,c=core();if(S&&S.tg==="cur"&&!c.gj){const r=curMeta(),md=r&&metaDoc(r.n);if(md&&md.snap){const ctx={prog:asClone(md.snap.prog||{}),cnt:Object.assign({},md.snap.cnt||{}),pend:asClone(md.snap.pend||[]),rq:Object.assign({},md.snap.rq||{}),xq:{}};ED.forEach(x=>{if(!ctx.prog[x.id])ctx.prog[x.id]={i:0,pg:1}});ED.forEach(x=>skipKnown(x.id,ctx.prog[x.id]));return ctx}}const ctx=makeCtx(c.cur);ED.forEach(x=>skipKnown(x.id,ctx.prog[x.id]));return ctx}
+function asCtx0(){const S=UI.as,c=core();if(S&&S.tg==="cur"&&!c.gj){const r=curMeta(),md=r&&metaDoc(r.n);if(md&&md.snap){const ctx={prog:asClone(md.snap.prog||{}),cnt:Object.assign({},md.snap.cnt||{}),pend:asClone(md.snap.pend||[]),rq:Object.assign({},md.snap.rq||{}),xq:{},mk:Math.max(0,r.n-1)};ED.forEach(x=>{if(!ctx.prog[x.id])ctx.prog[x.id]={i:0,pg:1}});ED.forEach(x=>skipKnown(x.id,ctx.prog[x.id]));return ctx}}const ctx=makeCtx(c.cur);ED.forEach(x=>skipKnown(x.id,ctx.prog[x.id]));return ctx}
 function asProgBefore(i){const ctx=asCtx0();(UI.as?UI.as.rows:[]).slice(0,i).forEach(t=>{try{asReplay(ctx,t)}catch(e){}});return ctx.prog}
 function asNextAula(sid,prg){const L=AU(sid),pr=(prg&&prg[sid])||progOf(sid);return(L[Math.min(pr.i,L.length-1)]||L[0]||{}).c||""}
 function asMake(ph,sid,aula,keep,prg){const i=EDI[sid],z=rmqSize(i),au=aula?auOf(sid,aula):null,P=au?aulaPlan(sid,aula):null,t={ph,sid,aula:aula||"",min:30};
@@ -13705,7 +13828,7 @@ function asSetField(i,f,v){const S=UI.as,t=S.rows[i];if(!t||t.done)return;
   if(f==="ph"||f==="sid"||f==="aula"){const prg=asProgBefore(i),ph=f==="ph"?v:t.ph,sid=f==="sid"?v:t.sid,aula=f==="aula"?v:(f==="sid"?asNextAula(v,prg):t.aula);const keep=Object.assign({},t);if(f!=="aula"){delete keep.gcode;delete keep.gt;delete keep.gid}S.rows[i]=asMake(ph,sid,aula,keep,prg)}
   else if(f==="pa"||f==="pb"||f==="nq"||f==="min"){const n=Math.max(0,parseInt(v,10)||0);t[f]=n;if(f==="pa")delete t.ya;if(f==="pb")delete t.yb;if((f==="pa"||f==="pb")&&t.ph==="T"&&t.pa&&t.pb>=t.pa)t.min=r5((t.pb-t.pa+1)*MINPG);if(f==="nq"&&t.ph==="Q")t.min=Math.max(5,n*MINQ)}
   else if(f==="day"){if(v)t.day=v;else delete t.day}}
-function asReplay(ctx,t){if(t.ph==="T"&&!t.aula)return;if(t.acc){ctx.rq=ctx.rq||{};aSet(t).forEach(a=>{const k=t.sid+":"+a;ctx.rq[k]=(ctx.rq[k]||0)+1});return}applyPick(ctx,t)}
+function asReplay(ctx,t){if(t.tst){mtdTesteOk(ctx,t);return}if(t.ph==="T"&&!t.aula)return;if(t.acc){ctx.rq=ctx.rq||{};aSet(t).forEach(a=>{const k=t.sid+":"+a;ctx.rq[k]=(ctx.rq[k]||0)+1});return}applyPick(ctx,t)}
 function asApply(){const S=UI.as;if(!S)return;const c=core();
   const rows=S.rows.map((t,i)=>Object.assign(t,{id:t.id||uid(),k:i+1,done:t.done||null}));
   if(S.tg==="next"){c.nextDraft={basis:c.cur,at:today(),rows:asClone(rows)};touch("core");UI.as=null;$("layer3").innerHTML="";toast("Próxima meta salva: ela começa assim quando a atual terminar");render();return}
@@ -17706,7 +17829,8 @@ function afCardHTML(){const M=afMissing();if(!M.length)return"";return`<section 
    <b>Faltam ${M.length} matéria${M.length>1?"s":""} das 22 mínimas do Auditor Fiscal (Regular)</b>
    <span class="muted small">${M.map(x=>esc(x.n)).join(" · ")}</span>
    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn pri sm" data-a="afAdd">${ic("plus")} Adicionar as ${M.length} ao meu concurso</button><span class="muted small">Elas entram no planejamento pela ordem de peso, sem bagunçar o que você já estudou.</span></div></div></section>`}
-function actCardHTML(){const n=ED.length,L=core().act;if(n<=ACT_MIN&&!(L&&L.length))return"";const ctx=makeCtx(Math.max(0,...core().metas.map(m=>m.n))),A=matActive(ctx);
+function actCardHTML(){if(mtdOn())return mtdCardHTML();return mtdCardHTML()+actCardHTML0()}
+function actCardHTML0(){const n=ED.length,L=core().act;if(n<=ACT_MIN&&!(L&&L.length))return"";const ctx=makeCtx(Math.max(0,...core().metas.map(m=>m.n))),A=matActive(ctx);
   const on=A?[...A].filter(id=>ctx.prog[id]&&ctx.prog[id].i<AU(id).length):ED.map(s=>s.id),next=A?matOrder().filter(id=>!A.has(id)):[];
   return`<section class="card"><div class="card-h"><h2>Matérias em estudo</h2><span class="r"><button class="btn sm" data-a="actOpen">Ajustar</button></span></div><div class="card-b" style="display:grid;gap:8px">
    <p class="muted small" style="margin:0">${A?`Você estuda <b>${L.length}</b> de ${n} matérias de cada vez. Quando uma termina, entra a próxima.`:`Você estuda as <b>${n}</b> matérias juntas. Iniciante? Comece com 8 a 10 e vá progredindo.`}</p>
@@ -19558,6 +19682,18 @@ const A={
   murDel(el){const L=MUR(),i=L.findIndex(x=>x.id===el.dataset.id);if(i>=0){L.splice(i,1);touch("core");render()}},
   murPin(el){const x=MUR().find(x=>x.id===el.dataset.id);if(x){x.pin=!x.pin;touch("core");render()}},
   murF(el){UI.murF=el.dataset.v;render()},
+  mtdLiga(){const c=core();const tj=ME().traj;/* já vem marcado pelo que ele respondeu na entrevista do perfil */
+    UI.mtdq={p:(c.mtd||{}).perfil||(tj==="recente"?"ini":tj==="tempo"||tj==="bom"?"meio":tj?"exp":""),hrs:c.cfg.hrs,sabe:Object.assign({},c.conh||{})};mtdAsk()},
+  mtdqX(){UI.mtdq=null;$("layer3").innerHTML=""},
+  mtdqP(el){if(!UI.mtdq)return;UI.mtdq.p=el.dataset.v;mtdAsk()},
+  mtdqOk(){const X=UI.mtdq,c=core();if(!X||!MTD_PERFIL[X.p])return;UI.mtdq=null;c.cfg.hrs=X.hrs;const r=curMeta(),nova=r&&!r.done&&!started(r.n);
+    c.conh=c.conh||{};if(X.p==="ini")ED.forEach(s=>{if(+c.conh[s.id]>=2)delete c.conh[s.id]});else ED.forEach(s=>{c.conh[s.id]=+X.sabe[s.id]||0});
+    mtdGrava(Object.assign({pin:{},lv:{}},c.mtd||{},{on:1,perfil:X.p,adv:MTD_PERFIL[X.p].adv,n0:Math.max(0,(+c.cur||0)-(nova?1:0))}),r&&!nova?"Plano pronto: vale a partir da próxima meta":"Plano pronto: a sua meta já segue o método")},
+  mtdOpen(){UI.mtd=JSON.parse(JSON.stringify(core().mtd||{}));mtdModal()},
+  mtdX(){UI.mtd=null;$("layer3").innerHTML=""},
+  mtdZera(){if(!UI.mtd)return;UI.mtd.pin={};UI.mtd.lv={};UI.mtd.adv=(MTD_PERFIL[UI.mtd.perfil]||{adv:0}).adv;mtdModal()},
+  mtdSalva(){if(UI.mtd)mtdGrava(UI.mtd,"Ajustes salvos")},
+  mtdDesl(){if(UI.mtd)mtdGrava(Object.assign({},core().mtd,{on:0}),"Método desligado: o planejamento voltou a ser como antes")},
   actOpen(){UI.actSel=null;actModal()},
   raOpen(el){resAddModal(el.dataset.s,el.dataset.c)},
   kbMetDel(el){const K=D[KBK(el.dataset.s)];if(!K||!K.m||!K.m[el.dataset.k])return;K.m[el.dataset.k].splice(+el.dataset.i,1);touch(KBK(el.dataset.s));render()},
