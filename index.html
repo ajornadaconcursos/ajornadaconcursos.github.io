@@ -560,7 +560,7 @@ html body{font-variation-settings:"wdth" 90}
 }
 .arq-tb .tpc{min-width:128px;box-sizing:border-box}
 </style>
-<style id="jx-arq-lista">.arq-al{box-shadow:none!important;margin:0}</style>
+<style id="jx-arq-lista">.arq-al{box-shadow:none!important;margin:0}.pj-ks.arq-ks{grid-template-columns:repeat(4,minmax(0,1fr))}@media (max-width:900px){.pj-ks.arq-ks{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
 </head><body>
 <style>#jx-splash{position:fixed;inset:0;z-index:2147483550;display:grid;place-items:center;color:#f1ecff;font:600 15px Figtree,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(900px 620px at 50% 40%,rgba(160,107,255,.30),transparent 62%),linear-gradient(160deg,#120d2b 0%,#0c0a1d 55%,#0a0817 100%);transition:opacity .28s ease}
 #jx-splash.out{opacity:0;pointer-events:none}
@@ -12307,6 +12307,18 @@ function arqTaskRows(ts){try{return`<div class="card alcard arq-al">${rowsHTML(t
 function arqTaskRows0(ts){const mbt=minutesByTask();
   return`<div class="arq-tw"><table class="arq-tb"><thead><tr><th>#</th><th>Disciplina</th><th>Tipo</th><th>Título</th><th>Relevância</th><th>Tempo</th><th>Desempenho</th><th>Código</th></tr></thead><tbody>${ts.map((t,i)=>{const s=SUB(t.sid),st=core().gj&&t.rel?t.rel:relInfo(t).n,sp=mbt[t.id]||t.gsp||0,pf=t.q&&t.q.f?Math.round((t.q.a||0)/t.q.f*1000)/10+"%":"–";
     return`<tr data-a="openT" data-id="${t.id}" class="arq-r"><td class="arq-st"><button type="button" class="arq-dot qdot ${t.done?"ok":""}" data-a="qfOpen" data-id="${t.id}" title="${t.done?"Editar desempenho":"Finalizar sem abrir a tarefa"}" aria-label="${t.done?"Editar desempenho da tarefa":"Finalizar a tarefa pela bolinha"}: ${esc(taskTitle(t))}"></button><span class="arq-i">${t.k||i+1}</span></td><td class="arq-ds" data-l="Disciplina">${esc(s.n)}</td><td data-l="Tipo"><span class="tpc ${t.ref?"F":t.ph}">${ic(TPI[t.ref?"F":t.ph]||"book")}${esc(t.ref?"Reforço":PHN[t.ph]||"Atividade")}</span></td><td class="arq-ttl" data-l="Título"><span>${esc(taskTitle(t))}</span></td><td data-l="Relevância"><span class="stars ${relCls(st)}">${"★".repeat(st)}<s>${"★".repeat(5-st)}</s></span></td><td data-l="Tempo">${sp?fmtH(sp):"–"}</td><td data-l="Desempenho">${pf}</td><td class="arq-cd" data-l="Código">${esc(tcode(t))}</td></tr>`}).join("")}</tbody></table></div>`}
+/* cartões da meta no Arquivo: o mesmo padrão dos cartões da tela Hoje (escuros, com anel, barra e minigráfico) */
+function arqKpis(m,N){try{const alvo=Math.max(1,(core().cfg.hrs||4)*60),ring=(v,c)=>{const L=2*Math.PI*16;return`<svg viewBox="0 0 40 40" class="pj-mr"><circle cx="20" cy="20" r="16" class="pj-trk" stroke-width="5" fill="none"/>${v>0?`<circle cx="20" cy="20" r="16" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(L*Math.min(100,v)/100).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 20 20)"/>`:""}</svg>`};
+  const k=(t,v,s,vis,cl)=>`<div class="pj-k${cl?" "+cl:""}"><small>${t}</small><div class="pj-kv"><b>${v}</b>${vis||""}</div><span>${s}</span></div>`;
+  const mbt=minutesByTask(),dia={};N.ts.forEach(t=>{const mm=mbt[t.id]||t.gsp||0;if(mm&&t.done)dia[t.done]=(dia[t.done]||0)+mm});
+  const days=[];for(let i=0;i<N.dias&&i<14;i++){const d=addDays(m.start,i);days.push(dia[d]||0)}const mx=Math.max(1,...days),bars=days.map((v,i)=>`<i style="height:${Math.max(6,Math.round(v/mx*100))}%" class="${v?"":"z"}${i===days.length-1?" t":""}"></i>`).join("");
+  const prev=N.ts.reduce((a,t)=>a+(t.min||0),0),hp=N.acc==null?0:N.acc,avp=Math.round(N.avg/alvo*100),mp=prev?Math.min(100,Math.round(N.min/prev*100)):0;
+  return`<div class="pj-ks arq-ks">
+   ${k("Desempenho",N.acc==null?"–":String(N.acc).replace(".",",")+"%",N.f?`${N.a} acertos em ${N.f} questões`:"resolva questões para medir",ring(hp,hp>=80?"#4be3a1":hp>=60?"#c44fd2":"#ff5f8f"))}
+   ${k("Horas",fmtH(N.min),prev?`${mp}% das ${fmtM(prev)} previstas`:"cada barra é um dia",`<div class="pj-sp">${bars}</div>`)}
+   ${k("Questões",String(N.f),N.f?`${N.f-N.a} erro${N.f-N.a===1?"":"s"} foram para Erradas`:"nenhuma ainda nesta meta",`<div class="pj-kb"><i style="width:${N.f?Math.round(N.a/N.f*100):0}%"></i></div>`,"pj-k--bar")}
+   ${k("Média diária",fmtH(N.avg),`${avp}% do plano de ${core().cfg.hrs||4} h`,ring(avp,"#7b3cff"))}
+  </div>`}catch(e){console.error(e);return""}}
 function vArquivo(){const c=core(),q=norm(UI.arqQ||""),ms=[...(c.metas||[])].sort((a,b)=>b.n-a.n),open=UI.arqOpen;
   const hello=`<div class="hello"><h1>Arquivo de metas</h1><p>Acesse seus planejamentos e metas anteriores — e a Meta 01 inteira, sempre que quiser.</p></div><div class="arq-tools"><button class="btn pri" data-a="arqGo" data-n="1">${ic("meta")} Ver a Meta 01 toda</button><button class="btn" data-a="arqGo" data-n="${c.cur||1}">Meta atual</button><span class="sp"></span><span class="muted small">${ms.length} meta${ms.length===1?"":"s"} no arquivo</span></div>`;
   const search=`<div class="arq-s"><input class="inp" id="arqQ" value="${esc(UI.arqQ||"")}" placeholder="Buscar pelo código da atividade" data-c="arqQ"></div>`;
@@ -12319,7 +12331,7 @@ function vArquivo(){const c=core(),q=norm(UI.arqQ||""),ms=[...(c.metas||[])].sor
      <span class="arq-rf">${(()=>{const rf=allRefs().filter(x=>x.meta===m.n).length+ N.ts.filter(t=>t.ref).length;return rf+" reforço"+(rf===1?"":"s")})()} · 0 aprofundamentos</span><span class="arq-d">${ic("clock")} ${dv}</span><span class="arq-x">${(sel?"▲":"▼")}</span></button>`};
   let det="";if(open!=null){const m=ms.find(x=>x.n===open);if(m){const N=metaNums(m),sm=smMiniFor(m.n),fin=m.done||m.end<=today();
     det=`<section class="card arq-det"><div class="card-h"><h2>Meta ${pad(m.n)}</h2><span class="r muted small">${dm(m.start)} a ${dm(m.done||m.end)}${m.done?" · cumprida em "+dm(m.done):""}</span></div><div class="card-b" style="display:grid;gap:14px">
-     <div class="arq-k"><div class="k1"><small>Desempenho atingido</small><b>${N.acc==null?"–":String(N.acc).replace(".",",")+"%"}</b></div><div class="k2"><small>Horas estudadas</small><b>${fmtH(N.min)}</b></div><div class="k3"><small>Questões resolvidas</small><b>${N.f}</b></div><div class="k4"><small>Média de horas diárias</small><b>${fmtH(N.avg)}</b></div></div>
+     ${arqKpis(m,N)}
      <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><span class="chip sm-k mini">Simuladinho</span><span class="small" style="flex:1 1 220px">${sm?(sm.st==="err"?"A geração falhou. Toque em Gerar de novo.":sm.st==="done"?`Feito em ${dm(sm.done)}: <b>${sm.pct}%</b> (${sm.ac??"?"} de ${sm.tot} questões).`:"Já criado: continue de onde parou."):fin?"Disponível: questões dos assuntos desta meta.":"Você já pode fazer agora com os assuntos desta meta."}</span>
       ${sm&&(sm.st==="err"||(sm.st==="gen"&&!UI.smGen))?`<button class="btn sm pri" data-a="smRegen" data-id="${sm.id}" ${UI.smGen?"disabled":""}>Gerar de novo</button>`:sm?`<button class="btn sm ${sm.st==="done"?"":"pri"}" data-a="arqSm" data-id="${sm.id}">${sm.st==="done"?"Ver correção":"Continuar"}</button>`:`<button class="btn sm pri" data-a="smNew" data-k="mini" data-m="${m.n}" ${!UI.smGen&&N.ts.length?"":"disabled"}>${ic("bulb")} Fazer o simuladinho</button>`}</div>
      ${arqTaskRows(N.ts)}</div></section>`}}
