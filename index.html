@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612191600"></script>
-<script>const JX_BUILD="20261222000500";</script>
+<script>const JX_BUILD="20261222150000";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -8680,7 +8680,8 @@ function qPtClean(raw,assunto){
   let parts=(t.match(/[^.;]+[.;]?/g)||[]).map(x=>x.trim().replace(/^[,;:]+\s*/,"")).filter(Boolean);
   const badEnd=/\b(da|de|do|dos|das|um|uma|o|a|os|as|e|em|para|com|por|ao|à|que|se|levam|leva|consiste|refere-se|trata-se)$/i;
   if(cortado&&parts.length){let last=parts[parts.length-1].replace(/[.;]$/,"").trim();
-    while(badEnd.test(last))last=last.replace(/\s+\S+$/,"").trim();
+    /* tira a palavra solta do fim; palavra única ("A…") não tem o que tirar: sai do laço (antes travava a plataforma) */
+    while(badEnd.test(last)){const nx=last.replace(/\s+\S+$/,"").trim();if(nx===last){last="";break}last=nx}
     if(last.split(/\s+/).length<3)parts.pop();else parts[parts.length-1]=last}
   parts=parts.filter(x=>!/^\d+\s*[ºª]?\s*,/.test(x)&&!/^(quest|texto de apoio|gabarito|alternativa)\b/i.test(x)&&!/\b\d{6,}\b/.test(x));
   let out=parts.join(" ").replace(/\s+/g," ").replace(/;\./g,".").replace(/;\s*$/,".").trim();
