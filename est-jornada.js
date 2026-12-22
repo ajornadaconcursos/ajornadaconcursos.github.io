@@ -74,11 +74,11 @@
   var vueOf=function(x){return x.__vue__||null},routerOf=function(){var a=D.querySelectorAll('body *');for(var i=0;i<a.length;i++){var v=a[i].__vue__;if(v&&v.$router)return v.$router}return null};
   var itemsOf=function(){var M={},a=D.querySelectorAll('main *');for(var i=0;i<a.length;i++){var v=vueOf(a[i]),pp=v&&v.$props;if(!pp&&a[i].__vueParentComponent)pp=a[i].__vueParentComponent.props;if(!pp)continue;if(pp.item&&pp.item.slug)M[pp.item.slug]=pp.item;if(Array.isArray(pp.items))pp.items.forEach(function(it){if(it&&it.slug)M[it.slug]=it})}return Object.keys(M).map(function(k){return M[k]})};
   (async function(){try{
-   for(var w0=0;w0<40&&!itemsOf().length&&!D.querySelector('label.c-radio');w0++){prog('Esperando a lista de cursos aparecer…');await W(500)}
+   for(var w0=0;w0<120&&!itemsOf().length&&!D.querySelector('label.c-radio');w0++){prog('Esperando a lista de cursos aparecer…');await W(500)}
    var l=[].slice.call(D.querySelectorAll('label.c-radio,[role=radio],button')).filter(function(x){return /^\s*Todos\s*\(\d+\)\s*$/.test(x.innerText||'')})[0];if(l&&!/checked/.test(l.className)){l.click();await W(2500)}
    for(var k=0;k<40;k++){var mais=[].slice.call(D.querySelectorAll('button,a')).filter(function(x){return /carregar mais/i.test(x.innerText||'')})[0];if(!mais)break;mais.click();await W(1800)}
    var T=(D.querySelector('main')||D.body).innerText||'',tot=(T.match(/Todos\s*\((\d+)\)/)||[])[1],its=itemsOf(),rt=routerOf(),volta=location.pathname+location.search,titulo=(T.split('\n').filter(function(x){return x.trim()})[0]||D.title).slice(0,160);
-   if(!its.length||!rt){generic();return}
+   if(!its.length||!rt){show('<p>A lista de cursos do Estratégia ainda não apareceu nesta página.</p><p>Espere a página terminar de carregar (até sumir a coruja girando) e toque no botão ➜ A Jornada de novo.</p>');return}
    var C=[],ultimo='#';for(var i=0;i<its.length&&!parou;i++){var it=its[i];prog('Lendo curso <b>'+(i+1)+' de '+its.length+'</b>: '+esc(String(it.name).slice(0,90)));
     try{var pr=rt.push('/ldi/'+it.slug);if(pr&&pr.catch)pr.catch(function(){})}catch(e){}
     /* espera a página deste curso: endereço certo, lista de capítulos na tela, diferente da do curso anterior, e parada por um instante */
