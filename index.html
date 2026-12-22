@@ -23409,29 +23409,104 @@ window.rsPadraoMd=rsPadraoMd;
 /* ===== Piloto: Bizu e resumo no padrão novo (Direito Constitucional) =====
    Mapa de cobrança próprio da A Jornada: questões de provas reais classificadas por tema.
    O mapa só dá a PRIORIDADE; o conteúdo continua vindo sempre do PDF do aluno. */
-const COB_CONST={fonte:"244 questões de 31 provas reais (Cebraspe e FGV, 2021 a 2026)",temas:[
- ["Organização do Estado, competências e intervenção",13.5,33,21,/organizacao (politico|do estado)|federac|competenc|uniao|estados federados|estados-membros|municipi|distrito federal|territorio|intervenc/],
- ["Controle de constitucionalidade",12.7,31,17,/controle (de|da) constitucionalidade|inconstitucionalidade|\badi\b|\badc\b|\badpf\b|sumula vinculante/],
- ["Administração pública e servidores",8.6,21,19,/administracao publica|servidor/],
- ["Direitos e garantias fundamentais (art. 5º)",7.4,18,13,/direitos (e garantias )?(individuais|fundamenta)|deveres individuais|garantias fundamentais|art\.? ?5[ºo]?\b/],
- ["Poder Judiciário e CNJ",6.6,16,13,/poder judiciario|\bcnj\b|conselho nacional de justica|supremo tribunal|\bstf\b|\bstj\b/],
- ["Teoria da Constituição, princípios e eficácia das normas",5.3,13,13,/teoria (geral )?da constituic|poder constituinte|principios fundamentais|eficacia|aplicabilidade|interpretac|hermeneutic|classificac\w* (das|da) constituic|conceito de constituic|preambulo|fundamentos da republica/],
- ["Fiscalização e tribunais de contas",5.3,13,10,/fiscalizacao (contabil|financeira|orcamentaria)|tribuna(l|is) de contas|controle externo/],
- ["Remédios constitucionais",5.3,13,7,/remedio|habeas|mandado de (seguranca|injuncao)|acao popular|acoes constitucionais/],
- ["Poder Legislativo e CPI",4.5,11,10,/poder legislativo|congresso nacional|camara dos deputados|senado|imunidade|parlament|\bcpi\b|comiss(ao|oes) parlamentar/],
- ["Processo legislativo",4.5,11,9,/processo legislativo|medida provisoria|emendas? (a|à) constituic|emenda constitucional|especies normativas/],
- ["Funções essenciais à Justiça",4.1,10,10,/funcoes essenciais|ministerio publico|defensoria|advocacia/],
- ["Finanças públicas e orçamento",3.7,9,8,/financas publicas|orcament/],
- ["Tributação e repartição de receitas",3.7,9,7,/tribut|reparticao (das )?receita/],
- ["Ordem social (saúde, educação, indígenas)",3.7,9,7,/ordem social|seguridade|saude|educacao|indigena|meio ambiente|cultura/],
- ["Nacionalidade",3.3,8,7,/nacionalidade/],
- ["Ordem econômica",2.5,6,6,/ordem economica|politica urbana|sistema financeiro nacional/],
- ["Direitos políticos e partidos",2.0,5,5,/direitos politicos|partidos? politic|elegib/],
- ["Defesa do Estado",2.0,5,5,/defesa do estado|estado de (defesa|sitio)|forcas armadas|seguranca publica/],
- ["Poder Executivo",1.2,3,3,/poder executivo|presidente da republica/]
-].map(([t,pct,n,pv,re])=>({t,pct,n,pv,re}))};
+const COB_MATS=[
+{k:"const",m:/constitucional/,x:null,nome:"Direito Constitucional",fonte:"244 questões de 31 provas reais (Cebraspe e FGV, 2021 a 2026)",bq:{"Cebraspe": 127, "FGV": 117},bp:{"FGV": 15, "Cebraspe": 16},temas:[
+ ["Organização do Estado, competências e intervenção",13.5,33,21,/organizacao (politico|do estado)|federac|competenc|uniao|estados federados|estados-membros|municipi|distrito federal|territorio|intervenc/,{"Cebraspe": [12, 8], "FGV": [21, 13]}],
+ ["Controle de constitucionalidade",12.7,31,17,/controle (de|da) constitucionalidade|inconstitucionalidade|\badi\b|\badc\b|\badpf\b|sumula vinculante/,{"Cebraspe": [22, 11], "FGV": [9, 6]}],
+ ["Administração pública e servidores",8.6,21,19,/administracao publica|servidor/,{"Cebraspe": [10, 9], "FGV": [11, 10]}],
+ ["Direitos e garantias fundamentais (art. 5º)",7.4,18,13,/direitos (e garantias )?(individuais|fundamenta)|deveres individuais|garantias fundamentais|art\.? ?5[ºo]?\b/,{"FGV": [10, 7], "Cebraspe": [8, 6]}],
+ ["Poder Judiciário e CNJ",6.6,16,13,/poder judiciario|\bcnj\b|conselho nacional de justica|supremo tribunal|\bstf\b|\bstj\b/,{"Cebraspe": [8, 7], "FGV": [8, 6]}],
+ ["Teoria da Constituição, princípios e eficácia das normas",5.3,13,13,/teoria (geral )?da constituic|poder constituinte|principios fundamentais|eficacia|aplicabilidade|interpretac|hermeneutic|classificac\w* (das|da) constituic|conceito de constituic|preambulo|fundamentos da republica/,{"Cebraspe": [4, 4], "FGV": [9, 9]}],
+ ["Fiscalização e tribunais de contas",5.3,13,10,/fiscalizacao (contabil|financeira|orcamentaria)|tribuna(l|is) de contas|controle externo/,{"FGV": [6, 6], "Cebraspe": [7, 4]}],
+ ["Remédios constitucionais",5.3,13,7,/remedio|habeas|mandado de (seguranca|injuncao)|acao popular|acoes constitucionais/,{"FGV": [1, 1], "Cebraspe": [12, 6]}],
+ ["Poder Legislativo e CPI",4.5,11,10,/poder legislativo|congresso nacional|camara dos deputados|senado|imunidade|parlament|\bcpi\b|comiss(ao|oes) parlamentar/,{"Cebraspe": [9, 8], "FGV": [2, 2]}],
+ ["Processo legislativo",4.5,11,9,/processo legislativo|medida provisoria|emendas? (a|à) constituic|emenda constitucional|especies normativas/,{"Cebraspe": [6, 5], "FGV": [5, 4]}],
+ ["Funções essenciais à Justiça",4.1,10,10,/funcoes essenciais|ministerio publico|defensoria|advocacia/,{"FGV": [4, 4], "Cebraspe": [6, 6]}],
+ ["Finanças públicas e orçamento",3.7,9,8,/financas publicas|orcament/,{"FGV": [6, 5], "Cebraspe": [3, 3]}],
+ ["Tributação e repartição de receitas",3.7,9,7,/tribut|reparticao (das )?receita/,{"FGV": [6, 5], "Cebraspe": [3, 2]}],
+ ["Ordem social (saúde, educação, indígenas)",3.7,9,7,/ordem social|seguridade|saude|educacao|indigena|meio ambiente|cultura/,{"Cebraspe": [6, 5], "FGV": [3, 2]}],
+ ["Nacionalidade",3.3,8,7,/nacionalidade/,{"FGV": [7, 6], "Cebraspe": [1, 1]}],
+ ["Ordem econômica",2.5,6,6,/ordem economica|politica urbana|sistema financeiro nacional/,{"FGV": [4, 4], "Cebraspe": [2, 2]}],
+ ["Direitos políticos e partidos",2.0,5,5,/direitos politicos|partidos? politic|elegib/,{"FGV": [3, 3], "Cebraspe": [2, 2]}],
+ ["Defesa do Estado",2.0,5,5,/defesa do estado|estado de (defesa|sitio)|forcas armadas|seguranca publica/,{"FGV": [2, 2], "Cebraspe": [3, 3]}],
+ ["Poder Executivo",1.2,3,3,/poder executivo|presidente da republica/,{"Cebraspe": [3, 3]}]]},
+{k:"adm",m:/direito administrativo|^administrativo/,x:null,nome:"Direito Administrativo",fonte:"303 questões de 33 provas reais (FGV, Cebraspe e Quadrix, 2021 a 2026)",bq:{"Cebraspe": 148, "FGV": 128, "Quadrix": 27},bp:{"FGV": 15, "Cebraspe": 15, "Quadrix": 3},temas:[
+ ["Agentes públicos e servidores",14.5,44,25,/agentes? public|servidor|8\.?112|cargos? public|estagio probatorio|regime juridico unico|processo administrativo disciplinar|\bpad\b|etica/,{"Cebraspe": [20, 11], "FGV": [22, 12], "Quadrix": [2, 2]}],
+ ["Improbidade administrativa",11.9,36,19,/improbidade|8\.?429/,{"Cebraspe": [23, 8], "FGV": [8, 8], "Quadrix": [5, 3]}],
+ ["Licitações e contratos (Lei 14.133)",10.9,33,22,/licitac|contratos? administrativ|14\.?133|pregao|dispensa|inexigibilidade/,{"Cebraspe": [17, 11], "FGV": [16, 11]}],
+ ["Organização administrativa e terceiro setor",8.9,27,14,/organizacao administrativa|administracao (publica )?(direta|indireta)|autarquia|fundac(ao|oes) public|empresas? public|economia mista|estatais|agencias? regulador|consorcios? public|terceiro setor|organizac(ao|oes) (social|sociais|da sociedade civil)|\boscip|convenio|descentraliza|desconcentra/,{"Quadrix": [2, 2], "FGV": [11, 6], "Cebraspe": [14, 6]}],
+ ["Atos administrativos",8.6,26,19,/atos? administrativ|convalidac|anulac|revogac|discricionari/,{"FGV": [9, 8], "Cebraspe": [15, 9], "Quadrix": [2, 2]}],
+ ["Bens públicos e intervenção na propriedade",7.6,23,13,/bens public|intervenc(ao|oes) (do estado )?na propriedade|desapropriac|tombamento|servidao administrativa|requisicao administrativa|ocupacao temporaria|limitac(ao|oes) administrativ/,{"FGV": [14, 7], "Quadrix": [3, 2], "Cebraspe": [6, 4]}],
+ ["Processo administrativo e LINDB",7.3,22,16,/processo administrativo|9\.?784|lindb|introducao as normas/,{"FGV": [8, 7], "Cebraspe": [11, 7], "Quadrix": [3, 2]}],
+ ["Controle da administração e tribunais de contas",7.3,22,14,/controle (da administracao|administrativo|externo|interno|judicial|legislativo)|tribunais? de contas|\btcu\b/,{"FGV": [8, 5], "Quadrix": [1, 1], "Cebraspe": [13, 8]}],
+ ["Responsabilidade civil do Estado",5.6,17,13,/responsabilidade (civil |extracontratual )?(do|da) (estado|administracao)/,{"Cebraspe": [8, 6], "FGV": [8, 6], "Quadrix": [1, 1]}],
+ ["Acesso à informação e LGPD",5.0,15,11,/acesso a informacao|12\.?527|\blai\b|protecao de dados|lgpd|13\.?709|transparencia/,{"FGV": [10, 8], "Cebraspe": [5, 3]}],
+ ["Poderes administrativos",4.0,12,9,/poderes (administrativ|da administracao)|poder (de policia|hierarquico|disciplinar|regulamentar|normativo)|abuso de poder/,{"Cebraspe": [4, 3], "FGV": [4, 4], "Quadrix": [4, 2]}],
+ ["Serviços públicos, concessões e PPP",3.6,11,10,/servicos? public|concess(ao|oes)|permiss(ao|oes)|parcerias? public[oa]-privad|\bppp\b|8\.?987|11\.?079/,{"Cebraspe": [2, 2], "FGV": [8, 7], "Quadrix": [1, 1]}],
+ ["Princípios e regime jurídico-administrativo",2.6,8,6,/principio|regime juridico[- ]administrativo|supremacia do interesse|fontes do direito administrativo/,{"Cebraspe": [5, 5], "Quadrix": [3, 1]}],
+ ["Lei Anticorrupção",2.3,7,5,/anticorrupcao|12\.?846|acordo de leniencia/,{"FGV": [2, 2], "Cebraspe": [5, 3]}]]},
+{k:"trib",m:/tributari/,x:/legislacao tributaria/,nome:"Direito Tributário",fonte:"318 questões de 31 provas reais (FGV, Cebraspe e Quadrix, 2021 a 2025)",bq:{"FGV": 206, "Cebraspe": 105, "Quadrix": 7},bp:{"FGV": 16, "Cebraspe": 12, "Quadrix": 3},temas:[
+ ["Outros impostos (IR, IPVA, ITCMD, ISS, IPTU, ITBI)",11.3,36,20,/impostos? (federais|estaduais|municipais|em especie)|\bipva\b|\bitcmd?\b|\bitbi\b|\biss(qn)?\b|\biptu\b|\bipi\b|\biof\b|\bitr\b|imposto (sobre|de) (a )?renda|\birp[fj]\b/,{"FGV": [25, 13], "Cebraspe": [10, 6], "Quadrix": [1, 1]}],
+ ["ICMS",10.4,33,15,/\bicms\b|circulacao de mercadorias/,{"FGV": [25, 10], "Cebraspe": [8, 5]}],
+ ["Reforma tributária (IBS, CBS e Imposto Seletivo)",9.7,31,8,/reforma tributaria|ec 132|\bibs\b|\bcbs\b|imposto seletivo|comite gestor|lc 214/,{"Cebraspe": [9, 5], "FGV": [22, 3]}],
+ ["Simples Nacional e MEI",7.2,23,11,/simples nacional|123\/2006|microempre|\bmei\b|pequeno porte/,{"FGV": [18, 6], "Cebraspe": [5, 5]}],
+ ["Conceito e espécies de tributos",6.3,20,15,/conceito de tributo|especies tributarias|\btaxas?\b|contribuic(ao|oes) (de melhoria|sociais|especiais|de intervencao)|emprestimos? compulsorio|classificacao dos tributos/,{"FGV": [12, 8], "Cebraspe": [7, 6], "Quadrix": [1, 1]}],
+ ["Crédito: lançamento, decadência, prescrição e extinção",6.3,20,14,/credito tributario|lancamento|extincao do credito|decadencia|prescricao|pagamento indevido|restituicao/,{"FGV": [15, 9], "Cebraspe": [4, 4], "Quadrix": [1, 1]}],
+ ["Imunidades",5.7,18,14,/imunidade/,{"FGV": [11, 8], "Cebraspe": [7, 6]}],
+ ["Administração tributária, dívida ativa e certidões",5.7,18,13,/administracao tributaria|fiscalizacao|divida ativa|certid(ao|oes) negativ|sigilo fiscal/,{"FGV": [12, 8], "Cebraspe": [5, 4], "Quadrix": [1, 1]}],
+ ["Suspensão e exclusão do crédito (parcelamento, isenção)",5.3,17,15,/suspensao (da exigibilidade|do credito)|exclusao do credito|parcelamento|moratoria|isenc(ao|oes)|anistia/,{"FGV": [10, 8], "Cebraspe": [6, 6], "Quadrix": [1, 1]}],
+ ["Competência tributária",5.3,17,11,/competencia tributaria|capacidade tributaria ativa|competencia residual|impostos? (residua|extraordinari)/,{"FGV": [11, 7], "Cebraspe": [5, 3], "Quadrix": [1, 1]}],
+ ["Responsabilidade tributária",5.3,17,13,/responsabilidade tributaria|responsabilidade (dos sucessores|de terceiros|por infrac)|substituicao tributaria|denuncia espontanea/,{"FGV": [6, 6], "Cebraspe": [11, 7]}],
+ ["Execução fiscal e processo tributário",5.0,16,8,/execucao fiscal|6\.?830|processo (administrativo )?(tributario|fiscal)|cautelar fiscal|8\.?397|acoes tributarias/,{"FGV": [11, 4], "Cebraspe": [5, 4]}],
+ ["Limitações ao poder de tributar (princípios)",3.8,12,11,/limitac(ao|oes) (constitucionais )?ao poder de tributar|principios? (constitucionais )?(tributari|do direito tributario)|anterioridade|legalidade tributaria|irretroatividade|nao confisco|isonomia tributaria/,{"FGV": [5, 4], "Cebraspe": [7, 7]}],
+ ["Obrigação tributária e fato gerador",3.8,12,10,/obrigac(ao|oes) tributari|fato gerador|sujeito passivo|sujeicao passiva|domicilio tributario|capacidade tributaria passiva/,{"FGV": [6, 5], "Cebraspe": [5, 4], "Quadrix": [1, 1]}],
+ ["Legislação tributária (vigência, aplicação, interpretação)",2.5,8,7,/legislacao tributaria|vigencia|aplicacao da legislacao|interpretacao e integracao|normas complementares/,{"FGV": [4, 4], "Cebraspe": [4, 3]}],
+ ["Repartição de receitas",2.5,8,8,/reparticao (das |de )?receitas|fundos? de participacao|transferencias constitucionais/,{"FGV": [8, 8]}],
+ ["Crimes tributários, elisão e evasão",1.9,6,3,/crimes? contra a ordem tributaria|ilicito tributario|elisao|evasao|planejamento tributario|8\.?137/,{"FGV": [1, 1], "Cebraspe": [5, 2]}],
+ ["Garantias e privilégios do crédito",1.9,6,6,/garantias e privilegios|preferencias do credito|privilegios do credito|fraude a execucao/,{"FGV": [4, 4], "Cebraspe": [2, 2]}]]},
+{k:"port",m:/portugu|lingua portuguesa|gramatica/,x:null,nome:"Língua Portuguesa",fonte:"309 questões de 25 provas reais (FGV, Cebraspe e Quadrix, 2021 a 2025)",bq:{"FGV": 151, "Cebraspe": 140, "Quadrix": 18},bp:{"FGV": 12, "Quadrix": 3, "Cebraspe": 10},temas:[
+ ["Semântica e relações de sentido",20.1,62,24,/semantic|significac|sinonim|antonim|sentido (figurado|proprio)|figuras de linguagem|polissemia|relac(ao|oes) logic|conectivo|conjunc/,{"FGV": [37, 11], "Cebraspe": [20, 10], "Quadrix": [5, 3]}],
+ ["Compreensão e interpretação de texto",18.8,58,17,/compreensao|interpretacao de texto|leitura/,{"FGV": [18, 6], "Cebraspe": [38, 10], "Quadrix": [2, 1]}],
+ ["Tipos de texto, gêneros e argumentação",15.2,47,17,/tipologia|tipos? (textua|de texto)|generos? (textua|discursiv)|argumentac|funcoes da linguagem|modos de organizacao/,{"FGV": [41, 11], "Quadrix": [1, 1], "Cebraspe": [5, 5]}],
+ ["Reescrita de frases",12.0,37,21,/reescrit|substituicao de (termos|palavras)|equivalencia|paralelismo/,{"FGV": [10, 8], "Cebraspe": [23, 10], "Quadrix": [4, 3]}],
+ ["Concordância, regência, crase e colocação",7.4,23,13,/concordancia|regencia|crase|colocacao pronominal/,{"FGV": [8, 5], "Cebraspe": [14, 7], "Quadrix": [1, 1]}],
+ ["Coesão e coerência",6.8,21,14,/coesao|coerencia|referenciac|retomada/,{"FGV": [11, 7], "Cebraspe": [8, 5], "Quadrix": [2, 2]}],
+ ["Sintaxe da oração e do período",6.8,21,13,/sintaxe|termos da oracao|periodo composto|oracoes (coordenad|subordinad|reduzid)|vozes verbais|funcao sintatica|sujeito e predicado/,{"FGV": [7, 6], "Cebraspe": [14, 7]}],
+ ["Classes de palavras",6.8,21,11,/classes? de palavras|morfologia|pronome|substantivo|adjetivo|adverbio|tempos verbais|formacao de palavras|preposic/,{"Cebraspe": [3, 2], "Quadrix": [2, 1], "FGV": [16, 8]}],
+ ["Pontuação",2.6,8,7,/pontuacao|virgula/,{"Cebraspe": [6, 5], "FGV": [2, 2]}],
+ ["Redação oficial",2.3,7,3,/redacao oficial|manual de redacao|comunicac(ao|oes) oficia/,{"Cebraspe": [7, 3]}],
+ ["Ortografia e acentuação",1.3,4,4,/ortografi|acentuacao|hifen/,{"Quadrix": [1, 1], "FGV": [1, 1], "Cebraspe": [2, 2]}]]},
+{k:"cont",m:/contabil/,x:/publica|setor publico/,nome:"Contabilidade Geral",fonte:"142 questões de 17 provas reais (FGV, Cebraspe e Quadrix, 2021 a 2025)",bq:{"FGV": 92, "Cebraspe": 41, "Quadrix": 9},bp:{"FGV": 11, "Quadrix": 1, "Cebraspe": 5},temas:[
+ ["Imobilizado, intangível e propriedade para investimento",14.1,20,11,/imobilizado|depreciac|amortizac|exaustao|intangivel|propriedades? para investimento|valor recuperavel|impairment|cpc (01|04|27|28)\b/,{"FGV": [17, 9], "Cebraspe": [3, 2]}],
+ ["Escrituração e operações básicas",11.3,16,9,/escrituracao|lancamentos? contab|plano de contas|partidas dobradas|debito e credito|balancete|operacoes com mercadorias|fatos contabeis/,{"FGV": [6, 5], "Cebraspe": [3, 3], "Quadrix": [7, 1]}],
+ ["Custos",9.2,13,2,/contabilidade de custos|custeio|margem de contribuicao|ponto de equilibrio|custos? (indiretos|diretos|de producao|fixos|variaveis)/,{"Cebraspe": [13, 2]}],
+ ["Instrumentos financeiros, empréstimos e AVP",8.5,12,10,/instrumentos? financeiros|emprestimos|financiamentos|debentures|valor presente|custos de emprestimos|cpc (08|12|20|48)\b/,{"FGV": [11, 9], "Cebraspe": [1, 1]}],
+ ["Estoques",8.5,12,9,/estoque|cpc 16|custo das mercadorias|\bcmv\b|\bpeps\b|media ponderada/,{"FGV": [6, 5], "Cebraspe": [6, 4]}],
+ ["Balanço patrimonial e notas explicativas",7.7,11,8,/balanco patrimonial|ativo circulante|passivo circulante|notas explicativas|apresentacao das demonstracoes|cpc 26/,{"Cebraspe": [4, 3], "FGV": [7, 5]}],
+ ["Patrimônio líquido, reservas e dividendos",7.0,10,8,/patrimonio liquido|reservas? (de|legal|estatutari)|dividendo|acoes em tesouraria|capital social|destinac(ao|oes) do (lucro|resultado)/,{"Cebraspe": [3, 2], "FGV": [6, 5], "Quadrix": [1, 1]}],
+ ["Provisões e contingências",5.6,8,7,/provis(ao|oes)|contingente|cpc 25/,{"FGV": [7, 6], "Cebraspe": [1, 1]}],
+ ["DRE, DVA e DMPL",4.9,7,7,/demonstrac(ao|oes) do resultado|\bdre\b|\bdva\b|valor adicionado|\bdmpl\b|mutacoes do patrimonio|\bdlpa\b|resultado abrangente/,{"FGV": [4, 4], "Cebraspe": [2, 2], "Quadrix": [1, 1]}],
+ ["Demonstração dos fluxos de caixa",4.9,7,7,/fluxos? de caixa|\bdfc\b|cpc 03/,{"Cebraspe": [2, 2], "FGV": [5, 5]}],
+ ["Receita de contrato com cliente (CPC 47)",4.9,7,5,/receita de contrato|reconhecimento (da|de) receita|cpc 47|nbc tg 47/,{"FGV": [7, 5]}],
+ ["Estrutura conceitual (CPC 00)",4.9,7,7,/estrutura conceitual|cpc 00|caracteristicas qualitativas/,{"FGV": [5, 5], "Cebraspe": [2, 2]}],
+ ["Políticas contábeis, estimativas, erros e subvenções",4.2,6,4,/politicas contabeis|mudanca de estimativa|retificacao de erro|subvenc|eventos subsequentes|cpc (07|23|24)\b/,{"FGV": [6, 4]}],
+ ["Investimentos, equivalência e consolidação",2.1,3,2,/equivalencia patrimonial|consolidac|coligad|controlad|participac(ao|oes) societari|cpc (18|36)\b/,{"FGV": [2, 1], "Cebraspe": [1, 1]}],
+ ["Setor público",1.4,2,1,/setor public|\bmcasp\b|nbc tsp/,{"FGV": [2, 1]}],
+ ["Análise das demonstrações",0.7,1,1,/analise (das|de) (demonstracoes|balancos)|indices|indicadores (de liquidez|economico)/,{"FGV": [1, 1]}]]}];
+/* cada tema: {t,pct,n,pv,re,b}; b = {banca:[questões,provas]} */
+const COB_BASE=COB_MATS.map(M=>({...M,temas:M.temas.map(a=>({t:a[0],pct:a[1],n:a[2],pv:a[3],re:a[4],b:a[5]}))}));
+/* banca da prova do aluno (do plano); só usamos o recorte da banca quando há questões suficientes dela */
+const cobBanca=()=>{try{const b=norm((typeof bancaAtual==="function"?bancaAtual():"")||((curPlan()||{}).banca)||"");return /cebraspe|cespe/.test(b)?"Cebraspe":/\bfgv\b|getulio/.test(b)?"FGV":/quadrix/.test(b)?"Quadrix":/vunesp/.test(b)?"VUNESP":/fcc|carlos chagas/.test(b)?"FCC":b?"outra":""}catch(e){return""}};
+const COB_MIN=40,cobCache={};
 const cobF=n=>String(n).replace(".",",");
-window.cobOf=function(sid){try{return /constitucional/.test(norm(SUB(sid).n))?COB_CONST:null}catch(e){return null}};
+window.cobOf=function(sid){try{const n=norm(SUB(sid).n),M=COB_BASE.find(M=>M.m.test(n)&&!(M.x&&M.x.test(n)));if(!M)return null;
+  const b=cobBanca(),k=M.k+"|"+b;if(cobCache[k])return cobCache[k];let C=M;
+  if(b&&(M.bq[b]||0)>=COB_MIN){const tot=M.bq[b];
+    C={...M,temas:M.temas.filter(x=>x.b[b]).map(x=>({...x,n:x.b[b][0],pv:x.b[b][1],pct:Math.round(1000*x.b[b][0]/tot)/10})).sort((a,c)=>c.n-a.n),
+      fonte:tot+" questões de "+M.bp[b]+" provas reais da "+b+", a banca da sua prova"}}
+  else if(b&&b!=="outra")C={...M,fonte:M.fonte+" · ainda temos poucas provas da "+b+", por isso usamos todas as bancas"};
+  else if(b==="outra")C={...M,fonte:M.fonte+" · sua banca ainda não está no banco, por isso usamos todas"};
+  return cobCache[k]=C}catch(e){return null}};
 window.cobMatch=function(C,txt){const t=norm(txt);return C?C.temas.filter(x=>x.re.test(t)):[]};
 const cobRank=(C,x)=>C.temas.indexOf(x)+1;
 function cobGraf(C,hit,tit,sub,lim){const H=new Set(hit),L=C.temas.slice(0,lim||C.temas.length);hit.forEach(x=>{if(!L.includes(x))L.push(x)});
