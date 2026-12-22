@@ -113,7 +113,10 @@
     throw mkErr("bad_json", "A IA não devolveu JSON válido");
   }
   async function callAI(input, opts, json) {
-    opts = opts || {}; await READY;
+    opts = opts || {};
+    /* nunca espera para sempre: sem login pronto em 20 s, desiste com erro claro */
+    { let to = 0; const ok = await Promise.race([READY.then(() => true), new Promise(r => (to = setTimeout(() => r(false), 20000)))]); clearTimeout(to);
+      if (!ok) throw mkErr("timeout", "A IA não ficou pronta a tempo (entre na sua conta e tente de novo)"); }
     let messages = typeof input === "string" ? [{ role: "user", content: input }]
       : Array.isArray(input) ? input.map(m => ({ role: m && m.role === "assistant" ? "assistant" : "user", content: m && m.content != null ? m.content : "" }))
         : [{ role: "user", content: String(input) }];
@@ -125,8 +128,10 @@
     /* opts.stream: a resposta em JSON também chega aos poucos (leituras longas, como a do edital, não ficam paradas esperando) */
     const stream = (typeof opts.onText === "function" && !json) || (json && !!opts.stream);
     /* opts.timeoutMs: desiste depois desse tempo, em vez de ficar esperando para sempre */
-    const ac = opts.timeoutMs && typeof AbortController === "function" ? new AbortController() : null;
-    const tm = ac ? setTimeout(() => ac.abort(), opts.timeoutMs) : 0;
+    /* sem tempo informado, vale um padrão (antes ficava esperando para sempre se a IA não respondesse) */
+    const tmo = opts.timeoutMs || (stream ? 300000 : 120000);
+    const ac = typeof AbortController === "function" ? new AbortController() : null;
+    const tm = ac ? setTimeout(() => ac.abort(), tmo) : 0;
     try {
     let r;
     try {
