@@ -11,8 +11,23 @@
 const MODELS: Record<string, string> = {
   quick: Deno.env.get("MODEL_QUICK") ?? "claude-haiku-5-5",
   default: Deno.env.get("MODEL_DEFAULT") ?? "claude-sonnet-5-5",
-  complex: Deno.env.get("MODEL_COMPLEX") ?? "claude-opus-5-5",
+  complex: Deno.env.get("MODEL_COMPLEX") ?? "claude-opus-5-6",
 };
+
+// Ajustes do guia oficial do Claude Opus 5.6 (platform.claude.com, "Prompting Claude Opus 5.6"),
+// aprovados pelo presidente em 22/12/2026. Entram como instrução de sistema só nos pedidos que vão para o Opus 5.6
+// (hoje: leitura do edital e gabarito pela IA); os modelos rápido e padrão não recebem.
+const NOTAS_OPUS_5_6 = [
+  // respostas curtas demais
+  "Não fixe para si uma meta de palavras, páginas ou itens. Seja enxuto em cada ponto, mas nunca encurte o trabalho deixando pontos de fora: o aluno usa a resposta como registro completo e não vai reler as fontes, então o que for omitido se perde. Mantenha qualquer resumo curto e deixe o corpo ter o tamanho que o material pede.",
+  // limite de palavras
+  "Quando houver um limite máximo de palavras ou caracteres, dado pelo aluno ou nestas instruções, mire em cerca de 70% dele, porque suas respostas saem maiores do que você estima. Prefira passar do limite a deixar de fora uma informação de segurança.",
+  // contas
+  "Antes de dar um número, faça a conta passo a passo no seu raciocínio, mesmo quando pedirem só o número.",
+  // listas quebradas
+  "Quando uma citação ou bloco de código pertencer a um item de lista, recue-o sob esse item para a lista continuar uma só.",
+].join("\n\n");
+const ehOpus56 = (m: string) => /^(global\.|us\.)?(anthropic\.)?claude-opus-5-6/.test(m);
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -139,7 +154,7 @@ Deno.serve(async (req) => {
       body: JSON.stringify({
         model: MODELS.quick, max_tokens: 1200,
         tools: [{ type: "web_search_20250305", name: "web_search", max_uses: 3, allowed_domains: ["planalto.gov.br", "www.planalto.gov.br"] }],
-        messages: [{ role: "user", content: `Ache no site do Planalto (planalto.gov.br) a página oficial com o TEXTO COMPILADO (versão atualizada) desta norma: "${q}". Responda só com JSON, sem mais nada: {"url":"https://www.planalto.gov.br/...","nome":"nome oficial da norma"}. Se não achar, {"url":"","nome":""}.` }],
+        messages: [{ role: "user", content: `Ache no site do Planalto (planalto.gov.br) a página oficial com o TEXTO COMPILADO (versão atualizada) desta norma: "${q}". Responda só com JSON, sem mais nada: {"url":"https://www.planalto.gov.br/...","nome":"nome oficial da norma"}. Se não achar, {"url":"","nome":""}. Busque com termos precisos (nome e número da norma) e só amplie a busca se a primeira não achar.` }],
       }),
     });
     const jj = await rr.json().catch(() => null);
@@ -195,7 +210,8 @@ Deno.serve(async (req) => {
     messages,
     stream: !!body.stream,
   };
-  if (typeof body.system === "string" && body.system) payload.system = body.system;
+  const sys = [ehOpus56(String(payload.model)) ? NOTAS_OPUS_5_6 : "", typeof body.system === "string" ? body.system : ""].filter(Boolean).join("\n\n");
+  if (sys) payload.system = sys;
 
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
