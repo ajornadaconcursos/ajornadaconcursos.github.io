@@ -14798,7 +14798,7 @@ async function plRemove(){const R=UI.rm;if(!R||!R.ok||!R.info)return;const id=R.
   /* Guarda das janelas: fundo/sincronização/foco não fecha nem troca a janela aberta.
      Só passa fechamento/troca depois de ação intencional do aluno (X, fora, Escape,
      concluir, salvar, navegar) registrada no clique/tecla que a disparou. */
-  const WIN_ACT=/(close|fechar|cfyes|cfno|fin|save|salvar|done|skip|ignorar|del|excluir|remover|apply|confirm|ok$|go$|tab$|next|prev|open|stay|sair|later|depois|drop|clear|reset|undo|redo)/i;
+  const WIN_ACT=/(close|fechar|cfyes|cfno|fin|fim|conclu|end$|save|salvar|done|skip|ignorar|del|excluir|remover|apply|confirm|ok$|go$|tab$|next|prev|open|stay|sair|later|depois|drop|clear|reset|undo|redo)/i;
   const markIntent=e=>{
     const t=e.target;if(!t||!t.closest)return;
     const act=t.closest("[data-a],[data-qb],[data-gs]");
@@ -14807,7 +14807,7 @@ async function plRemove(){const R=UI.rm;if(!R||!R.ok||!R.info)return;const id=R.
     const scrim=t.classList&&(t.classList.contains("av-scrim")||t.classList.contains("modal"));
     if(x||scrim||(name&&WIN_ACT.test(name))){
       window.__jxWinIntentAt=Date.now();
-      const until=Date.now()+(/close|fechar|fin|save|salvar|done|skip|del|cfyes/i.test(name)||x?20000:2500);
+      const until=Date.now()+(/close|fechar|fin|fim|conclu|save|salvar|done|skip|del|cfyes/i.test(name)||x?20000:2500);
       ["layer","layer3"].forEach(id=>{const el=document.getElementById(id);if(el)el._jxIntentUntil=until});
     }
   };
@@ -20325,7 +20325,9 @@ const A={
   csRmA(el){const X=UI.cs;if(!X||!X.res)return;const r=X.res[+el.dataset.i];if(!r)return;csSnap(X);r.aulas.splice(+el.dataset.j,1);csModal()},
   csUndo(){const X=UI.cs;if(!X||!X.undo)return;try{Object.assign(X,JSON.parse(X.undo))}catch(e){}X.undo=null;csModal()},
   csConfOk(){const X=UI.cs;const n=csApply();X.step="mats";csModal();toast(n+" matéria"+(n>1?"s":"")+" ligada"+(n>1?"s":"")+" aos seus cursos")},
-  csFim(){const n=ED.filter(s=>courseList(s.id).some(c=>c.role==="principal")).length;csSave(n?"curso":"edital");UI.cs=null;$("layer3").innerHTML="";render();toast(n?n+" matéria"+(n>1?"s seguem":" segue")+" o seu curso; as outras seguem o edital":"As metas seguem o edital até você vincular um curso")},
+  csFim(){const lig=ED.filter(s=>courseList(s.id).some(c=>c.id!=="std"&&(c.role==="principal"||c.pend))),au=ED.filter(s=>courseList(s.id).some(c=>c.id!=="std"&&c.role==="principal"&&c.aulas&&c.aulas.length)).length,n=lig.length;
+    csSave(n?"curso":"edital");UI.cs=null;const L=$("layer3");L._jxIntentUntil=Date.now()+5000;L.innerHTML="";render();
+    toast(!n?"Nenhuma matéria ligada a um curso ainda. As metas abrem quando a matéria tiver as aulas do curso e o PDF.":n+" de "+ED.length+" matérias ligadas ao curso"+(au<n?(au?", "+au+" já com as aulas. Falta trazer as aulas das outras":". Falta trazer as aulas de cada curso"):", todas com as aulas")+". As metas abrem com as aulas e o PDF de cada uma.")},
   tuInvGo(){$("layer3").innerHTML="";UI.tut="inicio";TUTP.s=0;TUTP.play=1;TAB="tutorial";try{history.replaceState(null,"","#tutorial")}catch(e){}render();window.scrollTo(0,0)},
   tuInvX(){$("layer3").innerHTML="";toast("Quando quiser, o Tutorial fica no menu")},
   pvNew(){UI.pv={step:"dados",tb:"pdf",nome:"",banca:(PLAN&&PLAN.banca)||"",cargo:(PLAN&&PLAN.cargo)||"",ano:""};pvModal()},
