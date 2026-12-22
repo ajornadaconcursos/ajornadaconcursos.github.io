@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612191600"></script>
-<script>const JX_BUILD="20261222223500";</script>
+<script>const JX_BUILD="20261222233500";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -5288,8 +5288,10 @@ async function switchPlan(id,keep){if(id===ACTIVE){$("layer3").innerHTML="";retu
 const idb=()=>new Promise((ok,no)=>{try{const r=indexedDB.open("jornada-tjsp-pdfs",1);r.onupgradeneeded=()=>r.result.createObjectStore("f");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}});
 /* onabort: quando falta espaço o navegador cancela a gravação sem "onerror"; antes isso deixava o envio parado para sempre */
 const idbDo=(mode,fn)=>idb().then(d=>new Promise((ok,no)=>{const t=d.transaction("f",mode),r=fn(t.objectStore("f"));t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error||new Error("abort"))}));
-const idbPut=(k,v)=>idbDo("readwrite",s=>s.put(v,k)).catch(()=>null);
-const idbGet=k=>idbDo("readonly",s=>s.get(k)).catch(()=>null);
+/* se a gravação no aparelho travar ou falhar, o arquivo fica na memória desta aba (abre e sobe para a conta normalmente) */
+let IDB_DEAD=0;const MEMP=new Map(),idbT=(pr,ms)=>{let to=false;return Promise.race([pr,new Promise(r=>setTimeout(()=>{to=true;r(null)},ms))]).then(x=>{if(to&&x===null)IDB_DEAD=1;return x})};
+const idbPut=(k,v)=>(IDB_DEAD?Promise.resolve(null):idbT(idbDo("readwrite",s=>s.put(v,k)).catch(()=>null),15000)).then(r=>{if(r===null||r===undefined){if(v instanceof Blob)MEMP.set(k,v);return null}MEMP.delete(k);return r});
+const idbGet=k=>MEMP.has(k)?Promise.resolve(MEMP.get(k)):IDB_DEAD?Promise.resolve(null):idbT(idbDo("readonly",s=>s.get(k)).catch(()=>null),15000);
 const idbDel=k=>idbDo("readwrite",s=>s.delete(k)).catch(()=>null);
 /* PDFs: o arquivo fica guardado na sua conta (não só no aparelho onde foi enviado). Ao abrir em outro aparelho,
    o painel baixa da conta e guarda uma cópia local para abrir rápido. Arquivos acima de 19 MB vão em partes
@@ -8218,7 +8220,7 @@ Começo do PDF (capa, sumário e títulos):
 <pdf>
 ${ck.smp}
 </pdf>
-Responda SOMENTE um JSON: {"materia":"id da matéria","lugar":"código exato da lista ou vazio se nenhum servir","assuntos":[números dos assuntos do edital],"confianca":número de 0 a 1}`,{modelTier:IA_LEVE});
+Responda SOMENTE um JSON: {"materia":"id da matéria","lugar":"código exato da lista ou vazio se nenhum servir","assuntos":[números dos assuntos do edital],"confianca":número de 0 a 1}`,{modelTier:IA_LEVE,timeoutMs:25000});
     if(!r||typeof r!=="object")return null;const m=String(r.materia||""),S=ED[EDI[m]];if(!S||(sid&&m!==sid))return null;if(+r.confianca<.5)return null;
     const lug=String(r.lugar||""),ok=!!auOf(m,lug)||(QUIZ[m]||[]).includes(lug);
     return{sid:m,aula:ok?lug:"",conf:+r.confianca,tops:(Array.isArray(r.assuntos)?r.assuntos:[]).map(Number).filter(j=>j>=0&&j<(S.t||[]).length).slice(0,6)}}
@@ -8383,8 +8385,8 @@ async function addPdfsRun(files,SID0,aulaSel0,assetId0){let sid=SID0;
     for(const f of files){if(f._qid||(!/\.pdf$/i.test(f.name)&&f.type!=="application/pdf"))continue;k++;
       if(fail>=2)break; /* o aparelho não está deixando guardar: segue direto para a leitura, como antes */
       setUp(`Guardando os arquivos neste aparelho · ${k} de ${files.length}`);setPct(4*k/files.length);
-      const id=uid();let ok=null;try{ok=await Promise.race([idbPut(id,f),new Promise(r=>setTimeout(()=>r(null),8000))])}catch(e){ok=null}
-      if(ok===null||ok===undefined){fail++;idbDel(id);continue}
+      const id=uid();let ok=null;try{ok=await Promise.race([idbPut(id,f),new Promise(r=>setTimeout(()=>{IDB_DEAD=1;r(null)},8000))])}catch(e){ok=null}
+      if(ok===null||ok===undefined){fail++;MEMP.delete(id);idbDel(id);continue}
       if(ok!==null&&ok!==undefined){f._qid=id;Q.push({id,name:f.name,rel:relOf(f),size:f.size,sid:f._sid||SID0||"",aula:f._aula!==undefined?f._aula:(aulaSel0||""),asset:f._asset||assetId0||"",at:Date.now()});upqSave(Q)}}
     if(files.length>1&&files.some(f=>f._qid)){const bt=$("upmBgB"),bx=$("upmBgTx");if(bt)bt.hidden=false;if(bx){bx.hidden=false;bx.textContent="Os arquivos já estão guardados. Pode continuar usando o painel ou até fechar a janela: a organização segue sozinha e, se você fechar, recomeça quando abrir de novo."}}}
   const fpct=fr=>setPct(4+90*(fi+fr)/files.length),fname=f=>(files.length>1?`Arquivo ${fi+1} de ${files.length} · `:"")+f.name;
@@ -8405,12 +8407,13 @@ async function addPdfsRun(files,SID0,aulaSel0,assetId0){let sid=SID0;
     /* matéria e aula pelo conteúdo; a IA só entra quando a leitura sem IA fica em dúvida */
     let ai=null,pl=null,sidConf=(sid&&sid!=="*")?2:0;
     if(!sid||sid==="*"){sid=(!raw&&info.sid)||sidScore(relOf(f)+" "+f.name);sidConf=raw?0:(info.chk.sidConf??0);
-      if(!raw&&(!sid||info.chk.how!=="c")&&SAMPLE&&!AI_OFF){setUp(`${fname(f)}: pedindo ajuda à IA para descobrir a matéria…`);ai=await aiPlace(info.chk,f.name,"");if(ai){sid=ai.sid;sidConf=ai.conf>=.85?2:1}}
+      /* sem IA no envio (22/12): a IA às vezes não respondia e o envio ficava parado. Em dúvida, o PDF entra marcado para conferir */
+      if(!sid&&!raw){const best=Object.entries(info.chk.sscore||{}).sort((a,b)=>b[1]-a[1])[0];if(best&&best[1]>0){sid=best[0];sidConf=0}}
       if(!sid){RES.push({bad:1,name:f.name,msg:"Não consegui descobrir a matéria deste PDF pelo conteúdo nem pelo nome. Escolha a matéria na lista e envie de novo."});continue}
       if(!raw&&sid!==info.sid)info.hits=info.hitsFor(sid)}
     let aula=aulaSel||"";
     if(!aula&&!raw){pl=placeOf(sid,info.chk,f.name);aula=pl.aula;
-      if(pl.conf<2&&SAMPLE&&!AI_OFF){if(!ai||ai.sid!==sid){setUp(`${fname(f)}: pedindo ajuda à IA para achar a aula…`);ai=await aiPlace(info.chk,f.name,sid)}if(ai&&ai.aula){aula=ai.aula;if(ai.tops.length)pl.tops=ai.tops;pl.conf=ai.conf>=.85?2:Math.max(pl.conf,1)}else ai=null}}
+}
     if(!aula&&!aulaSel){const d=detectAula(sid,f.name);if(d){aula=d;pl=Object.assign({},pl||{tops:[],alt:[]},{aula:d,conf:0,why:["fn"]})}}
     /* confiança: escolha explícita do aluno liga direto; identificação automática só liga sozinha com certeza alta */
     const conf=aulaSel?2:Math.min(pl?pl.conf:0,sidConf);
