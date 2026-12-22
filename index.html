@@ -14872,13 +14872,7 @@ async function genBizu(t){try{const cs=aSet(t).filter(c=>c&&!String(c).startsWit
       const prompt=`Você escreve o BIZU de uma atividade de estudo para candidato a ${dsCargo()} (banca ${dsBanca()}).
 ${C.head}
 ${t.aula?dirTxt(t.sid,t.aula):metodoFor(t.sid)}
-Atue como especialista em mentorias de alto desempenho para concursos. O BIZU é um resumo para revisão ativa, CURTO (até 260 palavras), sempre nesta estrutura, em texto simples:
-1. Primeira linha: "# " + o nome do tópico principal (o título).
-2. "## Dispositivos": os dispositivos constitucionais/legais aplicáveis (ex.: Art. 37, CF/88), transcrevendo só o trecho indispensável ou resumindo de forma cirúrgica. Se o material não citar lei, pule esta seção.
-3. "## Conceitos-chave": itens "- " curtos com **negrito** nos conceitos; comparações diretas no formato "**X** x **Y**: diferença em poucas palavras" (ex.: **Subsídio** x **Vencimento** x **Salário**).
-4. "## Alertas de prova": itens começando por "ATENÇÃO!", "Grave:" ou "Jurisprudência:" (este só se o material trouxer súmula ou julgado).
-5. "## Para memorizar": se as páginas tiverem lista, comparação ou prazos, 1 ou 2 mnemônicos numa linha que começa com "🧠 " ("🧠 **SIGLA** – Item 1, Item 2…", com as iniciais dos itens reais: palavra pronunciável de até 7 letras ou frase curta com as iniciais) e/ou uma tabela Markdown pequena (| X | Y |, com a linha |---|---|). Nunca invente item para fechar a sigla. Se não houver o que memorizar, pule.
-Linguagem direta, para memorização rápida, sem enrolação teórica.
+${(window.bzMolde&&window.bzMolde(t))||"Atue como especialista em mentorias de alto desempenho para concursos. O BIZU é um resumo para revisão ativa, CURTO (até 260 palavras), sempre nesta estrutura, em texto simples:\n1. Primeira linha: \"# \" + o nome do tópico principal (o título).\n2. \"## Dispositivos\": os dispositivos constitucionais/legais aplicáveis (ex.: Art. 37, CF/88), transcrevendo só o trecho indispensável ou resumindo de forma cirúrgica. Se o material não citar lei, pule esta seção.\n3. \"## Conceitos-chave\": itens \"- \" curtos com **negrito** nos conceitos; comparações diretas no formato \"**X** x **Y**: diferença em poucas palavras\" (ex.: **Subsídio** x **Vencimento** x **Salário**).\n4. \"## Alertas de prova\": itens começando por \"ATENÇÃO!\", \"Grave:\" ou \"Jurisprudência:\" (este só se o material trouxer súmula ou julgado).\n5. \"## Para memorizar\": se as páginas tiverem lista, comparação ou prazos, 1 ou 2 mnemônicos numa linha que começa com \"🧠 \" (\"🧠 **SIGLA** – Item 1, Item 2…\", com as iniciais dos itens reais: palavra pronunciável de até 7 letras ou frase curta com as iniciais) e/ou uma tabela Markdown pequena (| X | Y |, com a linha |---|---|). Nunca invente item para fechar a sigla. Se não houver o que memorizar, pule.\nLinguagem direta, para memorização rápida, sem enrolação teórica."}
 ${(()=>{const e=esqTxt(t.sid,t.aula,6000);return e?"Os esquemas do aluno desta aula também são base:\n<esquemas_do_aluno>\n"+e+"\n</esquemas_do_aluno>\n":""})()}${mat?"Use SOMENTE o conteúdo do material abaixo (páginas desta atividade). Não invente artigos nem números.\n<material>\n"+mat+"\n</material>":"Use SOMENTE o resumo da aula abaixo. Não invente artigos nem números.\n<resumo>\n"+String(rd&&rd.txt||"").slice(0,8000)+"\n</resumo>"}`;
       const r=await SAMPLE(prompt,{modelTier:IA_LEVE,onText:({text})=>{const o=$("bzOut");if(o&&UI.openT===t.id)jxPaintKeep(o,mdLite(text))}});txt=(r&&r.text||"").trim()}
     if(txt){t.bizu={txt,at:Date.now()};touch("m-"+(findTask(t.id)||{n:0}).n)}
@@ -23412,6 +23406,87 @@ rsPreBaseMd=function(sid,c){return rsPadraoMd(sid,c,"full")||"Ainda não há que
 rsPreIA=async function(){return null};
 rsPreMatMd=function(sid){return rsPadraoMatMd(sid)||"Ainda não há questões dos PDFs desta matéria."};
 window.rsPadraoMd=rsPadraoMd;
+/* ===== Piloto: Bizu e resumo no padrão novo (Direito Constitucional) =====
+   Mapa de cobrança próprio da A Jornada: questões de provas reais classificadas por tema.
+   O mapa só dá a PRIORIDADE; o conteúdo continua vindo sempre do PDF do aluno. */
+const COB_CONST={fonte:"244 questões de 31 provas reais (Cebraspe e FGV, 2021 a 2026)",temas:[
+ ["Organização do Estado, competências e intervenção",13.5,33,21,/organizacao (politico|do estado)|federac|competenc|uniao|estados federados|estados-membros|municipi|distrito federal|territorio|intervenc/],
+ ["Controle de constitucionalidade",12.7,31,17,/controle (de|da) constitucionalidade|inconstitucionalidade|\badi\b|\badc\b|\badpf\b|sumula vinculante/],
+ ["Administração pública e servidores",8.6,21,19,/administracao publica|servidor/],
+ ["Direitos e garantias fundamentais (art. 5º)",7.4,18,13,/direitos (e garantias )?(individuais|fundamenta)|deveres individuais|garantias fundamentais|art\.? ?5[ºo]?\b/],
+ ["Poder Judiciário e CNJ",6.6,16,13,/poder judiciario|\bcnj\b|conselho nacional de justica|supremo tribunal|\bstf\b|\bstj\b/],
+ ["Teoria da Constituição, princípios e eficácia das normas",5.3,13,13,/teoria (geral )?da constituic|poder constituinte|principios fundamentais|eficacia|aplicabilidade|interpretac|hermeneutic|classificac\w* (das|da) constituic|conceito de constituic|preambulo|fundamentos da republica/],
+ ["Fiscalização e tribunais de contas",5.3,13,10,/fiscalizacao (contabil|financeira|orcamentaria)|tribuna(l|is) de contas|controle externo/],
+ ["Remédios constitucionais",5.3,13,7,/remedio|habeas|mandado de (seguranca|injuncao)|acao popular|acoes constitucionais/],
+ ["Poder Legislativo e CPI",4.5,11,10,/poder legislativo|congresso nacional|camara dos deputados|senado|imunidade|parlament|\bcpi\b|comiss(ao|oes) parlamentar/],
+ ["Processo legislativo",4.5,11,9,/processo legislativo|medida provisoria|emendas? (a|à) constituic|emenda constitucional|especies normativas/],
+ ["Funções essenciais à Justiça",4.1,10,10,/funcoes essenciais|ministerio publico|defensoria|advocacia/],
+ ["Finanças públicas e orçamento",3.7,9,8,/financas publicas|orcament/],
+ ["Tributação e repartição de receitas",3.7,9,7,/tribut|reparticao (das )?receita/],
+ ["Ordem social (saúde, educação, indígenas)",3.7,9,7,/ordem social|seguridade|saude|educacao|indigena|meio ambiente|cultura/],
+ ["Nacionalidade",3.3,8,7,/nacionalidade/],
+ ["Ordem econômica",2.5,6,6,/ordem economica|politica urbana|sistema financeiro nacional/],
+ ["Direitos políticos e partidos",2.0,5,5,/direitos politicos|partidos? politic|elegib/],
+ ["Defesa do Estado",2.0,5,5,/defesa do estado|estado de (defesa|sitio)|forcas armadas|seguranca publica/],
+ ["Poder Executivo",1.2,3,3,/poder executivo|presidente da republica/]
+].map(([t,pct,n,pv,re])=>({t,pct,n,pv,re}))};
+const cobF=n=>String(n).replace(".",",");
+window.cobOf=function(sid){try{return /constitucional/.test(norm(SUB(sid).n))?COB_CONST:null}catch(e){return null}};
+window.cobMatch=function(C,txt){const t=norm(txt);return C?C.temas.filter(x=>x.re.test(t)):[]};
+const cobRank=(C,x)=>C.temas.indexOf(x)+1;
+function cobGraf(C,hit,tit,sub,lim){const H=new Set(hit),L=C.temas.slice(0,lim||C.temas.length);hit.forEach(x=>{if(!L.includes(x))L.push(x)});
+  return["::pd-graf\t"+tit+"\t"+sub,...L.map(x=>"::g\t"+(H.has(x)?"★ ":"")+x.t+"\t"+x.n+" questões em "+x.pv+" provas\t"+x.n+"\t"+cobF(x.pct)),"::/pd-graf"]}
+const cobPeso=(C,hit,mat)=>hit.slice(0,3).map(x=>x.t+": "+cobF(x.pct)+"% das questões de "+mat+" ("+cobRank(C,x)+"º tema que mais cai)");
+const auDe=(sid,c)=>{try{return(AU(sid).find(a=>a.c===c)||{}).d||""}catch(e){return""}};
+/* resumo da aula: análise de cobrança logo abaixo do título, com os temas da aula marcados */
+const capOld=capMd;
+capMd=function(sid,c,view,num){const R=capOld(sid,c,view,num),C=cobOf(sid);if(!R||!C||view==="err")return R;
+  try{const hit=cobMatch(C,[auDe(sid,c),auLabel(sid,c),...R.L.map(x=>[x.tema,x.top,x.as].join(" "))].join(" "));
+    const L=R.md.split("\n"),k=L.findIndex(l=>l.startsWith("::pd-ref")),mat=SUB(sid).n;
+    const add=cobGraf(C,hit,"Análise de cobrança · "+mat,C.fonte+(hit.length?" · ★ = assunto desta aula":""),5);
+    if(hit.length){const soma=Math.round(hit.reduce((a,x)=>a+x.pct,0)*10)/10;
+      add.push("::pd-aula\tPrioridade desta aula\tEsta aula cobre **"+hit.map(x=>x.t+"** ("+cobRank(C,x)+"º que mais cai").join("), **")+"). Juntos, somam **"+cobF(soma)+"%** das questões de "+mat+" nas provas. Revise primeiro os pontos abaixo que mais caem.\t0")}
+    L.splice(k+1,0,...add);R.md=L.join("\n")}catch(e){console.error("cob",e)}
+  return R};
+/* matéria inteira: análise de cobrança + aviso do que o material do aluno não cobre */
+const matOld=rsPadraoMatMd;
+rsPadraoMatMd=function(sid){const md=matOld(sid),C=cobOf(sid);if(!C)return md;
+  try{/* procura o tema em TODO o material da matéria: títulos das aulas + títulos e subtítulos de todos os PDFs lidos */
+    const ps=(typeof PDFS==="function"?PDFS():[]).filter(p=>p&&p.sid===sid),lidos=ps.filter(p=>p.st&&(p.st.hd||[]).length);
+    const txt=[...AU(sid).map(a=>(a.d||"")+" "+(a.c||"")),...lidos.map(p=>[typeof pdfDisp==="function"?pdfDisp(p):"",...(p.st.hd||[]).map(h=>h.t)].join(" "))].join(" ");
+    const hit=cobMatch(C,txt),H=new Set(hit),mat=SUB(sid).n;
+    const out=cobGraf(C,hit,"Análise de cobrança · "+mat,C.fonte+" · ★ = aparece no seu material");
+    /* só avisa falta quando todos os PDFs da matéria já foram lidos; tema que aparece em qualquer aula não entra */
+    const falta=lidos.length&&lidos.length===ps.length?C.temas.filter(x=>!H.has(x)&&x.pct>=3):[];
+    if(falta.length){out.push("::pd-bar\tNão achamos nos seus PDFs (e cai na prova)");
+      out.push("Procuramos em todas as aulas e títulos dos PDFs desta matéria. Se o tema estiver numa aula com outro nome, pode ignorar.");
+      falta.forEach(x=>out.push("- **"+x.t+"**: "+cobF(x.pct)+"% das questões ("+x.n+" em "+x.pv+" provas)."))}
+    return out.join("\n")+(md?"\n\n"+md:"")}catch(e){console.error("cob",e);return md}};
+/* bizu da tarefa (passo 2, O que cai aqui): começa pelo peso do trecho na prova */
+const bzlOld=bizuLocal;
+bizuLocal=function(t,noTop){const md=bzlOld(t,noTop),C=cobOf(t.sid);if(!C)return md;
+  try{const M=mentorOf(t)||{top:[],att:[]},hit=cobMatch(C,[auDe(t.sid,t.aula),(M.top||[]).join(" "),(M.att||[]).join(" ")].join(" "));
+    if(!hit.length)return md;
+    const head=["## Peso na prova",...cobPeso(C,hit,SUB(t.sid).n).map(x=>"- "+x)];
+    if(hit[0].pct<3)head.push("- Este trecho cai pouco: passe pelos destaques e siga em frente.");
+    return head.join("\n")+(md?"\n"+md:"")}catch(e){return md}};
+/* molde do bizu escrito pela IA: regra curta, cuidado e para acertar, do que mais cai para o que menos cai */
+window.bzMolde=function(t){const C=cobOf(t.sid);if(!C)return"";
+  let M={top:[],att:[]};try{M=mentorOf(t)||M}catch(e){}
+  const hit=cobMatch(C,[auDe(t.sid,t.aula),(M.top||[]).join(" "),(M.att||[]).join(" ")].join(" "));
+  const peso=hit.length?cobPeso(C,hit,SUB(t.sid).n).join("; "):"";
+  const pts=(M.att||[]).slice(0,8);
+  return`Atue como professor de cursinho focado em fazer o aluno ACERTAR QUESTÕES. O BIZU é CURTO (até 320 palavras), em texto simples, nesta estrutura:
+1. Primeira linha: "# " + o nome do tópico principal (o título).
+2. ${peso?`"## Peso na prova" e, abaixo, esta linha exatamente como está, sem mudar números: "- ${peso}"`:`Sem seção de peso.`}
+3. "## O que mais cai": os pontos do material, do que mais cai para o que menos cai (use a lista de pontos já cobrados abaixo só como guia de prioridade). Para cada ponto, estes itens, um por linha:
+- "**Regra:** " + a regra em 1 a 3 linhas, com **negrito** nas palavras-chave, o dispositivo (ex.: Art. 18, § 4º) quando o material citar e "(p. X)" quando souber a página;
+- "⚠️ **Cuidado:** " + a troca que a banca costuma fazer (exceção, prazo, quem decide, palavra que muda o sentido). Só se o material mostrar; senão, pule;
+- "🎯 **Para acertar:** " + como reconhecer a alternativa certa, em 1 frase.
+4. "## Quadro": se houver comparação (X x Y, prazos, quem faz o quê), uma tabela Markdown pequena (| X | Y |, com a linha |---|---|). Se não houver, pule.
+5. "## Para memorizar": no máximo 1 mnemônico numa linha que começa com "🧠 ", com as iniciais dos itens reais. Nunca invente item para fechar a sigla. Se não houver, pule.
+${pts.length?"Pontos deste trecho que já caíram em questões (guia de prioridade, não copie):\n- "+pts.join("\n- ")+"\n":""}Linguagem direta, sem enrolação teórica. Nada de conteúdo de fora do material.`};
+
 /* preestabelecido gerado fica: mostra a versão viva e guarda a última na conta; se os dados
    do PDF ainda não carregaram, mostra a guardada (nunca some) */
 window.rsPreLive=function(sid,c){const R0=resDoc(sid,c);if(!R0||!R0.pre)return"";let md="";try{md=rsPadraoMd(sid,c,"full")}catch(e){}
