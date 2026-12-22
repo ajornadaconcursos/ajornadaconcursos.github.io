@@ -6141,9 +6141,11 @@ const MTD_TST=3,MTD_BLOCO=6,MTD_NQ=30,MTD_MIN=45,MTD_MAXV=4;
 const MTD_ORD=[/direito constitucional/,/direito administrativo/,/direito tributario/,/contabilidade geral/,/portugues/,/raciocinio logico/,/tecnologia da informacao/,/auditoria/,/matematica financeira/,/reforma tributaria|sobre o consumo/,/estatistica/,/legislacao tributaria/,/direito civil/,/direito empresarial/];
 const mtdOrdOf=s=>{const n=norm(s.n),i=MTD_ORD.findIndex(r=>r.test(n));return i<0?MTD_ORD.length:i};
 /* mínimo de 8 matérias em todo concurso; edital com menos de 8 começa com todas as que tiver */
-const mtdMat=i=>Math.min(MTD_RITMO[i][1],ED.length);
-const mtdFase=()=>{const i=clamp(+core().mtd.adv||0,0,MTD_RITMO.length-1),f=MTD_RITMO[i];return{i,nt:f[0],mat:mtdMat(i),ult:i===MTD_RITMO.length-1}};
-const mtdNT=()=>{const f=mtdFase(),u=+core().cfg.ntask||0;return u?Math.min(clamp(u,8,40),f.nt):f.nt};
+/* prova a até 120 dias: abre o edital inteiro, porque matéria que espera vaga não entraria a tempo e pode zerar */
+const mtdPerto=()=>{if(provaTBD())return false;const d=daysToExam();return d>=0&&d<=120};
+const mtdMat=i=>mtdPerto()?ED.length:Math.min(MTD_RITMO[i][1],ED.length);
+const mtdFase=()=>{const i=clamp(+core().mtd.adv||0,0,MTD_RITMO.length-1),f=MTD_RITMO[i];const mat=mtdMat(i);return{i,nt:Math.max(f[0],mat),mat,ult:i===MTD_RITMO.length-1}};
+const mtdNT=()=>{const f=mtdFase(),u=+core().cfg.ntask||0;return u?Math.min(Math.max(clamp(u,8,40),mtdPerto()?f.mat:0),f.nt):f.nt};
 const mtdDom=sid=>{const m=core().mtd||{},v=(m.lv||{})[sid];return v==="E"||(v!=="A"&&+(core().conh||{})[sid]>=2)};
 const mtdFim=(ctx,sid)=>mtdDom(sid)||!!(ctx.prog[sid]&&ctx.prog[sid].i>=AU(sid).length&&!(ctx.pend||[]).some(x=>x.sid===sid));
 const mtdPin=sid=>{const v=((core().mtd||{}).pin||{})[sid];return v>0?clamp(+v,1,MTD_MAXV):0};
@@ -6204,14 +6206,15 @@ function mtdAsk(){const X=UI.mtdq;if(!X){$("layer3").innerHTML="";return}const q
   const el=document.querySelector("#layer3 .actl");if(el)el.scrollTop=y}
 document.addEventListener("change",e=>{const el=e.target;if(!UI.mtdq||!el||!el.dataset)return;if(el.dataset.c==="mtdSabe")UI.mtdq.sabe[el.dataset.s]=+el.value;if(el.dataset.c==="mtdHrs"&&+el.value>0)UI.mtdq.hrs=clamp(+el.value,1,14)});
 function mtdNext(){return makeCtx(Math.max(0,+core().cur||0))}
-function mtdCardHTML(){if(core().gj||!mtdVis())return"";const on=mtdOn();
+function mtdCardHTML(){const on=mtdOn();if(core().gj||!(on||mtdVis()))return"";
   if(!on)return`<section class="card"><div class="card-h"><h2>Método da Jornada</h2></div><div class="card-b" style="display:grid;gap:8px"><p class="muted small" style="margin:0">Comece com ${mtdMat(0)} matérias e aumente quando quiser. A Jornada repete as matérias mais pesadas e cobra o que você já estudou em testes.</p><div><button class="btn pri sm" data-a="mtdLiga">${ic("check")} Usar neste concurso</button></div></div></section>`;
   const ctx=mtdNext(),f=mtdFase(),A=[...mtdActive(ctx)],prox=mtdOrder().filter(id=>!A.includes(id));
   return`<section class="card"><div class="card-h"><h2>Método da Jornada</h2><span class="r" style="display:flex;gap:6px">${f.ult?"":`<button class="btn sm" data-a="mtdMais">Aumentar</button>`}<button class="btn sm" data-a="mtdOpen">Ajustar</button></span></div><div class="card-b" style="display:grid;gap:8px">
-   <p class="small" style="margin:0">Próxima meta: até <b>${mtdNT()}</b> atividades, com <b>${A.filter(i=>!mtdFim(ctx,i)).length}</b> matérias em teoria.</p>
+   <p class="small" style="margin:0">Próxima meta: até <b>${mtdNT()}</b> atividades, com <b>${A.filter(i=>!mtdFim(ctx,i)).length}</b> matérias em teoria.${mtdPerto()?" A prova está perto: todas as matérias do edital já entram.":""}</p>
    <div class="row" style="gap:6px;flex-wrap:wrap">${A.map(id=>`<span class="chip ${mtdFim(ctx,id)?"lime":"ok"}">${esc(SUB(id).c)} · ${mtdFim(ctx,id)?"Expert":"Aprendiz"}</span>`).join("")}</div>
    ${prox.length?`<span class="muted small">Entram depois: ${prox.slice(0,8).map(id=>esc(SUB(id).c)).join(", ")}${prox.length>8?" e mais "+(prox.length-8):""}</span>`:""}</div></section>`}
-const mtdVis=()=>{try{return mtdOn()||localStorage.getItem("jx-mtd")==="1"}catch(e){return mtdOn()}};
+/* quem vê o método por enquanto: só conta de administrador, no concurso de Analista-Tributário da Receita */
+const mtdVis=()=>(window.JX_ACESSO||{}).st==="dono"&&!IS_TJ&&!!PLAN&&PLAN.cat==="rfb"&&/analista/i.test(PLAN.cargo||PLAN.name||"");
 function mtdModal(){const X=UI.mtd;if(!X){$("layer3").innerHTML="";return}const c=core(),keep=c.mtd;c.mtd=X;let html="";
   try{const ctx=mtdNext(),f=mtdFase(),A=mtdActive(ctx),O=mtdOrder(),n={};(planMeta(mtdNext(),false)||[]).forEach(t=>{n[t.sid]=(n[t.sid]||0)+1});
     const fixas=Object.keys(X.pin||{}).filter(s=>X.pin[s]>0),soma=sum(fixas.map(s=>+X.pin[s])),nt=mtdNT(),fora=[...A].filter(s=>!n[s]);
