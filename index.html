@@ -13198,7 +13198,7 @@ function iaModal(){$("layer3").innerHTML=`<div class="modal" role="dialog" aria-
 function pdfFalta(){return jxMemo("pdfFalta",()=>{const out=[];try{const c=core();if(c.gj||!ED.length)return out;const ctx=makeCtx(c.cur),AC=mtdOn()?mtdActive(ctx):matActive(ctx);
   ED.forEach(s=>{const sid=s.id;if(AC&&!AC.has(sid))return;const L=AU(sid),pr=ctx.prog[sid]||{i:0,pg:1};skipKnown(sid,pr);if(pr.i>=L.length)return;
     const au=L[pr.i],mc=mainCourse(sid);let n=0;L.forEach(a=>{if(auHasPdf(sid,a))n++});
-    out.push({sid,au,ok:auHasPdf(sid,au),n,tot:L.length,curso:mc&&mc.aulas&&mc.aulas.length?mc:null})})}catch(e){console.error(e)}return out})}
+    out.push({sid,au,ok:auHasPdf(sid,au),n,tot:L.length,curso:mc&&mc.aulas&&mc.aulas.length?mc:null,pend:courseList(sid).find(k=>k.pend)||null})})}catch(e){console.error(e)}return out})}
 /* o aluno pode ocultar o cartão; o alerta continua no Hoje, piscando, numa linha só (22/12) */
 const plKey=()=>"jornada-plHide-"+(typeof ACTIVE!=="undefined"?ACTIVE:"x");
 const plHidden=()=>{try{return localStorage.getItem(plKey())==="1"}catch(e){return false}};
@@ -13209,8 +13209,8 @@ function pdfLembHTML(){const F=pdfFalta(),pes=x=>{try{return mtdPesada(x.sid)}ca
   if(plHidden()){const txt=altas.length?`<b>${nelas?"Matérias de peso alto esperando o PDF":"Matéria de peso alto esperando o PDF"}:</b> ${altas.map(x=>esc(SUB(x.sid).n)+" ("+esc(auLabel(x.sid,x.au.c))+")").join(", ")}`+(miss.length>altas.length?` <span class="pl-mais">+ ${miss.length-altas.length} outra${miss.length-altas.length>1?"s":""} sem PDF</span>`:""):`<b>${miss.length} de ${F.length} matéria${F.length>1?"s":""} esperando PDF</b> para a próxima meta`;
     return`<section class="pl-wrap"><div class="pl-mini pl-pisca${altas.length?" alta":""}" role="status"><span class="pl-dot" aria-hidden="true"></span><span class="pl-mt">${txt}</span><button class="btn sm" data-a="plShow">Mostrar</button></div></section>`}
   const row=x=>{const s=SUB(x.sid);return`<div class="pl-r"><span class="code" style="border-color:${s.col}">${esc(s.c)}</span><span class="pl-n"><b>${esc(s.n)}${!x.ok&&pes(x)?` <span class="chip bad pl-peso">Peso alto</span>`:""}</b>
-    <small><span class="${x.curso?"pl-ok":"pl-no"}">${x.curso?"✓ Curso: "+esc(cName(x.curso))+(cFase(x.curso)?" · "+faseNm(cFase(x.curso)):" · fase não identificada"):"1. Ligar o curso desta matéria"}</span> · <span class="${x.ok?"pl-ok":"pl-no"}">${x.ok?"✓ Próxima aula com PDF":(x.curso?"":"2. ")+"Falta o PDF de "+esc(auLabel(x.sid,x.au.c))}</span> · ${x.n} de ${x.tot} ${x.au.f==="t"?"assuntos":"aulas"} com PDF</small></span>
-    <span class="pl-b">${x.curso?"":`<button class="btn sm pri" data-a="csImp" data-s="${x.sid}">${ic("plus")} Ligar curso</button>`}${x.ok?"":`<button class="btn sm${x.curso?" pri":""}" data-a="gtab" data-t="materiais">${ic("materiais")} Enviar PDF</button>`}</span></div>`};
+    <small><span class="${x.curso?"pl-ok":"pl-no"}">${x.curso?"✓ Curso: "+esc(cName(x.curso))+(cFase(x.curso)?" · "+faseNm(cFase(x.curso)):" · fase não identificada"):x.pend?"✓ Curso: "+esc(cName(x.pend))+(cFase(x.pend)?" · "+faseNm(cFase(x.pend)):"")+" · 1. Faltam as aulas: abra o curso e traga a lista de aulas":"1. Ligar o curso desta matéria"}</span> · <span class="${x.ok?"pl-ok":"pl-no"}">${x.ok?"✓ Próxima aula com PDF":(x.curso?"":"2. ")+"Falta o PDF de "+esc(auLabel(x.sid,x.au.c))}</span> · ${x.n} de ${x.tot} ${x.au.f==="t"?"assuntos":"aulas"} com PDF</small></span>
+    <span class="pl-b">${x.curso?"":x.pend?`${x.pend.url?`<a class="btn sm" href="${esc(x.pend.url)}" target="_blank" rel="noopener">Abrir o curso ↗</a>`:""}<button class="btn sm pri" data-a="csImp" data-s="${x.sid}">${ic("plus")} Trazer as aulas</button>`:`<button class="btn sm pri" data-a="csImp" data-s="${x.sid}">${ic("plus")} Ligar curso</button>`}${x.ok?"":`<button class="btn sm${x.curso?" pri":""}" data-a="gtab" data-t="materiais">${ic("materiais")} Enviar PDF</button>`}</span></div>`};
   return`<section class="card pl-lemb"><div class="card-h"><h2>${inicio?"Comece por aqui: ligue o curso e envie os PDFs":"Faltam PDFs para a próxima meta"}</h2><span class="r" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="chip warn">${miss.length} de ${F.length} matéria${F.length>1?"s":""} esperando PDF</span><button class="btn sm" data-a="plHide" title="Ocultar este cartão. O alerta continua no Hoje.">Ocultar</button></span></div>
    <div class="card-b" style="display:grid;gap:10px"><p class="small" style="margin:0;max-width:75ch">A Jornada monta as metas só com os PDFs que você envia, na ordem das aulas do seu curso. Faça em dois passos, matéria por matéria: <b>1)</b> ligue o curso (cole o link ou a página da matéria com os assuntos); <b>2)</b> envie o PDF de cada aula. Enquanto a próxima aula não tiver PDF, a matéria fica parada esperando.</p>
    ${altasH}
@@ -16666,12 +16666,21 @@ function csMergeAll(all){const R=csMerge(all),have=new Set(R.map(r=>norm(r.curso
 function csTags(txt){const L=String(txt||"").replace(/\r/g,"").split("\n").map(l=>l.replace(/\s+/g," ").trim()).filter(Boolean),out=[],TG=/(?:^|\s|[-–—|·])\s*(p[óo]s|pr[ée])[\s_-]*edital\s*$/i,ONLY=/^(p[óo]s|pr[ée])[\s_-]*edital$/i;
   L.forEach((l,i)=>{const m=l.match(TG);if(!m)return;const f=/^p[óo]s/i.test(m[1])?"pos":"pre";let nm=ONLY.test(l)?"":l.replace(TG,"").replace(/[-–—|·\s]+$/,"").trim();
     if(!nm)for(let k=i-1;k>=Math.max(0,i-2);k--){const x=L[k];if(ONLY.test(x)||x.length<6)continue;nm=x;break}
-    if(nm&&nm.length<=220&&/[A-Za-zÀ-ú]{3}/.test(nm)&&!/^(\d+\s*)?(disciplinas?|discursivas?|filtrar|ordenar|buscar)$/i.test(nm))out.push({curso:nm,fase:f})});return out}
+    if(nm&&nm.length<=220&&/[A-Za-zÀ-ú]{3}/.test(nm)&&!/^(\d+\s*)?(disciplinas?|discursivas?|filtrar|ordenar|buscar)$/i.test(nm)){const q=L[i+1];const prof=q&&!TG.test(q)&&q.length<=80&&!(L[i+2]&&ONLY.test(L[i+2]))&&!/^(ol[áa]|como foi|precisa)/i.test(q)?q.replace(/\.{3}|…/g,"").replace(/\s*·\s*/g," / ").replace(/[\s/]+$/,"").trim():"";out.push({curso:nm,fase:f,prof})}});return out}
 /* matéria do edital de um curso pelo nome: precisa dividir uma palavra que não seja genérica (Língua Inglesa não vira Língua Portuguesa) */
-let CS_GEN_=null;const CS_GEN={has:x=>(CS_GEN_||(CS_GEN_=ctoks("lingua direito direitos legislacao nocoes geral gerais basica basico introducao"))).has(x)};
-function csSidOf(nome){const base=String(nome||"").replace(/\s+(p\/|para)\s.*$/i,"").replace(/\s*-\s*profs?a?\.?\s.*$/i,""),t=nTok(base),t2=nTok(nome);let b=null,bv=0;
-  ED.forEach(S=>{const st=nTok(S.n),own=[...t].filter(x=>st.has(x)&&!CS_GEN.has(x)).length;if(!own&&ecan(base)!==ecan(S.n))return;const v=Math.max(cdice(t,st),cdice(t2,st),ecan(base)===ecan(S.n)?1:0);if(v>bv){bv=v;b=S.id}});return bv>=.2?b:null}
+/* matéria do edital de um curso pelo nome, por palavras inteiras: "Administração Geral" vai para "Administração Geral e Pública e Finanças Públicas"
+   (não para Direito Administrativo), "Língua Inglesa" para Língua Inglesa, "Legislação Aduaneira" para Legislação Aduaneira.
+   Palavras genéricas (direito, língua, legislação, geral) valem meio ponto; é preciso ao menos 1 ponto. */
+const CS_GENW=new Set(["direito","direitos","lingua","legislacao","nocoes","geral","gerais","basica","basico","introducao","para","sobre"]);
+const csWords=n=>new Set(norm(n).replace(/[^a-z0-9]+/g," ").split(" ").filter(w=>w.length>3));
+function csSidScore(nome){const base=String(nome||"").replace(/\([^)]*\)/g," ").replace(/\s+(p\/|para)\s.*$/i,"").replace(/\s*-\s*profs?a?\.?\s.*$/i,""),W=csWords(base);let b=null,bv=0,bd=0;
+  if(!W.size)return{sid:null,v:0};
+  ED.forEach(S=>{const SW=csWords(S.n);let v=0;W.forEach(w=>{if(SW.has(w))v+=CS_GENW.has(w)?.5:1});if(ecan(base)===ecan(S.n)&&ecan(base).length>=5)v=Math.max(v,3);const d=v/(W.size+SW.size);if(v>bv||(v===bv&&d>bd)){bv=v;bd=d;b=S.id}});
+  return bv>=1?{sid:b,v:bv}:{sid:null,v:0}}
+const csSidOf=nome=>csSidScore(nome).sid;
 function csPac(all){const M=new Map();all.forEach(r=>{if(!r||!r.curso)return;const k=norm(r.curso).replace(/[^a-z0-9]/g,"");if(!M.has(k))M.set(k,{curso:String(r.curso).slice(0,90),sid:r.sid&&EDI[r.sid]!=null?r.sid:null,n:0,prof:r.prof&&r.prof!=="null"?String(r.prof).slice(0,120):""});{const o=M.get(k);if(!o.fase&&(r.fase==="pos"||r.fase==="pre"))o.fase=r.fase}if(Array.isArray(r.aulas))M.get(k).n+=r.aulas.length});return[...M.values()]}
+function csLinkCursos(R,links){const key=x=>norm(String(x)).replace(/[^a-z0-9]/g,"");const L=links.filter(x=>x&&/^https?:/.test(x[1])).map(([t,h])=>({k:key(t),h}));
+  R.forEach(r=>{if(r.url)return;const kr=key(r.curso);if(kr.length<8)return;const m=L.find(x=>x.k===kr)||L.find(x=>x.k.length>=kr.length&&x.k.startsWith(kr));if(m)r.url=m.h})}
 /* liga cada aula ao link dela na página do curso (pelo número da aula e pelo assunto) */
 function csLinkAulas(R,links){const L=links.map(([t,h])=>({t,h,n:norm(t),k:nTok(t)})).filter(x=>/^https?:/.test(x.h));
   R.forEach(r=>r.aulas.forEach(a=>{if(typeof a[2]==="string"&&a[2])return;const c=String(a[0]).replace(/-\d+$/,""),num=+c,rk=nTok(a[1]);let best=null,bv=0;
@@ -16708,8 +16717,15 @@ async function csRunOut(src,out,local){const X=UI.cs;if(!X)return;X.local=local?
   if(!src.fromLink){X.pac=PK;if(out.length)X.txt=""}
   if(src.fromLink)X.pac=PK;
   const RA=csMergeAll(all);
-  if(src.txt){const key=x=>norm(x).replace(/[^a-z0-9]/g,"");csTags(src.txt).forEach(t=>{const kt=key(t.curso);let r=RA.find(x=>key(x.curso)===kt)||RA.find(x=>{const kx=key(x.curso);return kx.length>=20&&(kt.startsWith(kx)||kx.startsWith(kt))})||RA.find(x=>cdice(ctoks(x.curso),ctoks(t.curso))>=.9);
-    if(!r){r={curso:t.curso.slice(0,120),sid:csSidOf(t.curso),aulas:[],prof:""};RA.push(r)}r.fase=t.fase})}
+  if(src.txt){const key=x=>norm(String(x).slice(0,90)).replace(/[^a-z0-9]/g,""),TG=csTags(src.txt),hit=new Set();
+    TG.forEach(t=>{const kt=key(t.curso);let r=RA.find(x=>!hit.has(x)&&key(x.curso)===kt);
+      if(!r){r={curso:t.curso.slice(0,120),sid:null,aulas:[],prof:""};RA.push(r)}hit.add(r);r.fase=t.fase;if((!r.prof||r.prof==="null")&&t.prof&&!/^estrategia academy$/i.test(t.prof))r.prof=t.prof});
+    /* a página marca cada curso com a etiqueta: o que não tem etiqueta (e nem aulas) é texto solto da página, não curso */
+    if(TG.length>=3)for(let k=RA.length-1;k>=0;k--)if(!hit.has(RA[k])&&!RA[k].aulas.length)RA.splice(k,1)}
+  /* matéria do edital: o nome do curso decide quando é claro (duas palavras batem); senão fica o que a IA disse */
+  RA.forEach(r=>{const m=csSidScore(r.curso);if(m.sid&&(m.v>=1.5||!r.sid||EDI[r.sid]==null))r.sid=m.sid});
+  /* link de cada curso na página (para abrir o curso e trazer as aulas com o vídeo de cada uma) */
+  if(X.pageLinks&&X.pageLinks.length)csLinkCursos(RA,X.pageLinks);
   if(!RA.length){if(src.fromLink){X.lkFail="semaulas";X.tb="link"}else X.err=PK.length?"Encontrei os cursos, mas nenhum bate com as matérias do seu edital. Confira se colou a página do pacote certo.":"Não achei os seus cursos nesse texto. Abra a página do seu pacote (a lista dos seus cursos), copie tudo e cole de novo.";csModal();return}
   {const keep=RA.filter(r=>!estOther(r.curso));R.length=0;keep.forEach(r=>R.push(r))}estEnrich(R,(X.sel||[]).includes("Estratégia Concursos")||/estrategia/i.test(X.link||"")||/estrat[eé]gia/i.test(String(src.txt||"").slice(0,6000)));
   if(X.pageLinks&&X.pageLinks.length)csLinkAulas(R,X.pageLinks);
