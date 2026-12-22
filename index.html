@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612222340"></script>
-<script>const JX_BUILD="20261222234000";</script>
+<script>const JX_BUILD="20261223000500";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -1483,6 +1483,10 @@ table.tb{width:100%;border-collapse:collapse;font-size:14px}
 .upm{text-align:center;display:grid;gap:12px;max-width:440px}
 .upm-ic{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;margin:0 auto;color:#fff}
 .upm-ic svg{width:34px;height:34px;stroke-width:3}
+/* símbolo sempre no centro exato da bolinha (certo, aviso e erro), seja qual for o tema ou a animação */
+.upm-ic:not(.busy){position:relative!important;padding:0!important;box-sizing:border-box!important;flex:none}
+.upm-ic:not(.busy)::before,.upm-ic:not(.busy)::after{content:none!important}
+.upm-ic:not(.busy)>svg{position:absolute!important;left:50%!important;top:50%!important;margin:0!important;transform:translate(-50%,-50%)!important;display:block!important}
 .upm-ic.ok{background:#1f9d4c;box-shadow:0 0 0 8px rgba(31,157,76,.22)}
 .upm-ic.warn{background:#d98a12}.upm-ic.bad{background:#d14343}
 .upm-ic.busy{border:5px solid var(--line);border-top-color:var(--lime);animation:upspin .9s linear infinite}
@@ -8324,7 +8328,7 @@ async function organizarPdfs(only){const L=PDFS().filter(p=>(!only||p.sid===only
     if(!info){RES.push({raw:1,pid:p.id,name:p.name,msg:"Não consegui ler as páginas deste PDF (protegido, só imagem ou fora deste aparelho). Escolha a aula na lista da matéria."});continue}
     const ck=info.chk;let sid=p.sid,ai=null;
     /* só troca de matéria se o conteúdo for claramente de outra */
-    if(info.sid&&info.sid!==sid&&ck.how==="c"&&(ck.sscore[info.sid]||0)>=(ck.sscore[sid]||0)*2.5+3)sid=info.sid;
+    /* não troca de matéria (pedido do presidente, 22/12): só confere aula e assunto dentro da matéria do PDF */
     let pl=placeOf(sid,ck,p.name);
     if(pl.conf<2&&SAMPLE&&!AI_OFF){setUp(`${k} de ${L.length} · ${p.name}: pedindo ajuda à IA…`);ai=await aiPlace(ck,p.name,sid);if(ai&&ai.aula){pl=Object.assign({},pl,{aula:ai.aula,tops:ai.tops.length?ai.tops:pl.tops,conf:ai.conf>=.85?2:Math.max(pl.conf,1)})}else ai=null}
     if(!pl.aula){const d=detectAula(sid,p.name);if(d)pl=Object.assign({},pl,{aula:d,conf:0,why:["fn"]})}
@@ -8369,6 +8373,26 @@ function upPill(){let el=$("upPill");const show=UP_RUN&&UPBG||UP_DONE;
   el.innerHTML=UP_RUN?`<span class="up-pill-sp" aria-hidden="true"></span><span>${esc(upPill.tx||"Organizando os PDFs…")}</span><b>${upPill.pc||0}%</b>`:`${ic("check")}<span>PDFs organizados · ver o resultado</span>`;
   el.setAttribute("aria-label",UP_RUN?"Andamento do envio de PDFs: "+(upPill.tx||"")+" "+(upPill.pc||0)+"%. Toque para abrir.":"PDFs organizados. Toque para ver o resultado.")}
 function upGoBg(){UPBG=true;$("layer3").innerHTML="";upPill();toast("Pode continuar estudando. Os PDFs continuam sendo organizados aqui embaixo")}
+/* um lote enviado em "descobrir sozinho" fica numa matéria só: a da maioria dos PDFs do lote.
+   Os que tinham ido para outra matéria vêm para ela e ficam para conferir a aula (nada é apagado). */
+function pdfToSid(p,M,why){const E=core().ed;Object.keys(E).forEach(kk=>{const e=E[kk];if(e&&e.cov&&e.cov.id===p.id){delete e.cov;if(!e.stud)delete E[kk]}});
+  const d=detectAula(M,p.orig||p.name)||"";p.sid=M;p.aula="";delete p.warn;delete p.fitOk;delete p.part;
+  p.pend={sid:M,aula:d,tops:[],conf:0,why:[why||"lote"],alt:[]};namePdf(p,M,"",p.title||"");touch("pdf-"+p.id)}
+function lotMajor(L){const c={};L.forEach(p=>{c[p.sid]=(c[p.sid]||0)+1});const R=Object.entries(c).sort((a,b)=>b[1]-a[1]);return R[0]&&R[0][1]*2>=L.length&&R[0][1]>=2?R[0][0]:""}
+function lotSameSid(RES){const L=RES.filter(r=>r.pid).map(r=>pdf(r.pid)).filter(Boolean);if(L.length<3)return;const M=lotMajor(L);if(!M)return;
+  L.filter(p=>p.sid!==M).forEach(p=>{pdfToSid(p,M,"lote");const r=RES.find(x=>x.pid===p.id);if(r){delete r.ok;r.raw=1;r.where=SUB(M).n;r.msg=`Ficou em ${SUB(M).n}, junto com os outros PDFs deste envio. Confira só a aula abaixo.`}})}
+/* conserto dos envios de antes: PDFs do mesmo dia, numerados em sequência, que foram parar em outra matéria.
+   Mostra a lista e só muda com o OK do aluno (o que ele colocou de propósito fica onde está). */
+function lotRepairList(){const by={};PDFS().forEach(p=>{if(p.added&&!p.lotOk)(by[p.added]=by[p.added]||[]).push(p)});const out=[];
+  Object.entries(by).forEach(([day,L])=>{if(L.length<5)return;const M=lotMajor(L);if(!M)return;
+    L.filter(p=>p.sid!==M&&!p.nameManual&&/^\s*\d{1,2}\s*[.\-–)_ ]/.test(p.orig||p.name||"")).forEach(p=>out.push({p,M,day}))});return out}
+function lotRepairAsk(n){const L=lotRepairList();if(!L.length)return;if(UP_RUN||$("layer3").innerHTML.trim()){if((n||0)<20)setTimeout(()=>lotRepairAsk((n||0)+1),15000);return}const M=L[0].M;const X=L.filter(x=>x.M===M);
+  $("layer3").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="PDFs na matéria errada"><div class="box upm"><div class="upm-ic warn" aria-hidden="true">${ic("target")}</div>
+    <h3>${X.length} PDF${X.length>1?"s":""} de ${esc(SUB(M).n)} foram para outra matéria</h3>
+    <p class="muted" style="margin:0">Eles vieram no mesmo envio dos outros PDFs de ${esc(SUB(M).n)}. Quer trazer de volta? Nada é apagado, e você confere só a aula de cada um.</p>
+    <div class="upm-l">${X.map(x=>`<div class="upm-r warn"><span class="d">${ic("target")}</span><div><b>${esc(x.p.orig||x.p.name)}</b><small>Hoje em: ${esc(SUB(x.p.sid).n)}</small></div></div>`).join("")}</div>
+    <div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn ghost" data-a="lotNo">Deixar como está</button><button class="btn pri" data-a="lotGo" data-v="${M}">Trazer para ${esc(SUB(M).n)}</button></div></div></div>`}
+window.addEventListener("jornada-shown",()=>setTimeout(()=>{try{lotRepairAsk()}catch(e){}},6000),{once:true});
 /* retoma, ao abrir o painel, os PDFs que já estavam guardados mas não chegaram a ser organizados (janela fechada no meio) */
 async function upqResume(){if(UP_RUN)return;const L=upqLoad();if(!L.length)return;const fs=[];
   for(const x of L){if(D["pdf-"+x.id]){upqDrop(x.id);continue}const b=await idbGet(x.id);if(!b){upqDrop(x.id);continue}
@@ -8438,6 +8462,7 @@ async function addPdfsRun(files,SID0,aulaSel0,assetId0){let sid=SID0;
    finally{if(f._qid){upqDrop(f._qid);if(!D["pdf-"+f._qid])idbDel(f._qid);else{LOCALP.add(f._qid);if(dirty.size){clearTimeout(saveT);try{flush()}catch(e){}}}}}
   }
   if(!files.some(f=>PDFS().some(p=>p.raw&&p.name===f.name)))setUp("");
+  if(SID0==="*")lotSameSid(RES);
   if(added){
     simCache.key="";
     if(fresh&&replanCurrent())toast("A meta atual foi refeita com as páginas do novo material");
@@ -8491,7 +8516,7 @@ async function retryRaw(){if(RAW_TRIED)return;RAW_TRIED=true;
 function pdfWarnings(p,info,sid,aula){
   const W=[],ck=info&&info.chk;if(!ck)return W;
   const own=ck.sscore[sid]||0,ranked=Object.entries(ck.sscore).filter(([k])=>k!==sid).sort((a,b)=>b[1]-a[1]),best=ranked[0];
-  if(best&&best[1]>=8&&best[1]>=own*2.5+3)W.push({k:"sid",v:best[0],msg:`O conteúdo parece ser de ${SUB(best[0]).n}, não de ${SUB(sid).n}.`});
+  /* pedido do presidente (22/12): o PDF fica na matéria em que o aluno colocou; só confere aula e assunto, nunca manda para outra matéria */
   const code=String(aula||"").startsWith("x:")?String(aula).split(":")[2]:aula;
   if(ck.aulaNo&&code&&ck.aulaNo!==code&&!W.length&&(auOf(sid,aula)||{}).f!=="t"){const ex=AU(sid).some(a=>a.c===ck.aulaNo);W.push({k:"aula",v:ex?ck.aulaNo:"",msg:`A capa do PDF diz ${ck.aulaNo==="U"?"Aula Única":"Aula "+ck.aulaNo}, mas ele foi colocado na ${auLabel(sid,aula)}.`})}
   const au=aula?auOf(sid,aula):null;
@@ -20652,6 +20677,10 @@ const A={
   cfYes(){const fn=UI.confirm;UI.confirm=null;$("layer3").innerHTML="";if(fn)fn()},
   cfNo(){UI.confirm=null;$("layer3").innerHTML=""},
   upBg(){upGoBg()},
+  lotGo(el){const M=el.dataset.v,X=lotRepairList().filter(x=>x.M===M);pushUndo("Trazer PDFs de volta para "+SUB(M).n);const RES=[];
+    X.forEach(x=>{pdfToSid(x.p,M,"lote");RES.push({raw:1,pid:x.p.id,name:pdfDisp(x.p),orig:pdfOrig(x.p),where:SUB(M).n,msg:"Voltou para "+SUB(M).n+". Confira a aula abaixo."})});
+    simCache.key="";const r=curMeta();if(r&&!r.done)replanCurrent();LASTRES={RES,NEWP:[]};render();renderUpResult();toast(X.length+" PDF"+(X.length>1?"s":"")+" de volta em "+SUB(M).n)},
+  lotNo(){lotRepairList().forEach(x=>{x.p.lotOk=1;touch("pdf-"+x.p.id)});$("layer3").innerHTML="";toast("Tudo mantido como está")},
   upPill(){if(UP_RUN){UPBG=false;upModal(UPMODAL(2));setPct(upPill.pc||0);const bt=$("upmBgB");if(bt)bt.hidden=false;upPill()}else{UP_DONE=0;UPBG=false;upPill();renderUpResult()}}
 };
 document.addEventListener("click",e=>{const el=e.target.closest("[data-a]");if(!el||el.disabled)return;const f=A[el.dataset.a];if(f)f(el,e)});
