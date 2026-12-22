@@ -22814,7 +22814,7 @@ function artsCitados(txt,ns){const r=new Set();for(const m of String(txt||"").ma
 
 /* ---------- banco de provas oficiais da Jornada (dados/banco-provas.json) ---------- */
 let BANCO=null,BANCO_ST="";
-function bancoLoad(){if(BANCO||BANCO_ST)return;BANCO_ST="busy";fetch("dados/banco-provas.json?v=3",{cache:"force-cache"}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.questoes){BANCO_ST="err";return}
+function bancoLoad(){if(BANCO||BANCO_ST)return;BANCO_ST="busy";fetch("dados/banco-provas.json?v=4",{cache:"force-cache"}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.questoes){BANCO_ST="err";return}
   const P={};(j.provas||[]).forEach(p=>P[p.id]=p);j.questoes.forEach(q=>{const p=P[q.p]||{};q.b=bNorm(p.banca)||String(p.banca||"");q.ano=+p.ano||0;q.conc=p.concurso||"";q.cargo=p.cargo||"";q.refs=laRefs(q.la)});
   BANCO=j;BANCO_ST="ok";if(TAB==="leiseca"&&(UI.lzTool||UI.lq))render()}).catch(()=>{BANCO_ST="err"})}
 /* "CTN art. 150", "CF/88, art. 155, §2º", "Lei 8.112/1990, arts. 13 e 15" → [{law,n}] */
@@ -22828,11 +22828,13 @@ function lawKey(s){s=String(s||"");const n=norm(s);
 function laRefs(la){const out=[];String(la||"").split(/;|\s+e\s+(?=(?:CF|CTN|Lei|LC|Decreto|C[óo]digo))/).forEach(part=>{const m=part.match(/^(.*?)(?:,\s*|\s+)arts?\.?\s*(.*)$/i);if(!m)return;const law=lawKey(m[1].trim()+(/^cpc$/i.test(m[1].trim())?",":""));if(!law)return;
   const tail=m[2].split(/§|,\s*(?:inc|al|par)|\bdo\b|\bda\b/i)[0];(tail.match(/\d{1,4}(?:\.\d{3})?(?:-[A-Z])?/g)||[]).slice(0,4).forEach(x=>out.push({law,n:x.replace(/\./g,"").split("-")[0]}))});return out}
 function lawKeyL(L){const k=lawKey(L.nome);if(k&&!/^\w\w-/.test(k)){const uf=(String(L.nome).match(new RegExp("\\b("+UFS+")\\b"))||[])[1];if(uf&&/^\d/.test(k))return uf+"-"+k}return k||lawKey(L.url||"")}
+const bancoCE=q=>{const o=q.o||{};return!!(o.C&&o.E&&!o.A)};
+const bancoItem=q=>{const m=String(q.s||"").split(/\n\s*Item:\s*/);return m.length>1?m[m.length-1].trim():String(q.s||"")};
 const bancoFrom=q=>q.b+" · "+q.conc+(q.n?" · questão "+q.n:"");
 function bancoQsLei(L){if(!BANCO)return[];const k=lawKeyL(L);if(!k)return[];const ns=new Set(L.arts.map(lqArtN));const out=[];
   BANCO.questoes.forEach(q=>{const hit=new Set(q.refs.filter(r=>r.law===k&&ns.has(r.n)).map(r=>r.n));if(hit.size)out.push({q,hit})});return out}
 /* as questões do banco entram como "Já caiu" na Bateria da lei e no treino do Raio-X */
-try{const lqRealOrig=lqReal;lqReal=function(L){const by=lqRealOrig(L);bancoLoad();try{bancoQsLei(L).forEach(({q,hit})=>hit.forEach(n=>{(by[n]=by[n]||[]).push({src:"banco",id:"b:"+q.id,ce:false,s:q.s,o:Object.entries(q.o||{}),k:q.k,j:q.la?"Fundamento: "+q.la:"",from:bancoFrom(q)})}))}catch(e){}return by}}catch(e){}
+try{const lqRealOrig=lqReal;lqReal=function(L){const by=lqRealOrig(L);bancoLoad();try{bancoQsLei(L).forEach(({q,hit})=>hit.forEach(n=>{(by[n]=by[n]||[]).push({src:"banco",id:"b:"+q.id,ce:bancoCE(q),s:q.s,o:bancoCE(q)?null:Object.entries(q.o||{}),k:q.k,j:q.la?"Fundamento: "+q.la:"",from:bancoFrom(q)})}))}catch(e){}return by}}catch(e){}
 /* ============================== 1) RAIO-X DA LEI ============================== */
 const RX=()=>UI.rx||(UI.rx={lid:"",banca:"__ed",ano:"all",open:{}});
 const rxBk=b=>b==="__ed"?(bEdital()||"todas"):b==="__all"?"todas":b;
@@ -22843,7 +22845,7 @@ function rxCalc(L,banca,ano){const bk=rxBk(banca),ns=new Set(L.arts.map(lqArtN))
     nq++;hit.forEach(n=>(by[n]=by[n]||[]).push(q))});
   let nb=0;bancoQsLei(L).forEach(({q,hit})=>{nAll++;if(q.b)bancas[q.b]=(bancas[q.b]||0)+1;if(q.ano)anos.add(q.ano);if(bk!=="todas"&&q.b!==bk)return;
     if(ano!=="all"){if(!q.ano)return;if(ano==="3"&&q.ano<yNow-2)return;if(ano==="5"&&q.ano<yNow-4)return;if(/^\d{4}$/.test(ano)&&q.ano!==+ano)return}
-    nq++;nb++;const o={id:"b:"+q.id,src:"banco",s:q.s,b:q.b,ano:q.ano,from:bancoFrom(q)};hit.forEach(n=>(by[n]=by[n]||[]).push(o))});
+    nq++;nb++;const o={id:"b:"+q.id,src:"banco",s:bancoCE(q)?"Certo ou errado: "+bancoItem(q)+" (gabarito: "+(q.k==="C"?"certo":"errado")+")":q.s,b:q.b,ano:q.ano,from:bancoFrom(q)};hit.forEach(n=>(by[n]=by[n]||[]).push(o))});
   const Q=lqDoc(L.id),IA=((Q.rx||{})[bk]||{}).it||{},B=L.biz||{},first={};L.arts.forEach(a=>{const n=lqArtN(a);if(!first[n])first[n]=a});
   const rows=Object.keys(first).map(n=>{const a=first[n],r=(by[n]||[]).length,ia=IA[a.i]||null,bz=(B[a.i]||{}).v||0;
       const sc=r*2+(ia?ia.v:0)+(bz>=3?.5:0);return{a,n,r,ia,bz,sc,qs:by[n]||[]}}).filter(x=>x.sc>=1.5||x.r).sort((x,y)=>y.sc-x.sc||x.a.i-y.a.i);
@@ -22979,8 +22981,8 @@ function dtReais(S){const out=[],seen=new Set();const push=(t,q,meta)=>{t=String
     if(q.o&&q.k&&!NEG.test(q.s)){const o=(Array.isArray(q.o)?q.o:Object.entries(q.o)).find(x=>String(x[0]).toUpperCase()===String(q.k).toUpperCase());if(o)push(o[1],limpa(q.s),meta)}});
   try{(typeof QB_SEED!=="undefined"?QB_SEED:[]).forEach(q=>{if(norm(q.materia)!==norm(S.n)||NEG.test(q.q))return;const i="ABCDE".indexOf(String(q.k).toUpperCase());if(i<0||!q.alts||!q.alts[i])return;
     push(q.alts[i],q.q,{src:"jornada",b:bNorm(q.banca)||String(q.banca||"").replace(/^Autoral\s*·\s*/i,""),from:"Banco da Jornada"+(q.fonte?" · "+q.fonte:"")})})}catch(e){}
-  try{const sn=norm(S.n);(BANCO?BANCO.questoes:[]).forEach(q=>{const m=norm(q.m);if(!m||!(m===sn||m.includes(sn)||sn.includes(m)))return;if(NEG.test(q.s))return;const t=(q.o||{})[q.k];if(!t)return;
-    const before=out.length;push(t,limpa(q.s),{src:"prova",b:q.b,ano:q.ano,from:"prova oficial · "+q.b+" · "+q.conc});if(out.length>before&&q.a){const x=out[out.length-1];if(x.tema<0)x.tema=dtTemaDe(S,q.a+" "+t)}})}catch(e){}
+  try{const sn=norm(S.n);(BANCO?BANCO.questoes:[]).forEach(q=>{const m=norm(q.m);if(!m||!(m===sn||m.includes(sn)||sn.includes(m)))return;let t,qq;if(bancoCE(q)){if(q.k!=="C")return;t=bancoItem(q);const base=String(q.s).split(/\n\s*Item:/)[0];qq=base.length>260?"":limpa(base)}else{if(NEG.test(q.s))return;t=(q.o||{})[q.k];qq=limpa(q.s)}if(!t)return;
+    const before=out.length;push(t,qq,{src:"prova",b:q.b,ano:q.ano,from:"prova oficial · "+q.b+" · "+q.conc});if(out.length>before&&q.a){const x=out[out.length-1];if(x.tema<0)x.tema=dtTemaDe(S,q.a+" "+t)}})}catch(e){}
   return out}
 async function dtIA(sid,tj){const S=SUB(sid);if(!S||!SAMPLE||LEI_BUSY.has("dt"+sid))return;const tp=(S.t||[])[tj];if(!tp)return;LEI_BUSY.add("dt"+sid);UI.dt.iaT=tj;render();
   const Dd=dtDoc(sid),ja=(Dd.ia[tj]||[]).map(x=>"- "+x.t).join("\n").slice(0,3000);
