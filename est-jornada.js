@@ -79,10 +79,13 @@
    for(var k=0;k<40;k++){var mais=[].slice.call(D.querySelectorAll('button,a')).filter(function(x){return /carregar mais/i.test(x.innerText||'')})[0];if(!mais)break;mais.click();await W(1800)}
    var T=(D.querySelector('main')||D.body).innerText||'',tot=(T.match(/Todos\s*\((\d+)\)/)||[])[1],its=itemsOf(),rt=routerOf(),volta=location.pathname+location.search,titulo=(T.split('\n').filter(function(x){return x.trim()})[0]||D.title).slice(0,160);
    if(!its.length||!rt){generic();return}
-   var C=[];for(var i=0;i<its.length&&!parou;i++){var it=its[i];prog('Lendo curso <b>'+(i+1)+' de '+its.length+'</b>: '+esc(String(it.name).slice(0,90)));
+   var C=[],ultimo='#';for(var i=0;i<its.length&&!parou;i++){var it=its[i];prog('Lendo curso <b>'+(i+1)+' de '+its.length+'</b>: '+esc(String(it.name).slice(0,90)));
     try{var pr=rt.push('/ldi/'+it.slug);if(pr&&pr.catch)pr.catch(function(){})}catch(e){}
-    var tx='',prev=-1,st=0;for(var t=0;t<40;t++){await W(500);var m=D.querySelector('main');tx=m?m.innerText:'';var ti=(tx.split('\n').filter(function(x){return x.trim()&&!/pular para/i.test(x)})[0]||'');if(nk(ti)!==nk(it.name)||tx.search(/Cap[íi]tulos deste/i)<0){st=0;continue}if(tx.length===prev){if(++st>=3)break}else{st=0;prev=tx.length}}
-    var kk=tx.search(/Cap[íi]tulos deste/i),caps=kk<0?'':tx.slice(kk).split('\n').map(function(x){return x.trim()}).filter(function(x){return /^Conclu[íi]do:/i.test(x)||/^,?\s*item \d+ de \d+ do cap/i.test(x)}).join('\n');
+    /* espera a página deste curso: endereço certo, lista de capítulos na tela, diferente da do curso anterior, e parada por um instante */
+    var capsOf=function(tx){var kk=tx.search(/Cap[íi]tulos deste/i);return kk<0?'':tx.slice(kk).split('\n').map(function(x){return x.trim()}).filter(function(x){return /^Conclu[íi]do:/i.test(x)||/^,?\s*item \d+ de \d+ do cap/i.test(x)}).join('\n')};
+    var caps='',prev=null,st=0,t0=Date.now();await W(700);while(Date.now()-t0<15000){var m=D.querySelector('main'),tx=m?m.innerText:'',cp=capsOf(tx);
+     if(location.pathname.replace(/\/$/,'')==='/ldi/'+it.slug&&cp&&cp!==ultimo){if(cp===prev){if(++st>=2){caps=cp;break}}else{st=0;prev=cp}}await W(350)}
+    if(!caps&&prev&&prev!==ultimo)caps=prev;ultimo=caps||ultimo;
     C.push({n:String(it.name).slice(0,160),s:it.slug,f:(it.course_type||[]).join('/'),p:(it.teachers||[]).map(function(x){return x&&x.name}).filter(Boolean).slice(0,5),caps:caps.slice(0,6000)})}
    try{var pb=rt.push(volta);if(pb&&pb.catch)pb.catch(function(){})}catch(e){}
    var na=C.reduce(function(a,c){return a+(c.caps.match(/^Conclu/gm)||[]).length},0);
