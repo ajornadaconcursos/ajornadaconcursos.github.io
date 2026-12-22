@@ -1486,6 +1486,10 @@ table.tb{width:100%;border-collapse:collapse;font-size:14px}
 .upm-ic.ok{background:#1f9d4c;box-shadow:0 0 0 8px rgba(31,157,76,.22)}
 .upm-ic.warn{background:#d98a12}.upm-ic.bad{background:#d14343}
 .upm-ic.busy{border:5px solid var(--line);border-top-color:var(--lime);animation:upspin .9s linear infinite}
+.up-pill{position:fixed;left:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:79;display:flex;align-items:center;gap:10px;max-width:calc(100% - 32px);padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--fg);font:inherit;font-size:14px;font-weight:600;box-shadow:var(--shadow);cursor:pointer;text-align:left}
+.up-pill b{color:var(--lime-txt);font-variant-numeric:tabular-nums}.up-pill svg{width:18px;height:18px;color:var(--ok);flex:none}
+.up-pill-sp{width:16px;height:16px;flex:none;border-radius:50%;border:3px solid var(--line);border-top-color:var(--lime);animation:upspin .9s linear infinite}
+@media (max-width:760px){.up-pill{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
 @keyframes upspin{to{transform:rotate(360deg)}}
 .upm-pg{display:flex;align-items:center;gap:12px}
 .upm-bar{flex:1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
@@ -8040,7 +8044,8 @@ function ensurePdfjs(){
   return PDFJS_P;
 }
 /* devolve a vez ao navegador para a barra de progresso aparecer enquanto o PDF é lido */
-const yieldUI=()=>new Promise(r=>setTimeout(r,0));
+/* com a aba escondida o navegador segura o setTimeout (até 1 vez por minuto): aí usa MessageChannel, que não é freado */
+const yieldUI=()=>new Promise(r=>{if(document.hidden&&window.MessageChannel){const c=new MessageChannel();c.port1.onmessage=()=>{c.port1.close();r()};c.port2.postMessage(0)}else setTimeout(r,0)});
 
 /* ===== Nome do PDF pelo título do CONTEÚDO (capa/sumário/primeiro título), nunca pelo nome do arquivo ===== */
 const pdfTitleClean=t=>{let x=String(t||"").replace(/\s+/g," ").replace(/^[•\-–—·\s]+/,"").trim();
@@ -8345,26 +8350,58 @@ async function pdfHead(f){try{if(!(await ensurePdfjs()))return"";const doc=await
 async function addPdfsAll(files){const fs=files.filter(f=>/\.pdf$/i.test(f.name)||f.type==="application/pdf");if(!fs.length){toast("Nenhum PDF nessa seleção");return}
   /* cada PDF é lido inteiro: a matéria, a aula e os assuntos saem do conteúdo; o nome e a pasta só desempatam */
   fs.sort((a,b)=>((a.webkitRelativePath||"")+a.name).localeCompare((b.webkitRelativePath||"")+b.name,"pt",{numeric:true}));addPdfs.miss=null;await addPdfs(fs,"*","")}
-async function addPdfs(files,SID0,aulaSel,assetId){let sid=SID0;
+/* ===== Envio de PDFs: primeiro GUARDA todos os arquivos neste aparelho (fila), depois organiza um por um.
+   O aluno pode continuar usando o painel enquanto organiza; se fechar a janela, a organização recomeça sozinha ao abrir. ===== */
+const UPQK=()=>"jornada-upq-"+ACTIVE;
+function upqLoad(){try{const L=JSON.parse(localStorage.getItem(UPQK())||"[]");return Array.isArray(L)?L:[]}catch(e){return[]}}
+function upqSave(L){try{if(L.length)localStorage.setItem(UPQK(),JSON.stringify(L));else localStorage.removeItem(UPQK())}catch(e){}}
+function upqDrop(id){upqSave(upqLoad().filter(x=>x.id!==id))}
+const relOf=f=>f.webkitRelativePath||f._rel||"";
+let UPBG=false,UP_RUN=0,UP_DONE=0,UP_CHAIN=Promise.resolve();
+const UPMODAL=n=>`<div class="upm-ic busy" aria-hidden="true"></div><h3>Carregando PDF${n>1?"s":""}</h3>${UPBAR}<p class="muted" id="upmTx" style="margin:0">${esc(upMsg||"Recebendo o arquivo…")}</p><p class="muted small" id="upmBgTx" style="margin:0" hidden></p><div class="row" style="justify-content:center"><button class="btn ghost sm" data-a="upBg" id="upmBgB" hidden>Continuar usando o painel</button></div>`;
+/* selo flutuante com o andamento quando a janela de envio está fechada */
+function upPill(){let el=$("upPill");const show=UP_RUN&&UPBG||UP_DONE;
+  if(!show){if(el)el.remove();return}
+  if(!el){el=document.createElement("button");el.id="upPill";el.type="button";el.className="up-pill";el.setAttribute("data-a","upPill");document.body.appendChild(el)}
+  el.innerHTML=UP_RUN?`<span class="up-pill-sp" aria-hidden="true"></span><span>${esc(upPill.tx||"Organizando os PDFs…")}</span><b>${upPill.pc||0}%</b>`:`${ic("check")}<span>PDFs organizados · ver o resultado</span>`;
+  el.setAttribute("aria-label",UP_RUN?"Andamento do envio de PDFs: "+(upPill.tx||"")+" "+(upPill.pc||0)+"%. Toque para abrir.":"PDFs organizados. Toque para ver o resultado.")}
+function upGoBg(){UPBG=true;$("layer3").innerHTML="";upPill();toast("Pode continuar estudando. Os PDFs continuam sendo organizados aqui embaixo")}
+/* retoma, ao abrir o painel, os PDFs que já estavam guardados mas não chegaram a ser organizados (janela fechada no meio) */
+async function upqResume(){if(UP_RUN)return;const L=upqLoad();if(!L.length)return;const fs=[];
+  for(const x of L){if(D["pdf-"+x.id]){upqDrop(x.id);continue}const b=await idbGet(x.id);if(!b){upqDrop(x.id);continue}
+    const f=new File([b],x.name||"Aula.pdf",{type:"application/pdf"});Object.assign(f,{_qid:x.id,_sid:x.sid||"",_aula:x.aula||"",_asset:x.asset||"",_rel:x.rel||""});fs.push(f)}
+  if(!fs.length)return;UPBG=true;toast(`Continuando a organizar ${fs.length} PDF${fs.length>1?"s":""} que você já tinha enviado`);addPdfs(fs,"*","")}
+window.addEventListener("jornada-shown",()=>setTimeout(()=>{upqResume().catch(()=>{})},3000),{once:true});
+function addPdfs(...a){const r=UP_CHAIN.then(()=>addPdfsRun(...a));UP_CHAIN=r.catch(()=>{});return r}
+async function addPdfsRun(files,SID0,aulaSel0,assetId0){let sid=SID0;
   const fresh=!!core().cur&&!started(core().cur);
-  let added=0;const RES=[],NEWP=[];
-  upModal(`<div class="upm-ic busy" aria-hidden="true"></div><h3>Carregando PDF${files.length>1?"s":""}</h3>${UPBAR}<p class="muted" id="upmTx" style="margin:0">Recebendo o arquivo…</p>`);setPct(0);let fi=-1;
-  const fpct=fr=>setPct(94*(fi+fr)/files.length),fname=f=>(files.length>1?`Arquivo ${fi+1} de ${files.length} · `:"")+f.name;
+  let added=0;const RES=[],NEWP=[];UP_RUN++;UP_DONE=0;upMsg="";
+  if(!UPBG)upModal(UPMODAL(files.length));else upPill();setPct(0);let fi=-1;
+  /* 1º passo: guarda todos os arquivos neste aparelho antes de ler qualquer um (rápido: não abre o PDF) */
+  if(files.some(f=>!f._qid)){const Q=upqLoad();let k=0;
+    for(const f of files){if(f._qid||(!/\.pdf$/i.test(f.name)&&f.type!=="application/pdf"))continue;k++;
+      setUp(`Guardando os arquivos neste aparelho · ${k} de ${files.length}`);setPct(4*k/files.length);
+      const id=uid();let ok=null;try{ok=await idbPut(id,f)}catch(e){ok=null}
+      if(ok!==null&&ok!==undefined){f._qid=id;Q.push({id,name:f.name,rel:relOf(f),size:f.size,sid:f._sid||SID0||"",aula:f._aula!==undefined?f._aula:(aulaSel0||""),asset:f._asset||assetId0||"",at:Date.now()});upqSave(Q)}}
+    if(files.length>1&&files.some(f=>f._qid)){const bt=$("upmBgB"),bx=$("upmBgTx");if(bt)bt.hidden=false;if(bx){bx.hidden=false;bx.textContent="Os arquivos já estão guardados. Pode continuar usando o painel ou até fechar a janela: a organização segue sozinha e, se você fechar, recomeça quando abrir de novo."}}}
+  const fpct=fr=>setPct(4+90*(fi+fr)/files.length),fname=f=>(files.length>1?`Arquivo ${fi+1} de ${files.length} · `:"")+f.name;
   const onp=f=>(p,n)=>{if(p<0){fpct(.06);setUp(`${fname(f)}: preparando o leitor de PDF…`)}else if(p===0){fpct(.1);setUp(`${fname(f)}: ${n} página${n===1?"":"s"} encontrada${n===1?"":"s"}`)}else if(p>n){fpct(.96);setUp(`${fname(f)}: organizando teoria, questões e assuntos do edital…`)}else{fpct(.1+.86*(p-1)/n);setUp(`${fname(f)}: página ${p} de ${n}`)}};
   if(addPdfs.miss){addPdfs.miss.forEach(f=>RES.push({bad:1,name:f.name,msg:"Não consegui descobrir a matéria deste PDF. Escolha a matéria na lista e envie de novo."}));addPdfs.miss=null}
-  for(const f of files){sid=f._sid||SID0;fi++;fpct(0);
+  for(const f of files){sid=f._sid||SID0;fi++;fpct(0);const aulaSel=f._aula!==undefined?f._aula:aulaSel0,assetId=f._asset||assetId0;
+   try{
+    if(f._qid&&D["pdf-"+f._qid])continue; /* já tinha entrado antes de a janela ser fechada */
     if(!/\.pdf$/i.test(f.name)&&f.type!=="application/pdf"){RES.push({bad:1,name:f.name,msg:"Não é um arquivo PDF."});continue}
     setUp(`${fname(f)}: abrindo o arquivo…`);
     let buf,info,raw=false;
     try{buf=await f.arrayBuffer()}catch(e){RES.push({bad:1,name:f.name,msg:"Não consegui abrir o arquivo neste aparelho."});continue}
     fpct(.04);
-    try{info=await extractPdf(buf.slice(0),sid,onp(f),(f.webkitRelativePath||"")+" "+f.name)}
-    catch(e0){try{setUp(`${fname(f)}: tentando ler de novo…`);PDFJS_P=null;await new Promise(r=>setTimeout(r,700));info=await extractPdf(buf.slice(0),sid,onp(f),(f.webkitRelativePath||"")+" "+f.name)}catch(e){info=null}}
+    try{info=await extractPdf(buf.slice(0),sid,onp(f),relOf(f)+" "+f.name)}
+    catch(e0){try{setUp(`${fname(f)}: tentando ler de novo…`);PDFJS_P=null;await new Promise(r=>setTimeout(r,700));info=await extractPdf(buf.slice(0),sid,onp(f),relOf(f)+" "+f.name)}catch(e){info=null}}
     fpct(1);
     if(!info){raw=true;info={pages:0,qc:0,secs:[],qs:[],hits:{}};setUp(f.name+": guardei o arquivo, mas não consegui ler as páginas ("+(window.pdfjsLib?"PDF protegido ou com imagem":"leitor de PDF não carregou")+"). As metas desta aula seguem por página informada.")}
     /* matéria e aula pelo conteúdo; a IA só entra quando a leitura sem IA fica em dúvida */
     let ai=null,pl=null,sidConf=(sid&&sid!=="*")?2:0;
-    if(!sid||sid==="*"){sid=(!raw&&info.sid)||sidScore((f.webkitRelativePath||"")+" "+f.name);sidConf=raw?0:(info.chk.sidConf??0);
+    if(!sid||sid==="*"){sid=(!raw&&info.sid)||sidScore(relOf(f)+" "+f.name);sidConf=raw?0:(info.chk.sidConf??0);
       if(!raw&&(!sid||info.chk.how!=="c")&&SAMPLE&&!AI_OFF){setUp(`${fname(f)}: pedindo ajuda à IA para descobrir a matéria…`);ai=await aiPlace(info.chk,f.name,"");if(ai){sid=ai.sid;sidConf=ai.conf>=.85?2:1}}
       if(!sid){RES.push({bad:1,name:f.name,msg:"Não consegui descobrir a matéria deste PDF pelo conteúdo nem pelo nome. Escolha a matéria na lista e envie de novo."});continue}
       if(!raw&&sid!==info.sid)info.hits=info.hitsFor(sid)}
@@ -8376,7 +8413,7 @@ async function addPdfs(files,SID0,aulaSel,assetId){let sid=SID0;
     const conf=aulaSel?2:Math.min(pl?pl.conf:0,sidConf);
     const pend=!raw&&!aulaSel&&(conf<2||!aula)?{sid,aula:aula||"",tops:(pl&&pl.tops)||[],conf,why:(pl&&pl.why)||[],alt:(pl&&pl.alt)||[]}:null;
     {const same=aula&&pdfsOf(sid).find(q=>(q.aula===aula||(q.pend&&q.pend.aula===aula))&&q.size===f.size&&(q.pages||0)===(info.pages||0));if(same){RES.push({raw:1,name:pdfDispName(SUB(sid).n,aula?auLabel(sid,aula):"",raw?"":info.title,f.name),orig:f.name,where:SUB(sid).n+" · "+auLabel(sid,aula),msg:"Este mesmo PDF já está nesta aula ("+pdfDisp(same)+"). Não foi adicionado de novo."});continue}}
-    const id=uid();
+    const id=f._qid||uid();
     const pno=aula&&!pend?(partNo(f.name)||nextPart(sid,aula)):0;
     D["pdf-"+id]={id,name:f.name,orig:f.name,title:raw?"":(info.title||""),sid,aula:pend?"":aula,pend:pend||undefined,part:pno||undefined,tp:pl&&pl.tops&&pl.tops.length?pl.tops:undefined,raw:raw?1:0,pv:2,scan:raw?0:2,ts:info.ts||1,qo:info.qo||[],pages:info.pages,cur:1,qc:info.qc,secs:info.secs,qs:info.qs,hits:info.hits,tcn:info.chk&&info.chk.tc?info.chk.tc[sid]||[]:undefined,asset:assetId||"",size:f.size,added:today()};if(info.st)D["pdf-"+id].st=info.st;
     namePdf(D["pdf-"+id],sid,pend?"":aula,raw?"":info.title,pl&&pl.no);
@@ -8391,6 +8428,8 @@ async function addPdfs(files,SID0,aulaSel,assetId){let sid=SID0;
     if(aula)NEWP.push({sid,aula});
     const warns=pdfWarnings(D["pdf-"+id],info,sid,aula);if(warns.length){D["pdf-"+id].warn=warns;touch("pdf-"+id)}
     RES.push({ok:1,pid:id,warns,name:pdfDisp(D["pdf-"+id]),orig:pdfOrig(D["pdf-"+id]),where,msg:`${info.pages} páginas lidas · teoria da p. ${info.st?info.st.ts:info.ts||1} à ${info.st?info.st.te:info.qc?info.qc-1:info.pages}${info.st?" em "+stPlan(D["pdf-"+id],null).length+" partes":""} · ${info.qs.length} questões mapeadas · ${nc} tópico${nc===1?"":"s"} do edital riscado${nc===1?"":"s"}${aula?(pl&&pl.aula===aula||ai&&ai.aula===aula?" · "+pdfOnde(sid,aula,pl&&pl.tops,pl&&pl.no,!!(ai&&ai.aula===aula)):""):". Escolha a aula deste PDF na lista da matéria."}`});
+   }catch(e){console.error(e);if(!(f._qid&&D["pdf-"+f._qid]))RES.push({bad:1,name:f.name,msg:"Algo deu errado ao organizar este PDF. Envie este arquivo de novo."})}
+   finally{if(f._qid){upqDrop(f._qid);if(!D["pdf-"+f._qid])idbDel(f._qid);else{LOCALP.add(f._qid);if(dirty.size){clearTimeout(saveT);try{flush()}catch(e){}}}}}
   }
   if(!files.some(f=>PDFS().some(p=>p.raw&&p.name===f.name)))setUp("");
   if(added){
@@ -8400,8 +8439,15 @@ async function addPdfs(files,SID0,aulaSel,assetId){let sid=SID0;
     setPct(96);setUp("Guardando na sua conta para abrir no computador, no celular e no tablet…");
     try{const cs=await cloudSaveNow(RES.filter(r=>r.pid).map(r=>r.pid));RES.forEach(r=>{if(r.pid&&cs[r.pid])r.cloud=cs[r.pid]})}catch(e){}
   }
+  UP_RUN=Math.max(0,UP_RUN-1);
   render();
-  LASTRES={RES,NEWP};renderUpResult();autoResumos(NEWP.filter(x=>!(PDFS().find(p=>p.sid===x.sid&&p.aula===x.aula)||{}).warn));
+  LASTRES={RES,NEWP};
+  if(UPBG&&!$("upmTx")){UP_DONE=1;upPill();toast(`${RES.filter(r=>r.ok||r.raw).length} PDF${RES.length>1?"s":""} organizado${RES.length>1?"s":""}. Toque no aviso aqui embaixo para conferir`)}
+  else{UPBG=false;UP_DONE=0;upPill();renderUpResult()}
+  if(!UP_RUN)UPBG=false;
+  {const ok=NEWP.filter(x=>!(PDFS().find(p=>p.sid===x.sid&&p.aula===x.aula)||{}).warn);
+   /* depois de carregar: resumos de cada aula nova e, em seguida, cards e mapas mentais, em segundo plano */
+   Promise.resolve(autoResumos(ok)).catch(()=>{}).finally(()=>setTimeout(()=>{try{aiBgRun(ok)}catch(e){}},1500))}
 }
 function renderUpResult(){
   const {RES,NEWP}=LASTRES||{RES:[],NEWP:[]};
@@ -8412,7 +8458,7 @@ function renderUpResult(){
     <div class="upm-l">${RES.map(r=>{const P=r.pid?pdf(r.pid):null,ws=P&&P.warn||[];return`<div class="upm-r ${r.ok&&!ws.length?"ok":r.ok||r.raw?"warn":"bad"}"><span class="d">${ic(r.ok&&!ws.length?"check":r.ok?"check":"close")}</span><div><b>${esc(r.name)}</b>${r.orig?`<small>arquivo enviado: ${esc(r.orig)}</small>`:""}${P?`<small>${esc(SUB(P.sid).n+(P.aula?" · "+auLabel(P.sid,P.aula):""))}</small>`:r.where?`<small>${esc(r.where)}</small>`:""}<span>${esc(r.msg)}</span>${r.cloud?(r.cloud.ok?`<small class="cl-ok">${ic("check")} Guardado na sua conta: abre no computador, no celular e no tablet</small>`:`<small class="cl-bad">Ficou só neste aparelho (${esc(upErrTx(r.cloud.why))}). O painel tenta enviar de novo sozinho — deixe-o aberto com internet, ou toque em "Enviar para a conta" em Materiais.</small>`):""}
       ${P&&P.pend?pendHTML(P):""}
       ${ws.length?`<div class="pwarn"><b>${ic("target")} Confira antes de estudar:</b>${ws.map(w=>`<span>${esc(w.msg)}</span>`).join("")}<div class="row">${ws.map(w=>w.k==="sid"?`<button class="btn sm pri" data-a="pfix" data-id="${P.id}" data-k="sid" data-v="${w.v}">Mover para ${esc(SUB(w.v).c)}</button>`:w.v?`<button class="btn sm pri" data-a="pfix" data-id="${P.id}" data-k="aula" data-v="${w.v}">Mover para ${esc(auLabel(P.sid,w.v))}</button>`:"").join("")}<button class="btn sm" data-a="pfix" data-id="${P.id}" data-k="keep">Está certo, manter</button></div></div>`:""}</div></div>`}).join("")}</div>
-    ${NEWP.length&&SAMPLE?`<p class="muted small" style="margin:0">${ic("resumos")} Em Resumos você já vê a sugestão do que mais cai; o resumo completo por IA libera ao fechar a teoria toda da aula.</p>`:""}
+    ${NEWP.length&&SAMPLE?`<p class="muted small" style="margin:0">${ic("resumos")} A IA já está montando, em segundo plano, o resumo, os cards e o mapa mental de cada aula nova. Eles aparecem em Resumos e Mapas assim que ficarem prontos.</p>`:""}
     <div class="row" style="justify-content:center"><button class="btn pri" data-a="cfNo">OK</button></div>`);
   if(!renderUpResult.auto){renderUpResult.auto=1}
 }
@@ -8464,8 +8510,8 @@ async function importInbox(){
   }catch(e){}
 }
 const UPBAR=`<div class="upm-pg" id="upmPg" role="progressbar" aria-label="Progresso" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="upm-bar"><i id="upmBar"></i></div><b id="upmPc">0%</b></div>`;
-function setPct(v){v=Math.max(0,Math.min(100,Math.round(v)));const b=$("upmBar"),c=$("upmPc"),g=$("upmPg");if(b)b.style.width=v+"%";if(c)c.textContent=v+"%";if(g)g.setAttribute("aria-valuenow",v)}
-let upMsg="";function setUp(m){upMsg=m;const t=$("upmTx");if(t&&m)t.textContent=m;const el=$("upst");if(el)el.textContent=m||"Você também pode arrastar os arquivos para cá."}
+function setPct(v){v=Math.max(0,Math.min(100,Math.round(v)));if(UP_RUN){upPill.pc=v;if(!$("upmBar")&&!UPBG)UPBG=true;if(UPBG)upPill()}const b=$("upmBar"),c=$("upmPc"),g=$("upmPg");if(b)b.style.width=v+"%";if(c)c.textContent=v+"%";if(g)g.setAttribute("aria-valuenow",v)}
+let upMsg="";function setUp(m){upMsg=m;if(UP_RUN&&m){upPill.tx=String(m).replace(/^Arquivo (\d+) de (\d+) · .*$/,"Organizando PDFs · $1 de $2");if(UPBG)upPill()}const t=$("upmTx");if(t&&m)t.textContent=m;const el=$("upst");if(el)el.textContent=m||"Você também pode arrastar os arquivos para cá."}
 
 /* Leitor de PDF */
 const RD={doc:null,id:"",p:1,a:0,b:0,n:0};
@@ -9011,7 +9057,8 @@ const resAIOn=()=>true; /* dez/2026: a IA dos resumos trabalha sozinha conforme 
 /* Trava dos resumos por IA (pedido do Raphael): só duas entradas —
    1) sugestão preestabelecida, sem IA, com os indícios do que mais cai no assunto;
    2) resumo completo por IA (e cards/mapa de fundo) só depois de fechar a teoria toda da aula. */
-const rsTheoryClosed=(sid,c)=>{try{if(!sid||!c)return false;if((core().adone||{})[sid+":"+c])return true;return typeof teoDone==="function"&&!!teoDone(sid,c)}catch(e){return false}};
+/* pedido do presidente (22/12): resumo, cards e mapa por IA voltam a sair logo depois que o PDF da aula entra (como antes de 19/12) */
+const rsTheoryClosed=(sid,c)=>{try{if(!sid||!c)return false;if((core().adone||{})[sid+":"+c])return true;if(!String(c).startsWith("x:")&&pdfOfAula(sid,c))return true;return typeof teoDone==="function"&&!!teoDone(sid,c)}catch(e){return false}};
 const RS_GATE_MSG="O resumo completo por IA libera quando você fechar a teoria toda desta aula. Por enquanto, use a sugestão do que mais cai.";
 function rsIncSuggestHTML(sid,c){try{const au=auOf(sid,c),S=ED[EDI[sid]];if(!S)return"";const P=incShow(sid)||[],has=incHas(sid);
   let js=(au&&au.tp&&au.tp.length?au.tp.slice():S.t.map((t,j)=>j)).filter(j=>S.t[j]).sort((a,b)=>(P[b]||0)-(P[a]||0)).slice(0,6);
@@ -9942,8 +9989,8 @@ PRECISÃO: copie exatamente do texto prazos, números, graus de parentesco, requ
 Responda só com um array JSON: [{"f":"pergunta de conteúdo","b":"resposta (Referência: lei, art. X)","inc":3},{"t":"ce","f":"afirmação","v":true,"b":"justificativa","inc":2}]`,{modelTier:IA_LEVE});
   let n=0;if(Array.isArray(arr))arr.slice().sort((a,b)=>(+b.inc||0)-(+a.inc||0)).slice(0,16).forEach(x=>{if(x&&x.f&&x.b&&gOk(x.f+" "+x.b,txt)){const ce=x.t==="ce";addCard({sid,tid:"",aula:c,inc:Math.max(1,Math.min(3,+x.inc||2)),f:(ce?"Certo ou errado? ":"")+String(x.f).slice(0,400),b:(ce?(x.v===false||x.v==="false"?"ERRADO. ":"CERTO. "):"")+String(x.b).slice(0,900),src:"ia",pdf:true,lesson:1});n++}});
   if(!n)throw{code:"formato"};return n}
-async function aiBgRun(){if(AIBG||AI_BG_STOP||!SAMPLE||AI_OFF||!resAIOn())return;AIBG=1;let made={r:0,c:0,m:0};
-  try{const W=scanWanted();for(const L of aiLessons()){await jxWaitVisible();if(!SAMPLE||AI_OFF||AI_BG_STOP)break;const{sid,c}=L;if(!W.has(sid+"|"+c)||!rsTheoryClosed(sid,c))continue;const k=sid+"|"+c,lab=SUB(sid).n+" · "+auLabel(sid,c);
+async function aiBgRun(extra){if(AIBG||AI_BG_STOP||!SAMPLE||AI_OFF||!resAIOn())return;AIBG=1;let made={r:0,c:0,m:0};
+  try{const W=scanWanted();(Array.isArray(extra)?extra:[]).forEach(x=>x&&W.add(x.sid+"|"+x.aula));for(const L of aiLessons()){await jxWaitVisible();if(!SAMPLE||AI_OFF||AI_BG_STOP)break;const{sid,c}=L;if(!W.has(sid+"|"+c)||!rsTheoryClosed(sid,c))continue;const k=sid+"|"+c,lab=SUB(sid).n+" · "+auLabel(sid,c);
     try{qResSync(sid,c)}catch(e){}
     const X=qResData(sid,c);if(X.wait||(!X.groups.length&&!X.extra.length))continue;
     const R0=resDoc(sid,c);
@@ -20597,7 +20644,9 @@ const A={
     const keys=Object.keys(D),nm=core().cfg.name;D={core:defCore()};D.core.cfg.name=nm;keys.forEach(k=>{if(k!=="core")dirty.add(k)});touch("core");
     TM={mode:"crono",run:false,t0:0,acc:0,tid:""};saveTM();clearInterval(tickI);TAB="meta";simCache.key="";toast("Tudo apagado. Vamos começar do zero.");render()})},
   cfYes(){const fn=UI.confirm;UI.confirm=null;$("layer3").innerHTML="";if(fn)fn()},
-  cfNo(){UI.confirm=null;$("layer3").innerHTML=""}
+  cfNo(){UI.confirm=null;$("layer3").innerHTML=""},
+  upBg(){upGoBg()},
+  upPill(){if(UP_RUN){UPBG=false;upModal(UPMODAL(2));setPct(upPill.pc||0);const bt=$("upmBgB");if(bt)bt.hidden=false;upPill()}else{UP_DONE=0;UPBG=false;upPill();renderUpResult()}}
 };
 document.addEventListener("click",e=>{const el=e.target.closest("[data-a]");if(!el||el.disabled)return;const f=A[el.dataset.a];if(f)f(el,e)});
 /* Se o toque no botão não abrir o seletor (app do Claude no celular), oferece o navegador */
