@@ -6140,7 +6140,9 @@ const MTD_TST=3,MTD_BLOCO=6,MTD_NQ=30,MTD_MIN=45,MTD_MAXV=4;
 /* ordem de entrada na área fiscal; nas outras áreas vale o peso da matéria */
 const MTD_ORD=[/direito constitucional/,/direito administrativo/,/direito tributario/,/contabilidade geral/,/portugues/,/raciocinio logico/,/tecnologia da informacao/,/auditoria/,/matematica financeira/,/reforma tributaria|sobre o consumo/,/estatistica/,/legislacao tributaria/,/direito civil/,/direito empresarial/];
 const mtdOrdOf=s=>{const n=norm(s.n),i=MTD_ORD.findIndex(r=>r.test(n));return i<0?MTD_ORD.length:i};
-const mtdFase=()=>{const i=clamp(+core().mtd.adv||0,0,MTD_RITMO.length-1),f=MTD_RITMO[i];return{i,nt:f[0],mat:f[1],ult:i===MTD_RITMO.length-1}};
+/* mínimo de 8 matérias em todo concurso; edital com menos de 8 começa com todas as que tiver */
+const mtdMat=i=>Math.min(MTD_RITMO[i][1],ED.length);
+const mtdFase=()=>{const i=clamp(+core().mtd.adv||0,0,MTD_RITMO.length-1),f=MTD_RITMO[i];return{i,nt:f[0],mat:mtdMat(i),ult:i===MTD_RITMO.length-1}};
 const mtdNT=()=>{const f=mtdFase(),u=+core().cfg.ntask||0;return u?Math.min(clamp(u,8,40),f.nt):f.nt};
 const mtdDom=sid=>{const m=core().mtd||{},v=(m.lv||{})[sid];return v==="E"||(v!=="A"&&+(core().conh||{})[sid]>=2)};
 const mtdFim=(ctx,sid)=>mtdDom(sid)||!!(ctx.prog[sid]&&ctx.prog[sid].i>=AU(sid).length&&!(ctx.pend||[]).some(x=>x.sid===sid));
@@ -6186,15 +6188,15 @@ function mtdWhy(ctx,sid,v){const S=ED[EDI[sid]],med=qTot()/Math.max(1,ED.length)
   return R.join("; ")}
 /* Pergunta de entrada: o aluno é iniciante? A resposta define o ritmo inicial e o nível de cada matéria.
    O que ele já sabe fica em core().conh (0 nunca vi, 1 comecei, 2 terminei sem segurança, 3 domino), o mesmo da tela de nível. */
-const MTD_PERFIL={ini:{n:"Estou começando agora",d:"8 matérias e até 16 atividades por meta. Você aumenta quando quiser.",adv:0},
-  meio:{n:"Já estudei algumas matérias",d:"Você diz o que já viu. Até 10 matérias em teoria e 20 atividades por meta.",adv:2},
-  exp:{n:"Já estudo há bastante tempo",d:"Até 12 matérias em teoria e 25 atividades por meta. O que você já terminou entra direto nos testes.",adv:4}};
+const MTD_PERFIL={ini:{n:"Estou começando agora",d:"{m} matérias e até 16 atividades por meta. Você aumenta quando quiser.",adv:0},
+  meio:{n:"Já estudei algumas matérias",d:"Você diz o que já viu. Até {m} matérias em teoria e 20 atividades por meta.",adv:2},
+  exp:{n:"Já estudo há bastante tempo",d:"Até {m} matérias em teoria e 25 atividades por meta. O que você já terminou entra direto nos testes.",adv:4}};
 const MTD_SABE=[[0,"Nunca vi"],[1,"Comecei a teoria"],[2,"Terminei, mas sem segurança"],[3,"Domino, falta revisar"]];
 function mtdAsk(){const X=UI.mtdq;if(!X){$("layer3").innerHTML="";return}const q2=X.p&&X.p!=="ini";
   const el0=document.querySelector("#layer3 .actl"),y=el0?el0.scrollTop:0;
   $("layer3").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Seu ponto de partida"><div class="box cs actm">
    <div class="vh"><h3>Você está começando agora?</h3><button class="ibtn" data-a="mtdqX" aria-label="Fechar">${ic("close")}</button></div>
-   <div class="mtdq" role="group" aria-label="Seu momento">${Object.entries(MTD_PERFIL).map(([k,v])=>`<button class="asmode ${X.p===k?"on":""}" aria-pressed="${X.p===k}" data-a="mtdqP" data-v="${k}"><b>${v.n}</b><small>${v.d}</small></button>`).join("")}</div>
+   <div class="mtdq" role="group" aria-label="Seu momento">${Object.entries(MTD_PERFIL).map(([k,v])=>`<button class="asmode ${X.p===k?"on":""}" aria-pressed="${X.p===k}" data-a="mtdqP" data-v="${k}"><b>${v.n}</b><small>${v.d.replace("{m}",mtdMat(v.adv))}</small></button>`).join("")}</div>
    <label class="small">Quantas horas por dia você consegue estudar? <input class="inp" type="number" min="1" max="14" step="0.5" data-c="mtdHrs" value="${X.hrs}" style="width:80px"></label>
    ${q2?`<p class="small" style="margin:0"><b>O que você já sabe de cada matéria?</b> <span class="muted">Na dúvida, marque o menor nível.</span></p>
    <div class="actl">${mtdOrder().map(id=>{const s=SUB(id),v=X.sabe[id];return`<div class="actr mtdr"><span class="code" style="border-color:${s.col}">${esc(s.c)}</span><span class="mtdn">${esc(s.n)}</span><select class="inp" data-c="mtdSabe" data-s="${id}" aria-label="O que você já sabe de ${esc(s.n)}">${MTD_SABE.map(([n,t])=>`<option value="${n}" ${(+v||0)===n?"selected":""}>${t}</option>`).join("")}</select></div>`}).join("")}</div>`:""}
@@ -6203,7 +6205,7 @@ function mtdAsk(){const X=UI.mtdq;if(!X){$("layer3").innerHTML="";return}const q
 document.addEventListener("change",e=>{const el=e.target;if(!UI.mtdq||!el||!el.dataset)return;if(el.dataset.c==="mtdSabe")UI.mtdq.sabe[el.dataset.s]=+el.value;if(el.dataset.c==="mtdHrs"&&+el.value>0)UI.mtdq.hrs=clamp(+el.value,1,14)});
 function mtdNext(){return makeCtx(Math.max(0,+core().cur||0))}
 function mtdCardHTML(){if(core().gj||!mtdVis())return"";const on=mtdOn();
-  if(!on)return`<section class="card"><div class="card-h"><h2>Método da Jornada</h2></div><div class="card-b" style="display:grid;gap:8px"><p class="muted small" style="margin:0">Comece com 8 matérias e aumente quando quiser. A Jornada repete as matérias mais pesadas e cobra o que você já estudou em testes.</p><div><button class="btn pri sm" data-a="mtdLiga">${ic("check")} Usar neste concurso</button></div></div></section>`;
+  if(!on)return`<section class="card"><div class="card-h"><h2>Método da Jornada</h2></div><div class="card-b" style="display:grid;gap:8px"><p class="muted small" style="margin:0">Comece com ${mtdMat(0)} matérias e aumente quando quiser. A Jornada repete as matérias mais pesadas e cobra o que você já estudou em testes.</p><div><button class="btn pri sm" data-a="mtdLiga">${ic("check")} Usar neste concurso</button></div></div></section>`;
   const ctx=mtdNext(),f=mtdFase(),A=[...mtdActive(ctx)],prox=mtdOrder().filter(id=>!A.includes(id));
   return`<section class="card"><div class="card-h"><h2>Método da Jornada</h2><span class="r" style="display:flex;gap:6px">${f.ult?"":`<button class="btn sm" data-a="mtdMais">Aumentar</button>`}<button class="btn sm" data-a="mtdOpen">Ajustar</button></span></div><div class="card-b" style="display:grid;gap:8px">
    <p class="small" style="margin:0">Próxima meta: até <b>${mtdNT()}</b> atividades, com <b>${A.filter(i=>!mtdFim(ctx,i)).length}</b> matérias em teoria.</p>
@@ -6216,7 +6218,7 @@ function mtdModal(){const X=UI.mtd;if(!X){$("layer3").innerHTML="";return}const 
     html=`<div class="modal" role="dialog" aria-modal="true" aria-label="Ajustar o método"><div class="box cs actm">
      <div class="vh"><h3>Ajustar o plano</h3><button class="ibtn" data-a="mtdX" aria-label="Fechar">${ic("close")}</button></div>
      <p class="muted small" style="margin:0">A Jornada propõe, você ajusta. O que você fixar aqui não muda sozinho.</p>
-     <label class="small">Ritmo <select class="inp" data-c="mtdAdv">${MTD_RITMO.map((x,j)=>`<option value="${j}" ${f.i===j?"selected":""}>Até ${x[1]} matérias em teoria, ${x[0]} atividades</option>`).join("")}</select></label>
+     <label class="small">Ritmo <select class="inp" data-c="mtdAdv">${MTD_RITMO.map((x,j)=>`<option value="${j}" ${f.i===j?"selected":""}>Até ${mtdMat(j)} matérias em teoria, ${x[0]} atividades</option>`).join("")}</select></label>
      <div class="actl">${O.map(id=>{const s=SUB(id),a=A.has(id),p=+(X.pin||{})[id]||0,lv=(X.lv||{})[id]||"";return`<div class="actr mtdr"><span class="code" style="border-color:${s.col}">${esc(s.c)}</span><span class="mtdn">${esc(s.n)}<small class="muted">${a?esc((n[id]||0)+" na próxima meta: "+mtdWhy(ctx,id)):"entra depois"}</small></span>
        <select class="inp" data-c="mtdPin" data-s="${id}" aria-label="Vezes por meta em ${esc(s.n)}"><option value="0">Automático</option>${[1,2,3,4].map(v=>`<option value="${v}" ${p===v?"selected":""}>Fixar ${v} por meta</option>`).join("")}</select>
        <select class="inp" data-c="mtdLv" data-s="${id}" aria-label="Nível em ${esc(s.n)}"><option value="">Nível: auto</option><option value="A" ${lv==="A"?"selected":""}>Aprendiz</option><option value="E" ${lv==="E"?"selected":""}>Expert (só testes)</option></select></div>`}).join("")}</div>
@@ -19685,7 +19687,7 @@ const A={
   mtdqOk(){const X=UI.mtdq,c=core();if(!X||!MTD_PERFIL[X.p])return;UI.mtdq=null;c.cfg.hrs=X.hrs;const r=curMeta(),nova=r&&!r.done&&!started(r.n);
     c.conh=c.conh||{};if(X.p==="ini")ED.forEach(s=>{if(+c.conh[s.id]>=2)delete c.conh[s.id]});else ED.forEach(s=>{c.conh[s.id]=+X.sabe[s.id]||0});
     mtdGrava(Object.assign({pin:{},lv:{}},c.mtd||{},{on:1,perfil:X.p,adv:MTD_PERFIL[X.p].adv}),r&&!nova?"Plano pronto: vale a partir da próxima meta":"Plano pronto: a sua meta já segue o método")},
-  mtdMais(){const m=JSON.parse(JSON.stringify(core().mtd||{})),i=Math.min(MTD_RITMO.length-1,(+m.adv||0)+1);m.adv=i;mtdGrava(m,"Ritmo novo: até "+MTD_RITMO[i][1]+" matérias em teoria e "+MTD_RITMO[i][0]+" atividades")},
+  mtdMais(){const m=JSON.parse(JSON.stringify(core().mtd||{})),i=Math.min(MTD_RITMO.length-1,(+m.adv||0)+1);m.adv=i;mtdGrava(m,"Ritmo novo: até "+mtdMat(i)+" matérias em teoria e "+MTD_RITMO[i][0]+" atividades")},
   mtdOpen(){UI.mtd=JSON.parse(JSON.stringify(core().mtd||{}));mtdModal()},
   mtdX(){UI.mtd=null;$("layer3").innerHTML=""},
   mtdZera(){if(!UI.mtd)return;UI.mtd.pin={};UI.mtd.lv={};UI.mtd.adv=(MTD_PERFIL[UI.mtd.perfil]||{adv:0}).adv;mtdModal()},
