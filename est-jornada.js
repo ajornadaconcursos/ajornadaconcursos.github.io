@@ -69,7 +69,7 @@
  if(/(^|\.)estrategia\.com$/.test(location.hostname)&&!/^\/ldi\//.test(location.pathname)&&/todos-os-cursos|goalId=/.test(location.href)){
   var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},nk=function(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'')},parou=0;
   var prog=function(h){var e=b.querySelector('[data-p]');if(e)e.innerHTML=h};
-  show('<p><b>Lendo o seu pacote no Estratégia…</b></p><p data-p>Abrindo a lista inteira de cursos.</p><p style="color:#b9acdf;font-size:13px;margin:8px 0 0">Só leitura: nada é alterado na sua conta. Deixe esta aba aberta até terminar (cerca de 4 segundos por curso).</p>','<button class="go" data-stop>Parar e enviar o que já li</button>');
+  show('<p><b>Lendo o seu pacote no Estratégia…</b></p><p data-p>Abrindo a lista inteira de cursos.</p><p style="color:#b9acdf;font-size:13px;margin:8px 0 0">Só leitura: nada é alterado na sua conta. Deixe esta aba na frente até terminar (de 5 a 30 segundos por curso, conforme o Estratégia). Se sair dela e a leitura parar, volte aqui e toque no botão de novo: continua de onde parou.</p>','<button class="go" data-stop>Parar e enviar o que já li</button>');
   var sb=b.querySelector('[data-stop]');if(sb)sb.onclick=function(){parou=1;sb.textContent='Parando…'};
   var vueOf=function(x){return x.__vue__||null},routerOf=function(){var a=D.querySelectorAll('body *');for(var i=0;i<a.length;i++){var v=a[i].__vue__;if(v&&v.$router)return v.$router}return null};
   var itemsOf=function(){var M={},a=D.querySelectorAll('main *');for(var i=0;i<a.length;i++){var v=vueOf(a[i]),pp=v&&v.$props;if(!pp&&a[i].__vueParentComponent)pp=a[i].__vueParentComponent.props;if(!pp)continue;if(pp.item&&pp.item.slug)M[pp.item.slug]=pp.item;if(Array.isArray(pp.items))pp.items.forEach(function(it){if(it&&it.slug)M[it.slug]=it})}return Object.keys(M).map(function(k){return M[k]})};
@@ -86,11 +86,16 @@
      var caps='',prev=null,st=0,t0=Date.now();await W(700);while(Date.now()-t0<lim&&!parou){var m=D.querySelector('main'),tx=m?m.innerText:'',cp=capsOf(tx);
       if(location.pathname.replace(/\/$/,'')==='/ldi/'+it.slug&&cp&&cp!==ultimo){if(cp===prev){if(++st>=2){caps=cp;break}}else{st=0;prev=cp}}await W(350)}
      if(!caps&&prev&&prev!==ultimo)caps=prev;if(caps)ultimo=caps;return caps};
-   var C=[];for(var i=0;i<its.length&&!parou;i++){var it=its[i];prog('Lendo curso <b>'+(i+1)+' de '+its.length+'</b>: '+esc(String(it.name).slice(0,90)));
+   /* guarda o que já leu nesta aba: se o Chrome dormir a aba ou o aluno sair, o próximo toque continua de onde parou */
+   var KS='jx-estnovo:'+volta,salvo={};try{salvo=JSON.parse(sessionStorage.getItem(KS)||'{}')||{}}catch(e){}
+   var C=[];for(var i=0;i<its.length&&!parou;i++){var it=its[i];
+    if(salvo[it.slug]&&salvo[it.slug].caps){C.push(salvo[it.slug]);continue}
+    prog('Lendo curso <b>'+(i+1)+' de '+its.length+'</b>: '+esc(String(it.name).slice(0,90))+(Object.keys(salvo).length?'<br><small>Continuando de onde parou.</small>':''));
     var caps=await ler(it,30000);
+    salvo[it.slug]={n:String(it.name).slice(0,160),s:it.slug,f:(it.course_type||[]).join('/'),p:(it.teachers||[]).map(function(x){return x&&x.name}).filter(Boolean).slice(0,5),caps:caps.slice(0,6000)};try{sessionStorage.setItem(KS,JSON.stringify(salvo))}catch(e){}
     C.push({n:String(it.name).slice(0,160),s:it.slug,f:(it.course_type||[]).join('/'),p:(it.teachers||[]).map(function(x){return x&&x.name}).filter(Boolean).slice(0,5),caps:caps.slice(0,6000)})}
    /* segunda volta nos que a página não mostrou a tempo */
-   var vaz=C.filter(function(c){return !c.caps});for(var j=0;j<vaz.length&&!parou;j++){prog('Conferindo de novo <b>'+(j+1)+' de '+vaz.length+'</b> curso(s) que demoraram: '+esc(vaz[j].n.slice(0,80)));var cc=await ler({name:vaz[j].n,slug:vaz[j].s},45000);if(cc)vaz[j].caps=cc.slice(0,6000)}
+   var vaz=C.filter(function(c){return !c.caps});for(var j=0;j<vaz.length&&!parou;j++){prog('Conferindo de novo <b>'+(j+1)+' de '+vaz.length+'</b> curso(s) que demoraram: '+esc(vaz[j].n.slice(0,80)));var cc=await ler({name:vaz[j].n,slug:vaz[j].s},45000);if(cc){vaz[j].caps=cc.slice(0,6000);salvo[vaz[j].s]=vaz[j];try{sessionStorage.setItem(KS,JSON.stringify(salvo))}catch(e){}}}
    try{var pb=rt.push(volta);if(pb&&pb.catch)pb.catch(function(){})}catch(e){}
    var na=C.reduce(function(a,c){return a+(c.caps.match(/^Conclu/gm)||[]).length},0);
    var url=O+'/#jxestr='+encodeURIComponent(JSON.stringify({v:2,src:'estnovo',host:location.hostname,url:location.origin+volta,title:titulo,tot:tot?+tot:0,cursos:C}));
