@@ -6846,6 +6846,13 @@ function tecLinkNormUrl(u){u=String(u||"").trim();if(!u)return"";
   if(m)return TB+"/questoes/cadernos/"+m[1];
   return""}
 const tecLinkKeyTxt=x=>norm(tShort(String(x||""))).replace(/[^a-z0-9]+/g," ").trim();
+/* dois assuntos podem ter o mesmo começo ("IRPJ: lucro real…" e "IRPJ: lucros no exterior…"): vale o nome inteiro;
+   o nome curto só serve quando um único assunto da matéria começa assim */
+const tecLinkKeyFull=x=>norm(String(x||"")).replace(/[^a-z0-9]+/g," ").trim();
+function tecLinkAmb(sid,topic){const S=ED[EDI[sid]],k=tecLinkKeyTxt(topic);return !!S&&(S.t||[]).filter(t=>tecLinkKeyTxt(t[0])===k).length>1}
+/* assunto do edital que a aula cobre por inteiro: só quando é um único, ou quando o título da aula é o próprio assunto */
+function tecLinkAulaTop(sid,c){const S=ED[EDI[sid]],a=S&&auOf(sid,c),T=a?(a.tp||[]).filter(j=>S.t[j]).map(j=>S.t[j][0]):[];
+  return T.length===1?T[0]:T.find(t=>tecLinkKeyFull(t)===tecLinkKeyFull(a.d))||""}
 function tecLinkList(){const c=core();if(!Array.isArray(c.tecLinks))c.tecLinks=[];return c.tecLinks}
 function tecLinkSid(v){v=String(v||"").trim();if(!v)return"";
   const byId=ED.find(S=>S.id===v);if(byId)return byId.id;
@@ -6861,7 +6868,7 @@ function tecLinkSaveRec(r){const url=tecLinkNormUrl(r&&r.url);if(!url)return nul
     title:String(r.title||r.titulo||r.nome||"").trim().slice(0,180),url,
     n:Math.max(0,Math.min(500,Math.round(+r.n||+r.questoes||0)||0)),
     b:String(r.b||r.banca||"").trim().slice(0,40),src:r.src||"cadastro",at:today()};
-  const L=tecLinkList(),i=L.findIndex(x=>x.url===url&&x.sid===rec.sid&&tecLinkKeyTxt(x.topic)===tecLinkKeyTxt(rec.topic)&&String(x.tid||"")===rec.tid&&String(x.aula||"")===rec.aula);
+  const L=tecLinkList(),i=L.findIndex(x=>x.url===url&&x.sid===rec.sid&&tecLinkKeyFull(x.topic)===tecLinkKeyFull(rec.topic)&&String(x.tid||"")===rec.tid&&String(x.aula||"")===rec.aula);
   if(i>=0)L[i]=Object.assign({},L[i],rec,{id:L[i].id});else L.push(rec);
   return rec}
 function tecLinkImportText(tx,ctx){ctx=ctx||{};tx=String(tx||"").trim();if(!tx)return{ok:0,bad:0};
@@ -6897,10 +6904,11 @@ function tecLinkFor(o){o=o||{};const sid=o.sid||"",topic=o.topic||"",tid=o.tid||
   const wrap=(r,scope)=>r&&tecLinkNormUrl(r.url)?{url:tecLinkNormUrl(r.url),title:r.title||"",n:+r.n||0,b:r.b||"",scope,src:r.src||"cadastro"}:null;
   if(tid){const r=L.find(x=>String(x.tid||"")===String(tid));if(r)return wrap(r,"tarefa")}
   if(sid&&aula){const r=L.find(x=>x.sid===sid&&String(x.aula||"")===String(aula));if(r)return wrap(r,"aula")}
-  if(sid&&topic){const kt=tecLinkKeyTxt(topic);
-    const r=L.find(x=>x.sid===sid&&x.topic&&tecLinkKeyTxt(x.topic)===kt);if(r)return wrap(r,"assunto")}
+  const amb=sid&&topic?tecLinkAmb(sid,topic):false;
+  if(sid)for(const tp of [aula?tecLinkAulaTop(sid,aula):"",topic]){if(!tp)continue;const kf=tecLinkKeyFull(tp),kt=tecLinkKeyTxt(tp),M=L.filter(x=>x.sid===sid&&x.topic);
+    const r=M.find(x=>tecLinkKeyFull(x.topic)===kf)||(tecLinkAmb(sid,tp)?null:M.find(x=>tecLinkKeyTxt(x.topic)===kt));if(r)return wrap(r,"assunto")}
   if(sid&&aula){const u=tecAulaDirect(sid,aula);if(u)return{url:u,title:"",n:0,b:tecBanca(),scope:"aula",src:"conta"}}
-  if(sid&&topic){const x=tecTopicCad(sid,topic);
+  if(sid&&topic){const x=amb?null:tecTopicCad(sid,topic);
     if(x&&x.id&&(x.ob||tecBancaOk(x.b))&&tecCadTopicOk(x.as,topic))return{url:TB+"/questoes/cadernos/"+x.id,title:"",n:+x.n||0,b:x.b||"",scope:"assunto",src:"conta"};
     const k=tecAsCad(sid,topic);if(k&&tecBancaOk(k.b))return{url:TB+"/questoes/cadernos/"+k.cad,title:k.n||"",n:+k.qq||0,b:k.b||"",scope:"assunto",src:"guia"};
     const cat=tecCatFor(sid,topic);if(cat)return{url:tecCadLink(cat),title:cat.t||"",n:+cat.n||0,b:cat.b||"",scope:"assunto",src:"catalogo"}}
@@ -7400,7 +7408,7 @@ function cadBtn(sid,topic,n){n=Math.max(20,Math.min(30,n||30));const{st}=cadStat
     no TEC não repete o da matéria; o Caderno da Jornada mostra o lote real que sai
     do banco; banco vazio diz que está vazio. Colunas fixas: o layout não pula. */
  const lk=tecLinkFor({sid,topic:topic||""}),tp=esc(tShort(topic||""));
- const tec=lk&&(!topic||lk.scope!=="materia")?tecLinkBtn(sid,topic||"",n,"","","ghost tec-lk"):`<button class="btn sm ghost tec-lk tec-none" data-a="tecLinkOpen" data-s="${sid}" data-topic="${tp}" data-n="${n}" title="Este ${topic?"assunto":"conteúdo"} ainda não tem caderno próprio no TEC. Toque para colar o link do caderno e ligar aqui.">+ Ligar caderno do TEC${topic?" deste assunto":""}</button>`;
+ const tec=lk&&(!topic||lk.scope!=="materia")?tecLinkBtn(sid,topic||"",n,"","","ghost tec-lk"):`<button class="btn sm ghost tec-lk tec-none" data-a="tecLinkOpen" data-s="${sid}" data-topic="${esc(topic||"")}" data-n="${n}" title="Este ${topic?"assunto":"conteúdo"} ainda não tem caderno próprio no TEC. Toque para colar o link do caderno e ligar aqui.">+ Ligar caderno do TEC${topic?" deste assunto":""}</button>`;
  const lote=tot?Math.min(n,falta||tot):0;
  const cad=`<button class="btn sm qb-go${tot?"":" qb-vazio"}" data-qb="genOpen" data-cad="1" data-s="${sid}" data-topic="${tp}" data-n="${n}" title="${tot?`Caderno da Jornada: abre aqui, em lote de ${lote} sem repetir, com quadro e placar. Erro vai para Erradas, revisão e resumo.`:"Ainda não há questões deste assunto no banco. Abra para importar as suas."}"><span class="qb-ic">${phIc("Q")}</span> ${tot?`Caderno da Jornada · ${lote}`:"Caderno · importar questões"}</button>`;
  const ctl=`<span class="chip qb-ctl${tot?"":" qb-vazio"}" title="Controle do caderno interno">${tot?qbCtl(st," no banco"):"Ainda sem questões no banco"}</span>`;
@@ -7789,7 +7797,7 @@ function tecGoUrl(sid,topic,nq){const x=tecTopicCad(sid,topic);if(x&&(x.ob||tecB
   const k=tecAsCad(sid,topic);if(k&&tecBancaOk(k.b))return TB+"/questoes/cadernos/"+k.cad;
   return ""}
 function tecTopicBtn(sid,topic,cls,nq,tid,aula){const n=tecCycleN(nq),tp=tShort(topic),st=qbStats(sid,tp),b=bancaAtual()||"FGV";
-  const verbo=st.faltam>=n?"Abrir caderno":st.faltam>0?"Completar caderno":"Gerar caderno",tec=tecLinkBtn(sid,tp,n,tid,aula||"",cls==="pri"?"pri":"ghost");
+  const verbo=st.faltam>=n?"Abrir caderno":st.faltam>0?"Completar caderno":"Gerar caderno",tec=tecLinkBtn(sid,topic,n,tid,aula||"",cls==="pri"?"pri":"ghost");
   return`${tec}<button class="btn sm ${tec?"ghost":(cls||"ghost")}" data-qb="genOpen" data-cad="1" data-s="${sid}" data-topic="${esc(tp)}" data-tid="${esc(tid||"")}" data-n="${n}" title="${verbo} aqui na Jornada: ${n} questões inéditas no estilo ${esc(b)}, só de ${esc((SUB(sid)||{}).n||"")} › ${esc(tp)}, em nível igual ou mais difícil, com gabarito, comentário e embasamento. Criado uma vez, o caderno reabre direto nas questões.">${ic("target")} Caderno da Jornada · ${n} questões</button><span class="chip qb-ctl" title="Controle do caderno interno">${qbCtl(st," no caderno interno")}</span>`}
 function taskEdTopics(t){
   const S=ED[EDI[t.sid]];if(!S)return[];
@@ -7834,7 +7842,7 @@ function refErrHTML(t){const L=refErrQs(t);if(!L.length)return"";const num=r=>(S
 function tecBlock(t){
   const tps=taskEdTopics(t),mat=TECN[t.sid]||SUB(t.sid).n,tp=tps[0]||mat,lk=tecLinkFor({sid:t.sid,topic:tp,tid:t.id,aula:t.aula||""});
   return`<div class="tecb">${refErrHTML(t)}<div class="tecb-h">${ic("target")} <b>Questões</b><span class="muted small">${lk?"caderno nosso no TEC + caderno interno da Jornada, lado a lado":"caderno interno da Jornada"} · estilo ${esc(bancaAtual()||"banca do edital")} · ${esc(mat)}${tps.length?" › "+tps.map(x=>esc(tShort(x))).join(" / "):""} · ${t.nq||25} questões · nível igual ou mais difícil</span></div>
-    <div class="row" style="gap:6px;flex-wrap:wrap">${t.aula?tecAulaBtn(t.sid,t.aula,"pri",t.nq,t.id):tecTopicBtn(t.sid,tp,"pri",t.nq,t.id)}${t.aula?`<button class="btn sm ghost" data-a="goRes" data-s="${t.sid}" data-c="${t.aula}">${ic("resumos")} Resumo</button>`:""}<button class="btn sm ghost" data-a="tecLinkOpen" data-s="${t.sid}" data-topic="${esc(tShort(tp))}" data-tid="${esc(t.id||"")}" data-aula="${esc(t.aula||"")}" data-n="${tecCycleN(t.nq)}" title="Cadastrar ou importar o link do caderno montado no TEC para esta tarefa/assunto">${ic("plus")} Link do TEC</button></div></div>`;
+    <div class="row" style="gap:6px;flex-wrap:wrap">${t.aula?tecAulaBtn(t.sid,t.aula,"pri",t.nq,t.id):tecTopicBtn(t.sid,tp,"pri",t.nq,t.id)}${t.aula?`<button class="btn sm ghost" data-a="goRes" data-s="${t.sid}" data-c="${t.aula}">${ic("resumos")} Resumo</button>`:""}<button class="btn sm ghost" data-a="tecLinkOpen" data-s="${t.sid}" data-topic="${esc(tp||"")}" data-tid="${esc(t.id||"")}" data-aula="${esc(t.aula||"")}" data-n="${tecCycleN(t.nq)}" title="Cadastrar ou importar o link do caderno montado no TEC para esta tarefa/assunto">${ic("plus")} Link do TEC</button></div></div>`;
 }
 function markStudied(t){
   const E=core().ed,td=today();
