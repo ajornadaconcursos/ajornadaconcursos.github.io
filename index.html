@@ -6617,18 +6617,21 @@ function refTitle(o){
   if(o.rpdf)return pdfName(o.rpdf)+", págs. "+o.rpa+" a "+o.rpb;
   if(o.rtopic)return topicName(o.rtopic);return SUB(o.sid).n+" (conteúdo já estudado)";
 }
+/* título no padrão do Gurujá: só o assunto, curto, sem o rótulo "Tópico N" */
+const gjTitle=x=>{let y=String(x||"").replace(/\s+/g," ").trim();const i=y.search(/\s\(|;/);if(i>12)y=y.slice(0,i);y=y.replace(/[\s.;:,]+$/,"");if(y.length>60)y=y.slice(0,60).replace(/\s+\S*$/,"").replace(/[\s.;:,]+$/,"")+"…";return y};
+const isTopA=a=>!!(a&&a.f==="t");
 function taskTitle(t){
   if(t.gt)return gjVidTitle(t)+(t.gauto&&t.pa&&t.ph!=="R"?" – págs. "+t.pa+" a "+t.pb:"");
   const s=SUB(t.sid),a=t.aula?auOf(t.sid,t.aula):null,lab=t.aula?auLabel(t.sid,t.aula):"",d=a?a.d:"";
   if(t.ph==="T"){
     if(t.xo)return"Outro olhar · "+lab+" · "+d;
-    if(t.aula){if(t.whole)return a&&a.f==="t"?d+" · tópico inteiro":lab+" · "+d+" (videoaula)";return lab+" · "+d+" – págs. "+t.pa+" a "+t.pb}
+    if(t.aula){if(t.whole)return a&&a.f==="t"?gjTitle(d)+" · tópico inteiro":lab+" · "+d+" (videoaula)";return(isTopA(a)?gjTitle(d):lab+" · "+d)+" – págs. "+t.pa+" a "+t.pb}
     return t.pdf?pdfName(t.pdf)+" – págs. "+t.pa+" a "+t.pb:topicName(t.topic);
   }
   /* Título = só o conteúdo: a fase (Teoria/Revisão/Mapeamento/Questões/Reforço) já vem no ícone/coluna Tipo.
      A identificação interna (ph/ref/rv/sum) não muda. Só ficam os descritores que não são a fase:
      resumo final de 7 dias, resumo de direcionamento e o prazo das revisões agendadas. */
-  const ct=aSet(t).length>1?grpLabel(t.sid,aSet(t)):t.aula?lab+(d?" · "+d:""):s.n;
+  const ct=aSet(t).length>1?grpLabel(t.sid,aSet(t)):t.aula?(isTopA(a)&&d?gjTitle(d):lab+(d?" · "+d:"")):s.n;
   if(t.rvFinal||+t.rv===1)return "Resumo final (7 dias) · "+ct;
   if(t.rv){const dd=String(t.rvLab||"").match(/(\d+) dias/);return ct+(dd?" · "+dd[1]+" dias":"")}
   if(t.tst)return(t.tst===3?"Teste de todo o conteúdo":t.tst===2?"Teste em bloco · "+ct:"Teste acumulado · "+ct);
@@ -13325,7 +13328,7 @@ function refTopics0(t){
 function guide(t){
   const MT=mentorOf(t);if(MT&&!MT.ai&&SAMPLE&&!t.done&&UI.openT===t.id)setTimeout(()=>mentorAI(t),50);
   const s=SUB(t.sid),G={intro:[],dica:"",steps:[]},tp=MT?MT.att:refTopics(t),E=x=>esc(x),li=a=>a.map(E);
-  const greet=["Olá, futuro aprovado! Tudo pronto para mais uma atividade?","Olá, futuro aprovado!","Olá, futuro Oficial de Justiça! Vamos para mais uma etapa?"][(t.k||0)%3];
+  const greet=["Olá, futuro aprovado! Tudo pronto para mais uma atividade?","Olá, futuro aprovado!",IS_TJ?"Olá, futuro Oficial de Justiça! Vamos para mais uma etapa?":"Olá, futuro aprovado! Vamos para mais uma etapa?"][(t.k||0)%3];
   const lei=LEI[t.sid];
   const dica=lei?`Tenha ${lei} (lei seca) em mãos e vá marcando os pontos principais. Isso ajuda a fixar o conteúdo e facilita na hora das revisões.`:t.sid==="lp"?"Para cada regra, escreva um exemplo seu na margem. Na VUNESP, a regra quase sempre aparece aplicada a um trecho de texto.":t.sid==="mrl"?"Refaça os exemplos resolvidos sem olhar a resolução antes de seguir para o próximo.":t.sid==="atu"?"Anote datas, números e nomes: as questões de atualidades da VUNESP costumam cobrar o fato e o seu contexto.":/inform|tecnolog|\bti\b|dados|software/i.test(s.n)?"Se puder, teste os comandos e conceitos no próprio computador enquanto lê.":/contab|custos|afo|financ|estat|matem|racioc|econom/i.test(s.n)?"Refaça os exemplos e exercícios resolvidos sem olhar a resolução antes de seguir: nessas matérias a prova cobra o cálculo, não só o conceito.":/direito|legisla|lei|tribut/i.test(s.n)?"Tenha a lei seca em mãos e marque os artigos citados no PDF: prazos, exceções e competências são os pontos mais cobrados.":/portug|l[ií]ngua|reda[cç]/i.test(s.n)?"Para cada regra, escreva um exemplo seu na margem: a banca costuma cobrar a regra aplicada a um trecho de texto.":"Marque no PDF os pontos que caem em prova e anote as exceções: eles viram seus cards de revisão.";
   const au=t.aula?auOf(t.sid,t.aula):null,lab=t.aula?auLabel(t.sid,t.aula):"",d=au?au.d:"";
@@ -13347,14 +13350,14 @@ function guide(t){
       G.steps.push(att("Os conceitos, as fórmulas e as exceções do tópico."));
     }else if(au){
       const p=t.pdf?pdf(t.pdf):null,s0=p?secAt(t.pdf,t.pa):"",nx=p?secNext(t.pdf,t.pb):null;
-      const dd=String(d).replace(/[\s.;:,]+$/,"");G.intro.push((!t.pa||t.pa<=((p&&p.ts)||3))?`Hoje vamos iniciar a <b>${E(lab)}</b> – <b>${E(dd)}</b>. Fique atento, pois esse conteúdo ajuda a entender bastante assunto que veremos lá na frente.`:`Hoje vamos continuar o estudo da <b>${E(lab)}</b> (${E(dd)})${s0?", a partir de <b>"+E(s0)+"</b>":""}.`,"Vamos lá!");
-      if(p)G.steps.push({h:"1) TEORIA – estude os assuntos indicados a seguir:",items:[stDesc(p,t,lab)||`<b>${E(lab)}</b> – Estude da pág. ${t.pa}${s0?" (tópico <b>"+E(s0)+"</b>)":""} até a pág. ${t.pb}${nx?" (pare antes do tópico <b>"+E(nx.t)+"</b>)":""}.`]});
-      else if(!t.pa)G.steps.push({h:"1) TEORIA – estude os assuntos indicados a seguir:",items:[`<b>${E(lab)}</b> – ${E(dd)}. Estude a teoria desta aula no material do seu curso até o início da lista de questões. Envie o PDF da aula em Materiais para o painel indicar as páginas exatas (sessões de 16 páginas).`]});
-      else G.steps.push({h:"1) TEORIA – estude os assuntos indicados a seguir:",items:[t.open?`<b>${E(lab)}</b> – parte estimada de ${t.pb-t.pa+1} páginas de conteúdo do material da aula (sem PDF ligado, as páginas são uma estimativa). Pule capa, sumário e apresentação e conte a partir de onde o conteúdo começa; não pare no meio de um assunto. Envie o PDF em Materiais para as páginas exatas.`:`<b>${E(lab)}</b> – Estude da pág. ${t.pa} até a pág. ${t.pb} do PDF da aula. Não pare no meio de um assunto nem de uma questão: se for preciso, avance até o fim dele. Se a teoria acabar antes (quando começarem as questões comentadas), pare ali.`]});
+      const dd=String(d).replace(/[\s.;:,]+$/,""),tpA=isTopA(au),nm=tpA?gjTitle(dd):lab;G.intro.push((!t.pa||t.pa<=((p&&p.ts)||3))?(tpA?`Hoje vamos iniciar o estudo de <b>${E(dd)}</b>, de ${E(s.n)}. Fique atento, pois esse conteúdo ajuda a entender bastante assunto que veremos lá na frente.`:`Hoje vamos iniciar a <b>${E(lab)}</b> – <b>${E(dd)}</b>. Fique atento, pois esse conteúdo ajuda a entender bastante assunto que veremos lá na frente.`):(tpA?`Hoje vamos continuar o estudo de <b>${E(dd)}</b>${s0?", a partir de <b>"+E(s0)+"</b>":""}.`:`Hoje vamos continuar o estudo da <b>${E(lab)}</b> (${E(dd)})${s0?", a partir de <b>"+E(s0)+"</b>":""}.`),"Vamos lá!");
+      if(p)G.steps.push({h:"1) TEORIA – estude os assuntos indicados a seguir:",items:[stDesc(p,t,nm)||`<b>${E(nm)}</b> – Estude da pág. ${t.pa}${s0?" (tópico <b>"+E(s0)+"</b>)":""} até a pág. ${t.pb}${nx?" (pare antes do tópico <b>"+E(nx.t)+"</b>)":""}.`]});
+      else if(!t.pa)G.steps.push({h:"1) TEORIA – estude os assuntos indicados a seguir:",items:[`<b>${E(tpA?dd:lab+" – "+dd)}</b> – Estude a teoria ${tpA?"deste assunto":"desta aula"} no material do seu curso até o início da lista de questões.`,`<span class="muted">Obs.: envie o PDF em Materiais para o painel indicar as páginas exatas.</span>`]});
+      else G.steps.push({h:"1) TEORIA – estude os assuntos indicados a seguir:",items:t.open?[`<b>${E(nm)}</b> – Estude da pág. ${t.pa} até a pág. ${t.pb} do material da aula, contando a partir de onde o conteúdo começa (pule capa, sumário e apresentação). Não pare no meio de um assunto: se for preciso, avance até o fim dele.`,`<span class="muted">Obs.: as páginas são estimadas porque o PDF ainda não foi enviado. Envie o PDF em Materiais para receber as páginas exatas.</span>`]:[`<b>${E(nm)}</b> – Estude da pág. ${t.pa} até a pág. ${t.pb} do PDF da aula. Não pare no meio de um assunto nem de uma questão: se for preciso, avance até o fim dele. Se a teoria acabar antes (quando começarem as questões comentadas), pare ali.`]});
       G.steps.push(att(d));
-      {const X=pdfQsFor(t);if(X&&X.L&&X.L.length)G.steps.push({h:"3) Questões do PDF sobre este trecho:",items:["Logo depois da leitura, resolva na caixa de questões abaixo: ela traz só as questões do próprio PDF que cobram estas páginas."]})}
-      if(t.open)G.steps.push({h:"3) Ao finalizar, informe a página em que parou e se a teoria da aula terminou.",items:["Quando a teoria da aula termina, a revisão, o mapeamento das questões e as questões da aula entram na meta seguinte.","Envie o PDF desta aula em Materiais para as metas cortarem a teoria por assunto, em sessões de 16 páginas."]});
-      else G.steps.push({h:'3) <span class="opt">(OPCIONAL)</span> Monte cards de revisão com os pontos que marcou.',items:["O desempenho na resolução dos cards não precisa ser registrado."]});
+      {const X=pdfQsFor(t);if(X&&X.L&&X.L.length)G.steps.push({h:(G.steps.length+1)+") Questões do PDF sobre este trecho:",items:["Logo depois da leitura, resolva na caixa de questões abaixo: ela traz só as questões do próprio PDF que cobram estas páginas."]})}
+      if(t.open)G.steps.push({h:(G.steps.length+1)+") Ao finalizar, informe a página em que parou e se a teoria terminou.",items:["Quando a teoria termina, a revisão, o mapeamento e as questões do assunto entram na meta seguinte."]});
+      G.steps.push({h:(G.steps.length+1)+') <span class="opt">(OPCIONAL)</span> Monte cards de revisão com os pontos que marcou.',items:["O desempenho na resolução dos cards não precisa ser registrado."]});
     }else{
       G.intro.push(t.pdf?`Hoje vamos estudar <b>${E(pdfName(t.pdf))}</b>.`:`Hoje vamos estudar <b>${E(topicName(t.topic))}</b>.`);
       G.steps.push({h:"1) TEORIA – estude o conteúdo indicado:",items:[t.pdf?`Da pág. ${t.pa} até a pág. ${t.pb}.`:E(topicName(t.topic))]});
@@ -13423,14 +13426,15 @@ function partXY(t){try{if(!t||t.ph!=="T"||!t.pa||!t.pb)return"";
   return i>=0?"parte "+(i+1)+" de "+L.length+" · ":""}catch(e){return""}}
 function readInfo(t){
   const gv=gjVidLab(t),a=t.aula?auOf(t.sid,t.aula):null,lab=gv?gv.replace(/^./,c=>c.toUpperCase()):t.aula?auLabel(t.sid,t.aula):"",d=gv?"":a?a.d:(t.topic?topicName(t.topic):"");
-  let pg="";
-  if(t.ph==="T"&&t.pa&&t.pb){pg=`${partXY(t)}págs. ${t.pa} a ${t.pb} (${t.pb-t.pa+1} pág${t.pb>t.pa?"s":""}.)${t.open?" · parte estimada, sem PDF ligado":""}`;
+  let pg="";const tp1=!gv&&isTopA(a)&&d;
+  if(t.ph==="T"&&t.pa&&t.pb){pg=`${t.open?"":partXY(t)}págs. ${t.pa} a ${t.pb} (${t.pb-t.pa+1} pág${t.pb>t.pa?"s":""}.)${t.open?" · páginas estimadas":""}`;
     try{const p=t.pdf?pdf(t.pdf):null;if(p&&stOk(p)){const o=stPlan(p,null).find(x=>t.pa>=x.pa&&t.pa<=x.pb);
       if(o){if(o.subs&&o.subs.length)pg+=" · "+o.subs.slice(0,3).join(" · ");if(o.why)pg+=" · "+o.why}
       if(p.aiSplitNote&&splitAmbiguous(p))pg+=" · "+p.aiSplitNote}}catch(e){}}
   else if(t.ph==="M"&&t.pa&&t.pb)pg=`questões das págs. ${t.pa} a ${t.pb}`;
   else if(t.ph==="T"&&t.whole)pg=a&&a.f==="v"?"videoaula":t.xo?"aula do outro olhar":a&&a.f==="t"?"tópico inteiro, pelo seu material (sem PDF ligado)":"aula inteira";
   else if(t.ph==="Q")pg=(t.nq||0)+" questões";
+  if(tp1)return{lab:gjTitle(d),d:"",pg};
   return{lab,d,pg};
 }
 
