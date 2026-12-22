@@ -23015,14 +23015,15 @@ html[data-tdah] .rsout .pd-alts li.ok{box-shadow:inset 3px 0 0 #10b981}
 .rsout .pd-gr-h b{font-family:var(--f-display,inherit);font-size:16px;font-weight:600;color:var(--pd-ink)}.rsout .pd-gr-h small{color:var(--pd-mut);font-size:12px}
 .rsout .pd-gr-r{display:grid;grid-template-columns:22px minmax(0,230px) 1fr 58px;align-items:center;gap:12px;padding:7px 0;border-top:1px solid var(--pd-line)}
 .rsout .pd-gr-r::before{content:counter(pdg);counter-increment:pdg;font-family:var(--f-display,inherit);font-weight:700;color:var(--pd-roxo);text-align:center}
-.rsout .pd-gr-l b{display:block;font-size:13.5px;font-weight:600;line-height:1.3;color:var(--pd-ink)}.rsout .pd-gr-l small{color:var(--pd-mut);font-size:12px}
+.rsout .pd-gr-l{min-width:0;overflow-wrap:anywhere}.rsout .pd-gr-l b{display:block;font-size:13.5px;font-weight:600;line-height:1.3;color:var(--pd-ink)}.rsout .pd-gr-l small{color:var(--pd-mut);font-size:12px}
 .rsout .pd-gr-t{height:10px;background:var(--pd-track);border-radius:5px;overflow:hidden}.rsout .pd-gr-t i{display:block;height:100%;background:linear-gradient(90deg,var(--pd-bar1),var(--pd-bar2));border-radius:5px}
 .rsout .pd-gr-v{text-align:right;line-height:1.05}.rsout .pd-gr-v b{display:block;font-family:var(--f-display,inherit);font-size:19px;font-weight:700;color:var(--pd-ink)}.rsout .pd-gr-v small{color:var(--pd-mut);font-size:11.5px}
-@media(max-width:640px){.rsout .pd-gr-r{grid-template-columns:20px 1fr 52px}.rsout .pd-gr-t{grid-column:2/4;order:5}}
+@media(max-width:640px){.rsout .pd-gr-r{grid-template-columns:20px minmax(0,1fr) 52px}.rsout .pd-gr-t{grid-column:2/4;order:5}}
 .rsout .pd-bar{background:var(--pd-band);color:#fff;padding:7px 13px;font-family:var(--f-display,inherit);font-weight:600;margin:22px 0 12px;font-size:17px;border-radius:8px;letter-spacing:.01em}
 .rsout .pd-sh{break-inside:avoid;break-after:avoid;margin:22px 0 6px}
 .rsout .pd-sub{font-family:var(--f-display,inherit);font-size:17.5px;font-weight:600;color:var(--pd-ink);padding-bottom:4px;border-bottom:2px solid var(--pd-line);margin:0 0 8px}
 .rsout .pd-sub small{font-family:var(--f-body,inherit);font-weight:500;font-size:12.5px;color:var(--pd-mut);margin-left:6px}
+.rsout .pd-bar,.rsout .pd-sub,.rsout .pd-cap b,.rsout .pd-tag,.rsout .pd-qh b,.rsout .pd-en,.rsout .pd-alts li,.rsout .pd-aula p,.rsout .pd-pa{overflow-wrap:anywhere}
 .rsout .pd-tag{display:inline-block;font-size:12px;font-weight:600;color:var(--pd-roxo);background:var(--pd-qh);border-radius:999px;padding:1px 10px;margin:0 4px 6px 0}
 .rsout .pd-tag.f{color:var(--pd-lar);background:var(--pd-larbg)}
 .rsout .pd-aula{background:var(--pd-tealbg);border:1px solid var(--pd-tealbd);border-left:4px solid var(--pd-teal);border-radius:10px;padding:10px 15px;margin:10px 0}
@@ -23068,7 +23069,10 @@ function itensDe(sid,c){const X=qResData(sid,c),seen=new Set(),out=[];
   X.groups.forEach(g=>g.pts.forEach(pt=>pt.qs.forEach(q=>{const k=q.id!=null?"id"+q.id+"|"+(q.pid||""):"s"+cl(q.stem).slice(0,120);if(seen.has(k))return;seen.add(k);out.push({g,pt,q,tec:0})})));
   X.extra.forEach(g=>g.pts.forEach(pt=>pt.qs.forEach(q=>out.push({g,pt,q,tec:1}))));
   return{X,L:out}}
-function rotulos(sid,c,it){const au=auOf(sid,c);if(it.q.src==="TEC"&&!it.q.just){const TJ=(resDoc(sid,c)||{}).tecJ||{};const k=tecKey(it.q);if(TJ[k])it.q.just=TJ[k]}
+/* nome de assunto não leva link: "(https://…/questoes/caderno)" some do rótulo */
+const semLink=t=>String(t||"").replace(/\(?\s*(?:https?:\/\/|www\.)[^\s()]*\s*\)?|\(?\s*(?:[\w-]+\.)*tecconcursos\.com\.br[^\s()]*\s*\)?/gi," ").replace(/\(\s*\)/g," ").replace(/\s{2,}/g," ").replace(/[\s:·–-]+$/,"").trim();
+function rotulos(sid,c,it){const r=rotulos0(sid,c,it),au=auOf(sid,c);r.top=semLink(r.top)||(au?au.d:"Outros pontos desta aula");r.as=semLink(r.as)||r.top;return r}
+function rotulos0(sid,c,it){const au=auOf(sid,c);if(it.q.src==="TEC"&&!it.q.just){const TJ=(resDoc(sid,c)||{}).tecJ||{};const k=tecKey(it.q);if(TJ[k])it.q.just=TJ[k]}
   const J=it.q.just||{},tema=au?au.d:auLabel(sid,c);
   const top=okT(J.top)?J.top:!it.tec&&okT(it.g.t)?it.g.t:it.tec&&okT(it.q.as)?it.q.as:au?au.d:"Outros pontos desta aula";
   const as=okT(J.as)?J.as:okT(it.q.subTop)&&!/ponto específico/i.test(it.q.subTop)?it.q.subTop:it.q.src==="TEC"&&okT(it.q.as)?it.q.as:top;return{tema,top,as,rot:J.rot||""}}
@@ -23150,7 +23154,7 @@ function mdPadrao(t){t=String(t||"");if(!/^::pd-/m.test(t))return mdOld(t);
       else if(k==="::para")q.pa.push(`<p><b class="l">Para acertar:</b> ${inl(f[1])}</p>`);
       else if(k==="::peg")q.pa.push(`<div class="pd-peg"><b>Pegadinha:</b> ${inl(f[1])}</div>`);
       else closeQ();continue}
-    if(g&&k==="::g"){const n=+f[3]||0;g.r.push({l:f[1],ref:f[2],n,p:f[4]});continue}
+    if(g&&k==="::g"){const n=+f[3]||0;g.r.push({l:semLink(f[1])||"Outros pontos desta aula",ref:f[2],n,p:f[4]});continue}
     if(g&&k==="::/pd-graf"){const mx=Math.max(1,...g.r.map(r=>r.n));h.push(`<div class="pd-gr"><div class="pd-gr-h"><b>${E(g.t)}</b><small>${E(g.s)}</small></div>${g.r.map(r=>`<div class="pd-gr-r"><div class="pd-gr-l"><b>${E(r.l)}</b>${r.ref?`<small>${E(r.ref)}</small>`:""}</div><div class="pd-gr-t"><i style="width:${Math.round(r.n/mx*100)}%"></i></div><div class="pd-gr-v"><b>${r.n}x</b><small>${E(r.p)}%</small></div></div>`).join("")}</div>`);g=null;continue}
     if(/^::pd-/.test(k)){flush();closeQ();
       if(k==="::pd-graf")g={t:f[1],s:f[2]||"",r:[]};
