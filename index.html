@@ -16470,15 +16470,22 @@ function autoTopics(sid,txt){const S=ED[EDI[sid]];if(!S)return[];const x=" "+nor
    Cada capítulo é um assunto do edital e vira uma aula do app (01, 02...); os itens 1.1, 1.2 ficam como partes. Só aceita capítulos em sequência 1, 2, 3... */
 function ldiCaps(txt){let L=String(txt||"").replace(/\r/g,"").split("\n").map(l=>l.replace(/\s+/g," ").trim()).filter(Boolean);
   const k=L.findIndex(l=>/^cap[íi]tulos deste/i.test(l));if(k>=0)L=L.slice(k+1);
-  /* 1º jeito: a própria página marca cada capítulo com "Concluído: N título" (N sem ponto; "N.M" é item do capítulo) */
+  /* 1º jeito: cada linha "Concluído: X" é um capítulo ou um item; o item vem seguido de ", item 2 de 11 do capítulo 1".
+     O que não tem essa linha é capítulo (vale com ou sem número no título: "1 Ortografia..." ou "Conceito de Tributo") */
+  let B0=[];{const E=[];L.forEach(l=>{const c=l.match(/^conclu[íi]do:\s*(\S.*)$/i);if(c){E.push({t:c[1].trim(),cap:0});return}
+      const q=l.match(/^,?\s*item \d+ de \d+ do cap[íi]tulo (\d+)/i);if(q&&E.length)E[E.length-1].cap=+q[1]});
+    const B=[];E.forEach(e=>{if(e.cap){const c=B[e.cap-1]||B[B.length-1];if(c)c.it.push(e.t.replace(/^\d{1,3}\.\d{1,2}\s+/,"").slice(0,120));return}
+      const n=B.length+1;B.push({n,d:e.t.replace(new RegExp("^"+n+"\\s+(?=\\S)"),"").replace(/[.\s]+$/,"").slice(0,220),it:[]})});
+    if(B.length&&E.some(e=>e.cap))return B;B0=B} /* curso de um capítulo só (com itens) = uma aula */
+  /* 2º jeito: "Concluído: N título" (N sem ponto; "N.M" é item do capítulo) */
   const A=[],seen=new Set();L.forEach(l=>{const c=l.match(/^conclu[íi]do:\s*(\d{1,3})\s+(\S.*)$/i);if(c){const n=+c[1];if(!seen.has(n)&&(!A.length||n>A[A.length-1].n)){seen.add(n);A.push({n,d:c[2].replace(/[.\s]+$/,"").slice(0,220),it:[]})}return}
     const s=l.match(/^conclu[íi]do:\s*(\d{1,3})\.(\d{1,2})\s+(.{3,})$/i);if(s&&A.length&&+s[1]===A[A.length-1].n)A[A.length-1].it.push(s[3].slice(0,120))});
   if(A.length>=2)return A;
-  /* 2º jeito (texto copiado sem as marcas): linhas "N título" em sequência 1, 2, 3... */
+  /* 3º jeito (texto copiado sem as marcas): linhas "N título" em sequência 1, 2, 3... */
   const out=[];let exp=1;L.forEach(l=>{if(/^conclu[íi]do:/i.test(l)||/^,?\s*item \d+ de \d+/i.test(l))return;
     const m=l.match(/^(\d{1,3})\s+(?![-–—.)|])(\S.{2,})$/);if(m&&+m[1]===exp&&!/^\d+\s*(h|min|aulas|cap[íi]tulos|itens)\b/i.test(m[2])&&!/^(h|min|aulas|cap[íi]tulos|itens)\b/i.test(m[2])){out.push({n:exp,d:m[2].replace(/[.\s]+$/,"").slice(0,220),it:[]});exp++;return}
     const s=l.match(/^(\d{1,3})\.(\d{1,2})\s+(.{3,})$/);if(s&&out.length&&+s[1]===out[out.length-1].n)out[out.length-1].it.push(s[3].slice(0,120))});
-  return out.length>=2?out:[]}
+  return out.length>=2?out:B0.length>=2?B0:[]}
 function parseAulas(sid,txt){
   const lines=String(txt).split(/\r?\n/).map(l=>l.replace(/\s+/g," ").trim()).filter(Boolean).filter(l=>!/^(n[ãa]o estudei|estudei|baixado|novo|conclu[ií]d[ao]|assistir|baixar|pdf|v[ií]deo|ol[áa],? precisa de ajuda\??)$/i.test(l));
   const out=[];let cur=null;
@@ -16567,10 +16574,10 @@ function csModal(){const X=UI.cs;if(!X){$("layer3").innerHTML="";return}let body
   else if(X.step==="conf")body=csConfHTML(X);
   else if(X.step==="mats"){const n=ED.filter(s=>courseList(s.id).some(c=>c.role==="principal"&&c.id!=="std")).length,np=ED.filter(s=>courseList(s.id).some(c=>c.pend)).length,f0=estFirstLink();
     body=`${f0?`<div class="estok"><b>${ic("check")} Aulas do curso ligadas, com o link de cada aula.</b><span class="muted small">${esc(f0.s.n)} · Aula ${esc(f0.a)}: ${esc(String(f0.d).slice(0,90))}</span><a class="btn pri" href="${esc(f0.u)}" target="_blank" rel="noopener">▶ Começar pela Aula ${esc(f0.a)} (${/estrategiaconcursos/.test(f0.u)?"abre o vídeo":"abre a aula"})</a></div>`:""}<p class="cs-k">Pelo meu curso · matéria por matéria</p><h3>${np?"Seus cursos estão ligados":"Vincule o curso de cada matéria"}</h3>
-    ${np?`<p class="muted">Pronto: cada curso já está ligado à sua matéria, e as metas seguem o edital. <b>Opcional:</b> para as metas seguirem a ordem das aulas de um curso, toque em <b>Adicionar aulas</b>, cole a página daquele curso e confirme. Dá para fazer isso aos poucos, quando quiser.</p>`:""}
+    ${np?`<p class="muted">Cada curso já está ligado à sua matéria. <b>Falta trazer as aulas:</b> toque em <b>Adicionar aulas</b>, abra aquele curso no site e cole o link ou a página (ou toque no favorito ➜ A Jornada lá dentro). Cada capítulo do curso vira uma aula, com o link do vídeo. As metas só abrem para as aulas que têm o PDF enviado.</p>`:""}
     <p class="muted" ${np?'style="display:none"':""}>Toque em <b>Vincular curso</b> e traga a lista de aulas da página do curso: cole o texto, mande fotos da tela ou digite. A partir daí, as metas daquela matéria seguem a sequência das aulas. Se o seu pacote cobre todas as matérias, vincule uma a uma, na ordem que preferir.</p>
-    <div class="cs-ms">${ED.map(s=>{const pd=courseList(s.id).find(k=>k.pend),c=courseList(s.id).find(k=>k.role==="principal"&&k.id!=="std");return`<div class="cs-m ${c||pd?"ok":""}"><span class="code" style="border-color:${s.col}">${s.c}</span><div style="min-width:0"><b>${esc(s.n)}</b><small>${pd?ic("check")+" "+esc(cName(pd))+(cFase(pd)?" · "+faseNm(cFase(pd)):"")+(cProfOf(pd)?" · Prof. "+esc(cProfOf(pd)):"")+(cAulasN(pd)?" · "+cAulasN(pd)+" aulas":"")+(estKnown(pd.nome,pd.url)?" · toque em Adicionar aulas para as metas seguirem o curso":" · metas pelo edital (aulas ainda não adicionadas)"):c?ic("check")+" "+esc(cName(c))+" · "+(cFase(c)?faseNm(cFase(c)):"fase não identificada")+(cProfOf(c)?" · Prof. "+esc(cProfOf(c)):"")+(c.aulas?" · "+c.aulas.length+" aulas: metas pelo curso":""):"Sem curso: segue os tópicos do edital"}</small></div><button class="btn sm ${c?"ghost":""}" data-a="csImp" data-s="${s.id}">${pd?ic("plus")+" Adicionar aulas":c?"Trocar":ic("plus")+" Vincular curso"}</button>${refLine(s)}</div>`}).join("")}</div>
-    <p class="cs-tip">${ic("bulb")} <span>${n||np?`<b>${n+np} de ${ED.length}</b> matérias ligadas a um curso${n?` (${n} seguindo as aulas)`:""}. As outras seguem o edital.`:"Nenhuma matéria vinculada ainda. As que ficarem sem curso seguem o edital."} Dá para terminar depois em <b>Estudar › Aulas e PDFs › Meus cursos e assinaturas</b>.</span></p>
+    <div class="cs-ms">${ED.map(s=>{const pd=courseList(s.id).find(k=>k.pend),c=courseList(s.id).find(k=>k.role==="principal"&&k.id!=="std");return`<div class="cs-m ${c||pd?"ok":""}"><span class="code" style="border-color:${s.col}">${s.c}</span><div style="min-width:0"><b>${esc(s.n)}</b><small>${pd?ic("check")+" "+esc(cName(pd))+(cFase(pd)?" · "+faseNm(cFase(pd)):"")+(cProfOf(pd)?" · Prof. "+esc(cProfOf(pd)):"")+(cAulasN(pd)?" · "+cAulasN(pd)+" aulas":"")+(estKnown(pd.nome,pd.url)?" · toque em Adicionar aulas para as metas seguirem o curso":" · faltam as aulas: toque em Adicionar aulas"):c?ic("check")+" "+esc(cName(c))+" · "+(cFase(c)?faseNm(cFase(c)):"fase não identificada")+(cProfOf(c)?" · Prof. "+esc(cProfOf(c)):"")+(c.aulas?" · "+c.aulas.length+" aulas: metas pelo curso":""):"Sem curso: segue os tópicos do edital"}</small></div><button class="btn sm ${c?"ghost":""}" data-a="csImp" data-s="${s.id}">${pd?ic("plus")+" Adicionar aulas":c?"Trocar":ic("plus")+" Vincular curso"}</button>${refLine(s)}</div>`}).join("")}</div>
+    <p class="cs-tip">${ic("bulb")} <span>${n||np?`<b>${n+np} de ${ED.length}</b> matérias ligadas a um curso${n?` (${n} seguindo as aulas)`:""}. As metas só abrem com as aulas do curso e o PDF de cada aula.`:"Nenhuma matéria ligada a um curso ainda. As metas abrem quando a matéria tiver as aulas do curso e o PDF."} Dá para terminar depois em <b>Estudar › Aulas e PDFs › Meus cursos e assinaturas</b>.</span></p>
     <div class="row" style="justify-content:space-between"><button class="btn ghost" data-a="csBack">Voltar</button><button class="btn pri" data-a="csFim">${n||np?"Concluir":"Concluir por enquanto"}</button></div>`}
   $("layer3").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Como você vai estudar"><div class="box cs" data-step="${X.step}" data-n="${CS_ST.indexOf(X.step)}">${body}</div></div>`}
 /* ---------- Curso completo: link, página copiada, fotos ou PDF → a IA separa as matérias e as aulas ---------- */
@@ -16640,7 +16647,7 @@ function csSnap(X){X.undo=JSON.stringify({res:X.res,map:X.map,inc:X.inc,drop:X.d
 function csShift(X,i){const f=v=>{const n=+v;return n===i?null:n>i?String(n-1):String(v)};const M={};Object.entries(X.map||{}).forEach(([k,v])=>{if(v==null||v===""){M[k]=v;return}const nv=f(v);if(nv!=null)M[k]=nv});X.map=M;
   ["inc","drop","incOff"].forEach(k=>{if(Array.isArray(X[k]))X[k]=X[k].filter(n=>n!==i).map(n=>n>i?n-1:n)})}
 function csConfHTML(X){const R=X.res||[],used=new Set(Object.values(X.map||{}).filter(v=>v!=null&&v!==""));
-  const opts=(sid)=>`<option value="">Sem curso: segue o edital</option>`+R.map((r,i)=>`<option value="${i}" ${String((X.map||{})[sid])===String(i)?"selected":""}>${esc(r.curso.slice(0,70))}${r.prof?" · "+esc(r.prof.slice(0,40)):""} · ${rFase(r)?faseNm(rFase(r))+" · ":""}${r.aulas.length?r.aulas.length+" aulas":"aulas depois"}</option>`).join("");
+  const opts=(sid)=>`<option value="">Sem curso por enquanto (não muda nada)</option>`+R.map((r,i)=>`<option value="${i}" ${String((X.map||{})[sid])===String(i)?"selected":""}>${esc(r.curso.slice(0,70))}${r.prof?" · "+esc(r.prof.slice(0,40)):""} · ${rFase(r)?faseNm(rFase(r))+" · ":""}${r.aulas.length?r.aulas.length+" aulas":"aulas depois"}</option>`).join("");
   /* curso que sobrou: se é da mesma matéria de um curso já ligado, entra como secundário; se não, o aluno escolhe a matéria */
   R.map((r,i)=>i).sort((a,b)=>csRank(R[b])-csRank(R[a])||a-b).forEach(i=>{const r=R[i];if(used.has(String(i))||(X.drop||[]).includes(i))return;if(!r.sid||EDI[r.sid]==null){const b=csSidOf(r.curso);if(b)r.sid=b}
     if(r.sid&&EDI[r.sid]!=null&&!(X.uset||{})[r.sid]&&((X.map||{})[r.sid]==null||(X.map||{})[r.sid]==="")){X.map=X.map||{};X.map[r.sid]=String(i);used.add(String(i))}});
@@ -16718,15 +16725,15 @@ function csLocal(txt){const L=String(txt||"").replace(/\r/g,"").split("\n").map(
       cur.aulas.push(m[1].padStart(2,"0")+"|"+d.slice(0,90));return}
     if(head(l)){if(cur&&cur.aulas.length){cur=null}else if(cur&&!cur.aulas.length){out.pop();cur=null}last=l}});
   /* página de curso nova (LDI): capítulos numerados viram as aulas do curso */
-  if(!out.some(r=>r.aulas.length>=2)){const C=ldiCaps(txt);if(C.length){out.length=0;const nm=L.find(l=>head(l)&&!/^pular para|^tempo |^cap[íi]tulos/i.test(l))||"Curso";out.push({curso:nm.slice(0,90),prof:"",aulas:C.map(c=>pad(c.n)+"|"+c.d.slice(0,90))})}}
+  if(!out.some(r=>r.aulas.length>=2)){const C=ldiCaps(txt);if(C.length){out.length=0;const nm=L.find(l=>head(l)&&!/^pular para|^tempo |^cap[íi]tulos/i.test(l))||"Curso";out.push({curso:nm.slice(0,90),prof:"",ldi:1,aulas:C.map(c=>pad(c.n)+"|"+c.d.slice(0,90))})}}
   /* página de pacote (só os nomes dos cursos): fica cada linha que bate com uma matéria do edital */
-  if(!out.some(r=>r.aulas.length>=2)){out.length=0;const seen=new Set();L.forEach(l=>{if(!head(l))return;const sid=sidOf(l.replace(PR,""));if(sid&&!seen.has(l)){seen.add(l);out.push({curso:l.replace(PR,"").replace(/[-–—|:\s]+$/,"").trim().slice(0,90),sid,prof:(l.match(PR)||[])[1]||"",aulas:[]})}})}
+  if(!out.some(r=>r.aulas.length>=2||r.ldi)){out.length=0;const seen=new Set();L.forEach(l=>{if(!head(l))return;const sid=sidOf(l.replace(PR,""));if(sid&&!seen.has(l)){seen.add(l);out.push({curso:l.replace(PR,"").replace(/[-–—|:\s]+$/,"").trim().slice(0,90),sid,prof:(l.match(PR)||[])[1]||"",aulas:[]})}})}
   out.forEach(r=>{if(r.sid===undefined)r.sid=sidOf(r.curso);r.aulas=[...new Set(r.aulas)]});
-  return out.filter(r=>r.curso&&(r.aulas.length>=2||r.sid))}
+  return out.filter(r=>r.curso&&(r.aulas.length>=2||r.sid||r.ldi))}
 async function csRun(src){const X=UI.cs;if(!X)return;X.local=0;
   /* sem IA: o texto da página é lido pelo plano B */
   /* página de curso nova do Estratégia (capítulos numerados): leitura exata, sem IA, nada se perde */
-  if(src.txt&&!src.reuse&&ldiCaps(src.txt).length>=2){const lo=csLocal(src.txt);if(lo.length)return csRunOut(src,lo,1)}
+  if(src.txt&&!src.reuse&&ldiCaps(src.txt).length){const lo=csLocal(src.txt);if(lo.length)return csRunOut(src,lo,1)}
   if(!SAMPLE||src.local){if(!src.txt||src.reuse){X.err="A IA não está disponível agora. Cole o texto da página do curso (ou use o link) para eu ler sem IA, ou vincule matéria por matéria.";csModal();return}return csRunOut(src,csLocal(src.txt),1)}
   X.err="";X.busy="A IA está lendo o seu curso…";X.pc=10;csModal();let out=[];
   try{if(src.reuse){}else if(src.images){X.pc=30;csModal();const r=await SAMPLE.json(csAiPrompt("",true),{images:src.images});out=Array.isArray(r)?r:[]}
@@ -16741,7 +16748,7 @@ async function csRunOut(src,out,local){const X=UI.cs;if(!X)return;X.local=local?
   const RA=csMergeAll(all);
   if(src.txt){const key=x=>norm(String(x).slice(0,90)).replace(/[^a-z0-9]/g,""),TG=csTags(src.txt),hit=new Set();
     TG.forEach(t=>{const kt=key(t.curso);let r=RA.find(x=>!hit.has(x)&&key(x.curso)===kt);
-      if(!r){r={curso:t.curso.slice(0,120),sid:null,aulas:[],prof:""};RA.push(r)}hit.add(r);r.fase=t.fase;if((!r.prof||r.prof==="null")&&t.prof&&!/^estrategia academy$/i.test(t.prof))r.prof=t.prof});
+      if(!r){r={curso:t.curso.slice(0,120),sid:null,aulas:[],prof:""};RA.push(r)}hit.add(r);r.fase=t.fase;if((!r.prof||r.prof==="null")&&t.prof&&!/^estrategia academy$/i.test(t.prof))r.prof=t.prof.split(" / ").filter(x=>!/^estrategia academy$|^equipe pedag/i.test(x)&&csSidScore(x).v<1.5).join(" / ")});
     /* a página marca cada curso com a etiqueta: o que não tem etiqueta (e nem aulas) é texto solto da página, não curso */
     if(TG.length>=3)for(let k=RA.length-1;k>=0;k--)if(!hit.has(RA[k])&&!RA[k].aulas.length)RA.splice(k,1)}
   /* matéria do edital: o nome do curso decide quando é claro (duas palavras batem); senão fica o que a IA disse */
@@ -16949,10 +16956,17 @@ async function estPend(){let raw="";try{raw=sessionStorage.getItem("jx-estr")||"
   const X=UI.cs;if(!X||!X.est)return;X.busy="";X.res=R;estMapAll(X);X.step="conf";csModal()}
 function csApply(){const X=UI.cs,R=X.res||[],plat=X.est||/estrategiaconcursos/.test(X.link||"")?"Estratégia Concursos":platOfUrl(X.link||"")||(X.sel||[]).find(p=>p!=="TEC Concursos"&&p!=="QConcursos")||(core().perfil||{}).outro||"Outra";let n=0;
   ED.forEach(s=>{const v=(X.map||{})[s.id];if(v==null||v==="")return;const r=R[+v];if(!r)return;
-    if(!r.aulas.length){const list=clone(courseList(s.id));let ch=0;[r,...estExtra(X,s.id).map(i=>R[i])].forEach(rr=>{if(!rr||list.some(c=>norm(c.nome||"")===norm(rr.curso)))return;list.push({id:uid().slice(0,6),plat,nome:rr.curso,prof:rr.prof||"",url:rr.url||"",aulas:[],role:"complementar",pend:1,metas:false,useRes:true,useMap:false,at:today(),fase:rFase(rr)});ch=1});if(ch)applyCourse(s.id,list,"Ligar "+r.curso+" a "+s.c);n++;return}
+    if(!r.aulas.length){const list=clone(courseList(s.id));let ch=0;[r,...estExtra(X,s.id).map(i=>R[i])].forEach(rr=>{if(!rr||list.some(c=>norm(c.nome||"")===norm(rr.curso)))return;list.push({id:uid().slice(0,6),plat,nome:rr.curso,prof:rr.prof||"",url:rr.url||"",aulas:[],role:"complementar",pend:1,prin:rr===r?1:0,metas:false,useRes:true,useMap:false,at:today(),fase:rFase(rr)});ch=1});if(ch)applyCourse(s.id,list,"Ligar "+r.curso+" a "+s.c);n++;return}
     const tpOf=rr=>{const dd=estCmpData(s.id,rr.aulas);return rr.aulas.map((a,j)=>[a[0],a[1],dd.rows[j]?dd.rows[j].tp:[],"","",typeof a[2]==="string"?a[2]:""])};
     const course={id:uid().slice(0,6),plat,nome:r.curso,prof:r.prof||"",url:r.url||(/^https?:/.test(X.link||"")?X.link:""),aulas:tpOf(r),role:"principal",metas:false,useRes:true,useMap:false,at:today(),fase:rFase(r)};
-    let list=clone(courseList(s.id)).filter(c=>c.role!=="principal"||c.id==="std");list.forEach(c=>{c.role="complementar"});if(CURSO[s.id]&&!list.some(c=>c.id==="std"))list.push({id:"std",plat:"Estratégia Concursos",nome:"",url:"",aulas:CURSO[s.id],role:"complementar",metas:false});
+    /* o curso que estava "faltam as aulas" (vindo da página do pacote) sai: agora ele chegou com as aulas */
+    const ck=x=>norm(String(x||"")).replace(/[^a-z0-9]/g,""),same=(c,rr,u)=>c.pend&&((ck(c.nome)===ck(rr.curso)&&(!c.fase||!rFase(rr)||c.fase===rFase(rr)))||(c.url&&u&&c.url.split("?")[0]===String(u).split("?")[0]));
+    /* curso trazido sozinho (página de um curso) não tira o principal do lugar: só vira principal se for o escolhido no pacote,
+       ou se a matéria ainda não tem curso principal com aulas e nenhum escolhido esperando */
+    {const L0=courseList(s.id),prinPend=L0.find(c=>c.pend&&c.prin),isPrin=prinPend&&same(prinPend,r,course.url),temPrin=L0.some(c=>c.role==="principal"&&c.id!=="std"&&c.aulas&&c.aulas.length);
+      if(R.length===1&&!isPrin&&(prinPend||temPrin)){const list=clone(L0).filter(c=>!same(c,r,course.url)&&!(norm(c.nome||"")===norm(r.curso)&&!c.pend&&(c.fase||"")===(rFase(r)||"")));course.role="complementar";list.push(course);
+        applyCourse(s.id,list,"Ligar "+r.curso+" a "+s.c);{const C=core();C.aLinks=C.aLinks||{};course.aulas.forEach(a=>{if(a[5])C.aLinks[aLinkKey(s.id,"x:"+course.id+":"+a[0])]=a[5]});touch("core")}n++;return}}
+    let list=clone(courseList(s.id)).filter(c=>c.role!=="principal"||c.id==="std").filter(c=>!same(c,r,course.url)&&!estExtra(X,s.id).some(i=>R[i]&&same(c,R[i],R[i].url)));list.forEach(c=>{c.role="complementar"});if(CURSO[s.id]&&!list.some(c=>c.id==="std"))list.push({id:"std",plat:"Estratégia Concursos",nome:"",url:"",aulas:CURSO[s.id],role:"complementar",metas:false});
     list.push(course);const ex=estExtra(X,s.id).map(i=>R[i]).map(rr=>({id:uid().slice(0,6),plat,nome:rr.curso,url:rr.url||"",aulas:tpOf(rr),role:"complementar",metas:false,useRes:true,useMap:false,at:today(),fase:rFase(rr)}));ex.forEach(c=>list.push(c));
     applyCourse(s.id,list,"Vincular "+r.curso+" em "+s.c);
     {const C=core();C.aLinks=C.aLinks||{};course.aulas.forEach(a=>{if(a[5])C.aLinks[aLinkKey(s.id,a[0])]=a[5]});ex.forEach(c=>c.aulas.forEach(a=>{if(a[5])C.aLinks[aLinkKey(s.id,"x:"+c.id+":"+a[0])]=a[5]}));touch("core")}
