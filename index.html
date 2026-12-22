@@ -23421,11 +23421,16 @@ capMd=function(sid,c,view,num){const R=capOld(sid,c,view,num),C=cobOf(sid);if(!R
 /* matéria inteira: análise de cobrança + aviso do que o material do aluno não cobre */
 const matOld=rsPadraoMatMd;
 rsPadraoMatMd=function(sid){const md=matOld(sid),C=cobOf(sid);if(!C)return md;
-  try{const hit=cobMatch(C,AU(sid).map(a=>(a.d||"")+" "+(a.c||"")).join(" ")),H=new Set(hit),mat=SUB(sid).n;
-    const out=cobGraf(C,hit,"Análise de cobrança · "+mat,C.fonte+" · ★ = está nas aulas do seu material");
-    const falta=C.temas.filter(x=>!H.has(x)&&x.pct>=3);
-    if(falta.length){out.push("::pd-bar\tCai na prova, mas o seu material não cobre");
-      falta.forEach(x=>out.push("- **"+x.t+"**: "+cobF(x.pct)+"% das questões ("+x.n+" em "+x.pv+" provas). Procure esse tema em outro PDF ou na lei seca."))}
+  try{/* procura o tema em TODO o material da matéria: títulos das aulas + títulos e subtítulos de todos os PDFs lidos */
+    const ps=(typeof PDFS==="function"?PDFS():[]).filter(p=>p&&p.sid===sid),lidos=ps.filter(p=>p.st&&(p.st.hd||[]).length);
+    const txt=[...AU(sid).map(a=>(a.d||"")+" "+(a.c||"")),...lidos.map(p=>[typeof pdfDisp==="function"?pdfDisp(p):"",...(p.st.hd||[]).map(h=>h.t)].join(" "))].join(" ");
+    const hit=cobMatch(C,txt),H=new Set(hit),mat=SUB(sid).n;
+    const out=cobGraf(C,hit,"Análise de cobrança · "+mat,C.fonte+" · ★ = aparece no seu material");
+    /* só avisa falta quando todos os PDFs da matéria já foram lidos; tema que aparece em qualquer aula não entra */
+    const falta=lidos.length&&lidos.length===ps.length?C.temas.filter(x=>!H.has(x)&&x.pct>=3):[];
+    if(falta.length){out.push("::pd-bar\tNão achamos nos seus PDFs (e cai na prova)");
+      out.push("Procuramos em todas as aulas e títulos dos PDFs desta matéria. Se o tema estiver numa aula com outro nome, pode ignorar.");
+      falta.forEach(x=>out.push("- **"+x.t+"**: "+cobF(x.pct)+"% das questões ("+x.n+" em "+x.pv+" provas)."))}
     return out.join("\n")+(md?"\n\n"+md:"")}catch(e){console.error("cob",e);return md}};
 /* bizu da tarefa (passo 2, O que cai aqui): começa pelo peso do trecho na prova */
 const bzlOld=bizuLocal;
