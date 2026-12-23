@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612222340"></script>
-<script>const JX_BUILD="20261223143900";</script>
+<script>const JX_BUILD="20261223160000";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -5864,7 +5864,7 @@ const tNextPos=t=>t.yb!=null&&t.yb>0?t.pb+t.yb:t.pb+1;
 const stOk=p=>!!(p&&p.st&&p.st.v>=3&&p.st.hd);
 const pdfStructSuspect=p=>{if(!p||!(p.pages>=40)||!p.st)return false;const ts=p.st.ts||p.ts||1,qc=pdfQc0(p);return ts<=2||(qc>0&&p.st.te>qc)||(qc>0&&p.st.te===qc&&(p.st.tey||0)>=1)};
 const pdfQc0=p=>+((p&&p.qc)||(p&&p.st&&p.st.qc)||0);
-const stNeeds=p=>!(p&&p.st&&p.st.v>=6)||pdfStructSuspect(p); /* v6: relê PDFs com qc errado; estrutura suspeita (teoria na capa/sumário) relê mesmo já estando na v6 */
+const stNeeds=p=>!(p&&p.st&&p.st.v>=6)||pdfStructSuspect(p)&&!p.st.chk; /* v6: relê PDFs com qc errado; estrutura suspeita (teoria na capa/sumário) relê mesmo já estando na v6 */
 /* estrutura antiga inválida: teoria de poucas páginas (só capa/sumário) num PDF grande com questões bem depois.
    Ex. ao vivo: 244 págs, teoria p. 2–3, questões p. 49 — buraco de 45 páginas. */
 const pdfQc=p=>+((p&&p.qc)||(p&&p.st&&p.st.qc)||0);
@@ -5961,7 +5961,7 @@ async function stScan(p){const buf=await pdfBytes(p);if(!buf||!(await ensurePdfj
   for(let i=1;i<=doc.numPages;i++){if(i%8===0)await yieldUI();const pg=await doc.getPage(i);RP.push({p:i,L:richLines(await pg.getTextContent(),pg.getViewport({scale:1}).height)});try{pg.cleanup()}catch(e){}}
   try{doc.destroy()}catch(e){}const S=pdfStruct(RP,ol,p.qc);if(!S)throw new Error("st");stSave(p,S)}
 function stTrim(S){if(!S)return S;S.hd=(S.hd||[]).slice(0,400).map(h=>({p:h.p,y:h.y,t:String(h.t).slice(0,70),l:h.l}));S.hl=(S.hl||[]).slice(0,300).map(h=>({p:h.p,y:h.y,t:String(h.t).slice(0,200),s:h.s}));return S}
-function stSave(p,S){p.st=stTrim(S);p.ts=S.ts;p.qc=S.qc||0;if(!pdfStructSuspect(p))delete p.stUnc;else p.stUnc=1;PLC.clear();touch("pdf-"+p.id);alignKey="";simCache.key="";
+function stSave(p,S){p.st=stTrim(S);p.ts=S.ts;p.qc=S.qc||0;if(!pdfStructSuspect(p))delete p.stUnc;else{p.stUnc=1;p.st.chk=1}PLC.clear();touch("pdf-"+p.id);alignKey="";simCache.key="";
   {const r1=curMeta(),md1=r1&&metaDoc(r1.n);if(md1&&md1.std)md1.std=0}
   const r=curMeta();if(r&&!r.done&&!core().gj&&tasksOf(r.n).some(t=>t.pdf===p.id||(t.sid===p.sid&&aSet(t).includes(p.aula))))replanCurrent();if(UI.pdMap===p.id)pdMapModal();if(TAB==="meta"||TAB==="materiais"||UI.openT)render()}
 /* Divisão da aula: as partes automáticas e, se o aluno quiser, outro ponto de corte */
