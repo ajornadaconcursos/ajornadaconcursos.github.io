@@ -17100,7 +17100,7 @@ function csApply(){const X=UI.cs,R=X.res||[],plat=X.est||/estrategiaconcursos/.t
     const ck=x=>norm(String(x||"")).replace(/[^a-z0-9]/g,""),same=(c,rr,u)=>c.pend&&((ck(c.nome)===ck(rr.curso)&&(!c.fase||!rFase(rr)||c.fase===rFase(rr)))||(c.url&&u&&c.url.split("?")[0]===String(u).split("?")[0]));
     /* curso trazido sozinho (página de um curso) não tira o principal do lugar: só vira principal se for o escolhido no pacote,
        ou se a matéria ainda não tem curso principal com aulas e nenhum escolhido esperando */
-    {const L0=courseList(s.id),prinPend=L0.find(c=>c.pend&&c.prin),isPrin=prinPend&&same(prinPend,r,course.url),temPrin=L0.some(c=>c.role==="principal"&&c.id!=="std"&&c.aulas&&c.aulas.length);
+    {const L0=courseList(s.id),prinPend=L0.find(c=>c.pend&&c.prin),isPrin=prinPend&&same(prinPend,r,course.url),temPrin=L0.some(c=>c.role==="principal"&&c.id!=="std"&&!c.auto&&c.aulas&&c.aulas.length);
       if(R.length===1&&!isPrin&&(prinPend||temPrin)){const list=clone(L0).filter(c=>!same(c,r,course.url)&&!(norm(c.nome||"")===norm(r.curso)&&!c.pend&&(c.fase||"")===(rFase(r)||"")));course.role="complementar";list.push(course);
         applyCourse(s.id,list,"Ligar "+r.curso+" a "+s.c);{const C=core();C.aLinks=C.aLinks||{};course.aulas.forEach(a=>{if(a[5])C.aLinks[aLinkKey(s.id,"x:"+course.id+":"+a[0])]=a[5]});touch("core")}n++;return}}
     let list=clone(courseList(s.id)).filter(c=>c.role!=="principal"||c.id==="std").filter(c=>!same(c,r,course.url)&&!estExtra(X,s.id).some(i=>R[i]&&same(c,R[i],R[i].url)));list.forEach(c=>{c.role="complementar"});if(CURSO[s.id]&&!list.some(c=>c.id==="std"))list.push({id:"std",plat:"Estratégia Concursos",nome:"",url:"",aulas:CURSO[s.id],role:"complementar",metas:false});
