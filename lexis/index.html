@@ -162,6 +162,25 @@ html:root[data-theme="light"] :is(.navb,.fbtn,.sxpin,.tb):is(:hover,:focus-visib
 /* menu lateral: botões não achatam e "Nova pasta" não fica atrás da barra de recolher */
 .sidetop{flex:0 0 auto!important}.sidetop>*{flex-shrink:0}.side .nav>*,.side #folders>*{flex-shrink:0}
 .jxback,.addbtn{min-height:44px}
+/* barra do leitor: nada se sobrepõe. Os botões não encolhem; só o nome do PDF e a busca cedem espaço */
+.rbar>*{flex-shrink:0}
+.rbar .docname{flex:1 1 0;min-width:0}
+.rbar .sxfind-b{flex:0 1 auto;min-width:38px;overflow:hidden}
+.rbar .sxfind-b .lbl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:1240px){.rbar .sxfind-b kbd{display:none}}
+@media (max-width:1100px){.rbar #areaBtn .lbl,.rbar #studyBtn .lbl,.rbar .sxfind-b .lbl{display:none}.rbar #areaBtn,.rbar #studyBtn,.rbar .sxfind-b{width:38px;min-width:38px;padding:0;justify-content:center}}
+@media (max-width:520px){.rbar{gap:4px;overflow-x:auto;scrollbar-width:none}.rbar::-webkit-scrollbar{display:none}}
+/* menu da área selecionada: duas linhas alinhadas (cores em cima, ações embaixo) */
+.pop.popsel{flex-direction:column;align-items:stretch;gap:2px;padding:6px 8px}
+.pop .poprow{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.pop .poprow+.poprow{border-top:1px solid var(--line);padding-top:4px}
+.pop .poplb{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:0 6px 0 2px}
+.pop .popx{margin-left:auto}.pop .popdel{color:#ff8a9a}html:root[data-theme="light"] .pop .popdel{color:#c4243f}.pop .poprow button{font:inherit;font-size:14px}
+/* menus que abrem em cima do PDF: fundo firme, sem transparência */
+:root:not([data-theme="light"]) :is(#setPanel,#speedPanel,#colorPanel){background:linear-gradient(160deg,#1a2a58,#0f1a3a)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color:#eef1f9}
+html:root[data-theme="light"] :is(#setPanel,#speedPanel,#colorPanel){background:#fff!important;color:#16285e}
+:root:not([data-theme="light"]) .rail{background:rgba(17,27,58,.96)!important}:root:not([data-theme="light"]) .rinfo{background:rgba(17,27,58,.94)!important}
+:root:not([data-theme="light"]) .pop{background:#14214a;border-color:#2b3c70;color:#eef1f9}
 </style>
 </head><body>
 <title>Scribax · Leia, ouça e fixe</title>
@@ -2768,8 +2787,12 @@ async function selectionMade(p, rect) {
   if (!p.tokens) await ensurePage(p.n);
   const toks = tokensInRect(p, rect);
   const ai = S.sample && S.imgOK;
+  /* marcações que a área toca: dá para remover daqui mesmo (Ctrl+Z desfaz) */
+  const hit = (S.rec ? S.rec.highlights : []).filter(h => h.page === p.n && (h.rects || []).some(([x, y, w, hh]) => x < rect[2] && x + w > rect[0] && y < rect[3] && y + hh > rect[1]));
   const pop = popAt(p, (rect[0] + rect[2]) / 2, rect[3],
-    `<button data-a="read">${IC.play}Ouvir</button>${dotsHtml('', 'data-c')}${S.sample && toks.length ? `<button data-a="study">${IC.book}Resumir e estudar</button>` : ''}${ai ? `<button data-a="desc">${IC.spark}Descrever</button>` : ''}<button data-a="x" title="Fechar">${IC.x}</button>`);
+    `<div class="poprow"><span class="poplb">Marcar</span>${dotsHtml('', 'data-c')}<button data-a="x" class="popx" title="Fechar" aria-label="Fechar">${IC.x}</button></div><div class="poprow">` +
+    `<button data-a="read">${IC.play}Ouvir</button>${S.sample && toks.length ? `<button data-a="study">${IC.book}Resumir e estudar</button>` : ''}${ai ? `<button data-a="desc">${IC.spark}Descrever</button>` : ''}${hit.length ? `<button data-a="unmark" class="popdel">${IC.trash}${hit.length > 1 ? 'Remover ' + hit.length + ' marcações' : 'Remover marcação'}</button>` : ''}</div>`);
+  pop.classList.add('popsel');
   pop.onclick = async ev => {
     const a = ev.target.closest('button'); if (!a) return;
     closePops();
@@ -2784,6 +2807,14 @@ async function selectionMade(p, rect) {
     } else if (a.dataset.a === 'study') {
       studySelection(p.n, toks);
     } else if (a.dataset.a === 'desc') describeAndSpeak(p.n, box);
+    else if (a.dataset.a === 'unmark') {
+      if (window.AN) AN.snap();
+      const ids = new Set(hit.map(h => h.id));
+      hit.forEach(g => { if (g.esq && g.eid) { try { JXP && JXP.esqDel && JXP.esqDel(g.eid); } catch {} } });
+      S.rec.highlights = S.rec.highlights.filter(h => !ids.has(h.id));
+      renderMarks(); saveRecord(); renderStudy();
+      toast((ids.size > 1 ? ids.size + ' marcações removidas' : 'Marcação removida') + '. Ctrl+Z desfaz.');
+    }
   };
 }
 async function describeAndSpeak(pg, box) {
