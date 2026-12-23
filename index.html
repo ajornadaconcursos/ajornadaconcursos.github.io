@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612222340"></script>
-<script>const JX_BUILD="20261223013000";</script>
+<script>const JX_BUILD="20261223014500";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -4467,7 +4467,7 @@ let AI_OFF=0;window.addEventListener("jx-ai-off",()=>{if(AI_OFF)return;AI_OFF=1;
 /* erro real da IA na tela (limite do dia, plano, sessão, crédito), nunca só "tente de novo" */
 const aiErrMsg=e=>{const m=String(e&&e.message||"").trim();if(m&&m.length<260&&!/^\{/.test(m)&&!/cannot read propert|is not a function|is not defined|undefined|null/i.test(m))return m;return e&&e.code==="rate_limited"?"A IA atingiu o limite de uso de hoje. Amanhã libera de novo.":e&&e.code==="forbidden"?"A IA não está liberada nesta conta/plano.":"Não consegui usar a IA agora. Tente de novo em instantes."};
 let AI_BG_STOP=0;const aiBgStop=e=>{if(e&&(e.code==="rate_limited"||e.code==="forbidden"||e.status===401||e.status===403||e.status===429))AI_BG_STOP=1};
-function touch(k){if(k==="m-0")k="ref";try{undoRec(k)}catch(e){}dirty.add(k);dirty.add("core");core().upd=Date.now();clearTimeout(saveT);saveT=setTimeout(()=>{saveT=0;try{jxIdle(()=>{if(dirty.size)flush()},2500)}catch(e){flush()}},650)}
+function touch(k){if(k==="m-0")k="ref";if(k==="core"&&typeof provRelink==="function"&&!provRelink.t)provRelink.t=setTimeout(()=>{provRelink.t=0;try{provRelink()}catch(e){}},300);try{undoRec(k)}catch(e){}dirty.add(k);dirty.add("core");core().upd=Date.now();clearTimeout(saveT);saveT=setTimeout(()=>{saveT=0;try{jxIdle(()=>{if(dirty.size)flush()},2500)}catch(e){flush()}},650)}
 addEventListener("pagehide",()=>{if(dirty.size){clearTimeout(saveT);flush()}});
 /* os flash cards podem passar do limite do localStorage (~5 MB): nesse caso eles vão para o IndexedDB do aparelho */
 let IDBC_FLAG=null;
@@ -8317,6 +8317,7 @@ function linkPdf(p,sid,aula,tops){namePdf(p,sid,aula,p.title);const E=core().ed;
   p.sid=sid;p.aula=aula;p.tp=[...new Set([...(p.tp||[]),...(tops||[]),...pdfTopics(p)])]; /* confirmar o principal não apaga os tópicos secundários */delete p.pend;delete p.warn;delete p.fitOk;p.part=nextPart(sid,aula,p);
   const au=auOf(sid,aula);[...new Set([...(au?au.tp:[]),...(p.tp||[]),...pdfCovTopics(p)])].forEach(j=>{const kk=EDI[sid]+":"+j;if(!E[kk]||!E[kk].cov)E[kk]=Object.assign(E[kk]||{},{cov:{id:p.id,name:pdfDisp(p),pg:pdfTopicRange(p,sid,j).a}})});
   Object.entries(p.hits||{}).forEach(([kk,pgs])=>{if(!E[kk]||!E[kk].cov)E[kk]=Object.assign(E[kk]||{},{cov:{id:p.id,name:pdfDisp(p),pg:pgs[0]}})});
+  if((mainCourse(sid)||{}).auto===2)p.prov=1;
   touch("pdf-"+p.id);simCache.key="";const r=curMeta();if(r&&!r.done)replanCurrent()}
 /* organiza os PDFs que já estão no painel sem aula definida */
 async function organizarPdfs(only){const L=PDFS().filter(p=>(!only||p.sid===only)&&(semLugar(p)||pdfNeedsFix(p))).sort((a,b)=>natcmp(a.name,b.name));
@@ -8368,6 +8369,10 @@ function aulaFromName(sid,name){if(!sid||sid==="*")return"";const m=String(name|
   const code=pad(+m[1]);if(!mc.aulas.some(a=>a[0]===code)){const t=m[2].replace(/\s+/g," ").trim();let tp=[];try{tp=courseTopics(sid,t)||[]}catch(e){}
     mc.aulas.push([code,t,tp,"",""]);mc.aulas.sort((a,b)=>String(a[0]).localeCompare(String(b[0]),"pt",{numeric:true}));touch("core")}
   return code}
+/* quando o curso de verdade substitui o provisório, religa os PDFs pelo título da aula (o número pode mudar: muitos cursos começam na Aula 00) */
+function provRelink(){let n=0;PDFS().forEach(p=>{if(!p.prov)return;const mc=mainCourse(p.sid);if(mc&&mc.auto===2)return;
+  const an=aulaByName(p.sid,p.orig||p.name);delete p.prov;if(an&&an!==p.aula){linkPdf(p,p.sid,an,p.tp||[]);n++}else touch("pdf-"+p.id)});
+  if(n){simCache.key="";try{render()}catch(e){}toast(n+" PDF"+(n>1?"s":"")+" religado"+(n>1?"s":"")+" às aulas do curso")}}
 /* matéria pelo NOME COMPLETO dela escrito no texto (nome do arquivo/pasta ou cabeçalho do curso). Palavra solta não vale:
    "Responsabilidade Civil" não é Direito Civil, e "Contabilidade" sozinha não decide entre Geral e Pública */
 function sidFull(txt){const T=" "+norm(txt||"").replace(/[^a-z0-9]+/g," ")+" ";let best="",bc=0,bl=0;
@@ -8494,7 +8499,7 @@ async function addPdfsRun(files,SID0,aulaSel0,assetId0){let sid=SID0;
     const id=f._qid||uid();if(sidName)STRONG.add(id);
     const pno=aula&&!pend?(partNo(f.name)||nextPart(sid,aula)):0;
     D["pdf-"+id]={id,name:f.name,orig:f.name,title:raw?"":(info.title||""),sid,aula:pend?"":aula,pend:pend||undefined,part:pno||undefined,tp:pl&&pl.tops&&pl.tops.length?pl.tops:undefined,raw:raw?1:0,pv:2,scan:raw?0:2,ts:info.ts||1,qo:info.qo||[],pages:info.pages,cur:1,qc:info.qc,secs:info.secs,qs:info.qs,hits:info.hits,tcn:info.chk&&info.chk.tc?info.chk.tc[sid]||[]:undefined,asset:assetId||"",size:f.size,added:today()};if(info.st)D["pdf-"+id].st=info.st;
-    namePdf(D["pdf-"+id],sid,pend?"":aula,raw?"":info.title,pl&&pl.no);
+    namePdf(D["pdf-"+id],sid,pend?"":aula,raw?"":info.title,pl&&pl.no);if(aula&&!pend&&(mainCourse(sid)||{}).auto===2)D["pdf-"+id].prov=1;
     await idbPut(id,new Blob([buf],{type:"application/pdf"}));LOCALP.add(id);
     const E=core().ed;let nc=0;
     if(!pend){Object.entries(info.hits).forEach(([k,pgs])=>{if(!E[k]||!E[k].cov){E[k]=Object.assign(E[k]||{},{cov:{id,name:pdfDisp(D["pdf-"+id]),pg:pgs[0]}});nc++}});
