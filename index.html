@@ -4360,6 +4360,17 @@ const IS_TJ=ACTIVE==="tjsp";
 const TJ_INFO={id:"tjsp",name:"Oficial de Justiça TJSP",cargo:"Oficial de Justiça",orgao:"TJSP",banca:"VUNESP",prova:"2027-03-14",ed:ED_TJ};
 if(!IS_TJ){ED.length=0;PLAN.ed.forEach(s=>ED.push(s))}
 setTimeout(()=>{try{estAutoPac()}catch(e){}},2600);
+/* Administração Geral e Administração Pública separadas, como no Estratégia: quando a matéria "Administração Geral e Pública"
+   tem como curso principal o de Administração Geral e outra matéria tem o de Administração Pública, cada uma fica com o nome do seu curso.
+   Só muda o nome e a sigla: aulas, PDFs, progresso e o número de questões de cada matéria continuam iguais. */
+function admSplitFix(){if(IS_TJ)return 0;const pc=s=>{const m=mainCourse(s.id);return m?norm(m.nome||""):""};let ch=0;
+  const G=ED.find(s=>/^administracao geral e publica$/.test(norm(s.n).trim())&&/^administracao geral\b/.test(pc(s))),
+    P=ED.find(s=>s!==G&&/^administracao publica\b/.test(pc(s))&&/administracao publica/.test(norm(s.n)));
+  if(!G||!P)return 0;const fin=ED.some(s=>s!==P&&/^financas publicas|^economia e financas/.test(pc(s)));
+  const set=(s,n,c)=>{if(s.n!==n||s.c!==c){s.n=n;s.c=c;ch=1;const L=(PLANS.list.find(p=>p.id===ACTIVE)||{}).ed||[];const o=L.find(x=>x.id===s.id);if(o&&o!==s){o.n=n;o.c=c}}};
+  set(G,"Administração Geral","ADMG");if(fin||norm(P.n).trim()==="administracao publica")set(P,"Administração Pública","ADMP");
+  if(ch){try{savePlans()}catch(e){}}return ch}
+[3200,9000].forEach(t=>setTimeout(()=>{try{if(admSplitFix())render()}catch(e){}},t));
 setTimeout(()=>{try{if(IS_TJ||!PLAN||(PLAN.afv||0)>=3||!isAfPre())return;const E=core().ed||{};let rp=0,ad=0;
   PLAN.ed.forEach((S,i)=>{const k=afKeyOf(S);if(!k||!AFX[k]||!AFX[k].cs)return;S.t=S.t||[];const nw=AFX[k].t,busy=Object.keys(E).some(x=>x.split(":")[0]===String(i)&&E[x]&&E[x].stud)||courseList(S.id).some(c=>c.role==="principal"&&c.id!=="std"&&(c.aulas||[]).length);
     if(!busy){S.t=nw.map(t=>[t,[norm(t)]]);rp++;return}const have=S.t.map(x=>norm(Array.isArray(x)?x[0]:x));nw.forEach(t=>{const n=norm(t);if(!have.includes(n)){S.t.push([t,[n]]);ad++}})});
@@ -5461,12 +5472,24 @@ const compCourses=sid=>courseList(sid).filter(c=>c.role!=="principal");
 const cName=c=>c?(c.id==="std"?"Estratégia (índice padrão)":(c.nome||c.plat||"Curso")):"";
 function compAula(sid,x){const m=String(x).match(/^x:([^:]+):(.+)$/);if(!m)return null;const c=courseList(sid).find(k=>k.id===m[1]);if(!c)return null;const a=rowsToAu(c.aulas).find(k=>k.c===m[2]);return a?Object.assign({},a,{c:x,code:m[2],course:c}):null}
 const AU_C={};
+/* Curso dividido em partes pelos itens do edital, como no Estratégia: "Finanças Públicas (itens 3.1 ao 3.2)" + "(itens 3.2.1 a 3.2.3)".
+   As partes do mesmo tipo (pré/pós) entram na sequência de aulas da matéria, na ordem dos itens, sem mudar o código das aulas já ligadas. */
+const csRange=n=>{const m=String(n||"").match(/\((?:itens?\s*)?(\d+(?:\.\d+)*)\s*(?:a|ao|à|até|-)\s*\d+(?:\.\d+)*\s*\)/i);return m?m[1].split(".").map(Number):null};
+const csRangeCmp=(a,b)=>{for(let i=0;i<Math.max(a.length,b.length);i++){const d=(a[i]||0)-(b[i]||0);if(d)return d}return 0};
+function partCourses(sid){const mc=mainCourse(sid);if(!mc||!mc.aulas||!mc.aulas.length||!csRange(mc.nome))return[];
+  return compCourses(sid).filter(c=>c.id!=="std"&&!c.auto&&!c.pend&&c.aulas&&c.aulas.length&&csRange(c.nome)&&(c.fase||"")===(mc.fase||"")&&(c.plat||"")===(mc.plat||"")&&csRangeCmp(csRange(c.nome),csRange(mc.nome))!==0)}
+const isPart=(sid,c)=>!!c&&partCourses(sid).some(k=>k.id===c.id);
 function AU(sid){const mc=mainCourse(sid);const src=(mc&&mc.aulas&&mc.aulas.length)?mc.aulas:(CURSO[sid]||(ED[EDI[sid]]||ED[0]).t);
-  const hit=AU_C[sid];if(hit&&hit.src===src&&hit.n===src.length)return hit.arr;
-  const arr=(mc&&mc.aulas&&mc.aulas.length)?rowsToAu(mc.aulas):CURSO[sid]?CURSO[sid].map(a=>({c:a[0],d:a[1],tp:a[2]||[],f:a[3]||"",q:a[4]||""})):(ED[EDI[sid]]||ED[0]).t.map((t,j)=>({c:"T"+(j+1),d:t[0],tp:[j],f:"t",q:""}));
-  AU_C[sid]={src,n:src.length,arr};return arr}
+  const P=partCourses(sid),sig=P.map(c=>c.id+":"+c.aulas.length).join(",");
+  const hit=AU_C[sid];if(hit&&hit.src===src&&hit.n===src.length&&hit.sig===sig)return hit.arr;
+  let arr=(mc&&mc.aulas&&mc.aulas.length)?rowsToAu(mc.aulas):CURSO[sid]?CURSO[sid].map(a=>({c:a[0],d:a[1],tp:a[2]||[],f:a[3]||"",q:a[4]||""})):(ED[EDI[sid]]||ED[0]).t.map((t,j)=>({c:"T"+(j+1),d:t[0],tp:[j],f:"t",q:""}));
+  if(P.length){const G=[{r:csRange(mc.nome),a:arr}].concat(P.map(c=>({r:csRange(c.nome),a:rowsToAu(c.aulas).map(a=>Object.assign(a,{c:"x:"+c.id+":"+a.c,code:a.c,course:c,parte:1}))})));
+    G.sort((x,y)=>csRangeCmp(x.r,y.r));arr=[].concat(...G.map(g=>g.a))}
+  AU_C[sid]={src,n:src.length,sig,arr};return arr}
+/* número da aula na sequência da matéria (para as partes, que não têm número próprio na sequência) */
+const auSeqN=(sid,c)=>{const A=AU(sid),i=A.findIndex(x=>x.c===c);if(i<0)return"";let n=null;for(let j=i;j>=0;j--){const v=A[j].parte?null:parseInt(A[j].c,10);if(v!=null&&!isNaN(v)){n=v+(i-j);break}}if(n==null){const f=A.find(x=>!x.parte&&!isNaN(parseInt(x.c,10)));n=(f?parseInt(f.c,10):1)+i-A.indexOf(f||A[0])}return String(n).padStart(2,"0")};
 const auOf=(sid,c)=>String(c).startsWith("x:")?compAula(sid,c):(AU(sid).find(x=>x.c===c)||null);
-const auLabel=(sid,c)=>{const a=auOf(sid,c);if(String(c).startsWith("x:"))return a?cName(a.course)+" · Aula "+a.code:"Aula";return c==="U"?"Aula Única":a&&a.f==="t"?"Tópico "+c.slice(1):"Aula "+c};
+const auLabel=(sid,c)=>{const a=auOf(sid,c);if(String(c).startsWith("x:")){if(a&&isPart(sid,a.course))return"Aula "+auSeqN(sid,c);return a?cName(a.course)+" · Aula "+a.code:"Aula"}return c==="U"?"Aula Única":a&&a.f==="t"?"Tópico "+c.slice(1):"Aula "+c};
 const daLabel=(sid,c)=>{const a=auOf(sid,c);return(a&&a.f==="t"?"do ":"da ")+auLabel(sid,c)};
 const teoEnd=p=>p.st&&p.st.v>=3?p.st.te:(p.qc&&p.qc>3?p.qc-1:p.pages);
 /* ================= Divisão da teoria pelos títulos reais do PDF =================
