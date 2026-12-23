@@ -5506,20 +5506,32 @@ const AU_C={};
    As partes do mesmo tipo (pré/pós) entram na sequência de aulas da matéria, na ordem dos itens, sem mudar o código das aulas já ligadas. */
 const csRange=n=>{const m=String(n||"").match(/\((?:itens?\s*)?(\d+(?:\.\d+)*)\s*(?:a|ao|à|até|-)\s*\d+(?:\.\d+)*\s*\)/i);return m?m[1].split(".").map(Number):null};
 const csRangeCmp=(a,b)=>{for(let i=0;i<Math.max(a.length,b.length);i++){const d=(a[i]||0)-(b[i]||0);if(d)return d}return 0};
-function partCourses(sid){const mc=mainCourse(sid);if(!mc||!mc.aulas||!mc.aulas.length||!csRange(mc.nome))return[];
-  return compCourses(sid).filter(c=>c.id!=="std"&&!c.auto&&!c.pend&&c.aulas&&c.aulas.length&&csRange(c.nome)&&(c.fase||"")===(mc.fase||"")&&(c.plat||"")===(mc.plat||"")&&csRangeCmp(csRange(c.nome),csRange(mc.nome))!==0)}
+/* Curso complementar da mesma matéria (pedido do presidente, 23/12): no Estratégia a matéria às vezes vem em mais de um curso,
+   com professores diferentes falando de assuntos que se completam (ex.: Legislação Tributária + LTC/Reforma Tributária).
+   Entra na sequência da matéria quando é do mesmo tipo (pré/pós) e plataforma do principal e o conteúdo NÃO repete o dele
+   (menos de 30% das aulas com título igual ou muito parecido). Curso que repete o conteúdo (mesma matéria, outro professor)
+   continua como "outro olhar". c.join=1 junta e c.join=0 separa, por escolha do aluno. */
+const csDup=(a,b)=>{const A=(a.aulas||[]).map(x=>nTok(String(x[1]||""))),B=(b.aulas||[]).map(x=>nTok(String(x[1]||"")));if(!B.length)return 1;let n=0;B.forEach(t=>{if(A.some(u=>cdice(u,t)>=.6))n++});return n/B.length};
+const PC_C=new Map();
+function partCourses(sid){const mc=mainCourse(sid);if(!mc||!mc.aulas||!mc.aulas.length)return[];
+  const L=compCourses(sid),key=mc.id+":"+mc.aulas.length+"|"+L.map(c=>c.id+":"+(c.aulas||[]).length+":"+(c.join==null?"":c.join)+":"+(c.pend?1:0)+":"+(c.fase||"")).join(",");
+  const h=PC_C.get(sid);if(h&&h.key===key)return h.v;
+  const v=L.filter(c=>{if(c.id==="std"||c.auto||c.pend||!c.aulas||!c.aulas.length||c.join===0)return false;if(c.join===1)return true;
+    if((c.fase||"")!==(mc.fase||"")||(c.plat||"")!==(mc.plat||""))return false;
+    const ra=csRange(mc.nome),rb=csRange(c.nome);if(ra&&rb)return csRangeCmp(ra,rb)!==0;return csDup(mc,c)<.3&&csDup(c,mc)<.3});
+  PC_C.set(sid,{key,v});return v}
 const isPart=(sid,c)=>!!c&&partCourses(sid).some(k=>k.id===c.id);
 function AU(sid){const mc=mainCourse(sid);const src=(mc&&mc.aulas&&mc.aulas.length)?mc.aulas:(CURSO[sid]||(ED[EDI[sid]]||ED[0]).t);
   const P=partCourses(sid),sig=P.map(c=>c.id+":"+c.aulas.length).join(",");
   const hit=AU_C[sid];if(hit&&hit.src===src&&hit.n===src.length&&hit.sig===sig)return hit.arr;
   let arr=(mc&&mc.aulas&&mc.aulas.length)?rowsToAu(mc.aulas):CURSO[sid]?CURSO[sid].map(a=>({c:a[0],d:a[1],tp:a[2]||[],f:a[3]||"",q:a[4]||""})):(ED[EDI[sid]]||ED[0]).t.map((t,j)=>({c:"T"+(j+1),d:t[0],tp:[j],f:"t",q:""}));
   if(P.length){const G=[{r:csRange(mc.nome),a:arr}].concat(P.map(c=>({r:csRange(c.nome),a:rowsToAu(c.aulas).map(a=>Object.assign(a,{c:"x:"+c.id+":"+a.c,code:a.c,course:c,parte:1}))})));
-    G.sort((x,y)=>csRangeCmp(x.r,y.r));arr=[].concat(...G.map(g=>g.a))}
+    if(G.every(g=>g.r))G.sort((x,y)=>csRangeCmp(x.r,y.r));arr=[].concat(...G.map(g=>g.a))}
   AU_C[sid]={src,n:src.length,sig,arr};return arr}
 /* número da aula na sequência da matéria (para as partes, que não têm número próprio na sequência) */
 const auSeqN=(sid,c)=>{const A=AU(sid),i=A.findIndex(x=>x.c===c);if(i<0)return"";let n=null;for(let j=i;j>=0;j--){const v=A[j].parte?null:parseInt(A[j].c,10);if(v!=null&&!isNaN(v)){n=v+(i-j);break}}if(n==null){const f=A.find(x=>!x.parte&&!isNaN(parseInt(x.c,10)));n=(f?parseInt(f.c,10):1)+i-A.indexOf(f||A[0])}return String(n).padStart(2,"0")};
 const auOf=(sid,c)=>String(c).startsWith("x:")?compAula(sid,c):(AU(sid).find(x=>x.c===c)||null);
-const auLabel=(sid,c)=>{const a=auOf(sid,c);if(String(c).startsWith("x:")){if(a&&isPart(sid,a.course))return"Aula "+auSeqN(sid,c);return a?cName(a.course)+" · Aula "+a.code:"Aula"}return c==="U"?"Aula Única":a&&a.f==="t"?"Tópico "+c.slice(1):"Aula "+c};
+const auLabel=(sid,c)=>{const a=auOf(sid,c);if(String(c).startsWith("x:")){if(a&&isPart(sid,a.course)){const m=mainCourse(sid)||{},pf=String(a.course.prof||"").split(/\s*[\/·]\s*/)[0].trim();return"Aula "+auSeqN(sid,c)+(pf&&norm(pf)!==norm(String(m.prof||"").split(/\s*[\/·]\s*/)[0].trim())?" · Prof. "+pf:"")}return a?cName(a.course)+" · Aula "+a.code:"Aula"}return c==="U"?"Aula Única":a&&a.f==="t"?"Tópico "+c.slice(1):"Aula "+c};
 const daLabel=(sid,c)=>{const a=auOf(sid,c);return(a&&a.f==="t"?"do ":"da ")+auLabel(sid,c)};
 const teoEnd=p=>p.st&&p.st.v>=3?p.st.te:(p.qc&&p.qc>3?p.qc-1:p.pages);
 /* ================= Divisão da teoria pelos títulos reais do PDF =================

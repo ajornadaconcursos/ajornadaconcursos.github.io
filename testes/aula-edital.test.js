@@ -42,6 +42,17 @@ const URL=process.env.SITE||"http://localhost:8099/index.html";
     C.courses[S2.id]={list:[cc("Raciocínio Lógico Matemático para Receita Federal (Analista Tributário)","pos","principal"),cc("Estatística para Receita Federal (Analista Tributário)","pos","complementar")]};
     subjNameFix(1);out.nomeTrib=S1.n==="Direito Tributário";out.nomeRlm=S2.n==="Raciocínio Lógico-Matemático e Estatística";
     S1.n=sn1;S2.n=sn2;if(k1)C.courses[S1.id]=k1;else delete C.courses[S1.id];if(k2)C.courses[S2.id]=k2;else delete C.courses[S2.id];
+    /* 6) mesma matéria, dois professores com assuntos que se completam (Legislação Tributária + Reforma Tributária):
+          entram os dois na sequência, sem colidir a numeração e com o professor identificado;
+          curso que repete o conteúdo (Previdenciário com outro professor) continua separado */
+    const S3=ED[3],k3=C.courses[S3.id];
+    const lt=Object.assign(cc("Legislação Tributária para Receita Federal (Analista Tributário)","pos","principal"),{prof:"Fábio Dutra",aulas:[["01","Apresentação do Curso",[]],["02","IPI – Parte 1",[]],["03","Imposto de Renda – Noções Gerais",[]]]});
+    const ltc=Object.assign(cc("Reforma Tributária (EC nº 132/2023 e LC nº 214/2025) para Receita Federal","pos","complementar"),{prof:"Eduardo da Rocha",aulas:[["00","LTC - Aula 00 - Reforma Tributária na CF",[]],["01","Aula 01 - CBS - LC 214/2025",[]]]});
+    const rep=Object.assign(cc("Legislação Tributária Federal","pos","complementar"),{prof:"Outro Professor",aulas:[["01","IPI – Parte 1",[]],["02","Imposto de Renda – Noções Gerais",[]]]});
+    C.courses[S3.id]={list:[lt,ltc,rep]};for(const k in AU_C)delete AU_C[k];
+    const A3=AU(S3.id);out.ltTotal=A3.length===5;out.ltCodes=new Set(A3.map(a=>a.c)).size===A3.length;
+    out.ltLabel=auLabel(S3.id,A3[3].c)==="Aula 04 · Prof. Eduardo da Rocha";out.ltRepete=!A3.some(a=>a.course&&a.course===rep);
+    if(k3)C.courses[S3.id]=k3;else delete C.courses[S3.id];for(const k in AU_C)delete AU_C[k];
     S.t=old;return out});
   const fails=Object.entries(r).filter(([k,v])=>typeof v==="boolean"&&!v).map(([k])=>k);
   if(errs.length)fails.push("erros: "+errs.join(" | "));
