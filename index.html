@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612222340"></script>
-<script>const JX_BUILD="20261223010500";</script>
+<script>const JX_BUILD="20261223013000";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -8357,6 +8357,17 @@ function aulaByName(sid,name){if(!sid||sid==="*")return"";const m=String(name||"
   const fit=a=>{const aw=W(a.d||"");if(!aw.length)return 0;let h=0;fw.forEach((w,i)=>{if(aw.includes(w)||(i===fw.length-1&&aw.some(x=>x.startsWith(w))))h++});return h/fw.length};
   const num=L.find(a=>a.c===pad(+m[1])||a.c===String(+m[1]));if(num&&fit(num)>=.6)return num.c;
   const R=L.map(a=>[a,fit(a)]).filter(x=>x[1]>=.85).sort((a,b)=>b[1]-a[1]);return R.length===1||(R.length>1&&R[0][1]>R[1][1])?R[0][0].c:""}
+/* matéria sem aulas do curso: cria a aula pelo nome do arquivo ("15. O Poder Judiciário..." -> Aula 15), num curso provisório
+   que o curso de verdade substitui quando chegar (mesmos números de aula, então os PDFs continuam ligados) */
+function aulaFromName(sid,name){if(!sid||sid==="*")return"";const m=String(name||"").replace(/\.pdf$/i,"").match(/^\s*(?:aula\s*)?0*(\d{1,2})\s*[.\-–)_:]?\s+(.+)$/i);if(!m)return"";
+  if(!topicBased(sid))return""; /* a matéria já tem as aulas do curso */
+  let mc=mainCourse(sid);if(mc&&mc.auto!==2)mc=null;
+  if(!mc&&PDFS().some(p=>p.sid===sid&&/^T\d/.test(String(p.aula||""))))return""; /* já organizada por tópicos do edital: não mexe */
+  const C=core();C.courses=C.courses||{};
+  if(!mc){mc={id:"c"+uid().slice(0,5),plat:"",nome:"Aulas dos seus PDFs",url:"",aulas:[],role:"principal",metas:false,useRes:true,useMap:false,at:today(),auto:2};C.courses[sid]={list:[...courseList(sid).filter(c=>c.role!=="principal"),mc]}}
+  const code=pad(+m[1]);if(!mc.aulas.some(a=>a[0]===code)){const t=m[2].replace(/\s+/g," ").trim();let tp=[];try{tp=courseTopics(sid,t)||[]}catch(e){}
+    mc.aulas.push([code,t,tp,"",""]);mc.aulas.sort((a,b)=>String(a[0]).localeCompare(String(b[0]),"pt",{numeric:true}));touch("core")}
+  return code}
 /* matéria pelo NOME COMPLETO dela escrito no texto (nome do arquivo/pasta ou cabeçalho do curso). Palavra solta não vale:
    "Responsabilidade Civil" não é Direito Civil, e "Contabilidade" sozinha não decide entre Geral e Pública */
 function sidFull(txt){const T=" "+norm(txt||"").replace(/[^a-z0-9]+/g," ")+" ";let best="",bc=0,bl=0;
@@ -8389,7 +8400,7 @@ function upGoBg(){UPBG=true;$("layer3").innerHTML="";upPill();toast("Pode contin
 /* um lote enviado em "descobrir sozinho" fica numa matéria só: a da maioria dos PDFs do lote.
    Os que tinham ido para outra matéria vêm para ela e ficam para conferir a aula (nada é apagado). */
 function pdfToSid(p,M,why){const E=core().ed;Object.keys(E).forEach(kk=>{const e=E[kk];if(e&&e.cov&&e.cov.id===p.id){delete e.cov;if(!e.stud)delete E[kk]}});
-  const an=aulaByName(M,p.orig||p.name);if(an){delete p.pend;linkPdf(p,M,an,p.tp||[]);return}
+  const an=aulaByName(M,p.orig||p.name)||aulaFromName(M,p.orig||p.name);if(an){delete p.pend;linkPdf(p,M,an,p.tp||[]);return}
   const d=detectAula(M,p.orig||p.name)||"";p.sid=M;p.aula="";delete p.warn;delete p.fitOk;delete p.part;
   p.pend={sid:M,aula:d,tops:[],conf:0,why:[why||"lote"],alt:[]};namePdf(p,M,"",p.title||"");touch("pdf-"+p.id)}
 function lotMajor(L){const c={};L.forEach(p=>{c[p.sid]=(c[p.sid]||0)+1});const R=Object.entries(c).sort((a,b)=>b[1]-a[1]);return R[0]&&R[0][1]*2>=L.length&&R[0][1]>=2?R[0][0]:""}
@@ -8409,7 +8420,7 @@ function lotRepairAsk(n){const L=lotRepairList();if(!L.length)return;if(UP_RUN||
     <p class="muted" style="margin:0">Eles vieram no mesmo envio dos outros PDFs de ${esc(SUB(M).n)}. Você pode excluir e enviar de novo em ${esc(SUB(M).n)}, ou trazer de volta sem enviar.</p>
     <div class="upm-l">${X.map(x=>`<div class="upm-r warn"><span class="d">${ic("target")}</span><div><b>${esc(x.p.orig||x.p.name)}</b><small>Hoje em: ${esc(SUB(x.p.sid).n)}</small></div></div>`).join("")}</div>
     <div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn ghost" data-a="lotNo">Deixar como está</button><button class="btn" data-a="lotGo" data-v="${M}">Trazer para ${esc(SUB(M).n)}</button><button class="btn pri" data-a="lotDel" data-v="${M}">Excluir estes ${X.length} PDF${X.length>1?"s":""}</button></div></div></div>`}
-function pendByName(){let n=0;PDFS().forEach(p=>{if(!p.pend||p.pend.linked)return;const sid=p.pend.sid||p.sid,an=aulaByName(sid,p.orig||p.name);if(!an)return;linkPdf(p,sid,an,p.pend.tops||[]);n++});
+function pendByName(){let n=0;PDFS().forEach(p=>{if(!p.pend||p.pend.linked)return;const sid=p.pend.sid||p.sid,an=aulaByName(sid,p.orig||p.name)||aulaFromName(sid,p.orig||p.name);if(!an)return;linkPdf(p,sid,an,p.pend.tops||[]);n++});
   if(n){simCache.key="";render();toast(n+" PDF"+(n>1?"s":"")+" ligado"+(n>1?"s":"")+" à aula pelo nome do arquivo")}return n}
 window.addEventListener("jornada-shown",()=>setTimeout(()=>{try{pendByName()}catch(e){}try{lotRepairAsk()}catch(e){}},6000),{once:true});
 /* apagar vários PDFs de uma vez (por matéria ou todos), com a conta do que acontece antes de confirmar */
@@ -8474,7 +8485,7 @@ async function addPdfsRun(files,SID0,aulaSel0,assetId0){let sid=SID0;
     let aula=aulaSel||"";
     if(!aula&&!raw){pl=placeOf(sid,info.chk,f.name);aula=pl.aula;
 }
-    if(!aulaSel&&!raw){const an=aulaByName(sid,f.name);if(an){aula=an;sidConf=2;pl=Object.assign({},pl||{tops:[],alt:[]},{aula:an,conf:2,why:["nome"]})}}
+    if(!aulaSel&&!raw){const an=aulaByName(sid,f.name)||(sidConf>=2?aulaFromName(sid,f.name):"");if(an){aula=an;sidConf=2;pl=Object.assign({},pl||{tops:[],alt:[]},{aula:an,conf:2,why:["nome"]})}}
     if(!aula&&!aulaSel){const d=detectAula(sid,f.name);if(d){aula=d;pl=Object.assign({},pl||{tops:[],alt:[]},{aula:d,conf:0,why:["fn"]})}}
     /* confiança: escolha explícita do aluno liga direto; identificação automática só liga sozinha com certeza alta */
     const conf=aulaSel?2:Math.min(pl?pl.conf:0,sidConf);
@@ -14268,7 +14279,8 @@ document.addEventListener("change",e=>{const i=e.target;if(i&&i.dataset&&i.datas
    Matéria sem curso cadastrado segue os tópicos do edital ("Tópico 18"). Quando o aluno cola a página do curso
    (ou o painel recebe a lista de aulas), as aulas viram "Aula 00, Aula 01…" ligadas aos tópicos, e tudo que
    apontava para os tópicos (PDFs, resumos, links, revisões, cards) passa para a aula certa. */
-const topicBased=sid=>{const L=AU(sid);return!L.length||L.every(a=>a.f==="t")};
+const topicBased=sid=>{const mc=mainCourse(sid);if(mc&&mc.auto===2)return true; /* aulas criadas pelos nomes dos PDFs: o curso de verdade, quando chegar, toma o lugar */
+  const L=AU(sid);return!L.length||L.every(a=>a.f==="t")};
 function courseTopics(sid,title){const S=ED[EDI[sid]];if(!S)return[];const out=new Set(autoTopics(sid,title));
   const segs=String(title).split(/[.;:]|\s[–-]\s|\(|\)/).map(x=>x.trim()).filter(x=>x.length>=4);
   segs.forEach(sg=>{autoTopics(sid,sg).forEach(j=>out.add(j));const tt=ctoks(sg);if(tt.size<2)return;let bj=-1,bv=0;S.t.forEach((t,j)=>{const v=cdice(tt,ctoks(t[0]));if(v>bv){bv=v;bj=j}});if(bv>=.4)out.add(bj)});
