@@ -1940,6 +1940,26 @@ header.top{display:flex;flex-direction:column}.fmrow2{display:contents}header.to
 .rsout .mtab th,.rsout .mtab td{padding:6px 9px}
 @media (max-width:700px){.rsout{font-size:14.5px}.rsout blockquote.lei{padding:6px 9px 6px 10px}}
 .cal{display:flex;gap:10px;align-items:baseline;margin:6px 0 10px;padding:8px 12px;border-radius:10px;font-size:14px;line-height:1.45}
+.mine-l{display:grid;gap:8px}.mine-it{border-left:4px solid var(--mc);background:color-mix(in srgb,var(--mc) 9%,transparent);border-radius:8px;padding:7px 11px}
+.mine-it p{margin:0}.mine-k{display:inline-block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--mc);margin-bottom:2px}
+.mine-u{text-decoration:underline;text-decoration-color:var(--mc);text-underline-offset:3px}.mine-s{text-decoration:line-through}
+.mine-nt{font-size:13.5px;margin-top:4px!important;opacity:.92}
+.mine-esq{margin:6px 0;border:1px dashed var(--line);border-radius:10px;padding:8px 10px;display:grid;gap:6px}.mine-esq figcaption{font-size:13px}.mine-esq img{max-width:100%;border-radius:6px;background:#fff}
+
+.cal-ent{background:color-mix(in srgb,#7cc7ff 10%,transparent);border:1px solid color-mix(in srgb,#7cc7ff 38%,transparent)}.cal-ent>b{background:#7cc7ff;color:#05223a}
+.cal-jur{background:color-mix(in srgb,#c79bff 11%,transparent);border:1px solid color-mix(in srgb,#c79bff 40%,transparent)}.cal-jur>b{background:#c79bff;color:#2a0b4d}
+.cal-atu{background:color-mix(in srgb,#f08ad9 11%,transparent);border:1px solid color-mix(in srgb,#f08ad9 42%,transparent)}.cal-atu>b{background:#f08ad9;color:#3a0a2f}
+.cal-atu .lnk{font-size:inherit}
+.ce-it{border:1px solid color-mix(in srgb,#3fd6c0 38%,transparent);background:color-mix(in srgb,#3fd6c0 7%,transparent);border-radius:10px;padding:8px 12px;margin:6px 0;display:grid;gap:6px}
+.ce-it .ce-st{margin:0}.ce-bt{display:flex;gap:8px;flex-wrap:wrap}.ce-bt .ce-ok{outline:2px solid var(--ok)}.ce-bt .ce-er{outline:2px solid var(--bad)}
+.ce-res{margin:0;font-size:14px}.ce-res.ok b{color:var(--ok)}.ce-res.er b{color:var(--bad)}
+.rs-meta{display:grid;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+.rs-mbar,.rs-mrow{display:flex;align-items:center;gap:10px}.rs-mbar i,.rs-mrow i{flex:1;height:9px;border-radius:6px;background:color-mix(in srgb,var(--line) 70%,transparent);position:relative;overflow:visible;min-width:60px}
+.rs-mbar s,.rs-mrow s{position:absolute;inset:0 auto 0 0;border-radius:6px}.rs-mbar u,.rs-mrow u{position:absolute;top:-3px;bottom:-3px;width:2px;background:currentColor;opacity:.7}
+.rs-mbar em,.rs-mrow em{font-style:normal;font-weight:700;min-width:42px;text-align:right}
+.rs-mrow{display:grid!important;grid-template-columns:minmax(0,1fr) 80px 40px 64px;font-size:13.5px}.rs-mrow>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rs-mrow>span small{white-space:nowrap}.rs-mrow>.chip,.rs-mrow>small{justify-self:start}
+@media print{.ce-bt{display:none}.ce-it .ce-why{display:inline!important}}
+
 .cal>b{flex:none;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;padding:2px 8px;border-radius:999px}
 .cal-exc{background:color-mix(in srgb,#5fb4ff 12%,transparent);border:1px solid color-mix(in srgb,#5fb4ff 40%,transparent)}.cal-exc>b{background:#5fb4ff;color:#06223d}
 .cal-peg{background:color-mix(in srgb,#ff5f6d 12%,transparent);border:1px solid color-mix(in srgb,#ff5f6d 42%,transparent)}.cal-peg>b{background:#ff5f6d;color:#fff}
@@ -7987,7 +8007,7 @@ document.addEventListener("click",e=>{const el=e.target.closest&&e.target.closes
  else if(a==="finishTask"){const f=X.tid&&typeof findTask==="function"?findTask(X.tid):null;
    if(!f){toast("Tarefa não encontrada para finalizar");return}
    const F=X.list.length,Ac=X.list.filter(q=>X.ans[q.id]&&X.ans[q.id].ok).length,pc=F?Math.round(Ac/F*100):0;
-   f.t.q=Object.assign({},f.t.q,{f:F,a:Ac,err:F-Ac});f.t.grau=pc<50?3:pc<75?2:1;touch("m-"+f.n);
+   f.t.q=Object.assign({},f.t.q,{f:F,a:Ac,err:F-Ac});f.t.grau=pc<50?3:pc<80?2:1;touch("m-"+f.n);
    UI.qb=null;$("layer3").innerHTML="";
    if(pc<REF_T()&&!f.t.done){const r0=f.t.ref?null:makeRef(f.t,f.t.grau,pc),w=rvQuick(f.t,pc);
      setTimeout(()=>toast("Você acertou "+pc+"% (abaixo de "+REF_T()+"%): "+(r0?"reforço de "+r0.nq+" questões na próxima meta e ":"")+"revisão rápida "+(w==="meta"?"já nesta meta":"na próxima meta")),900)}
@@ -8903,7 +8923,7 @@ async function mdToPdf(title,sub,md,foot){if(!window.PDFLib)await loadScript("ht
     const y0=x.replace(/^[-•*]\s+/,"");if(/^🧠/.test(y0)){const t="Mnemônico: "+y0.replace(/^🧠\s*(Mnem[ôo]nico:?\s*)?/i,""),ls=wrap(pdfSafe(t),FB,10.5,CW-20),hh=ls.length*14.7+10;y-=4;need(hh);pg.drawRectangle({x:M,y:y-hh,width:CW,height:hh,color:rgb(1,.96,.82),borderColor:rgb(.93,.76,.3),borderWidth:.8});ls.forEach((ln,j)=>pg.drawText(ln,{x:M+10,y:y-5-10.5-j*14.7,size:10.5,font:FB,color:rgb(.42,.29,.02)}));y-=hh+6;return}
     if(/^↳/.test(y0)){put(y0.replace(/^↳\s*/,"Esquema: "),10.5,true,0,rgb(.16,.4,.33));return}
     if(/^>\s?/.test(x)){const ls=wrap(pdfSafe(x.replace(/^>\s?/,"")),F,10,CW-22),hh=ls.length*14+8;need(hh);pg.drawRectangle({x:M,y:y-hh,width:3,height:hh,color:rgb(.45,.35,.75)});pg.drawRectangle({x:M+3,y:y-hh,width:CW-3,height:hh,color:rgb(.96,.95,.99)});ls.forEach((ln,j)=>pg.drawText(ln,{x:M+12,y:y-4-10-j*14,size:10,font:F,color:rgb(.2,.17,.35)}));y-=hh+5;return}
-    {const m=y0.match(/^(Exce[çc][ãa]o|Pegadinha|Dica|Como cai|Como caiu|Base para acertar)\s*:\s*/i);if(m){const cc=/peg/i.test(m[1])?[rgb(1,.93,.93),rgb(.7,.15,.15)]:/exce/i.test(m[1])?[rgb(.92,.97,1),rgb(.1,.35,.6)]:[rgb(.92,.98,.94),rgb(.1,.45,.25)];const ls=[pdfSafe(m[1].toUpperCase())].concat(wrap(pdfSafe(y0.slice(m[0].length)),F,10,CW-20)),hh=ls.length*14+8;need(hh);pg.drawRectangle({x:M,y:y-hh,width:CW,height:hh,color:cc[0]});ls.forEach((ln,j)=>pg.drawText(ln,{x:M+10,y:y-4-10-j*14,size:j?10:8.5,font:j?F:FB,color:cc[1]}));y-=hh+5;return}}
+    {const m=y0.match(/^(Exce[çc][ãa]o|Pegadinha|Dica|Como cai|Como caiu|Base para acertar|Entenda|Jurisprud[êe]ncia|Atualiza[çc][ãa]o)\s*:\s*/i);if(m){const cc=/peg/i.test(m[1])?[rgb(1,.93,.93),rgb(.7,.15,.15)]:/exce/i.test(m[1])?[rgb(.92,.97,1),rgb(.1,.35,.6)]:[rgb(.92,.98,.94),rgb(.1,.45,.25)];const ls=[pdfSafe(m[1].toUpperCase())].concat(wrap(pdfSafe(y0.slice(m[0].length)),F,10,CW-20)),hh=ls.length*14+8;need(hh);pg.drawRectangle({x:M,y:y-hh,width:CW,height:hh,color:cc[0]});ls.forEach((ln,j)=>pg.drawText(ln,{x:M+10,y:y-4-10-j*14,size:j?10:8.5,font:j?F:FB,color:cc[1]}));y-=hh+5;return}}
     if(/^#{1,2}\s/.test(x)){y-=8;need(34);put(x.replace(/^#+\s/,""),13.5,true,0,green);y-=2}else if(/^#{3,}\s/.test(x)){y-=4;put(x.replace(/^#+\s/,""),12,true)}
     else if(/^[-•*]\s+/.test(x)){need(15);pg.drawText("-",{x:M+4,y:y-10.5,size:10.5,font:F});put(x.replace(/^[-•*]\s+/,""),10.5,false,14)}else put(x,10.5)});tabFlush();
   const ps=doc.getPages();ps.forEach((p,i)=>p.drawText(pdfSafe((foot||"A JORNADA")+" - pág. "+(i+1)+" de "+ps.length),{x:M,y:24,size:8,font:F,color:gray}));
@@ -10240,7 +10260,7 @@ async function aiBgRun(extra){if(AIBG||AI_BG_STOP||!SAMPLE||AI_OFF||!resAIOn())r
    nos destaques e no "O que cai aqui". Também: mais questões por bloco, reforço abaixo de 85% e prioridades do mentor. */
 const m85On=()=>!!(core().m85&&core().m85.on);
 const m85Fast=(sid,c)=>{const m=core().m85;return!!(m&&m.on&&m.fast&&m.fast.includes(sid+":"+c))};
-const REF_T=()=>m85On()?85:75;
+const REF_T=()=>m85On()?85:80;
 function aulaVal(sid,a){const S=ED[EDI[sid]],P=incOf(sid);if(!S||!a)return 0;const v=(a.tp||[]).reduce((x,j)=>x+(P[j]||0),0);return qOf(S)*v/100}
 function m85Build(){const c=core(),dl=daysToExam(),avail=Math.max(1,Math.floor(Math.max(0,dl-21)/Math.max(1,c.cfg.dias)));
   const M=mentorStats();c.mw={w:mentorAuto(M).w,why:mentorAuto(M).why,resumo:"Plano 85%",src:"auto",at:today()};
@@ -11025,7 +11045,7 @@ function smStatus(){const ms=[...core().metas].sort((a,b)=>a.n-b.n),td=today(),f
   const mini=ms.filter(m=>!smMiniFor(m.n)&&tasksOf(m.n).length&&(m.done||m.end<=td)).map(m=>m.n).slice(-3);
   const gDone=SMX().filter(x=>x.kind==="grande").length,gDue=Math.floor(fin.length/3)-gDone;
   return{mini,gDue:Math.max(0,gDue),fin:fin.length,toNext:3-fin.length%3}}
-/* resultado por matéria e reforços abaixo de 75% */
+/* resultado por matéria e reforços abaixo de 80% */
 function smFinish(id,auto){const x=smGet(id),d=smDoc(id);if(!x||!d||x.st==="done")return;
   if(d.t0){d.el=(d.el||0)+(Date.now()-d.t0)/1000;d.t0=null}
   const by={};let ac=0,tot=0;const wrongTp={};
@@ -11048,7 +11068,7 @@ function smFinish(id,auto){const x=smGet(id),d=smDoc(id);if(!x||!d||x.st==="done
     const grau=p<50?3:2,nq=grau>=3?20:10;REFS().push({id:uid(),ref:1,ph:"Q",sid,aula:aulas[0]||"",aulas,src,grau,pct:p,from:(SMK[x.kind]+" de "+dm(today())+(tps.length?" · "+tps.slice(0,3).join("; "):"")).slice(0,90),nq,min:nq*MINQ,created:today(),due:addDays(today(),30),done:null,k:0});nr++});
   if(nr){REFS().forEach((r,i)=>{r.k=i+1});touch("ref")}
   touch("sim-"+id);touch("simx");UI.smOpen=id;render();window.scrollTo(0,0);
-  okPop(auto?"Tempo esgotado":"Simulado entregue",`Você fez ${x.pct}% (${x.pontos!=null&&x.penalidade?x.pontos+" pontos líquidos · ":""}${ac} acertos de ${x.kind==="prova"?PV24.n:tot}${x.penalidade?" · penalidade "+x.penalidade+" por erro":""}${x.tri?" · TRI θ "+String(x.tri.theta).replace(".",",")+" ± "+String(x.tri.erroPadrao).replace(".",","):""}${x.tri&&x.tri.incoerente?" · alerta de incoerência no padrão de respostas":""}).${x.pct>=SM_ALVO?" Acima da meta de "+SM_ALVO+"%.":(f=>f===1?" Falta 1 ponto":" Faltam "+String(f).replace(".",",")+" pontos")(Math.round((SM_ALVO-x.pct)*10)/10)+" para a meta de "+SM_ALVO+"%."}${nr?" "+nr+" reforço"+(nr>1?"s":"")+" criado"+(nr>1?"s":"")+" nas matérias abaixo de 75%.":""} As erradas já estão na aba Erradas.`)}
+  okPop(auto?"Tempo esgotado":"Simulado entregue",`Você fez ${x.pct}% (${x.pontos!=null&&x.penalidade?x.pontos+" pontos líquidos · ":""}${ac} acertos de ${x.kind==="prova"?PV24.n:tot}${x.penalidade?" · penalidade "+x.penalidade+" por erro":""}${x.tri?" · TRI θ "+String(x.tri.theta).replace(".",",")+" ± "+String(x.tri.erroPadrao).replace(".",","):""}${x.tri&&x.tri.incoerente?" · alerta de incoerência no padrão de respostas":""}).${x.pct>=SM_ALVO?" Acima da meta de "+SM_ALVO+"%.":(f=>f===1?" Falta 1 ponto":" Faltam "+String(f).replace(".",",")+" pontos")(Math.round((SM_ALVO-x.pct)*10)/10)+" para a meta de "+SM_ALVO+"%."}${nr?" "+nr+" reforço"+(nr>1?"s":"")+" criado"+(nr>1?"s":"")+" nas matérias abaixo de 80%.":""} As erradas já estão na aba Erradas.`)}
 /* questões erradas dos simulados entram na aba Erradas */
 function smErrs(){const L=[];SMX().filter(x=>x.st==="done"&&(x.kind==="mini"||x.kind==="grande"||x.kind==="prova")).forEach(x=>{const d=smDoc(x.id);if(!d)return;const fx=d.fx||{},nm=SMK[x.kind]+" de "+dm(x.done);
   if(x.kind==="prova"){for(let n=1;n<=PV24.n;n++){const s=pvSid(n);if(s==="cg"||d.ans[n]===PV24.key[n-1])continue;const f=fx[n]||{};
@@ -11085,7 +11105,7 @@ function vSimulados(){if(UI.smOpen&&smGet(UI.smOpen)&&smDoc(UI.smOpen))return sm
   if(r&&!smMiniFor(r.n)&&!st.mini.includes(r.n)){const ts=tasksOf(r.n),d=ts.filter(t=>t.done).length;nxt.push(`<div class="sm-n"><span class="chip sm-k mini">Simuladinho</span><span class="sm-rt"><b>Meta ${pad(r.n)} · libera em ${dm(r.end)} ou quando cumprir as atividades</b><small class="muted">${d} de ${ts.length} atividades cumpridas</small></span><button class="btn" data-a="smNew" data-k="mini" data-m="${r.n}" ${g||!ts.length?"disabled":""}>Fazer agora</button></div>`)}
   nxt.push(`<div class="sm-n"><span class="chip sm-k grande">Simuladão</span><span class="sm-rt"><b>${st.gDue?"Liberado: "+st.fin+" metas concluídas":"Próximo em "+st.toNext+" meta"+(st.toNext>1?"s":"")}</b><small class="muted">${ED.reduce((a,s)=>a+(qOf(s)>0?qOf(s):0),0)} questões na proporção do edital, só com o que você já estudou e pesado pela incidência · ${ED.reduce((a,s)=>a+(qOf(s)>0?qOf(s):0),0)*MINQ} min</small></span><button class="btn ${st.gDue?"pri":""}" data-a="smNew" data-k="grande" ${g?"disabled":""}>${st.gDue?ic("bulb")+" Gerar e fazer":"Fazer agora"}</button></div>`);
   if(IS_TJ){const pv=all.find(x=>x.kind==="prova"&&x.st!=="done");nxt.push(`<div class="sm-n"><span class="chip sm-k prova">Prova anterior</span><span class="sm-rt"><b>TJ-SP 2024 · VUNESP · ${PV24.n} questões em 5 h</b><small class="muted">a última prova antes deste concurso, corrigida pelo gabarito oficial</small></span><button class="btn" data-a="smProva">${pv?"Continuar":"Fazer"}</button></div>`)}
-  return`<div class="hello"><h1>Simulados</h1><p>Teste-se em clima de prova: um simuladinho ao fim de cada meta, um simuladão a cada 3 metas e a última prova real do cargo. As questões são inéditas, escritas pela IA no estilo da ${esc(dsBanca())}, com base nos assuntos que você estudou, nos seus resumos e na incidência de cada assunto. As erradas vão para a aba Erradas e a matéria abaixo de 75% ganha um reforço.</p></div>
+  return`<div class="hello"><h1>Simulados</h1><p>Teste-se em clima de prova: um simuladinho ao fim de cada meta, um simuladão a cada 3 metas e a última prova real do cargo. As questões são inéditas, escritas pela IA no estilo da ${esc(dsBanca())}, com base nos assuntos que você estudou, nos seus resumos e na incidência de cada assunto. As erradas vão para a aba Erradas e a matéria abaixo de 80% ganha um reforço.</p></div>
   <div class="cmp-k"><div class="kb"><b>${dn.length}</b><span>simulados feitos</span></div><div class="kb"><b style="color:${smPctC(avg)}">${avg==null?"–":avg+"%"}</b><span>média dos últimos ${l3.length||3}</span></div><div class="kb"><b style="color:${smPctC(best)}">${best==null?"–":best+"%"}</b><span>melhor resultado</span></div><div class="kb"><b>${avg==null?SM_ALVO+"%":avg>=SM_ALVO?"Na meta":"+"+Math.round((SM_ALVO-avg)*10)/10}</b><span>${avg==null?"é a meta de acerto":avg>=SM_ALVO?"média acima de "+SM_ALVO+"%":"pontos para chegar a "+SM_ALVO+"%"}</span></div></div>
   ${g?`<section class="card"><div class="card-b" style="display:grid;gap:8px"><b>Montando as questões com a IA…</b><div class="sm-prog"><i id="smGenP" style="width:${g.done/g.tot*100}%"></i></div><span class="muted small" id="smGenT">${g.done} de ${g.tot} blocos prontos</span><span class="muted small">Leva de 1 a 3 minutos. Pode navegar pelo painel enquanto isso, mas não feche a página.</span></div></section>`:""}
   <section class="card"><div class="card-h"><h2>Próximos simulados</h2></div><div class="card-b sm-ns">${nxt.join("")}</div></section>
@@ -11155,8 +11175,8 @@ const HOW={
   mapas:"Aqui ficam os mapas mentais. Envie os mapas dos seus cursos (imagem, PDF ou link) ou gere com a IA a partir dos seus resumos. “Gerar esquema” junta os seus resumos e esquemas num esquema novo. Eles ficam separados por matéria e por assunto do edital para a revisão. Os mapas e esquemas da IA abrem interativos: toque na seta para abrir os ramos e toque num tópico para a IA explicar com base só no seu material, mostrando o trecho de onde tirou.",
   revisoes:"Aqui fica a Fila de hoje: os cards da Trilha que voltaram, as revisões das aulas e das questões, as Erradas e os reforços perto do prazo. Siga de cima para baixo. O ciclo de 1, 7, 14, 30 e 60 dias se ajusta sozinho conforme você acerta ou erra.",
   erradas:"Aqui entram sozinhas as questões que você errou ou chutou (TEC, PDFs, simulados). Refaça, marque o resultado e transforme as de uma matéria num reforço.",
-  reforcos:"Aqui ficam os reforços: questões extras que surgem quando uma matéria fica abaixo de 75% de acerto. Resolva dentro do prazo de 30 dias; eles não travam a meta.",
-  simulados:"Aqui você faz os simulados quando são liberados: responda no tempo indicado e veja a correção comentada. Os erros vão para Erradas e a matéria abaixo de 75% ganha reforço.",
+  reforcos:"Aqui ficam os reforços: questões extras que surgem quando uma matéria fica abaixo de 80% de acerto. Resolva dentro do prazo de 30 dias; eles não travam a meta.",
+  simulados:"Aqui você faz os simulados quando são liberados: responda no tempo indicado e veja a correção comentada. Os erros vão para Erradas e a matéria abaixo de 80% ganha reforço.",
   discursiva:"Aqui você treina a parte escrita: escolha discursiva ou redação, escreva (ou envie a foto da folha) e receba a nota e a correção da IA, quesito por quesito.",
   desempenho:"Aqui você acompanha os resultados. Não há nada para preencher: os números vêm do cronômetro, das questões resolvidas e dos simulados. A tabela Questões por origem separa as questões das metas, as avulsas e as dos simulados, e Simulados das metas mostra o simuladinho de cada meta e o simulado a cada 3 metas.",
   esquemas:"Aqui ficam os seus esquemas resumidos. Cole o texto ou envie PDF e fotos: a IA identifica a aula e os tópicos do edital, e o esquema vira fonte daquela teoria (resumo da aula, bizu e orientação das tarefas). Toque em Ver PDF para abrir o original. Na Base de conhecimento você vê tudo o que a plataforma aprendeu com os seus materiais, inclusive o método de ensino dos professores (sem copiar o conteúdo).",
@@ -11177,7 +11197,7 @@ const HOW={
 const TUT_TAB={meta:"hoje",rotina:"rotina",jornada:"jornada",edital:"edital",incidencia:"incidencia",concurso:"concurso",arquivo:"arquivo",assinatura:"assinatura",materiais:"pdfs",resumos:"resumos",mapas:"mapas",esquemas:"esquemas",leiseca:"leiseca",discursiva:"discursiva",revisoes:"revisoes",erradas:"erradas",reforcos:"reforcos",simulados:"simulados",provas:"provas",mural:"mural",arena:"arena",desempenho:"desempenho",motivacao:"motivacao",comparativo:"desempenho"};
 function howAttach(){const v=$("view"),t=HOW[TAB];if(!v||!t||v.querySelector(".how"))return;const tc=TUT_TAB[TAB],p=document.createElement("div");p.className="how-w";p.innerHTML=`<details class="how"><summary>ⓘ Como usar esta tela</summary><span>${esc(t)}</span>${tc?`<button class="how-tu" data-a="tutTab" data-id="${tc}">▶ Ver o tutorial animado</button>`:""}</details>`;
   const h=v.querySelector(".hello");if(h){h.appendChild(p);return}const g=v.querySelector(".gnav");const w=document.createElement("div");w.className="hello how-only";w.appendChild(p);if(g)g.after(w);else v.prepend(w)}
-function vReforcos(){return`<div class="hello"><h1>Reforços</h1><p>Questões extras do TEC nos assuntos abaixo de 75% (prazo de 30 dias) e a revisão do resumo final, que vem como reforço exatamente 7 dias depois do ciclo. Nada aqui trava a meta.</p></div>${refsHTML()}`}
+function vReforcos(){return`<div class="hello"><h1>Reforços</h1><p>Questões extras do TEC nos assuntos abaixo de 80% (prazo de 30 dias) e a revisão do resumo final, que vem como reforço exatamente 7 dias depois do ciclo. Nada aqui trava a meta.</p></div>${refsHTML()}`}
 let UI0ctab=null;const JX_TAB_OK=k=>k==="scribax"||k==="fluxo"||TABS.some(t=>t[0]===k);let TAB=(location.hash||"").replace("#","");if(TAB==="prova")TAB="incidencia";if(!JX_TAB_OK(TAB)){try{TAB=localStorage.getItem("jx-last-tab")||""}catch(e){TAB=""}if(TAB==="prova")TAB="incidencia";if(!JX_TAB_OK(TAB))TAB="meta"}
 function jxRememberTab(){try{if(JX_TAB_OK(TAB))localStorage.setItem("jx-last-tab",TAB)}catch(e){}try{if(JX_TAB_OK(TAB)&&(location.hash||"")!=="#"+TAB)history.replaceState(null,"",location.pathname+location.search+"#"+TAB)}catch(e){}}
 const UI={filter:"todas",calM:null,openT:null,qform:null,pmap:null,pq:null,confirm:null,psub:"lp"};if(UI0ctab)UI.ctab=UI0ctab;try{UI.avMax=localStorage.getItem("jx-avmax")==="1"}catch(e){}
@@ -11345,7 +11365,7 @@ const TUT=[
       {k:"ex",on:["exr"],c:"Sobrou tempo? “Estudo extra”: escolha matéria, assunto e tipo (questões, teoria, lei seca ou revisão)."},
       {k:"clk",on:["clk"],c:"O tempo corre no cartão e um botão leva direto ao material certo."},
       {k:"sv",on:["sv"],c:"Ao concluir, informe as questões feitas: tudo entra no Desempenho e no check-in."}],
-  d:["Use o Plano B sem culpa: proteger as revisões num dia ruim vale mais que pular o dia.","O estudo extra rende mais nas matérias abaixo de 75% de acerto.","Se o Plano B virar rotina, ajuste as horas na Rotina para o plano ficar real."]},
+  d:["Use o Plano B sem culpa: proteger as revisões num dia ruim vale mais que pular o dia.","O estudo extra rende mais nas matérias abaixo de 80% de acerto.","Se o Plano B virar rotina, ajuste as horas na Rotina para o plano ficar real."]},
 
  {id:"leitor",t:"Leitor, marca-texto e páginas",ic:"book",go:"materiais",
   p:"O leitor abre o PDF na página certa. Use o marca-texto com cores (cada cor tem um sentido) e digite o número da página para pular direto, sem passar uma por uma. O que você marca entra no resumo da aula quando “Marcações no resumo” está ligado.",
@@ -11449,14 +11469,14 @@ const TUT=[
       {k:"go",on:["go"],c:"As erradas viram revisão: vão para Erradas, para a Trilha e dão peso às metas."}],
   d:["Prefira o PDF: é mais rápido e gasta menos IA que as fotos.","Guarde todas as provas que fizer, inclusive de outros concursos: o padrão da banca aparece.","Depois de corrigir, refaça as erradas em até 3 dias."]},
  {id:"erradas",t:"Erradas, reforços e bateria do TEC",ic:"erradas",go:"erradas",
-  p:"Toda questão que você erra ou chuta entra em Erradas para refazer. Fez uma bateria no TEC? Em “Lançar bateria do TEC”, cole os números e marque cada uma (errei, não resolvi, chutei) com o motivo. Quando uma matéria fica abaixo de 75%, nasce um reforço com diagnóstico: onde você errou, por que errou e os passos para corrigir.",
+  p:"Toda questão que você erra ou chuta entra em Erradas para refazer. Fez uma bateria no TEC? Em “Lançar bateria do TEC”, cole os números e marque cada uma (errei, não resolvi, chutei) com o motivo. Quando uma matéria fica abaixo de 80%, nasce um reforço com diagnóstico: onde você errou, por que errou e os passos para corrigir.",
   s:`<div class="tu-card"><div class="tu-row"><button class="tu-btn sm" data-k="tb">Lançar bateria do TEC</button></div>
      <div class="tu-task" data-k="e1"><i class="tu-x">✘</i>2345678 · Errei · Falta de atenção</div><div class="tu-task" data-k="e2"><i class="tu-x">?</i>2345690 · Não resolvi</div>
      <div class="tu-row"><b>Português</b><span class="tu-prog bad"><i data-k="ac" style="--w:68%"></i></span><small>68% de acerto</small></div>
      <div class="tu-ref" data-k="rf">⚑ Diagnóstico: seus erros foram em Crase e Concordância, a maioria por falta de atenção. 1. Refaça as erradas desses assuntos…</div></div>`,
   st:[{k:"tb",c:"Fez questões no TEC? Toque em “Lançar bateria do TEC” e cole os números, um por linha."},
       {k:"e1",on:["e1","e2"],c:"Marque cada uma e o motivo: vão para Erradas e revisões."},
-      {k:"ac",on:["ac"],c:"A matéria caiu abaixo de 75% de acerto…"},
+      {k:"ac",on:["ac"],c:"A matéria caiu abaixo de 80% de acerto…"},
       {k:"rf",on:["rf"],c:"…e nasce um reforço com diagnóstico e passos práticos, pelo assunto e pelo motivo dos seus erros."}],
   d:["Refaça as erradas depois de 1 dia, não na hora: assim você testa a memória de verdade.","Lance todas as baterias do TEC: é o que torna o diagnóstico preciso.","Cumpra os reforços dentro do prazo: são eles que puxam a matéria fraca para cima."]},
 
@@ -11474,19 +11494,19 @@ const TUT=[
   d:["Abra o Cantinho antes de começar o dia de estudo: dois minutos de propósito rendem horas de foco.","Coloque a data da posse que você quer numa frase.","Nos dias de cansaço, venha aqui antes de pensar em desistir."]},
 
  {id:"reforcos",t:"Reforços",ic:"target",go:"reforcos",
-  p:"Quando o seu acerto numa matéria fica abaixo de 75%, a plataforma cria um reforço: questões extras nos assuntos em que você mais erra, com prazo de 30 dias. O reforço não trava a meta, mas é o que puxa a matéria fraca para cima.",
+  p:"Quando o seu acerto numa matéria fica abaixo de 80%, a plataforma cria um reforço: questões extras nos assuntos em que você mais erra, com prazo de 30 dias. O reforço não trava a meta, mas é o que puxa a matéria fraca para cima.",
   s:`<div class="tu-card"><div class="tu-row"><b>Contabilidade</b><span class="tu-prog bad"><i data-k="ac" style="--w:66%"></i></span><small>66% de acerto</small></div>
      <div class="tu-ref" data-k="rf">⚑ Reforço: 20 questões de Estoques e DRE · prazo de 30 dias</div>
      <div class="tu-task" data-k="q1"><i class="tu-ck" data-k="c1"></i>Resolver as 20 questões do reforço</div>
      <div class="tu-row"><b>Depois</b><span class="tu-prog"><i data-k="ok" style="--w:81%"></i></span><small>81%</small></div></div>`,
-  st:[{k:"ac",on:["ac"],c:"A matéria caiu abaixo de 75% de acerto."},
+  st:[{k:"ac",on:["ac"],c:"A matéria caiu abaixo de 80% de acerto."},
       {k:"rf",on:["rf"],c:"Nasce um reforço com as questões dos assuntos em que você mais errou."},
       {k:"q1",on:["c1"],c:"Resolva dentro do prazo. Ele fica ao lado da meta, sem travar o seu dia."},
       {k:"ok",on:["ok"],c:"Acerto de volta acima de 75%: o reforço cumpriu o papel."}],
   d:["Faça o reforço em blocos curtos, de 10 questões, nos dias mais leves da rotina.","Leia o comentário de cada questão errada: o motivo do erro importa mais que o gabarito.","Erros por falta de atenção pedem leitura mais lenta do enunciado, não mais teoria."]},
 
  {id:"simulados",t:"Simulados",ic:"simulados",go:"simulados",
-  p:"Os simulados são liberados ao longo do plano e treinam a prova de verdade: tempo marcado, gabarito e correção comentada. Os erros vão para Erradas e a matéria abaixo de 75% ganha reforço.",
+  p:"Os simulados são liberados ao longo do plano e treinam a prova de verdade: tempo marcado, gabarito e correção comentada. Os erros vão para Erradas e a matéria abaixo de 80% ganha reforço.",
   s:`<div class="tu-card"><div class="tu-row"><b>Simulado 02</b><span class="tu-clock" data-k="clk">03:30:00</span></div>
      <div class="tu-grid">${Array.from({length:20},(_,i)=>`<i data-k="g${i}"></i>`).join("")}</div>
      <div class="tu-score" data-k="sc">Resultado: <b data-k="pc">0</b>% · 3 matérias com reforço</div></div>`,
@@ -11511,7 +11531,7 @@ const TUT=[
   st:[{k:"d0",on:["d0","d1","d2"],c:"Veja o acerto de cada matéria: a mais baixa é a sua prioridade."},
       {k:"w0",on:["w0","w1"],c:"O Padrão de erros mostra por que você erra e qual atitude corrige cada motivo."},
       {k:"mt",on:["ga"],n:[["gp",76]],c:"A Jornada recalcula as metas até a prova e projeta a sua nota; compare com a nota de corte."}],
-  d:["Recalcule o plano sempre que atrasar mais de 2 dias.","Esquecimento é revisão; falta de atenção é técnica de leitura do comando.","Matéria abaixo de 75% merece mais questões, não mais teoria."]},
+  d:["Recalcule o plano sempre que atrasar mais de 2 dias.","Esquecimento é revisão; falta de atenção é técnica de leitura do comando.","Matéria abaixo de 80% merece mais questões, não mais teoria."]},
 
  {id:"mentor",t:"Pergunte à Jornada",ic:"revisoes",go:"meta",
   p:"Uma conversa com a IA sobre os seus estudos, com os seus números de verdade: horas, metas, acerto por matéria, erros, revisões e projeção. Pergunte “Como estou em cada matéria?”, “Quais são meus pontos fracos?” ou “O que focar na próxima semana?” e receba um diagnóstico com passos nas telas da plataforma. Fica em Hoje e em Desempenho. Para dúvida de conteúdo (um conceito, uma regra, uma súmula), use o “🎓 Tirar dúvida com o professor” na tarefa ou no resumo.",
@@ -13590,7 +13610,7 @@ function refsHTML(){
     const tp=t.rvFinal?"R":"F",tpLab=t.rvFinal?"Revisão":"Reforço",ttl=taskTitle(t);
     return`<div class="arow rrow ${t.done?"done":""}" data-v2="1" data-a="openT" data-id="${t.id}" tabindex="0" role="button" aria-label="Abrir reforço ${i+1}, ${tpLab}: ${esc(ttl)} · ${esc(due)}${t.done?", cumprido":""}"><button type="button" class="sdot qdot" data-a="qfOpen" data-id="${t.id}" title="${t.done?"Editar desempenho":"Finalizar sem abrir o reforço"}" aria-label="${t.done?"Editar desempenho do reforço":"Finalizar o reforço pela bolinha"} ${i+1}: ${esc(ttl)}"></button><span class="num">${i+1}</span><span class="ac-dn" title="${esc(s.c?s.c+" · "+s.n:s.n)}">${esc(s.n||s.c)}</span><span class="ac-tp"><span class="tpc ${tp}" title="${t.grau?"Grau: "+GRAU[t.grau]:""}${t.pct!=null?" · acerto de "+t.pct+"%":""}">${phIc(tp)}${tpLab}</span></span><span class="ttl" title="${esc(ttl+" · "+due)}">${esc(ttl)} <span class="r-due ${!t.done&&lf<0?"bad":!t.done&&lf<=5?"warn":""}">· ${esc(due)}</span></span>${relMeter(st,st0.tip)}<span class="tm${sp?"":" prev"}" title="${sp?"Estudado: "+fmtH(sp)+" · previsto: "+fmtM(t.min||30):"Previsto: "+fmtM(t.min||30)}">${sp?fmtH(sp):fmtM(t.min||30)}<small>${sp?"de "+fmtM(t.min||30):"previsto"}</small></span><span class="pf">${t.skip?"-":pf}</span></div>`}).join("");
   return`<section class="card"><div class="cal-bar"><span class="muted small" style="flex:1">Quando você acerta menos de 75% num bloco de questões, nasce um reforço com questões do TEC sobre aquele assunto (10 questões entre 50% e 74%, 20 abaixo de 50%) e uma revisão rápida. A revisão do resumo final também vem aqui, como reforço, exatamente 7 dias depois que o ciclo da aula fecha — ela não entra na lista comum de tarefas. Os reforços de questões não se acumulam: cada meta nova recebe no máximo 2, os mais urgentes primeiro, e o resto espera a meta seguinte.</span><label class="small muted" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-c="rfAll" ${UI.rfAll?"checked":""}> Mostrar concluídos</label></div>
-    ${L.length?`<div class="alist ralist">${head}${rows}</div>`:`<div class="empty">Nenhum reforço pendente. Eles aparecem quando o acerto num bloco de questões fica abaixo de 75% e, 7 dias depois do ciclo de uma aula, como revisão do resumo final.</div>`}</section>`;
+    ${L.length?`<div class="alist ralist">${head}${rows}</div>`:`<div class="empty">Nenhum reforço pendente. Eles aparecem quando o acerto num bloco de questões fica abaixo de 80% e, 7 dias depois do ciclo de uma aula, como revisão do resumo final.</div>`}</section>`;
 }
 function calHTML(r,ts,locks){
   if(ts.some(t=>!t.day||(!t.done&&t.day<today())))distribute(r.n);
@@ -15333,7 +15353,7 @@ function renderDrawer0(){
      <div class="row"><button class="btn fin" data-a="saveT" data-id="${t.id}">${ic("check")} Salvar e finalizar</button><button class="btn ghost" data-a="cancelQ">Cancelar</button></div></div></details>`:"";
   const qform=(UI.qform===t.id&&!t.done)?`<details class="sec" open id="avQ"><summary>${ic("check")} Registrar o bloco de questões</summary><div class="sb">
      <div class="row"><div class="field" style="flex:1 1 140px"><label for="qF">Questões feitas</label><input class="inp" id="qF" type="number" min="1" value="${qzTask(t).f||t.nq}"></div><div class="field" style="flex:1 1 140px"><label for="qA">Acertos</label><input class="inp" id="qA" type="number" min="0" value="${qzTask(t).f?qzTask(t).ok:""}"></div></div>
-     ${qzTask(t).f?`<p class="muted small" style="margin:0">Preenchido com o que você respondeu aqui na plataforma: ${qzTask(t).ok} de ${qzTask(t).f} (${qzTask(t).pct}%).${qzTask(t).pct<75?" Abaixo de 75%: entra um reforço.":""}</p>`:""}
+     ${qzTask(t).f?`<p class="muted small" style="margin:0">Preenchido com o que você respondeu aqui na plataforma: ${qzTask(t).ok} de ${qzTask(t).f} (${qzTask(t).pct}%).${qzTask(t).pct<REF_T()?" Abaixo de "+REF_T()+"%: entra um reforço.":""}</p>`:""}
      <div class="field"><label for="qE">Assuntos que você errou, um por linha</label><textarea class="inp" id="qE" placeholder="Ex.: Citação por hora certa"></textarea></div>
      ${t.aula?`<div class="tecb"><div class="tecb-h">${ic("bulb")} <b>Caderno do TEC</b><span class="muted small">entra no resumo da aula, com acertos e erros</span></div>
       <p class="muted small" style="margin:0">O app não entra no TEC sozinho, porque ele exige o seu login. Traga o caderno resolvido de um destes jeitos: envie o PDF do caderno (opção de imprimir do TEC) ou abra o caderno, selecione a página inteira (Ctrl+A), copie e cole abaixo. Todas as questões, inclusive as que você acertou, entram no resumo da aula.</p>
@@ -15382,7 +15402,7 @@ function renderDrawer0(){
         <p class="muted small" style="margin:0">Anote principalmente as questões que errar. Cada uma entra nas revisões de 1, 7, 14, 30 e 60 dias e vira um card.</p>
         ${REV().filter(r=>r.tq&&r.tid===t.id).map(r=>`<div class="tqi"><span class="chip ${r.kind==="err"?"bad":"warn"}">${TQK[r.kind]||"Anotada"}</span><div style="min-width:0"><b>${esc(r.label)}</b>${r.note?`<span>${esc(r.note)}</span>`:""}</div>${r.link?`<a class="btn sm" href="${esc(r.link)}" target="_blank" rel="noopener">${ic("ext")} TEC</a>`:""}</div>`).join("")}
         ${tqForm(t.sid,t.id,taskEdTopics(t),"dq")}</div></details>`:""}
-      ${t.ref?`<details class="sec" data-k="A" id="avG" open><summary>${ic("target")} Sobre este reforço ${grauBars(t.grau)}</summary><div class="sb"><p class="muted small" style="margin:0">${t.pct!=null?`Criado em ${dm(t.created)} porque você acertou ${t.pct}% das questões${t.from?" de “"+esc(t.from)+"”":""} (abaixo de 75%).`:t.gj?`Reforço do seu planejamento no Guruja${t.grau?" (grau: "+GRAU[t.grau]+")":""}, sincronizado em ${dm(t.created)}: questões para fixar um assunto em que você teve dificuldade.`:`Reforço criado em ${dm(t.created)}.`} Prazo: ${dm(t.due)} (${refLeft(t)>=0?"faltam "+dias(refLeft(t)):"atrasado "+dias(-refLeft(t))}). Se ficar abaixo de 75% de novo, nasce outro reforço.</p>${refDiagHTML(t)}</div></details>`:""}
+      ${t.ref?`<details class="sec" data-k="A" id="avG" open><summary>${ic("target")} Sobre este reforço ${grauBars(t.grau)}</summary><div class="sb"><p class="muted small" style="margin:0">${t.pct!=null?`Criado em ${dm(t.created)} porque você acertou ${t.pct}% das questões${t.from?" de “"+esc(t.from)+"”":""} (abaixo de 80%).`:t.gj?`Reforço do seu planejamento no Guruja${t.grau?" (grau: "+GRAU[t.grau]+")":""}, sincronizado em ${dm(t.created)}: questões para fixar um assunto em que você teve dificuldade.`:`Reforço criado em ${dm(t.created)}.`} Prazo: ${dm(t.due)} (${refLeft(t)>=0?"faltam "+dias(refLeft(t)):"atrasado "+dias(-refLeft(t))}). Se ficar abaixo de 80% de novo, nasce outro reforço.</p>${refDiagHTML(t)}</div></details>`:""}
       ${t.ref?"":cardsSec(t,op)}
     </div></div>`}
     <footer class="av-f"><div class="meta">#${t.k} · Código: <b>${tcode(t)}</b> · Status: ${status}</div>
@@ -15717,7 +15737,7 @@ setInterval(()=>{try{if(document.hidden)return;const p=document.querySelector(".
 
 /* ---------- Revisar: acampamento + fila, números e modo revisão ---------- */
 function jxRevCards(){let ep=0,rf=0,sm=0,mu=0;try{ep=errPend();rf=allRefs().filter(x=>!x.done).length;sm=SMX().filter(x=>x.st!=="done").length;mu=MUR().length}catch(e){}
-  const C=[["erradas","Erradas",ep,"questões para refazer","#ffb3cc","#34142a"],["reforcos","Reforços",rf,"assuntos com acerto abaixo de 75%","#ffcf9a","#33230f"],["simulados","Simulados",sm,"simulados para fazer","#9fd0ff","#10283a"],["mural","Mural de lembretes",mu,"lembretes fixados","#d7b3ff","#1a1240"]];
+  const C=[["erradas","Erradas",ep,"questões para refazer","#ffb3cc","#34142a"],["reforcos","Reforços",rf,"assuntos com acerto abaixo de 80%","#ffcf9a","#33230f"],["simulados","Simulados",sm,"simulados para fazer","#9fd0ff","#10283a"],["mural","Mural de lembretes",mu,"lembretes fixados","#d7b3ff","#1a1240"]];
   return ""}
 
 /* ---------- Trilha: montanha da memória ---------- */
@@ -16172,7 +16192,7 @@ function mdLite(t){t=String(t||"");
   try{t=rsDocFix(t)}catch(e){}
   let raw=txtFragFix(txtCleanSym(t)).replace(/🧠\s*/g,"Mnemônico: ");
   if((raw.match(/\*\*/g)||[]).length%2)raw=raw.replace(/\*\*(?![\s\S]*\*\*)/,"");
-  const e=esc(raw).replace(/\[([^\]]+)\]\((#[a-z0-9-]+)\)/g,'<a href="$2">$1</a>').replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>').replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(ATEN[ÇC][ÃA]O[:!]|Grave:|Jurisprud[êe]ncia:)/g,"<mark>$1</mark>");let h="",ls=null,sn=0;const L=e.split(/\n/),seenId={};const aid=t=>{let id=norm(String(t).replace(/<[^>]+>/g,"").replace(/&[a-z]+;/g," ").replace(/&#\d+;/g," ")).replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,90);if(!id)return"";if(seenId[id])id=id+"-"+(++seenId[id]);else seenId[id]=1;return id};
+  const e=esc(raw).replace(/\[([^\]]+)\]\((#[a-z0-9-]+)\)/g,'<a href="$2">$1</a>').replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>').replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(ATEN[ÇC][ÃA]O[:!]|Grave:)/g,"<mark>$1</mark>");let h="",ls=null,sn=0;const L=e.split(/\n/),seenId={};const aid=t=>{let id=norm(String(t).replace(/<[^>]+>/g,"").replace(/&[a-z]+;/g," ").replace(/&#\d+;/g," ")).replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,90);if(!id)return"";if(seenId[id])id=id+"-"+(++seenId[id]);else seenId[id]=1;return id};
   const close=()=>{if(ls){h+="</"+ls+">";ls=null}},row=x=>/^\|.*\|$/.test(x),cells=r=>r.replace(/^\||\|$/g,"").split("|").map(c=>c.trim()),sep=r=>/-/.test(r)&&/^\|?[\s:|-]+\|?$/.test(r);
   for(let i=0;i<L.length;i++){const x=L[i].trim(),y=x.replace(/^[-•*]\s+/,"");if(/^([-—_*]\s*){3,}$/.test(x)){close();continue}
     if(row(x)){close();const R=[];while(i<L.length&&row(L[i].trim())){R.push(L[i].trim());i++}i--;const hd=R.length>1&&sep(R[1])?cells(R[0]):null,B=R.filter((r,k)=>!sep(r)&&!(hd&&k===0));
@@ -16187,12 +16207,13 @@ function mdLite(t){t=String(t||"");
       h+=`<blockquote class="lei">${Q.map(q=>`<div class="lei-l">${q.replace(/^(Art\.?\s*\d+(?:-[A-Za-z])?[ºo]?\.|§\s*\d+[ºo]?|Parágrafo único|inciso\s+[IVXLCDM]+\s*-|alínea\s+[a-z]\))/,(_,r)=>`<b class="lei-rot${/^Art/i.test(r)?" art":""}">${r}</b>`)}</div>`).join("")}</blockquote>`;continue}
     {const tj=y.match(/^(?:<b>|\*\*)Trecho da aula que justifica([^:<*]*):?(?:<\/b>|\*\*)\s*:?\s*/);if(tj){close();const body=y.slice(tj[0].length).replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/<b>/g,"<mark>").replace(/<\/b>/g,"</mark>");
       h+=/^não localizado/i.test(body.replace(/<[^>]+>/g,""))?`<div class="rs-tre rs-tre-x"><b>Trecho da aula</b><span>${body}</span></div>`:`<details class="rs-tre"><summary><b>Trecho da aula que justifica</b>${tj[1]?`<small>${tj[1].trim()}</small>`:""}</summary><p>${body}</p></details>`;continue}}
-    {const m=y.match(/^(?:<b>)?(Exce[çc][ãa]o|Pegadinha|Dica|Como cai|Como caiu|Base para acertar)(?:<\/b>)?\s*:\s*(?:<\/b>)?\s*/i);if(m){close();const k=m[1].toLowerCase().normalize("NFD").replace(/[^a-z ]/g,"").replace(/ /g,""),cls={excecao:"exc",pegadinha:"peg",dica:"dic",comocai:"cai",comocaiu:"cai",baseparaacertar:"dic"}[k]||"dic";h+=`<div class="cal cal-${cls}"><b>${m[1]}</b><span>${y.slice(m[0].length)}</span></div>`;continue}}
+    {const ce=y.match(/^(?:<b>)?CE(?:<\/b>)?\s*:\s*(.+?)\s*\|\|\s*(Certo|Errado)\s*(?:\|\|\s*(.*))?$/i);if(ce){close();h+=ceItemHTML(ce[1],/^c/i.test(ce[2])?"C":"E",ce[3]||"");continue}}
+    {const m=y.match(/^(?:<b>)?(Exce[çc][ãa]o|Pegadinha|Dica|Como cai|Como caiu|Base para acertar|Entenda|Jurisprud[êe]ncia|Atualiza[çc][ãa]o)(?:<\/b>)?\s*:\s*(?:<\/b>)?\s*/i);if(m){close();const k=m[1].toLowerCase().normalize("NFD").replace(/[^a-z ]/g,"").replace(/ /g,""),cls={excecao:"exc",pegadinha:"peg",dica:"dic",comocai:"cai",comocaiu:"cai",baseparaacertar:"dic",entenda:"ent",jurisprudencia:"jur",atualizacao:"atu"}[k]||"dic";h+=`<div class="cal cal-${cls}"><b>${cls==="ent"?"Entenda em 30 segundos":m[1]}</b><span>${y.slice(m[0].length)}</span></div>`;continue}}
     if(/^Esquema:/i.test(y)){close();const z=y.replace(/^Esquema:\s*/i,"");h+=`<div class="flow">${z.split(/\s*;\s*/).filter(Boolean).map((p,k)=>"<span><em>"+(k+1)+"</em>"+p+"</span>").join("")}</div>`;continue}
     if(/^[-•*]\s+/.test(x)){if(ls!=="ul"){close();h+="<ul>";ls="ul"}h+="<li>"+y+"</li>";continue}
     if(/^\d{1,2}[.)]\s+/.test(x)){if(ls!=="ol"){close();h+="<ol>";ls="ol"}h+="<li>"+x.replace(/^\d{1,2}[.)]\s+/,"")+"</li>";continue}
     close();
-    if(/^#{1,2}\s/.test(x)){const tt=x.replace(/^#+\s/,""),sp=/^(Para memorizar|Para não confundir|Checklist|Pegadinhas|Prazos e números)/i.test(tt.replace(/<[^>]+>/g,""));h+=sp?`<h3 class="h-sp" id="${aid(tt)}">${tt}</h3>`:`<h3 class="h-n" id="${aid(tt)}"><em>${++sn}</em><span>${tt}</span></h3>`}else if(/^#{3,}\s/.test(x)){const tt=x.replace(/^#+\s/,"");h+=`<h4 id="${aid(tt)}">${tt}</h4>`}else if(x)h+="<p>"+x+"</p>"}
+    if(/^#{1,2}\s/.test(x)){const tt=x.replace(/^#+\s/,""),sp=/^(Para memorizar|Para não confundir|Checklist|Pegadinhas|Prazos e números|Confira se fixou|Quadro comparativo)/i.test(tt.replace(/<[^>]+>/g,""));h+=sp?`<h3 class="h-sp" id="${aid(tt)}">${tt}</h3>`:`<h3 class="h-n" id="${aid(tt)}"><em>${++sn}</em><span>${tt}</span></h3>`}else if(/^#{3,}\s/.test(x)){const tt=x.replace(/^#+\s/,"");h+=`<h4 id="${aid(tt)}">${tt}</h4>`}else if(x)h+="<p>"+x+"</p>"}
   close();return h;
 }
 /* mnemônico: a sigla em blocos e cada item com a letra que entra na sigla destacada */
@@ -16201,12 +16222,87 @@ function mdMnem(t){const m=t.match(/^<b>(.+?)<\/b>\s*[–—-]\s*(.+)$/);if(!m)r
   const tiles=/^[A-ZÀ-Ý]{2,12}$/.test(sig.replace(/[^A-Za-zÀ-ÿ]/g,""))?`<span class="mn-sig">${letters.map(l=>"<i>"+l+"</i>").join("")}</span>`:`<span class="mn-frase">${sig}</span>`;
   const lst=its.map(it=>{const u=it.match(/^([A-ZÀ-Ý]{2,})(.*)$/),f=u?"<u>"+u[1]+"</u>"+u[2]:it.replace(/^([^<\s])/,"<u>$1</u>");return"<li>"+f+"</li>"}).join("");
   return`<div class="mnem"><span class="mnem-k">Mnemônico</span>${tiles}<ul class="mn-it">${lst}</ul></div>`}
+
+/* ===== Método novo dos resumos (dez/2026): Confira se fixou, Atualização pela lei seca oficial e meta de 80% =====
+   Tudo dentro da mesma chamada de IA que já monta cada etapa; a conferência com a lei e a meta não usam IA. */
+const RS_CE_REQ=`
+Feche com "## Confira se fixou": exatamente 3 linhas, cada uma no formato "CE: afirmação || Certo ou Errado || por quê, em 1 frase, com a página". Afirmações no estilo da banca, sobre o que mais cai nesta aula, tiradas só deste resumo; pelo menos 1 Certo e 1 Errado; a errada troca um detalhe que a banca costuma trocar (prazo, quem faz, instrumento, exceção).`;
+const LEI_UPD_DESDE=()=>new Date().getFullYear()-3;
+function leisOfSid(sid){const n=(SUB(sid)||{}).n||"";return LEIS().filter(L=>L.sid===sid||(/constitucional/i.test(n)&&/constitui[çc][ãa]o/i.test(L.nome||"")))}
+/* artigos citados no texto que, na lei seca oficial baixada do Planalto, têm nota de mudança recente */
+function leiUpd(sid,txt){txt=String(txt||"");if(!txt)return[];const refs=new Set();for(const m of txt.matchAll(/\bart(?:igo|s?\.)\s*(\d{1,4}(?:\.\d{3})*)(?:\s*[º°o])?(?:\s*-\s*([A-Z]))?/gi))refs.add(m[1].replace(/\./g,"")+(m[2]?"-"+m[2].toUpperCase():""));
+  if(!refs.size)return[];const out=[],y0=LEI_UPD_DESDE();
+  for(const L of leisOfSid(sid))for(const a of L.arts||[]){if(a.k==="sum"||!refs.has(String(a.n).replace(/\./g,"")))continue;const ns=new Set();
+    for(const m of String(a.t||"").matchAll(/\(((?:Reda[çc][ãa]o dada|Inclu[íi]d[oa]|Vide|Revogad[oa])[^()]{0,140}?(\d{4}))\)/gi))if(+m[2]>=y0&&+m[2]<=y0+5)ns.add(m[1].replace(/\s+/g," ").trim());
+    if(ns.size)out.push({id:L.id,lei:L.nome,i:a.i,n:a.n,notes:[...ns].slice(0,3),t:a.t});if(out.length>=6)break}
+  return out}
+function leiUpdPrompt(sid,c,txt){try{const U=leiUpd(sid,txt);if(!U.length)return"";return`
+<lei_oficial_atual>
+${U.map(u=>"Art. "+u.n+" ("+u.lei+"), texto oficial atual do Planalto:\n"+String(u.t).slice(0,1500)).join("\n\n").slice(0,6000)}
+</lei_oficial_atual>`}catch(e){return""}}
+function leiUpdHTML(sid,txt){try{if(/Atualiza[çc][ãa]o:/i.test(String(txt||"")))return"";const U=leiUpd(sid,txt);if(!U.length)return"";
+  return U.slice(0,3).map(u=>`<div class="cal cal-atu"><b>Atualização</b><span><b>Art. ${esc(u.n)}</b> (${esc(u.lei)}): o texto oficial traz ${u.notes.map(n=>"“"+esc(n)+"”").join(" e ")}. Se o seu PDF for anterior a essa mudança, ele não traz isto. <button class="lnk" data-a="rsLeiGo" data-id="${esc(u.id)}">Ler o texto atual na Lei seca</button></span></div>`).join("")}catch(e){return""}}
+/* Confira se fixou: Certo ou Errado no fim de cada etapa; o erro vira card de fixação (Erradas e revisão) */
+function ceItemHTML(st,ans,why){return`<div class="ce-it" data-ans="${ans}"><p class="ce-st">${st}</p><div class="ce-bt" role="group" aria-label="Sua resposta"><button class="btn sm" data-a="ceAns" data-v="C">Certo</button><button class="btn sm" data-a="ceAns" data-v="E">Errado</button></div><p class="ce-res" hidden></p><span class="ce-why" hidden>${why}</span></div>`}
+/* acerto da aula: questões das tarefas (TEC lançadas) e as resolvidas nos PDFs */
+function rsAcc(sid,c){let f=0,ok=0;try{aulaTasks(sid,c).forEach(t=>{if(t.q&&t.q.f){f+=t.q.f;ok+=t.q.a||0}else if(t.pdf||t.ph==="Q"){const S=qzTask(t);f+=S.f;ok+=S.ok}})}catch(e){}return{f,ok,pct:f?Math.round(ok/f*100):null}}
+const RS_META=80,RS_META_MIN=10;
+const rsPronto=A=>A.f>=RS_META_MIN&&A.pct>=RS_META;
+function rsMetaHTML(sid,c){const A=rsAcc(sid,c);if(!A.f)return`<div class="rs-meta"><b>Seu acerto nesta aula · meta ${RS_META}%</b><p class="muted small" style="margin:0">Ainda sem questões desta aula. O selo “Pronto para a prova” aparece com ${RS_META}% ou mais em pelo menos ${RS_META_MIN} questões.</p></div>`;
+  const pr=rsPronto(A),col=A.pct>=RS_META?"var(--ok)":A.pct>=50?"var(--hot)":"var(--bad)";
+  return`<div class="rs-meta"><b>Seu acerto nesta aula · meta ${RS_META}%</b><div class="rs-mbar"><i><s style="width:${A.pct}%;background:${col}"></s><u style="left:${RS_META}%"></u></i><em style="color:${col}">${A.pct}%</em></div>
+    <p class="muted small" style="margin:0">${A.ok} de ${A.f} questões. ${pr?`<span class="chip ok">✓ Pronto para a prova</span>`:A.f<RS_META_MIN?`Faltam ${RS_META_MIN-A.f} questões para medir o selo “Pronto para a prova”.`:`Abaixo de ${RS_META}%: revise o “Só o que errei” e faça mais questões desta aula.`}</p></div>`}
+function rsMetaMatHTML(sid){const L=AU(sid).map(a=>({a,A:rsAcc(sid,a.c)})).filter(x=>x.A.f);if(!L.length)return`<p class="muted small" style="margin:0">Quando você fizer questões das aulas, o acerto de cada uma aparece aqui, com a meta de ${RS_META}%.</p>`;
+  const np=L.filter(x=>rsPronto(x.A)).length;
+  return`<div style="display:grid;gap:6px"><b class="small">Acerto por aula · meta ${RS_META}% · ${np} de ${L.length} prontas para a prova</b>${L.map(({a,A})=>{const col=A.pct>=RS_META?"var(--ok)":A.pct>=50?"var(--hot)":"var(--bad)";return`<div class="rs-mrow" title="${esc(String(a.d||""))}"><span>${esc(auLabel(sid,a.c))} <small class="muted">${esc(String(a.d||"").slice(0,40))}</small></span><i><s style="width:${A.pct}%;background:${col}"></s><u style="left:${RS_META}%"></u></i><em style="color:${col}">${A.pct}%</em>${rsPronto(A)?`<span class="chip ok" title="${RS_META}% ou mais em ${A.f} questões">✓ Pronta</span>`:`<small class="muted">${A.f} q.</small>`}</div>`}).join("")}</div>`}
+
+/* ===== Resumo da minha leitura (dez/2026): o que o aluno marcou no PDF ou no Scribax e os esquemas que ele guardou, na ordem da aula.
+   Sem IA, aparece na hora. "Organizar com a IA" (só no botão) arruma em assuntos, sem acrescentar nada que ele não marcou. */
+function rsMineItems(sid,c){const M=hlAula(sid,c).filter(h=>h.c!=="q"&&String(h.t||"").trim()).map(h=>({k:"m",p:+h.p||0,y:(h.ix&&h.ix[0])||0,h}));
+  const E=esqOfAula(sid,c).filter(x=>x.aula===c).map(x=>({k:"e",p:+(x.pg||0),y:0,x}));
+  return M.concat(E).sort((a,b)=>(a.p||9999)-(b.p||9999)||a.y-b.y)}
+function rsMineSrc(sid,c){return rsMineItems(sid,c).map(it=>it.k==="m"?`- [${(HLC[it.h.c]||["Marcação"])[0]}${it.h.st==="u"?", sublinhado":it.h.st==="s"?", tachado":""}] (p. ${it.p}) ${String(it.h.t).replace(/\s+/g," ").trim()}${it.h.nt?` | Nota do aluno: ${String(it.h.nt).replace(/\s+/g," ").trim()}`:""}`
+  :`- [Esquema do aluno, id ${it.x.id}] ${it.p?"(p. "+it.p+") ":""}${it.x.ti||"Esquema"}${it.x.txt?": "+String(it.x.txt).replace(/\s+/g," ").trim().slice(0,1500):""}`).join("\n")}
+function rsEsqFig(x){return`<figure class="mine-esq"><figcaption><b>Seu esquema</b> · ${esc(x.ti||"Esquema")}${x.pg?" · p. "+esc(x.pg):""}</figcaption>${x.loc||x.assets?`<img alt="${esc(x.ti||"Esquema")}" data-esqimg="${esc(x.id)}">`:""}${x.txt?`<p class="small">${esc(String(x.txt).slice(0,600))}</p>`:""}</figure>`}
+async function rsEsqPaint(){try{for(const im of document.querySelectorAll("img[data-esqimg]:not([src])")){const x=ESQ().find(e=>e.id===im.dataset.esqimg);if(!x)continue;const L=await esqBlobs(x);if(L&&L[0])im.src=URL.createObjectURL(L[0]);else im.remove()}}catch(e){}}
+function rsMineHTML(sid,c){const L=rsMineItems(sid,c),R0=resDoc(sid,c)||{},O=R0.mine&&R0.mine.txt?R0.mine:null,busy=r3Busy(sid,c,"mine");
+  setTimeout(rsEsqPaint,60);
+  if(!L.length&&!O)return`<p class="muted small" style="margin:0">Ainda não há marcações nem esquemas seus nesta aula. Marque trechos no PDF (aqui ou no Scribax) e guarde os esquemas: eles aparecem aqui, na ordem da aula, com a página.</p>`;
+  const nm=L.filter(x=>x.k==="m").length,ne=L.length-nm;
+  const ordem=`<div class="mine-l">${L.map(it=>{if(it.k==="e")return rsEsqFig(it.x);const h=it.h,col=(HLC[h.c]||["","#ffe14a"])[1];return`<div class="mine-it" style="--mc:${col}"><span class="mine-k">${esc((HLC[h.c]||["Marcação"])[0])}</span><p><span class="${h.st==="u"?"mine-u":h.st==="s"?"mine-s":""}">${esc(String(h.t).replace(/\s+/g," ").trim())}</span> <small class="muted">(p. ${esc(h.p)})</small></p>${h.nt?`<p class="mine-nt"><b>Sua nota:</b> ${esc(h.nt)}</p>`:""}</div>`}).join("")}</div>`;
+  const org=O?mdLite(rsCleanStored(O.txt)).replace(/<p>\[\[esq:([\w-]+)\]\]<\/p>/g,(m,id)=>{const x=ESQ().find(e=>e.id===id);return x?rsEsqFig(x):""}):"";
+  return`<p class="muted small" style="margin:0">${nm} marcaç${nm===1?"ão":"ões"} e ${ne} esquema${ne===1?"":"s"} seus, na ordem da aula. Só entra o que você marcou ou guardou.</p>
+    ${busy?'<p class="muted small" style="margin:0"><span class="spin"></span> A IA está organizando as suas marcações…</p>':""}
+    ${O?`<div class="rsout" id="rsOut" data-k="${esc(resKey(sid,c))}:mine">${org}</div><details class="fc"><summary>Ver na ordem da leitura</summary>${ordem}</details>`:`<div class="rsout" id="rsOut" data-k="${esc(resKey(sid,c))}:mine">${ordem}</div>`}
+    <div class="row" style="gap:8px;flex-wrap:wrap">${SAMPLE&&L.length?`<button class="btn sm ${O?"ghost":"pri"}" data-a="rsMineGen" data-s="${esc(sid)}" data-c="${esc(c)}" ${busy?"disabled":""}>${ic("bulb")} ${O?"Organizar de novo com a IA":"Organizar com a IA"}</button>`:""}<button class="btn sm" data-a="rsMinePdf">${ic("dl")} PDF</button></div>
+    ${SAMPLE&&L.length&&!O?`<p class="muted small" style="margin:0">A IA só arruma em assuntos, tabelas e listas o que você marcou. Ela não acrescenta conteúdo de fora.</p>`:""}`}
+async function rsMineGen(sid,c){const bk=r3Bk(sid,c,"mine");if(R3_BUSY.has(bk)||!SAMPLE)return;const src=rsMineSrc(sid,c);if(!src.trim()){toast("Marque trechos ou guarde esquemas desta aula primeiro.");return}
+  R3_BUSY.add(bk);r3Paint();
+  try{const s=SUB(sid),au=auOf(sid,c);
+    const prompt=`Você organiza o RESUMO DA LEITURA de um candidato a ${dsCargo()} (banca ${dsBanca()}): só o que ELE marcou no PDF da aula e os esquemas que ele guardou.
+Matéria: ${s.n}. ${au?"Aula: "+auLabel(sid,c)+" – "+au.d+".":""}
+REGRAS (as mais importantes):
+- Use SOMENTE o texto das marcações e dos esquemas abaixo. Não acrescente conceito, artigo, prazo, número, exemplo ou explicação que não esteja neles. Se faltar algo, não complete.
+- Pode reorganizar a ordem, juntar marcações repetidas, corrigir quebras de linha e transformar listas e comparações que já estão nas marcações em tabela, "Esquema: " ou "Mnemônico: ".
+- Mantenha a página no fim de cada item, ex.: "(p. 12)". Marcação de "Exceção / pegadinha" vira linha "Pegadinha: …" ou "Exceção: …". Nota do aluno vira "Dica: …".
+- Para cada esquema do aluno, escreva numa linha sozinha "[[esq:ID]]" (com o id dado), no assunto certo.
+Escreva em português do Brasil, em texto simples: "## " para assuntos, "### " para subtítulos, "- " para itens e **negrito** nas palavras-chave. Sem HTML.
+<marcacoes_e_esquemas_do_aluno>
+${src.slice(0,30000)}
+</marcacoes_e_esquemas_do_aluno>`;
+    const r=await SAMPLE(prompt,{modelTier:IA_LEVE});
+    if(r&&r.text){const R=resGet(sid,c);R.mine={txt:resClean(r.text).trim(),at:Date.now(),n:rsMineItems(sid,c).length};touch(resKey(sid,c));toast("Resumo da sua leitura organizado")}}
+  catch(e){toast(e&&e.code==="not_granted"?"Você não permitiu usar a IA.":"Não consegui organizar agora. Tente de novo.")}
+  finally{R3_BUSY.delete(bk);r3Paint()}}
 /* regras de memorização usadas por todos os resumos, bizus e esquemas: sempre tiradas das fontes do aluno */
 const MEMO=(fim)=>`
 DIRECIONAMENTO (o mais importante): o resumo é para a prova de ${dsCargo()}, banca ${dsBanca()}. Escreva pensando no que ESTA banca cobra para ESTE cargo:
 - dê mais espaço, detalhe e destaque aos assuntos de maior incidência e ao que já caiu nas questões; o que quase não cai fica curto;
 - mostre COMO a banca cobra numa linha "Como cai: …", SÓ quando houver base nas questões, nas provas ou na incidência dadas (cite o caso ou o ano da questão). Sem base, não escreva "Como cai";
 - toda regra com exceção ganha uma linha "Exceção: …"; toda troca que a banca faz ganha uma linha "Pegadinha: …"; um macete de prova ganha "Dica: …";
+- logo abaixo de cada "## " de assunto, uma linha "Entenda: …" com 2 a 4 frases simples que explicam a LÓGICA do assunto (por que a regra é assim e como as peças se ligam), para o aluno entender antes de decorar. Só com base nas fontes;
+- decisão de tribunal, súmula ou tese que estiver nas fontes ganha uma linha "Jurisprudência: …", com o tribunal e o número como estão na fonte. Sem decisão nas fontes, não escreva "Jurisprudência";
+- se vier o bloco <lei_oficial_atual> e o texto oficial trouxer mudança que as outras fontes não têm, escreva uma linha "Atualização: …" no assunto certo, dizendo o que mudou e a norma citada no texto oficial. Nunca invente atualização;
 - quando a banca cobra a letra da lei, transcreva SÓ o trecho decisivo (no máximo 2 linhas, um inciso por vez) numa linha que começa com "> " (ex.: "> Art. 241, II – cumprir as ordens superiores, representando quando forem manifestamente ilegais"). Nunca copie o artigo inteiro: listas longas viram tabela.
 ESCRITA: frases sempre completas, do começo ao fim, sem reticências e sem cortar item de lista no meio. Cada bullet é uma frase inteira, com o contexto dela: enumeração de nomes, órgãos ou itens vai numa frase completa só (ex.: "São autarquias especiais: a ANP, a CNEN e o IBAMA."), nunca um bullet por fragmento, nunca bullet começando com vírgula ou só com o nome solto. Nenhum símbolo estranho no texto: nada de seta, caixa, marcador, emoji ou caractere quebrado; use só letras, números e pontuação comum.
 ORGANIZAÇÃO: um "## " por assunto, na ordem da aula; dentro dele, "### " para cada parte (conceito, regra, exceções, consequência). Itens curtos e completos, sem enrolação, mas com TODO o detalhe que a banca cobra (palavras exatas, números, exceções).
@@ -16406,7 +16502,7 @@ Matéria: ${s.n}. ${au?"Aula: "+auLabel(sid,c)+" – "+au.d+".":""}
 Organize TODA a teoria da aula para releitura: por assunto, na ordem da aula, com conceitos, regras, exceções, prazos, números e artigos de lei.
 ${dirTxt(sid,c)}${marks?`
 O aluno marcou trechos no PDF: é o que ELE achou importante. Inclua todos, cada um no assunto certo, começando o item com "★ ".`:""}
-Escreva em português do Brasil, em texto simples: "## " para assuntos, "### " para subtítulos, "- " para itens e **negrito** nas palavras-chave, com a página no fim do item, ex.: "(p. 12)". Sem HTML.${MEMO(1)}
+Escreva em português do Brasil, em texto simples: "## " para assuntos, "### " para subtítulos, "- " para itens e **negrito** nas palavras-chave, com a página no fim do item, ex.: "(p. 12)". Sem HTML.${MEMO(1)}${RS_CE_REQ}${leiUpdPrompt(sid,c,pts.join("\n"))}
 Use só o que está nas fontes abaixo; não invente artigos, prazos ou números. Nunca diga que o material está cortado ou incompleto.
 ${pts.length?"<pontos_da_teoria>\n"+pts.join("\n").slice(0,60000)+"\n</pontos_da_teoria>":""}
 ${marks?"<marcacoes_do_aluno>\n"+marks+"\n</marcacoes_do_aluno>":""}${(()=>{const e=esqTxt(sid,c,12000);return e?"\nOs ESQUEMAS do aluno desta aula também são base: use a estrutura e as comparações deles.\n<esquemas_do_aluno>\n"+e+"\n</esquemas_do_aluno>":""})()}${mmx?"\nOs MAPAS MENTAIS e ESQUEMAS em PDF que o aluno enviou desta aula também são base: aproveite as tabelas, comparações e mnemônicos deles.\n<mapas_e_esquemas_enviados>\n"+mmx+"\n</mapas_e_esquemas_enviados>":""}`;
@@ -16428,7 +16524,7 @@ ${dirTxt(sid,c)}\nDevolva o resumo COMPLETO, assim:
 ${base?"- mantenha TUDO o que está no 1º resumo, com os mesmos assuntos e os ★ do aluno;\n":""}- no fim de cada item cobrado, escreva "(caiu: N questões · p. X)";
 - logo abaixo do item cobrado, "  - **Como caiu:** " + a questão resumida em 1 frase e a resposta certa; e "  - **Pegadinha:** " se houver;
 - pontos do mapeamento que não estavam no 1º resumo entram no assunto certo.
-Escreva em português do Brasil, em texto simples: "## ", "### ", "- " e **negrito**. Sem HTML. Mantenha as tabelas, esquemas (↳) e mnemônicos (🧠) do 1º resumo.${MEMO(1)}
+Escreva em português do Brasil, em texto simples: "## ", "### ", "- " e **negrito**. Sem HTML. Mantenha as tabelas, esquemas (↳) e mnemônicos (🧠) do 1º resumo, as linhas "Entenda:" e "Jurisprudência:".${MEMO(1)}${RS_CE_REQ}${leiUpdPrompt(sid,c,base+"\n"+md)}
 Use só as fontes; não invente artigos, prazos ou números.
 ${base?"<primeiro_resumo>\n"+base.slice(0,45000)+"\n</primeiro_resumo>":""}
 <mapeamento_das_questoes>
@@ -16444,7 +16540,7 @@ function r3InlineOn(sid,c,src){return !!(UI.r3Inline&&UI.r3Inline.sid===sid&&UI.
 function r3InlineHTML(sid,c,n){
   const R0=resDoc(sid,c)||{},stg=rsStage(R0),sv=n&&n<=stg&&r3Of(R0,n)&&r3Of(R0,n).txt?n:stg,busy=[3,2,1].find(x=>r3Busy(sid,c,x))||0,closed=rsTheoryClosed(sid,c);
   let label="Resumo da aula",body="";
-  if(sv&&r3Of(R0,sv)&&r3Of(R0,sv).txt){label="Etapa "+sv+" de 3 · "+RS_ST[sv-1][1];body=`<div class="rsout">${mdLite(rsCleanStored(r3Of(R0,sv).txt))}</div>`}
+  if(sv&&r3Of(R0,sv)&&r3Of(R0,sv).txt){label="Etapa "+sv+" de 3 · "+RS_ST[sv-1][1];body=`<div class="rsout" data-ces="${esc(sid)}|${esc(c)}">${leiUpdHTML(sid,r3Of(R0,sv).txt)}${mdLite(rsCleanStored(r3Of(R0,sv).txt))}</div>`}
   else if(closed&&R0.qai&&R0.qai.txt)body=`<div class="rsout">${mdLite(rsCleanStored(R0.qai.txt))}</div>`;
   else if(closed&&R0.txt)body=`<div class="rsout">${mdLite(rsCleanStored(R0.txt))}</div>`;
   else if(R0.pre&&R0.pre.txt){if((R0.pre.v||0)<28){try{const D=rsPreData(sid,c);if(D.n&&!D.wait){const RR=resGet(sid,c);RR.pre={txt:rsPreBaseMd(sid,c,D),at:Date.now(),v:28,src:"estudo-reverso-pdf",n:D.n,cats:D.cats,sig:D.sig,ia:0};R0.pre=RR.pre;touch(resKey(sid,c))}}catch(e){}}
@@ -16478,7 +16574,7 @@ O aluno fez a teoria, a revisão (1º resumo, com as marcações dele em ★), o
 - complete as LACUNAS: o que as questões cobraram e não estava nos resumos anteriores entra no assunto certo, marcado com "(novo)";
 - REFORCE o que voltou a cair nas questões, marcando com "(reforço)";
 - mantenha as marcações ★ do aluno que forem importantes para a prova.
-Escreva em português do Brasil, em texto simples: "## " para seções, "- " para itens, **negrito** para palavras-chave, e comece com "ATENÇÃO:" os itens de maior incidência. Sem HTML. Nunca diga que o material está cortado.${MEMO(0)}
+Escreva em português do Brasil, em texto simples: "## " para seções, "- " para itens, **negrito** para palavras-chave, e comece com "ATENÇÃO:" os itens de maior incidência. Sem HTML. Nunca diga que o material está cortado.${MEMO(0)}${RS_CE_REQ}${leiUpdPrompt(sid,c,B0)}
 Organize assim:
 ## Seu desempenho nesta aula: acertos, onde errou e o que isso indica (2 a 4 itens).
 ## O que você precisa dominar: os assuntos que mais caem, do mais para o menos cobrado. Em cada item: "**Assunto:** …", depois "Questão:" (a questão resumida e a resposta) e "Base para acertar:" (o conteúdo, a regra, o artigo de lei ou súmula que consolida o conhecimento; em interpretação de texto, a técnica ou a regra gramatical que resolve a questão), e o detalhe que a banca explora.
@@ -16574,7 +16670,7 @@ async function resmGen(sid){if(!SAMPLE){toast("O resumão da matéria precisa da
 Abaixo estão os resumos de cada aula${own?" e o resumo que o próprio aluno escreveu da matéria":""}. Junte tudo num único resumo${tops?", organizado pelos tópicos do edital (na ordem do edital)":", organizado por assunto"}, sem repetir o que aparece em mais de uma aula.
 Em cada tópico: as regras, exceções, prazos, números e artigos de lei que mais caem, curtos e diretos. Itens que começam com "★ " foram marcados pelo aluno: mantenha a estrela.${own?` O que vier do resumo do aluno tem prioridade: inclua e comece o item com "✎ ".`:""}
 Se um tópico do edital não tiver nada nas fontes, escreva só "- (sem material ainda)" embaixo dele.
-No fim, "## Pegadinhas da matéria" (o que a banca costuma trocar), "## Para memorizar" (todos os mnemônicos da matéria e uma tabela dos prazos e números) e "## Checklist da véspera" com itens "- ☐ ".
+No fim, "## Quadro comparativo da matéria": de 2 a 5 tabelas que comparam institutos parecidos de AULAS DIFERENTES, que a banca costuma confundir (ex.: quem faz o quê, qual instrumento, qual prazo), cada linha com a base (artigo ou aula); só com o que está nas fontes. Depois "## Pegadinhas da matéria" (o que a banca costuma trocar), "## Para memorizar" (todos os mnemônicos da matéria e uma tabela dos prazos e números) e "## Checklist da véspera" com itens "- ☐ ".
 Escreva em português do Brasil, em texto simples: "## " para tópicos, "### " para subtítulos, "- " para itens e **negrito** nas palavras-chave. Sem HTML.${MEMO(0)}
 Use só o que está nas fontes; não invente artigos, prazos ou números. Nunca diga que o material está cortado ou incompleto.
 ${tops?"<topicos_do_edital>\n"+tops+"\n</topicos_do_edital>\n":""}${body?"<resumos_das_aulas>\n"+body+"\n</resumos_das_aulas>\n":""}${own?"<resumo_do_aluno>\n"+own+"\n</resumo_do_aluno>":""}`;
@@ -16594,7 +16690,7 @@ function vResumoMat(sid){const s=SUB(sid),k=resmKey(sid),R=resmDoc(sid)||{own:[]
   if(vw==="pre")main=`<p class="muted small" style="margin:0">Resumo preestabelecido da matéria: estudo reverso por IA de todas as questões dos PDFs (meio da teoria, comentadas e fixação), assunto por assunto, pelas respostas corretas.</p>
     <div class="rsout" id="rsmPreOut" data-k="${sid}:pre">${R.pre?mdLite(rsCleanStored(R.pre.txt)):'<p class="muted" style="margin:0">Ainda não gerado. Toque em “Gerar resumo preestabelecido da matéria”.</p>'}</div>
     <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm pri" data-a="rsmPre">${ic("bulb")} ${R.pre?"Refazer resumo preestabelecido da matéria":"Gerar resumo preestabelecido da matéria"}</button>${R.pre?`<button class="btn sm" data-a="rsPrePdf" data-t="rsmPreOut" data-n="${esc("Resumo preestabelecido · "+s.n+" · matéria inteira")}">${ic("dl")} Baixar em PDF</button><span class="muted small">Feito em ${dmt(R.pre.at)}</span>`:""}</div>`;
-  else if(vw==="res")main=`<p class="muted small" style="margin:0">Junta a etapa mais nova do resumo de cada aula${own.length?" e o resumo que você enviou":""}, reorganizado pelos tópicos do edital, para a véspera. Não relê os PDFs, por isso sai barato.</p>
+  else if(vw==="res")main=`<p class="muted small" style="margin:0">Junta a etapa mais nova do resumo de cada aula${own.length?" e o resumo que você enviou":""}, reorganizado pelos tópicos do edital, para a véspera, com um quadro comparativo do que a banca costuma confundir entre aulas. Não relê os PDFs, por isso sai barato.</p>
     <div class="rsout" id="rsmOut" data-k="${sid}">${busy?(R.fin?mdLite(R.fin.txt):'<p class="muted"><span class="spin"></span> A IA está juntando os resumos das aulas…</p>'):R.fin?mdLite(R.fin.txt):`<p class="muted" style="margin:0">${C.n||own.length?`Há ${C.n} de ${C.tot} aulas com resumo${own.length?" e "+own.length+" resumo"+(own.length>1?"s":"")+" seu"+(own.length>1?"s":""):""}. Toque em “Montar o resumo da matéria”.`:"Ainda não há resumos das aulas desta matéria. Eles aparecem conforme você estuda cada aula — ou envie o seu resumo da matéria em “Adicionar ao resumo”."}</p>`}</div>
     <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button class="btn sm ${R.pre?"ghost":"pri"}" data-a="rsmPre">${ic("bulb")} ${R.pre?"Refazer resumo preestabelecido":"Gerar resumo preestabelecido da matéria"}</button>${SAMPLE?`<button class="btn sm ${R.fin&&!old?"ghost":"pri"}" data-a="rsmGen" ${busy||(!C.n&&!own.length)?"disabled":""}>${ic("bulb")} ${busy?"Montando…":R.fin?(old?"Atualizar o resumo da matéria":"Refazer o resumo da matéria"):"Montar o resumo da matéria"}</button>`:`<span class="muted small">O resumo da matéria precisa da IA. O caderno em PDF funciona sem ela.</span>`}${R.fin&&!busy?`<button class="btn sm" data-a="rsmPdf">${ic("dl")} Baixar em PDF</button><span class="muted small">Feito em ${dmt(R.fin.at)}${old?" · há resumos novos desde então":""}</span>`:""}</div>`;
   else if(vw==="cad")main=`<p class="muted small" style="margin:0">Todos os resumos das aulas em sequência, com sumário, num PDF só. Sem IA. ${C.n} de ${C.tot} aulas têm resumo${C.own?" · + "+C.own+" resumo"+(C.own>1?"s":"")+" seu"+(C.own>1?"s":""):""}.</p>
@@ -16611,6 +16707,7 @@ function vResumoMat(sid){const s=SUB(sid),k=resmKey(sid),R=resmDoc(sid)||{own:[]
     <section class="card"><div class="card-h"><h2>O que já entrou no resumo da matéria</h2></div><div class="card-b" style="display:grid;gap:10px">
       <button class="btn pri" data-a="adOpen" data-s="${sid}" data-k="meu" data-m="mat">${ic("plus")} Adicionar ao resumo</button>
       <p class="muted small" style="margin:0">${C.n} de ${C.tot} aulas com resumo${own.length?" · "+own.length+" resumo"+(own.length>1?"s":"")+" seu"+(own.length>1?"s":""):""}.</p>
+      ${rsMetaMatHTML(sid)}
       ${ol?`<div style="display:grid;gap:8px"><b class="small">Seus resumos desta matéria (${own.length})</b>${ol}</div>`:""}
       <button class="btn sm ghost" data-a="gtab" data-t="esquemas">${ic("list")} Ver todos os esquemas e a base de conhecimento</button></div></section></div>`}
 function resmOwnPush(sid,t,txt,src){txt=String(txt||"").replace(/\r/g,"").replace(/\n{3,}/g,"\n\n").trim();if(txt.length<40){toast("O resumo está muito curto.");return false}
@@ -16654,21 +16751,22 @@ function vResumos(){
   const R0=resDoc(sid,c)||{txt:"",tq:[]},p=pdfOfAula(sid,c),au=auOf(sid,c),X=qResData(sid,c),stg=rsStage(R0),busyQ=RES_BUSY.has(key);
   if(R0.pre&&R0.pre.txt&&(R0.pre.v||0)<28&&!X.wait){try{const D=rsPreData(sid,c);if(D.n){const nt=rsPreBaseMd(sid,c,D),RR=resGet(sid,c);RR.pre={txt:nt,at:Date.now(),v:28,src:"estudo-reverso-pdf",n:D.n,cats:D.cats,sig:D.sig,ia:0};R0.pre=RR.pre;touch(key)}}catch(e){}}
   const aiOk=R0.qai&&R0.qai.txt,aiOld=aiOk&&R0.qai.sig!==X.sig,closed=rsTheoryClosed(sid,c);
-  const fl=["tudo","cai","err"].includes(UI.rsF)?UI.rsF:"tudo",sv=UI.rsSt&&UI.rsSt<=stg&&r3Of(R0,UI.rsSt)?UI.rsSt:stg,busyN=[3,2,1].find(n=>r3Busy(sid,c,n))||0;
+  const fl=["tudo","cai","err","minha"].includes(UI.rsF)?UI.rsF:"tudo",sv=UI.rsSt&&UI.rsSt<=stg&&r3Of(R0,UI.rsSt)?UI.rsSt:stg,busyN=[3,2,1].find(n=>r3Busy(sid,c,n))||0;
   const nE=qPtFlat(X).filter(x=>x.pt.qs.some(q=>q.err)).length+(R0.err||[]).length,nv=rsNew(R0);
   const steps=`<div class="r3tabs" role="group" aria-label="Etapas do resumo">${RS_ST.map(([n,t,sub])=>{const ok=!!r3Of(R0,n),b=r3Busy(sid,c,n),on=fl==="tudo"&&sv===n;return`<button data-a="rsSt" data-v="${n}" class="${ok?"dn":""}" aria-pressed="${on}" ${ok?"":"disabled"}><i>${n}</i><span><b>${t}${ok?ic("check"):""}</b><small>${b?"montando…":ok?sub:"sai "+sub}</small></span></button>`}).join("")}</div>`;
-  const filt=`<div class="tabs2" role="group" aria-label="Filtro do resumo">${[["tudo","Tudo"],["cai","Só o que cai"],["err","Só o que errei"+(nE?" · "+nE:"")]].map(([k,l])=>`<button data-a="rsF" data-v="${k}" aria-pressed="${fl===k}">${l}</button>`).join("")}</div>`;
+  const filt=`<div class="tabs2" role="group" aria-label="Filtro do resumo">${[["tudo","Tudo"],["cai","Só o que cai"],["err","Só o que errei"+(nE?" · "+nE:"")],["minha","Minha leitura"]].map(([k,l])=>`<button data-a="rsF" data-v="${k}" aria-pressed="${fl===k}">${l}</button>`).join("")}</div>`;
   let body="";
-  if(fl==="cai")body=`<p class="muted small" style="margin:0">Os pontos desta aula que já caíram nas questões, do que mais cai para o que menos cai, com a página da teoria.</p><div class="rsout" id="rsOut" data-k="${key}:cai">${qResHTML(sid,c,"cai")}</div>`;
+  if(fl==="minha")body=rsMineHTML(sid,c);
+  else if(fl==="cai")body=`<p class="muted small" style="margin:0">Os pontos desta aula que já caíram nas questões, do que mais cai para o que menos cai, com a página da teoria.</p><div class="rsout" id="rsOut" data-k="${key}:cai">${qResHTML(sid,c,"cai")}</div>`;
   else if(fl==="err")body=`${resErrHTML(sid,c)}<div class="rsout" id="rsOut" data-k="${key}:err">${qResHTML(sid,c,"err")}</div>`;
-  else if(sv){const D0=r3Of(R0,sv);body=`${sv<stg?`<p class="muted small" style="margin:0">Você está vendo a etapa ${sv}, guardada em ${new Date(D0.at).toLocaleDateString("pt-BR")}. <button class="lnk" data-a="rsSt" data-v="${stg}">Voltar para a versão mais nova</button></p>`:""}<div class="rsout" id="rsOut" data-k="${r3Bk(sid,c,sv)}">${mdLite(rsCleanStored(D0.txt))}</div>`}
+  else if(sv){const D0=r3Of(R0,sv);body=`${sv<stg?`<p class="muted small" style="margin:0">Você está vendo a etapa ${sv}, guardada em ${new Date(D0.at).toLocaleDateString("pt-BR")}. <button class="lnk" data-a="rsSt" data-v="${stg}">Voltar para a versão mais nova</button></p>`:""}<div class="rsout" id="rsOut" data-k="${r3Bk(sid,c,sv)}" data-ces="${esc(sid)}|${esc(c)}">${leiUpdHTML(sid,D0.txt)}${mdLite(rsCleanStored(D0.txt))}</div>`}
   else if(!closed)body=`<p class="muted small" style="margin:0">🔒 ${RS_GATE_MSG}</p>`;
   else body=`<p class="muted small" style="margin:0">${busyN?'<span class="spin"></span> A IA está montando a etapa '+busyN+" do resumo…":"Prévia montada das questões e do PDF desta aula. Para o resumo da IA, toque em Montar a etapa 1 agora."}</p><div class="rsout" id="rsOut" data-k="${key}:full">${busyQ&&!aiOk?'<p class="muted"><span class="spin"></span> A IA está escrevendo…</p>':aiOk?mdLite(rsCleanStored(R0.qai.txt)):qResHTML(sid,c,"full")}</div>`;
   const upd=closed&&SAMPLE?(stg?`<button class="btn sm ${nv?"pri":"ghost"}" data-a="r3Gen" data-s="${sid}" data-c="${esc(c)}" data-n="${stg}" ${busyN?"disabled":""}>${ic("bulb")} ${nv?"Atualizar o resumo":"Refazer esta etapa"}</button>`:`<button class="btn sm pri" data-a="r3Gen" data-s="${sid}" data-c="${esc(c)}" data-n="1" ${busyN?"disabled":""}>${ic("bulb")} Montar a etapa 1 agora</button>`):"";
   const nxt=closed&&SAMPLE&&stg&&stg<3?`<button class="btn sm ghost" data-a="r3Gen" data-s="${sid}" data-c="${esc(c)}" data-n="${stg+1}" ${busyN?"disabled":""}>Adiantar a etapa ${stg+1}</button>`:"";
   const pdfB=sv&&fl==="tudo"?`<button class="btn sm" data-a="r3Pdf" data-n="${sv}">${ic("dl")} PDF</button>`:R0.txt?`<button class="btn sm" data-a="rsPdf">${ic("dl")} PDF</button>`:"";
   const main=`<section class="card"><div class="card-h"><h2>${esc(auLabel(sid,c))}${au?" · "+esc(au.d.slice(0,70)):""}</h2><span class="r muted small">${stg?"etapa "+stg+" de 3":"ainda sem etapa"}</span></div>
-    <div class="card-b" style="display:grid;gap:12px">${rsIncSuggestHTML(sid,c)}${R0.pre?`<div class="rsout" id="rsPreOut" data-k="${key}:pre">${typeof rsPreLive==="function"?rsPreLive(sid,c):mdLite(rsCleanStored(R0.pre.txt))}</div>`:""}${steps}${closed||sv?filt:""}${body}
+    <div class="card-b" style="display:grid;gap:12px">${rsIncSuggestHTML(sid,c)}${R0.pre?`<div class="rsout" id="rsPreOut" data-k="${key}:pre">${typeof rsPreLive==="function"?rsPreLive(sid,c):mdLite(rsCleanStored(R0.pre.txt))}</div>`:""}${steps}${closed||sv||rsMineItems(sid,c).length?filt:""}${body}
       ${nv&&fl==="tudo"?`<p class="rs-new">Entraram ${nv} novidade${nv>1?"s":""} desde a última versão (questões, erros ou anotações).</p>`:""}
       <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm ${R0.pre?"ghost":"pri"}" data-a="rsPre" data-s="${sid}" data-c="${esc(c)}">${ic("bulb")} ${R0.pre?"Refazer resumo preestabelecido":"Gerar resumo preestabelecido"}</button>${R0.pre?`<button class="btn sm" data-a="rsPrePdf" data-t="rsPreOut" data-n="${esc("Resumo preestabelecido · "+SUB(sid).n+" · "+auLabel(sid,c)+(au?" – "+au.d:""))}">${ic("dl")} Baixar o preestabelecido em PDF</button>`:""}${upd}${pdfB}${closed&&SAMPLE&&(R0.txt||stg)?`<button class="btn sm ghost" data-a="mmFromRes" data-s="${sid}" data-c="${c}" ${UI.mmBusy?"disabled":""}>${ic("brain")} Mapa mental</button>`:""}${SAMPLE?`<button class="btn sm ghost" data-a="duvOpen" data-s="${sid}" data-c="${esc(c||"")}">🎓 Tirar dúvida</button>`:""}${p?`<button class="btn sm ghost" data-a="rsQz">${ic("list")} Resolver as questões desta aula</button>`:""}${nxt}</div>
     </div></section>`;
@@ -16684,6 +16782,7 @@ function rsInHTML(sid,c,R0){const tq=R0.tq||[],tc=R0.tecQs||[],own=hlAula(sid,c)
   else if(v==="e")det=resErrHTML(sid,c)||`<p class="muted small" style="margin:0">Nenhum erro guardado nesta aula. Em Erradas, use “Incluir no resumo”.</p>`;
   else if(v==="s")det=es.length?es.map(x=>`<details class="fc"><summary>${esc(x.ti||"Esquema")} <span class="muted small">· ${x.src==="pdf"?"PDF":x.src==="img"?"foto":"texto"} · ${dm(x.d)}</span></summary><div class="rsout">${mdLite(String(x.txt||"").slice(0,6000))}</div></details>`).join(""):`<p class="muted small" style="margin:0">Nenhum esquema ligado a esta aula.</p>`;
   return`<section class="card"><div class="card-h"><h2>O que já entrou neste resumo</h2></div><div class="card-b" style="display:grid;gap:10px">
+    ${rsMetaHTML(sid,c)}
     <button class="btn pri" data-a="adOpen" data-s="${sid}" data-c="${esc(c)}">${ic("plus")} Adicionar ao resumo</button>
     <div class="rs-in" role="group" aria-label="O que entrou">${it.map(([k,n,l])=>`<button data-a="rsIn" data-v="${k}" aria-pressed="${v===k}"><b>${n}</b> ${l}</button>`).join("")}</div>
     ${det}
@@ -17437,7 +17536,7 @@ function pmapOld(p){
 /* ---------- Aba Revisões ---------- */
 /* ================= Cards de revisão ================= */
 /* ================= Reforços (feedback de dificuldade → questões no TEC em até 30 dias) ================= */
-const GRAU={1:"75% ou mais",2:"50% a 74%",3:"abaixo de 50%"};
+const GRAU={1:"80% ou mais",2:"50% a 79%",3:"abaixo de 50%"};
 const grauBars=g=>`<span class="grau g${g||0}" title="${g?"Grau: "+GRAU[g]:"Sem registro"}" aria-label="${g?"Grau "+GRAU[g]:"Sem registro"}"><i></i><i></i><i></i></span>`;
 function makeRef(t,grau,pct){
   const ex=allRefs().find(r=>r.src===t.id&&!r.done);
@@ -17452,7 +17551,7 @@ function makeRef(t,grau,pct){
    · A revisão espaçada de uma aula só é agendada quando o ciclo dela fecha (Teoria, Revisão, Mapeamento e Questões).
    · A de 7 dias NÃO entra na lista comum de tarefas: nasce como Reforço, com vencimento exato em 7 dias,
      deixando claro que é a revisão do resumo final. As de 30 e 60 dias seguem entrando nas metas.
-   · Acerto abaixo de 75% nas questões: cria um reforço (entra na próxima meta) e uma revisão rápida (entra já na meta atual,
+   · Acerto abaixo de 80% nas questões: cria um reforço (entra na próxima meta) e uma revisão rápida (entra já na meta atual,
      se ainda houver dia livre).
    · Cada meta nova recebe no máximo FU_REV revisões e FU_REF reforços de questões, os mais urgentes primeiro. */
 const RVA=()=>(D.rva||(D.rva={items:[]})).items;
@@ -20747,7 +20846,7 @@ const A={
     f.t.q={f:F,a:Ac};($("qE").value||"").split("\n").map(x=>x.trim()).filter(Boolean).forEach(l=>addMiss("t:"+uid(),l,f.t.sid));
     {const tx=(($("qTec")||{}).value||"").trim(),tp=UI.tecPdf&&UI.tecPdf[f.t.id],all=[tp,tx.length>80?tx:""].filter(Boolean).join("\n\n");if(all&&SAMPLE&&aSet(f.t).length){toast("Lendo as questões do TEC para o resumo…");TEC_PEND.set(f.t.id,tecIngest(f.t.sid,aSet(f.t),all).catch(()=>0));if(UI.tecPdf)delete UI.tecPdf[f.t.id]}}
     UI.qform=null;
-    const pc=Math.round(Ac/F*100);f.t.grau=pc<50?3:pc<75?2:1;
+    const pc=Math.round(Ac/F*100);f.t.grau=pc<50?3:pc<80?2:1;
     if(pc<REF_T()){const r0=f.t.ref?null:makeRef(f.t,f.t.grau,pc),w=rvQuick(f.t,pc);
       setTimeout(()=>toast("Você acertou "+pc+"% (abaixo de "+REF_T()+"%): "+(r0?"reforço de "+r0.nq+" questões na próxima meta e ":"")+"revisão rápida "+(w==="meta"?"já nesta meta":"na próxima meta")),900)}
     finishTask(f.t);render()},
@@ -20787,7 +20886,7 @@ const A={
     if(min>=1)logMinutes(min,t?t.id:"",1,sid);
     tecPendClear();UI.tq=null;$("layer3").innerHTML="";
     const pc=Math.round(A/F*100);
-    if(t&&!t.done){t.q=Object.assign({},t.q,{f:F,a:A,err:E,...(min?{min}:{}),...(X.rev?{rev:X.rev}:{}),...(X.cf?{cf:X.cf}:{}),...(Object.keys(mot).length?{mot,motMode:X.mode||"bat"}:{})});t.grau=pc<50?3:pc<75?2:1;touch("m-"+f.n);
+    if(t&&!t.done){t.q=Object.assign({},t.q,{f:F,a:A,err:E,...(min?{min}:{}),...(X.rev?{rev:X.rev}:{}),...(X.cf?{cf:X.cf}:{}),...(Object.keys(mot).length?{mot,motMode:X.mode||"bat"}:{})});t.grau=pc<50?3:pc<80?2:1;touch("m-"+f.n);
       if(pc<REF_T()){const r0=t.ref?null:makeRef(t,t.grau,pc),w=rvQuick(t,pc);
         setTimeout(()=>toast("Você acertou "+pc+"% (abaixo de "+REF_T()+"%): "+(r0?"reforço de "+r0.nq+" questões na próxima meta e ":"")+"revisão rápida "+(w==="meta"?"já nesta meta":"na próxima meta")),900)}
       finishTask(t)}
@@ -20842,7 +20941,7 @@ const A={
     tqn.forEach((n,i)=>{const mot=qMotLabel(tqMot[i]);addTecQ({sid:t.sid,n,k:"err",as:String(X.e||"").split("\n")[0].trim().slice(0,80),tid:t.id,aula:t.aula||aSet(t)[0]||"",why:mot,note:(mot?"Motivo: "+mot+". ":"")+(c&&c.id?"Caderno "+c.id:"")})});
     qMotStore(t.sid,String(X.e||"").split("\n")[0].trim()||t.d||"",Object.fromEntries(Object.entries(X.m).filter(([,v])=>v>0)),{f:F,a:Ac,rev:X.rev||"",cf:X.cf||"",mode:X.mode||"bat"});if(tqn.length&&Math.round(Ac/F*100)>=REF_T())try{makeErrRef(t.sid)}catch(e){}
     UI.qd=null;UI.qform=null;$("layer3").innerHTML="";
-    const pc=Math.round(Ac/F*100);t.grau=pc<50?3:pc<75?2:1;
+    const pc=Math.round(Ac/F*100);t.grau=pc<50?3:pc<80?2:1;
     if(pc<REF_T()){const r0=t.ref?null:makeRef(t,t.grau,pc),w=rvQuick(t,pc);setTimeout(()=>toast("Você acertou "+pc+"% (abaixo de "+REF_T()+"%): "+(r0?"reforço de "+r0.nq+" questões na próxima meta e ":"")+"revisão rápida "+(w==="meta"?"já nesta meta":"na próxima meta")),900)}
     else toast("Desempenho registrado: "+Ac+" de "+F+" ("+pc+"%)");
     finishTask(t);render()},
@@ -21209,7 +21308,7 @@ Object.assign(A,{
     setTimeout(()=>{const h=$("edH");if(h){h.focus();h.select()}},40)},
   edSave(el){const f=findTask(el.dataset.id);if(!f)return;const t=f.t,m=clamp((parseInt($("edH").value,10)||0)*60+(parseInt($("edM").value,10)||0),0,720);
     setTaskMin(t.id,m,t.done||today());
-    const qf=$("edQF");if(qf){const F=Math.max(0,parseInt(qf.value,10)||0),Ac=clamp(parseInt($("edQA").value,10)||0,0,F);if(F){t.q={f:F,a:Ac};const pc=Math.round(Ac/F*100);t.grau=pc<50?3:pc<75?2:1}else delete t.q;touch("m-"+f.n)}
+    const qf=$("edQF");if(qf){const F=Math.max(0,parseInt(qf.value,10)||0),Ac=clamp(parseInt($("edQA").value,10)||0,0,F);if(F){t.q={f:F,a:Ac};const pc=Math.round(Ac/F*100);t.grau=pc<50?3:pc<80?2:1}else delete t.q;touch("m-"+f.n)}
     $("layer3").innerHTML="";toast("Desempenho atualizado: "+fmtM(m));render();if(UI.openT)renderDrawer()},
   edReopen(el){$("layer3").innerHTML="";A.reopen(el);if(UI.openT)renderDrawer()},
   volOpen(){const cur=NT(),lo=Math.max(8,cur-2),hi=Math.min(40,cur+2),c=core(),dr=c.nextDraft&&c.nextDraft.basis===c.cur;UI.vol=cur;
@@ -21520,6 +21619,17 @@ Object.assign(A,{
 });
 
 Object.assign(A,{aulaDl(el){aulaPdfDl(el.dataset.s,el.dataset.c,el.dataset.id)}});
+Object.assign(A,{rsMineGen(el){rsMineGen(el.dataset.s,el.dataset.c)},rsMinePdf(){const sid=UI.rsSid||ED[0].id,c=UI.rsAula;pdfTela("rsOut","Resumo da minha leitura · "+SUB(sid).n+" · "+auLabel(sid,c))}});
+
+Object.assign(A,{
+  ceAns(el){const box=el.closest(".ce-it");if(!box||box.dataset.done)return;box.dataset.done="1";const ans=box.dataset.ans,ok=el.dataset.v===ans;
+    box.querySelectorAll(".ce-bt button").forEach(b=>{b.disabled=true;if(b.dataset.v===ans)b.classList.add("ce-ok");else if(b===el)b.classList.add("ce-er")});
+    const res=box.querySelector(".ce-res"),why=box.querySelector(".ce-why");if(res){res.hidden=false;res.className="ce-res "+(ok?"ok":"er");res.innerHTML=(ok?"<b>Acertou.</b> ":"<b>Errou.</b> A resposta é "+(ans==="C"?"Certo":"Errado")+". ")+(why?why.innerHTML:"")}
+    if(ok)return;try{const z=el.closest("[data-ces]"),[sid,c]=z?z.dataset.ces.split("|"):[UI.rsSid,UI.rsAula];if(!sid||EDI[sid]===undefined)return;
+      const st=(box.querySelector(".ce-st")||{}).textContent||"",f="Certo ou errado? "+st.trim();if(CARDS().some(x=>x.src==="fix"&&x.f===f))return;
+      addCard({src:"fix",from:"resumo",sid,aula:c||"",f:f.slice(0,1200),b:((ans==="C"?"CERTO. ":"ERRADO. ")+((why||{}).textContent||"")).slice(0,1500)});toast("Foi para Erradas e volta na sua revisão")}catch(e){console.warn("ceAns",e)}},
+  rsLeiGo(el){UI.lei=el.dataset.id;UI.lzF="blk";UI.lzBlk=null;UI.lzBlim=40;UI.lzQ="";UI.lzLim=60;TAB="leiseca";try{history.replaceState(null,"","#leiseca")}catch(e){}render();scrollTo(0,0)}});
+
 Object.assign(A,{async rsRedoAll(){if(UI.rsAll)return;const L=resOld();if(!L.length)return;UI.rsAll={n:L.length,d:0};render();
   for(const R of L){try{await genResumo(R.sid,R.aula,null,true,true)}catch(e){}UI.rsAll.d++;if(TAB==="resumos")render()}
   UI.rsAll=null;render();toast("Resumos refeitos com o método novo")}});
@@ -23086,7 +23196,7 @@ html body .arq-dot.qdot.ok::after{content:"✓";position:absolute;inset:0;displa
   if(TM.tid===t.id){TM.run=false;TM.acc=0;TM.t0=0;saveTM();clearInterval(tickI);drawClock()}
   if(UI.tmin)delete UI.tmin[t.id];
   setTaskMin(t.id,total,t.done||today());
-  if(q){t.q=q;const pc=Math.round(q.a/q.f*100);t.grau=pc<50?3:pc<75?2:1;touch(f.n?"m-"+f.n:"ref")}
+  if(q){t.q=q;const pc=Math.round(q.a/q.f*100);t.grau=pc<50?3:pc<80?2:1;touch(f.n?"m-"+f.n:"ref")}
   else if(t.done&&isQ&&$("qfQF")&&!(parseInt($("qfQF").value,10)>0)){delete t.q;touch(f.n?"m-"+f.n:"ref")}
   if(t.done){
    $("layer3").innerHTML="";toast("Desempenho atualizado: "+fmtM(total));render();if(UI.openT)renderDrawer();return;
