@@ -8339,7 +8339,9 @@ const topicMode=sid=>{const L=AU(sid);return!!L.length&&L.every(a=>a.f==="t")};
    Devolve null quando combina (ou quando ainda não dá para saber) e {j,msg} quando o PDF fala de outro assunto. */
 function pdfFit(p,code){return jxMemo("pdfFit|"+p.id+"|"+(code||""),()=>pdfFit0(p,code))} const pdfTitle=n=>String(n||"").replace(/\.pdf$/i,"").replace(/^\s*(aula\s*)?\d{1,3}\s*[.\-–)]\s*/i,"").replace(/^\s*\d+(\.\d+)*\.?\s+/,"");
 /* o PDF tem o nome da aula do curso? então é dela: a comparação com o edital é outra coisa e não marca o PDF */
-const pdfNameFits=(p,au)=>{if(!au||!au.d)return false;const t=pdfTitle(p.name);if(!t)return false;return cdice(nTok(t),nTok(au.d))>=.5||norm(au.d).startsWith(norm(t).slice(0,30))||norm(t).startsWith(norm(au.d).slice(0,30))};
+const pdfCanon=x=>norm(pdfTitle(x)).replace(/[^a-z0-9]+/g," ").trim();
+const pdfNameFits=(p,au)=>{if(!au||!au.d)return false;const t=pdfTitle(p.name);if(!t)return false;const a=pdfCanon(t),b=pdfCanon(au.d),n=Math.min(30,a.length,b.length);
+  return cdice(nTok(t),nTok(au.d))>=.5||(n>=8&&a.slice(0,n)===b.slice(0,n))};
 function pdfFit0(p,code){const c=code||p.aula,au=c?auOf(p.sid,c):null,T=p.tcn;if(!au||!Array.isArray(T)||!T.length||!(au.tp||[]).length||p.fitOk===c||pdfNameFits(p,au))return null;
   const mine=au.tp.reduce((a,j)=>a+(T[j]||0),0),bj=T.reduce((b,x,j)=>x>T[b]?j:b,0),S=ED[EDI[p.sid]];
   if(au.tp.includes(bj)||T[bj]<6||mine>=Math.max(3,T[bj]*.3)||!S||!S.t[bj])return null;
