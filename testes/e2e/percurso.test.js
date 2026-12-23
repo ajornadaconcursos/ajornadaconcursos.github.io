@@ -27,8 +27,10 @@ async function novoAluno(br, opt = {}) {
 }
 async function irPara(p, tab) { await P.fecharJanelas(p); await p.evaluate(t => { TAB = t; render(); }, tab); await p.waitForTimeout(800); }
 async function enviar(p, files) {
-  await irPara(p, "materiais");
-  await p.locator('input[type=file][data-all="1"][accept*="pdf"]').first().setInputFiles(files); await p.waitForTimeout(1500);
+  const sel = 'input[type=file][data-all="1"][accept*="pdf"]';
+  /* logo depois da boas-vindas a plataforma às vezes ainda volta para Hoje: tenta abrir Materiais de novo antes de desistir */
+  for (let i = 0; i < 4; i++) { await irPara(p, "materiais"); if (await p.locator(sel).count()) break; await p.waitForTimeout(2500); }
+  await p.locator(sel).first().setInputFiles(files); await p.waitForTimeout(1500);
   await p.waitForFunction(() => !UP_RUN, null, { timeout: 240000 });
   return p.evaluate(() => (LASTRES.RES || []).map(r => ({ ok: !!r.ok, bad: !!r.bad, orig: r.orig || r.name, msg: r.msg })));
 }
