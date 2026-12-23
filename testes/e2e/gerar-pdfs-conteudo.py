@@ -1,6 +1,6 @@
 """PDFs de aula com conteúdo real de cada matéria (texto escrito para o teste) e nomes de arquivo como os dos cursos,
    sem o nome da matéria. Serve para conferir se cada PDF vai para a matéria certa.
-   Uso: python3 gerar-pdfs-conteudo.py PASTA [capa] → cria PASTA/<materia>/NN. Titulo.pdf
+   Uso: python3 gerar-pdfs-conteudo.py PASTA [capa] [zero]   (zero: numera as aulas a partir da Aula 00, como no Estratégia) → cria PASTA/<materia>/NN. Titulo.pdf
    Com "capa", a primeira página traz o cabeçalho do curso como nos PDFs do Estratégia ("Direito Constitucional p/ SEFAZ ...")."""
 import sys, os, zlib, unicodedata
 TX = {
@@ -39,10 +39,10 @@ def pdf(path, titulo, texto, paginas=30, capa=""):
     for i, o in enumerate(objs): offs.append(len(out)); out += b"%d 0 obj\n" % (i + 1) + o + b"\nendobj\n"
     x = len(out); out += b"xref\n0 %d\n0000000000 65535 f \n" % (len(objs) + 1) + b"".join(b"%010d 00000 n \n" % o for o in offs)
     out += b"trailer\n<< /Size %d /Root %d 0 R >>\nstartxref\n%d\n%%%%EOF\n" % (len(objs) + 1, cat, x); open(path, "wb").write(out)
-base = sys.argv[1]; CAPA = len(sys.argv) > 2 and sys.argv[2] == "capa"
+base = sys.argv[1]; CAPA = "capa" in sys.argv[2:]; Z = 0 if "zero" in sys.argv[2:] else 1
 sem = lambda t: unicodedata.normalize("NFKD", t).encode("ascii", "ignore").decode()
 for m, aulas in TX.items():
     d = os.path.join(base, m); os.makedirs(d, exist_ok=True)
     for i, (t, tx) in enumerate(aulas):
-        pdf(os.path.join(d, "%d. %s.pdf" % (i + 1, t)), "Aula %02d - %s" % (i + 1, t), tx, 24 + i * 3, ("%s p/ SEFAZ (Auditor Fiscal) - Pos-Edital - Prof. Teste" % sem(m)) if CAPA else "")
+        pdf(os.path.join(d, "%d. %s.pdf" % (i + Z, t)), "Aula %02d - %s" % (i + Z, t), tx, 24 + i * 3, ("%s p/ SEFAZ (Auditor Fiscal) - Pos-Edital - Prof. Teste" % sem(m)) if CAPA else "")
 print("ok")

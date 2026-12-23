@@ -13,6 +13,7 @@ const R = []; const ok = (nome, passou, det) => { R.push({ nome, passou, det });
 const PDF23 = path.join(TMP, "pdfs23"), PDFC = path.join(TMP, "pdfs-materias");
 execFileSync("python3", [path.join(__dirname, "gerar-pdfs.py"), PDF23, "23", "80", "2.5"]);
 execFileSync("python3", [path.join(__dirname, "gerar-pdfs-conteudo.py"), PDFC, "capa"]);
+const PDF0 = path.join(TMP, "pdfs-aula00"); execFileSync("python3", [path.join(__dirname, "gerar-pdfs-conteudo.py"), PDF0, "capa", "zero"]);
 const ESP = { "Direito Constitucional": "Direito Constitucional", "Direito Administrativo": "Direito Administrativo", "Direito Tributário": "Direito Tributário", "Contabilidade Geral": "Contabilidade Geral e Avançada", "Economia": "Economia e Finanças Públicas", "Estatística e Probabilidade": "Estatística" };
 let n = 0; const email = () => `aluno${Date.now()}${++n}@exemplo.test`;
 
@@ -94,6 +95,18 @@ const marca = p => p.evaluate(() => ({ pdfs: PDFS().map(x => x.orig || x.name).s
         for (const ba of bts) { await a.p.locator(`#view [data-a="${ba}"]`).first().click().catch(() => { }); await a.p.waitForTimeout(modo === "lenta" ? 12000 : 4000); await P.fecharJanelas(a.p); }
         tel.push(t + ":" + (bts.join("+") || "sem botão de IA") + (a.A.erros.length > e0 ? " ERRO " + a.A.erros[e0] : "")); }
       ok(`IA ${modo === "erro" ? "com erro" : "lenta (8 s)"}: telas com botões de IA`, !a.A.erros.length, tel.join(" · ")); await a.A.ctx.close(); }
+
+    /* 9. IA respondendo sobre outra matéria: bizu, fixação e questões de Contabilidade numa aula de Direito Tributário não podem ser salvos */
+    { const a = await novoAluno(br, { regular: true, modo: "curso", ia: { modo: "ok" } }); await enviar(a.p, [PDF0 + "/Direito Tributário/0. Sistema Tributario Nacional e Tributo.pdf"]); await a.p.waitForTimeout(2000);
+      const q = (s, c) => ({ s, o: [["A", "receita líquida menos custo das mercadorias vendidas"], ["B", "ativo menos passivo"], ["C", "patrimônio líquido"], ["D", "depreciação acumulada"], ["E", "despesas operacionais"]], k: "A", c, p: 1, as: "balanço", dif: "MEDIO" });
+      a.A.ctrl.responder = b => { const t = JSON.stringify(b); return t.includes("FIXAÇÃO") ? JSON.stringify([{ s: "Sobre o balanço patrimonial: o ativo circulante reúne bens e direitos realizáveis em doze meses.", v: true, e: "Certo, critério de classificação do balanço patrimonial." }])
+        : t.includes("INÉDITAS") ? JSON.stringify([q("A empresa Alfa apurou receita bruta, deduções e custo das mercadorias vendidas. O lucro bruto na DRE corresponde a:", "Resposta correta: A. Lucro bruto é a receita líquida menos o custo das mercadorias vendidas."), q("No balanço patrimonial, o ativo circulante reúne:", "Resposta correta: A. Classificação do balanço patrimonial e partidas dobradas.")])
+        : "# Balanço patrimonial\n## Conceitos-chave\n- **Ativo**: bens e direitos controlados pela entidade.\n- **Passivo**: obrigações exigíveis com terceiros.\n- **Patrimônio líquido**: diferença entre ativo e passivo.\n## Alertas de prova\n- ATENÇÃO! Não confunda ativo com receita. Lançamentos seguem as partidas dobradas: débito e crédito."; };
+      const r = await a.p.evaluate(async () => { const t = (tasksOf(core().cur) || []).find(x => SUB(x.sid).n === "Direito Tributário"); if (!t) return { semTarefa: 1 };
+        delete t.bizu; delete t.fix; await genBizu(t); await genFix(t); await buildQuizGen(t);
+        const fx = t.fix ? t.fix.L.map(x => x.s).join(" ") : "", qz = JSON.stringify(D).includes("Lucro bruto é a receita líquida");
+        return { bizu: !!(t.bizu && /Balan/.test(t.bizu.txt)), fix: /balanço/i.test(fx), qz }; });
+      ok("IA respondendo sobre outra matéria: nada é salvo na aula errada", !r.semTarefa && !r.bizu && !r.fix && !r.qz && !a.A.erros.length, r.semTarefa ? "a aula 00 não virou tarefa" : `${r.bizu ? "bizu de Contabilidade salvo; " : ""}${r.fix ? "fixação de Contabilidade salva; " : ""}${r.qz ? "questões de Contabilidade salvas; " : ""}${a.A.erros[0] || ""}`); await a.A.ctx.close(); }
   } catch (e) { ok("o teste rodou até o fim", false, String(e && e.stack || e).split("\n").slice(0, 3).join(" | ")); }
   finally { await br.close(); srv.close(); fs.rmSync(TMP, { recursive: true, force: true }); }
   const f = R.filter(r => !r.passou); console.log(`\n${R.length - f.length} de ${R.length} cenários passaram.${f.length ? " Falharam: " + f.map(r => r.nome).join("; ") : ""}`);

@@ -8733,6 +8733,14 @@ const gStrip=t=>String(t||"").replace(/\b(p|pág|pag|págs|pags|página|páginas
 const gNums=t=>[...new Set((gStrip(t).match(/\d+(?:[.,]\d+)*/g)||[]).map(x=>x.replace(/[.,]/g,"")).filter(Boolean))];
 function gMiss(out,src){const S=new Set(gNums(src));return gNums(out).filter(n=>!S.has(n))}
 const gOk=(out,src)=>!gMiss(out,src).length;
+/* trava de assunto: a maior parte das palavras de conteúdo do que a IA escreveu precisa existir no material da aula.
+   Barra bizu, cartão, fixação, questão e resumo que vierem de outra matéria ou de outro assunto (ex.: balanço patrimonial numa aula de tributo).
+   Compara só o começo das palavras (6 letras), para aceitar plural e flexão; textos muito curtos passam. */
+const gN=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const G_STOP=new Set("sobre entre quando sendo assim desde ainda apenas somente sempre nunca outra outro outras outros mesmo mesma porque pois qual quais cada todos todas todo toda pode podem deve devem seja sejam esta estas este estes essa essas esse esses aquela aquele nesta neste nessa nesse dessa desse desta deste pelos pelas como mais menos muito muita muitos muitas nenhum nenhuma alguma algum algumas alguns tambem segundo conforme exemplo caso casos forma regra regras correta correto corretas corretos errada errado erradas errados certo certa resposta respostas questao questoes alternativa alternativas afirmacao afirmativa assertiva item itens banca prova provas atencao grave alertas alerta conceitos conceito chave dispositivos dispositivo memorizar lembrar cuidado pegadinha pegadinhas explicacao justificativa tecnica material aula aulas pagina paginas tema assunto assuntos topico topicos principal principais candidato estudo estudar revisao fixacao bizu resumo julgue seguinte seguintes abaixo acima diante situacao hipotese considerando considere marque assinale texto exceto incorreta incorreto".split(" "));
+const gWords=t=>[...new Set((gN(t).match(/[a-z]{5,}/g)||[]).filter(w=>!G_STOP.has(w)))];
+function gTema(out,src){const W=gWords(out);if(W.length<6)return 1;const S=new Set();(gN(src).match(/[a-z]{5,}/g)||[]).forEach(w=>S.add(w.slice(0,6)));return W.filter(w=>S.has(w.slice(0,6))).length/W.length}
+const gTemaOk=(out,src,min)=>gTema(out,src)>=(min||.5);
 /* mapa mental em PDF: página 1 com a visão geral (assunto e ramos); se o mapa for grande, uma página por ramo com tudo dele */
 async function mmToPdf(x){if(!window.PDFLib)await loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js");if(!window.PDFLib)throw new Error("pdflib");
   const {PDFDocument,StandardFonts,rgb}=PDFLib,doc=await PDFDocument.create(),F=await doc.embedFont(StandardFonts.Helvetica),FB=await doc.embedFont(StandardFonts.HelveticaBold);
@@ -9839,7 +9847,7 @@ function rsQuestaoMd(item,i,total,assunto){item=item||{};
   out.push(...rsFundLinhas([q.ans||"",com,trecho,pt&&pt.s||""].join(" "),[trecho,com,pt&&pt.s],""));
   return out}
 function rsBaseOk(txt,ch){ /* rejeita IA que despeja lei crua ou inventa formato */
-  const t=String(txt||"");if(!t||!gOk(t,ch))return false;
+  const t=String(txt||"");if(!t||!gOk(t,ch)||!gTemaOk(t,ch))return false;
   const want=[...ch.matchAll(/^### Assunto: (.+?) · (\d+) questões$/gm)];
   const got=[...t.matchAll(/^### Assunto: (.+?)(?: · (\d+)[^\n]*)?$/gm)];
   if(want.length!==got.length)return false;
@@ -10096,7 +10104,7 @@ Crie de 8 a 12 cards sobre o que mais cai e as pegadinhas. A maioria é pergunta
 ${CARD_RULE}
 PRECISÃO: copie exatamente do texto prazos, números, graus de parentesco, requisitos e expressões que mudam o sentido (como "em sua falta", "salvo", "ressalvado", "até", "pelo menos", "preferencialmente", "exclusivamente"). Não resuma uma condição ou uma ordem de preferência: se a lei diz "família ou, em sua falta, vizinho", escreva assim.
 Responda só com um array JSON: [{"f":"pergunta de conteúdo","b":"resposta (Referência: lei, art. X)","inc":3},{"t":"ce","f":"afirmação","v":true,"b":"justificativa","inc":2}]`,{modelTier:IA_LEVE});
-  let n=0;if(Array.isArray(arr))arr.slice().sort((a,b)=>(+b.inc||0)-(+a.inc||0)).slice(0,16).forEach(x=>{if(x&&x.f&&x.b&&gOk(x.f+" "+x.b,txt)){const ce=x.t==="ce";addCard({sid,tid:"",aula:c,inc:Math.max(1,Math.min(3,+x.inc||2)),f:(ce?"Certo ou errado? ":"")+String(x.f).slice(0,400),b:(ce?(x.v===false||x.v==="false"?"ERRADO. ":"CERTO. "):"")+String(x.b).slice(0,900),src:"ia",pdf:true,lesson:1});n++}});
+  let n=0;if(Array.isArray(arr))arr.slice().sort((a,b)=>(+b.inc||0)-(+a.inc||0)).slice(0,16).forEach(x=>{if(x&&x.f&&x.b&&gOk(x.f+" "+x.b,txt)&&gTemaOk(x.f+" "+x.b,txt,.4)){const ce=x.t==="ce";addCard({sid,tid:"",aula:c,inc:Math.max(1,Math.min(3,+x.inc||2)),f:(ce?"Certo ou errado? ":"")+String(x.f).slice(0,400),b:(ce?(x.v===false||x.v==="false"?"ERRADO. ":"CERTO. "):"")+String(x.b).slice(0,900),src:"ia",pdf:true,lesson:1});n++}});
   if(!n)throw{code:"formato"};return n}
 async function aiBgRun(extra){if(AIBG||AI_BG_STOP||!SAMPLE||AI_OFF||!resAIOn())return;AIBG=1;let made={r:0,c:0,m:0};
   try{const W=scanWanted();(Array.isArray(extra)?extra:[]).forEach(x=>x&&W.add(x.sid+"|"+x.aula));for(const L of aiLessons()){await jxWaitVisible();if(!SAMPLE||AI_OFF||AI_BG_STOP)break;const{sid,c}=L;if(!W.has(sid+"|"+c)||!rsTheoryClosed(sid,c))continue;const k=sid+"|"+c,lab=SUB(sid).n+" · "+auLabel(sid,c);
@@ -15034,6 +15042,7 @@ ${t.aula?dirTxt(t.sid,t.aula):metodoFor(t.sid)}
 ${(window.bzMolde&&window.bzMolde(t))||"Atue como especialista em mentorias de alto desempenho para concursos. O BIZU é um resumo para revisão ativa, CURTO (até 260 palavras), sempre nesta estrutura, em texto simples:\n1. Primeira linha: \"# \" + o nome do tópico principal (o título).\n2. \"## Dispositivos\": os dispositivos constitucionais/legais aplicáveis (ex.: Art. 37, CF/88), transcrevendo só o trecho indispensável ou resumindo de forma cirúrgica. Se o material não citar lei, pule esta seção.\n3. \"## Conceitos-chave\": itens \"- \" curtos com **negrito** nos conceitos; comparações diretas no formato \"**X** x **Y**: diferença em poucas palavras\" (ex.: **Subsídio** x **Vencimento** x **Salário**).\n4. \"## Alertas de prova\": itens começando por \"ATENÇÃO!\", \"Grave:\" ou \"Jurisprudência:\" (este só se o material trouxer súmula ou julgado).\n5. \"## Para memorizar\": se as páginas tiverem lista, comparação ou prazos, 1 ou 2 mnemônicos numa linha que começa com \"🧠 \" (\"🧠 **SIGLA** – Item 1, Item 2…\", com as iniciais dos itens reais: palavra pronunciável de até 7 letras ou frase curta com as iniciais) e/ou uma tabela Markdown pequena (| X | Y |, com a linha |---|---|). Nunca invente item para fechar a sigla. Se não houver o que memorizar, pule.\nLinguagem direta, para memorização rápida, sem enrolação teórica."}
 ${(()=>{const e=esqTxt(t.sid,t.aula,6000);return e?"Os esquemas do aluno desta aula também são base:\n<esquemas_do_aluno>\n"+e+"\n</esquemas_do_aluno>\n":""})()}${mat?"Use SOMENTE o conteúdo do material abaixo (páginas desta atividade). Não invente artigos nem números.\n<material>\n"+mat+"\n</material>":"Use SOMENTE o resumo da aula abaixo. Não invente artigos nem números.\n<resumo>\n"+String(rd&&rd.txt||"").slice(0,8000)+"\n</resumo>"}`;
       const r=await SAMPLE(prompt,{modelTier:IA_LEVE,onText:({text})=>{const o=$("bzOut");if(o&&UI.openT===t.id)jxPaintKeep(o,mdLite(text))}});txt=(r&&r.text||"").trim()}
+    if(txt&&!gTemaOk(txt,mat0||String(rd0&&rd0.txt||""))){toast("A IA escreveu um bizu sobre outro assunto, fora do material desta aula. Não salvei. Toque em gerar de novo.");txt=""}
     if(txt){t.bizu={txt,at:Date.now()};touch("m-"+(findTask(t.id)||{n:0}).n)}
   }catch(e){if(!BZ_WARN++)toast("A IA ainda não está disponível: o bizu foi montado com as questões do PDF destas páginas.")}
   finally{AUX_BUSY.delete("b"+t.id);if(UI.openT===t.id)renderDrawer()}
@@ -15057,7 +15066,7 @@ Cada item: uma afirmação curta de conteúdo começando pelo tema ("Sobre a X: 
 ${mat?"Use SOMENTE o conteúdo do material abaixo; não invente artigos, prazos nem números.\n<material>\n"+mat+"\n</material>":"Baseie-se nos assuntos desta atividade acima e no conteúdo consagrado da matéria; não invente artigos, prazos nem números que você não tenha certeza."}
 Responda só com um array JSON: [{"s":"Sobre ...: afirmação","v":true,"e":"explicação"}]`;
         const arr=await SAMPLE.json(prompt,{modelTier:IA_LEVE});
-        if(Array.isArray(arr))L=arr.filter(x=>x&&x.s&&gOk(x.s+" "+(x.e||""),base)).slice(0,8).map(x=>({s:String(x.s).slice(0,400),v:!!x.v,e:String(x.e||"").slice(0,500)}));
+        if(Array.isArray(arr))L=arr.filter(x=>x&&x.s&&gOk(x.s+" "+(x.e||""),base)&&(!mat||gTemaOk(x.s+" "+(x.e||""),mat,.4))).slice(0,8).map(x=>({s:String(x.s).slice(0,400),v:!!x.v,e:String(x.e||"").slice(0,500)}));
       }
     }
     if(!L.length){const sn=norm(SUB(t.sid).n),tps=C.tps.map(norm);
@@ -16093,6 +16102,9 @@ ${tx}
 </material>`,{modelTier:"default"});if(Array.isArray(a))return a}catch(e){if(!e||!["rate_limited","invalid_json","upstream_error"].includes(e.code))throw e;await new Promise(r=>setTimeout(r,5000))}}return[]};
     const arr=(await Promise.all(half.map((tx,i)=>one(tx,per[i],i,difSeq.slice(i?per[0]:0,(i?per[0]:0)+per[i]))))).flat();
     const L=arr.filter(x=>x&&x.s).map((x,i)=>({id:"g"+(i+1),n:i+1,seq:1,p:0,pg:parseInt(x.p,10)||0,as:String(x.as||"").slice(0,80),s:String(x.s).slice(0,2400),o:(Array.isArray(x.o)?x.o:[]).map(o=>[String(o[0]||"").toUpperCase().slice(0,1),String(o[1]||"").slice(0,700)]).filter(o=>o[0]),ce:Array.isArray(x.o)&&x.o.length?0:1,k:String(x.k||"").toUpperCase().slice(0,1),c:String(x.c||"").slice(0,1800),dif:qbDifNorm(x.dif)||difSeq[i]||"MEDIO"})).filter(q=>q.k&&(q.ce||q.o.length>=4));
+    {const SRC=half.join("\n"),qt=q=>q.s+" "+q.o.map(o=>o[1]).join(" ")+" "+q.c;
+     if(L.length&&!gTemaOk(L.map(qt).join("\n"),SRC)){toast("A IA criou questões de outro assunto, fora do material desta aula. Não salvei. Tente de novo.");return}
+     for(let i=L.length-1;i>=0;i--)if(!gTemaOk(qt(L[i]),SRC,.3))L.splice(i,1);L.forEach((q,i)=>{q.id="g"+(i+1);q.n=i+1})}
     if(!L.length){toast("A IA não conseguiu montar as questões agora. Tente de novo.");return}
     D["qz-"+id]={v:1,pid:id,tid:t.id,at:Date.now(),L,ans:{},src:"gen",rg:qaiLabel(R),hist,bat:((Z0&&Z0.bat)||0)+1};touch("qz-"+id);toast(L.length+" questões criadas a partir das páginas que você estudou")}
   catch(e){toast(e&&e.code==="not_granted"?"Você não permitiu usar a IA.":"Não consegui criar as questões agora")}
@@ -17486,7 +17498,7 @@ Escreva em português do Brasil.
 PRECISÃO: copie exatamente do texto prazos, números, graus de parentesco, requisitos e expressões que mudam o sentido (como "em sua falta", "salvo", "ressalvado", "até", "pelo menos", "preferencialmente", "exclusivamente"). Não resuma uma condição ou uma ordem de preferência: se a lei diz "família ou, em sua falta, vizinho", escreva assim.
 Responda só com um array JSON, por exemplo: [{"f":"Qual o prazo para a contestação no procedimento comum?","r":"15 dias úteis.","base":"CPC, art. 335","exp":"O prazo conta da audiência de conciliação; a banca troca por 10 dias.","inc":3}]`;
       const arr=await SAMPLE.json(prompt,{modelTier:IA_LEVE});
-      if(Array.isArray(arr))arr.slice().sort((a,b)=>(+b.inc||0)-(+a.inc||0)).slice(0,10).forEach(x=>{const b=cardBack(x);if(x&&x.f&&b&&gOk(x.f+" "+b,txt)){addCard({sid:t.sid,tid:t.id,aula:t.aula||"",inc:Math.max(1,Math.min(3,+x.inc||2)),f:String(x.f).slice(0,400),b:b.slice(0,1400),src:"ia",pdf:!!txt});made++}});
+      if(Array.isArray(arr))arr.slice().sort((a,b)=>(+b.inc||0)-(+a.inc||0)).slice(0,10).forEach(x=>{const b=cardBack(x);if(x&&x.f&&b&&gOk(x.f+" "+b,txt)&&gTemaOk(x.f+" "+b,txt,.4)){addCard({sid:t.sid,tid:t.id,aula:t.aula||"",inc:Math.max(1,Math.min(3,+x.inc||2)),f:String(x.f).slice(0,400),b:b.slice(0,1400),src:"ia",pdf:!!txt});made++}});
     }catch(e){if(manual)toast(e&&e.code==="not_granted"?"Você não permitiu gerar cards com IA. Crie os seus abaixo.":"Não consegui gerar com IA agora. Tente de novo em instantes.")}}
     if(!made&&SAMPLE&&!txt&&tps.length)made=await cardsByTopic(t.sid,tps,{tid:t.id,aula:t.aula||""});
     if(made||txt||SAMPLE){t.cardsOk=1;touch("m-"+taskMeta(t))}
