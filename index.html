@@ -1940,6 +1940,12 @@ header.top{display:flex;flex-direction:column}.fmrow2{display:contents}header.to
 .rsout .mtab th,.rsout .mtab td{padding:6px 9px}
 @media (max-width:700px){.rsout{font-size:14.5px}.rsout blockquote.lei{padding:6px 9px 6px 10px}}
 .cal{display:flex;gap:10px;align-items:baseline;margin:6px 0 10px;padding:8px 12px;border-radius:10px;font-size:14px;line-height:1.45}
+.mine-l{display:grid;gap:8px}.mine-it{border-left:4px solid var(--mc);background:color-mix(in srgb,var(--mc) 9%,transparent);border-radius:8px;padding:7px 11px}
+.mine-it p{margin:0}.mine-k{display:inline-block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--mc);margin-bottom:2px}
+.mine-u{text-decoration:underline;text-decoration-color:var(--mc);text-underline-offset:3px}.mine-s{text-decoration:line-through}
+.mine-nt{font-size:13.5px;margin-top:4px!important;opacity:.92}
+.mine-esq{margin:6px 0;border:1px dashed var(--line);border-radius:10px;padding:8px 10px;display:grid;gap:6px}.mine-esq figcaption{font-size:13px}.mine-esq img{max-width:100%;border-radius:6px;background:#fff}
+
 .cal-ent{background:color-mix(in srgb,#7cc7ff 10%,transparent);border:1px solid color-mix(in srgb,#7cc7ff 38%,transparent)}.cal-ent>b{background:#7cc7ff;color:#05223a}
 .cal-jur{background:color-mix(in srgb,#c79bff 11%,transparent);border:1px solid color-mix(in srgb,#c79bff 40%,transparent)}.cal-jur>b{background:#c79bff;color:#2a0b4d}
 .cal-atu{background:color-mix(in srgb,#f08ad9 11%,transparent);border:1px solid color-mix(in srgb,#f08ad9 42%,transparent)}.cal-atu>b{background:#f08ad9;color:#3a0a2f}
@@ -16220,6 +16226,45 @@ function rsMetaHTML(sid,c){const A=rsAcc(sid,c);if(!A.f)return`<div class="rs-me
 function rsMetaMatHTML(sid){const L=AU(sid).map(a=>({a,A:rsAcc(sid,a.c)})).filter(x=>x.A.f);if(!L.length)return`<p class="muted small" style="margin:0">Quando você fizer questões das aulas, o acerto de cada uma aparece aqui, com a meta de ${RS_META}%.</p>`;
   const np=L.filter(x=>rsPronto(x.A)).length;
   return`<div style="display:grid;gap:6px"><b class="small">Acerto por aula · meta ${RS_META}% · ${np} de ${L.length} prontas para a prova</b>${L.map(({a,A})=>{const col=A.pct>=RS_META?"var(--ok)":A.pct>=50?"var(--hot)":"var(--bad)";return`<div class="rs-mrow" title="${esc(String(a.d||""))}"><span>${esc(auLabel(sid,a.c))} <small class="muted">${esc(String(a.d||"").slice(0,40))}</small></span><i><s style="width:${A.pct}%;background:${col}"></s><u style="left:${RS_META}%"></u></i><em style="color:${col}">${A.pct}%</em>${rsPronto(A)?`<span class="chip ok" title="${RS_META}% ou mais em ${A.f} questões">✓ Pronta</span>`:`<small class="muted">${A.f} q.</small>`}</div>`}).join("")}</div>`}
+
+/* ===== Resumo da minha leitura (dez/2026): o que o aluno marcou no PDF ou no Scribax e os esquemas que ele guardou, na ordem da aula.
+   Sem IA, aparece na hora. "Organizar com a IA" (só no botão) arruma em assuntos, sem acrescentar nada que ele não marcou. */
+function rsMineItems(sid,c){const M=hlAula(sid,c).filter(h=>h.c!=="q"&&String(h.t||"").trim()).map(h=>({k:"m",p:+h.p||0,y:(h.ix&&h.ix[0])||0,h}));
+  const E=esqOfAula(sid,c).filter(x=>x.aula===c).map(x=>({k:"e",p:+(x.pg||0),y:0,x}));
+  return M.concat(E).sort((a,b)=>(a.p||9999)-(b.p||9999)||a.y-b.y)}
+function rsMineSrc(sid,c){return rsMineItems(sid,c).map(it=>it.k==="m"?`- [${(HLC[it.h.c]||["Marcação"])[0]}${it.h.st==="u"?", sublinhado":it.h.st==="s"?", tachado":""}] (p. ${it.p}) ${String(it.h.t).replace(/\s+/g," ").trim()}${it.h.nt?` | Nota do aluno: ${String(it.h.nt).replace(/\s+/g," ").trim()}`:""}`
+  :`- [Esquema do aluno, id ${it.x.id}] ${it.p?"(p. "+it.p+") ":""}${it.x.ti||"Esquema"}${it.x.txt?": "+String(it.x.txt).replace(/\s+/g," ").trim().slice(0,1500):""}`).join("\n")}
+function rsEsqFig(x){return`<figure class="mine-esq"><figcaption><b>Seu esquema</b> · ${esc(x.ti||"Esquema")}${x.pg?" · p. "+esc(x.pg):""}</figcaption>${x.loc||x.assets?`<img alt="${esc(x.ti||"Esquema")}" data-esqimg="${esc(x.id)}">`:""}${x.txt?`<p class="small">${esc(String(x.txt).slice(0,600))}</p>`:""}</figure>`}
+async function rsEsqPaint(){try{for(const im of document.querySelectorAll("img[data-esqimg]:not([src])")){const x=ESQ().find(e=>e.id===im.dataset.esqimg);if(!x)continue;const L=await esqBlobs(x);if(L&&L[0])im.src=URL.createObjectURL(L[0]);else im.remove()}}catch(e){}}
+function rsMineHTML(sid,c){const L=rsMineItems(sid,c),R0=resDoc(sid,c)||{},O=R0.mine&&R0.mine.txt?R0.mine:null,busy=r3Busy(sid,c,"mine");
+  setTimeout(rsEsqPaint,60);
+  if(!L.length&&!O)return`<p class="muted small" style="margin:0">Ainda não há marcações nem esquemas seus nesta aula. Marque trechos no PDF (aqui ou no Scribax) e guarde os esquemas: eles aparecem aqui, na ordem da aula, com a página.</p>`;
+  const nm=L.filter(x=>x.k==="m").length,ne=L.length-nm;
+  const ordem=`<div class="mine-l">${L.map(it=>{if(it.k==="e")return rsEsqFig(it.x);const h=it.h,col=(HLC[h.c]||["","#ffe14a"])[1];return`<div class="mine-it" style="--mc:${col}"><span class="mine-k">${esc((HLC[h.c]||["Marcação"])[0])}</span><p><span class="${h.st==="u"?"mine-u":h.st==="s"?"mine-s":""}">${esc(String(h.t).replace(/\s+/g," ").trim())}</span> <small class="muted">(p. ${esc(h.p)})</small></p>${h.nt?`<p class="mine-nt"><b>Sua nota:</b> ${esc(h.nt)}</p>`:""}</div>`}).join("")}</div>`;
+  const org=O?mdLite(rsCleanStored(O.txt)).replace(/<p>\[\[esq:([\w-]+)\]\]<\/p>/g,(m,id)=>{const x=ESQ().find(e=>e.id===id);return x?rsEsqFig(x):""}):"";
+  return`<p class="muted small" style="margin:0">${nm} marcaç${nm===1?"ão":"ões"} e ${ne} esquema${ne===1?"":"s"} seus, na ordem da aula. Só entra o que você marcou ou guardou.</p>
+    ${busy?'<p class="muted small" style="margin:0"><span class="spin"></span> A IA está organizando as suas marcações…</p>':""}
+    ${O?`<div class="rsout" id="rsOut" data-k="${esc(resKey(sid,c))}:mine">${org}</div><details class="fc"><summary>Ver na ordem da leitura</summary>${ordem}</details>`:`<div class="rsout" id="rsOut" data-k="${esc(resKey(sid,c))}:mine">${ordem}</div>`}
+    <div class="row" style="gap:8px;flex-wrap:wrap">${SAMPLE&&L.length?`<button class="btn sm ${O?"ghost":"pri"}" data-a="rsMineGen" data-s="${esc(sid)}" data-c="${esc(c)}" ${busy?"disabled":""}>${ic("bulb")} ${O?"Organizar de novo com a IA":"Organizar com a IA"}</button>`:""}<button class="btn sm" data-a="rsMinePdf">${ic("dl")} PDF</button></div>
+    ${SAMPLE&&L.length&&!O?`<p class="muted small" style="margin:0">A IA só arruma em assuntos, tabelas e listas o que você marcou. Ela não acrescenta conteúdo de fora.</p>`:""}`}
+async function rsMineGen(sid,c){const bk=r3Bk(sid,c,"mine");if(R3_BUSY.has(bk)||!SAMPLE)return;const src=rsMineSrc(sid,c);if(!src.trim()){toast("Marque trechos ou guarde esquemas desta aula primeiro.");return}
+  R3_BUSY.add(bk);r3Paint();
+  try{const s=SUB(sid),au=auOf(sid,c);
+    const prompt=`Você organiza o RESUMO DA LEITURA de um candidato a ${dsCargo()} (banca ${dsBanca()}): só o que ELE marcou no PDF da aula e os esquemas que ele guardou.
+Matéria: ${s.n}. ${au?"Aula: "+auLabel(sid,c)+" – "+au.d+".":""}
+REGRAS (as mais importantes):
+- Use SOMENTE o texto das marcações e dos esquemas abaixo. Não acrescente conceito, artigo, prazo, número, exemplo ou explicação que não esteja neles. Se faltar algo, não complete.
+- Pode reorganizar a ordem, juntar marcações repetidas, corrigir quebras de linha e transformar listas e comparações que já estão nas marcações em tabela, "Esquema: " ou "Mnemônico: ".
+- Mantenha a página no fim de cada item, ex.: "(p. 12)". Marcação de "Exceção / pegadinha" vira linha "Pegadinha: …" ou "Exceção: …". Nota do aluno vira "Dica: …".
+- Para cada esquema do aluno, escreva numa linha sozinha "[[esq:ID]]" (com o id dado), no assunto certo.
+Escreva em português do Brasil, em texto simples: "## " para assuntos, "### " para subtítulos, "- " para itens e **negrito** nas palavras-chave. Sem HTML.
+<marcacoes_e_esquemas_do_aluno>
+${src.slice(0,30000)}
+</marcacoes_e_esquemas_do_aluno>`;
+    const r=await SAMPLE(prompt,{modelTier:IA_LEVE});
+    if(r&&r.text){const R=resGet(sid,c);R.mine={txt:resClean(r.text).trim(),at:Date.now(),n:rsMineItems(sid,c).length};touch(resKey(sid,c));toast("Resumo da sua leitura organizado")}}
+  catch(e){toast(e&&e.code==="not_granted"?"Você não permitiu usar a IA.":"Não consegui organizar agora. Tente de novo.")}
+  finally{R3_BUSY.delete(bk);r3Paint()}}
 /* regras de memorização usadas por todos os resumos, bizus e esquemas: sempre tiradas das fontes do aluno */
 const MEMO=(fim)=>`
 DIRECIONAMENTO (o mais importante): o resumo é para a prova de ${dsCargo()}, banca ${dsBanca()}. Escreva pensando no que ESTA banca cobra para ESTE cargo:
@@ -16677,12 +16722,13 @@ function vResumos(){
   const R0=resDoc(sid,c)||{txt:"",tq:[]},p=pdfOfAula(sid,c),au=auOf(sid,c),X=qResData(sid,c),stg=rsStage(R0),busyQ=RES_BUSY.has(key);
   if(R0.pre&&R0.pre.txt&&(R0.pre.v||0)<28&&!X.wait){try{const D=rsPreData(sid,c);if(D.n){const nt=rsPreBaseMd(sid,c,D),RR=resGet(sid,c);RR.pre={txt:nt,at:Date.now(),v:28,src:"estudo-reverso-pdf",n:D.n,cats:D.cats,sig:D.sig,ia:0};R0.pre=RR.pre;touch(key)}}catch(e){}}
   const aiOk=R0.qai&&R0.qai.txt,aiOld=aiOk&&R0.qai.sig!==X.sig,closed=rsTheoryClosed(sid,c);
-  const fl=["tudo","cai","err"].includes(UI.rsF)?UI.rsF:"tudo",sv=UI.rsSt&&UI.rsSt<=stg&&r3Of(R0,UI.rsSt)?UI.rsSt:stg,busyN=[3,2,1].find(n=>r3Busy(sid,c,n))||0;
+  const fl=["tudo","cai","err","minha"].includes(UI.rsF)?UI.rsF:"tudo",sv=UI.rsSt&&UI.rsSt<=stg&&r3Of(R0,UI.rsSt)?UI.rsSt:stg,busyN=[3,2,1].find(n=>r3Busy(sid,c,n))||0;
   const nE=qPtFlat(X).filter(x=>x.pt.qs.some(q=>q.err)).length+(R0.err||[]).length,nv=rsNew(R0);
   const steps=`<div class="r3tabs" role="group" aria-label="Etapas do resumo">${RS_ST.map(([n,t,sub])=>{const ok=!!r3Of(R0,n),b=r3Busy(sid,c,n),on=fl==="tudo"&&sv===n;return`<button data-a="rsSt" data-v="${n}" class="${ok?"dn":""}" aria-pressed="${on}" ${ok?"":"disabled"}><i>${n}</i><span><b>${t}${ok?ic("check"):""}</b><small>${b?"montando…":ok?sub:"sai "+sub}</small></span></button>`}).join("")}</div>`;
-  const filt=`<div class="tabs2" role="group" aria-label="Filtro do resumo">${[["tudo","Tudo"],["cai","Só o que cai"],["err","Só o que errei"+(nE?" · "+nE:"")]].map(([k,l])=>`<button data-a="rsF" data-v="${k}" aria-pressed="${fl===k}">${l}</button>`).join("")}</div>`;
+  const filt=`<div class="tabs2" role="group" aria-label="Filtro do resumo">${[["tudo","Tudo"],["cai","Só o que cai"],["err","Só o que errei"+(nE?" · "+nE:"")],["minha","Minha leitura"]].map(([k,l])=>`<button data-a="rsF" data-v="${k}" aria-pressed="${fl===k}">${l}</button>`).join("")}</div>`;
   let body="";
-  if(fl==="cai")body=`<p class="muted small" style="margin:0">Os pontos desta aula que já caíram nas questões, do que mais cai para o que menos cai, com a página da teoria.</p><div class="rsout" id="rsOut" data-k="${key}:cai">${qResHTML(sid,c,"cai")}</div>`;
+  if(fl==="minha")body=rsMineHTML(sid,c);
+  else if(fl==="cai")body=`<p class="muted small" style="margin:0">Os pontos desta aula que já caíram nas questões, do que mais cai para o que menos cai, com a página da teoria.</p><div class="rsout" id="rsOut" data-k="${key}:cai">${qResHTML(sid,c,"cai")}</div>`;
   else if(fl==="err")body=`${resErrHTML(sid,c)}<div class="rsout" id="rsOut" data-k="${key}:err">${qResHTML(sid,c,"err")}</div>`;
   else if(sv){const D0=r3Of(R0,sv);body=`${sv<stg?`<p class="muted small" style="margin:0">Você está vendo a etapa ${sv}, guardada em ${new Date(D0.at).toLocaleDateString("pt-BR")}. <button class="lnk" data-a="rsSt" data-v="${stg}">Voltar para a versão mais nova</button></p>`:""}<div class="rsout" id="rsOut" data-k="${r3Bk(sid,c,sv)}" data-ces="${esc(sid)}|${esc(c)}">${leiUpdHTML(sid,D0.txt)}${mdLite(rsCleanStored(D0.txt))}</div>`}
   else if(!closed)body=`<p class="muted small" style="margin:0">🔒 ${RS_GATE_MSG}</p>`;
@@ -16691,7 +16737,7 @@ function vResumos(){
   const nxt=closed&&SAMPLE&&stg&&stg<3?`<button class="btn sm ghost" data-a="r3Gen" data-s="${sid}" data-c="${esc(c)}" data-n="${stg+1}" ${busyN?"disabled":""}>Adiantar a etapa ${stg+1}</button>`:"";
   const pdfB=sv&&fl==="tudo"?`<button class="btn sm" data-a="r3Pdf" data-n="${sv}">${ic("dl")} PDF</button>`:R0.txt?`<button class="btn sm" data-a="rsPdf">${ic("dl")} PDF</button>`:"";
   const main=`<section class="card"><div class="card-h"><h2>${esc(auLabel(sid,c))}${au?" · "+esc(au.d.slice(0,70)):""}</h2><span class="r muted small">${stg?"etapa "+stg+" de 3":"ainda sem etapa"}</span></div>
-    <div class="card-b" style="display:grid;gap:12px">${rsIncSuggestHTML(sid,c)}${R0.pre?`<div class="rsout" id="rsPreOut" data-k="${key}:pre">${typeof rsPreLive==="function"?rsPreLive(sid,c):mdLite(rsCleanStored(R0.pre.txt))}</div>`:""}${steps}${closed||sv?filt:""}${body}
+    <div class="card-b" style="display:grid;gap:12px">${rsIncSuggestHTML(sid,c)}${R0.pre?`<div class="rsout" id="rsPreOut" data-k="${key}:pre">${typeof rsPreLive==="function"?rsPreLive(sid,c):mdLite(rsCleanStored(R0.pre.txt))}</div>`:""}${steps}${closed||sv||rsMineItems(sid,c).length?filt:""}${body}
       ${nv&&fl==="tudo"?`<p class="rs-new">Entraram ${nv} novidade${nv>1?"s":""} desde a última versão (questões, erros ou anotações).</p>`:""}
       <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm ${R0.pre?"ghost":"pri"}" data-a="rsPre" data-s="${sid}" data-c="${esc(c)}">${ic("bulb")} ${R0.pre?"Refazer resumo preestabelecido":"Gerar resumo preestabelecido"}</button>${R0.pre?`<button class="btn sm" data-a="rsPrePdf" data-t="rsPreOut" data-n="${esc("Resumo preestabelecido · "+SUB(sid).n+" · "+auLabel(sid,c)+(au?" – "+au.d:""))}">${ic("dl")} Baixar o preestabelecido em PDF</button>`:""}${upd}${pdfB}${closed&&SAMPLE&&(R0.txt||stg)?`<button class="btn sm ghost" data-a="mmFromRes" data-s="${sid}" data-c="${c}" ${UI.mmBusy?"disabled":""}>${ic("brain")} Mapa mental</button>`:""}${SAMPLE?`<button class="btn sm ghost" data-a="duvOpen" data-s="${sid}" data-c="${esc(c||"")}">🎓 Tirar dúvida</button>`:""}${p?`<button class="btn sm ghost" data-a="rsQz">${ic("list")} Resolver as questões desta aula</button>`:""}${nxt}</div>
     </div></section>`;
@@ -21544,6 +21590,8 @@ Object.assign(A,{
 });
 
 Object.assign(A,{aulaDl(el){aulaPdfDl(el.dataset.s,el.dataset.c,el.dataset.id)}});
+Object.assign(A,{rsMineGen(el){rsMineGen(el.dataset.s,el.dataset.c)},rsMinePdf(){const sid=UI.rsSid||ED[0].id,c=UI.rsAula;pdfTela("rsOut","Resumo da minha leitura · "+SUB(sid).n+" · "+auLabel(sid,c))}});
+
 Object.assign(A,{
   ceAns(el){const box=el.closest(".ce-it");if(!box||box.dataset.done)return;box.dataset.done="1";const ans=box.dataset.ans,ok=el.dataset.v===ans;
     box.querySelectorAll(".ce-bt button").forEach(b=>{b.disabled=true;if(b.dataset.v===ans)b.classList.add("ce-ok");else if(b===el)b.classList.add("ce-er")});
