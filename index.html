@@ -14937,7 +14937,9 @@ async function plRemove(){const R=UI.rm;if(!R||!R.ok||!R.info)return;const id=R.
     const name=act?String(act.dataset.a||act.dataset.qb||act.dataset.gs||""):"";
     const x=t.closest('[aria-label^="Fechar"],[data-x="1"]');
     const scrim=t.classList&&(t.classList.contains("av-scrim")||t.classList.contains("modal"));
-    if(x||scrim||(name&&WIN_ACT.test(name))){
+    /* qualquer botão DENTRO da janela também é ação do aluno: antes, botões com nome fora da lista (ex.: "Pelo edital") não conseguiam fechar a janela */
+    const inWin=!!(act&&act.closest&&act.closest("#layer,#layer3"));
+    if(x||scrim||(name&&WIN_ACT.test(name))||inWin){
       window.__jxWinIntentAt=Date.now();
       const until=Date.now()+(/close|fechar|fin|fim|conclu|save|salvar|done|skip|del|cfyes/i.test(name)||x?20000:2500);
       ["layer","layer3"].forEach(id=>{const el=document.getElementById(id);if(el)el._jxIntentUntil=until});
