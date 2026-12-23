@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612222340"></script>
-<script>const JX_BUILD="20261223003000";</script>
+<script>const JX_BUILD="20261223004500";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -8350,6 +8350,11 @@ async function organizarPdfs(only){const L=PDFS().filter(p=>(!only||p.sid===only
   render();LASTRES={RES,NEWP};renderUpResult();autoResumos(NEWP)}
 /* Enviar tudo de uma vez: descobre a matéria de cada PDF pelo nome, pela pasta e, se precisar, pelas primeiras páginas */
 const SID_STOP=new Set(["direito","nocoes","nocao","legislacao","lingua","de","da","do","das","dos","e","em","para","geral","basico","curso","completo","aula","pdf","concursos","area","fiscal","estrategia","conhecimentos","especificos","gerais","tjsp","atualizada"]);
+/* matéria pelo NOME COMPLETO dela escrito no texto (nome do arquivo/pasta ou cabeçalho do curso). Palavra solta não vale:
+   "Responsabilidade Civil" não é Direito Civil, e "Contabilidade" sozinha não decide entre Geral e Pública */
+function sidFull(txt){const T=" "+norm(txt||"").replace(/[^a-z0-9]+/g," ")+" ";let best="",bc=0,bl=0;
+  ED.forEach(s=>{const nm=norm(s.n).replace(/[^a-z0-9]+/g," ").trim().replace(/^nocoes (de )?/,"");if(nm.length<5)return;let c=0,i=-1;while((i=T.indexOf(" "+nm+" ",i+1))>=0&&c<50)c++;
+    if(c&&(c>bc||(c===bc&&nm.length>bl))){best=s.id;bc=c;bl=nm.length}});return best}
 function sidScore(txt){const T=" "+norm(txt).replace(/[^a-z0-9]+/g," ")+" ";const R=ED.map(s=>{let sc=0;const nm=norm(s.n).replace(/[^a-z0-9]+/g," ").trim();if(T.includes(" "+nm+" "))sc+=12;
     nm.split(" ").filter(w=>w.length>3&&!SID_STOP.has(w)).forEach(w=>{if(T.includes(" "+w))sc+=4});if(s.c&&new RegExp("(^|[^a-z])"+norm(s.c)+"([^a-z]|$)").test(T))sc+=3;
     (s.t||[]).forEach(tp=>(tp[1]||[]).forEach(k=>{if(k.length>5&&T.includes(" "+k))sc+=1}));return{id:s.id,sc}}).sort((a,b)=>b.sc-a.sc);
@@ -8434,7 +8439,7 @@ async function addPdfsRun(files,SID0,aulaSel0,assetId0){let sid=SID0;
     /* o mesmo arquivo já está no painel (em qualquer matéria): não duplica, mas entra no lote. Se o aluno escolheu a matéria, ele vai para ela;
        em "descobrir sozinho", fica na matéria da maioria do envio (lotSameSid) */
     /* matéria do PDF como era antes de 16/12: o nome do arquivo/pasta e o cabeçalho das 3 primeiras páginas (que traz o nome do curso) valem mais que as palavras do conteúdo */
-    const sidName=(!sid||sid==="*")&&info?(sidScore(relOf(f)+" "+f.name)||sidScore(info.h3||"")):"";
+    const sidName=(!sid||sid==="*")&&info?(sidFull(relOf(f)+" "+f.name)||sidFull(info.h3||"")):"";
     if(sidName){sid=sidName;if(info&&info.hitsFor&&info.sid!==sid)info.hits=info.hitsFor(sid)}
     if(info&&info.pages){const same0=PDFS().find(q=>q.size===f.size&&(q.pages||0)===info.pages&&q.id!==f._qid);
       if(same0){const was=same0.sid,tgt=SID0&&SID0!=="*"?SID0:sidName;if(tgt){STRONG.add(same0.id);if(was!==tgt)pdfToSid(same0,tgt,"escolha")}
@@ -8442,7 +8447,7 @@ async function addPdfsRun(files,SID0,aulaSel0,assetId0){let sid=SID0;
     if(!info){raw=true;info={pages:0,qc:0,secs:[],qs:[],hits:{}};setUp(f.name+": guardei o arquivo, mas não consegui ler as páginas ("+(window.pdfjsLib?"PDF protegido ou com imagem":"leitor de PDF não carregou")+"). As metas desta aula seguem por página informada.")}
     /* matéria e aula pelo conteúdo; a IA só entra quando a leitura sem IA fica em dúvida */
     let ai=null,pl=null,sidConf=(sid&&sid!=="*")?2:0;
-    if(!sid||sid==="*"){sid=(!raw&&info.sid)||sidScore(relOf(f)+" "+f.name);sidConf=raw?0:(info.chk.sidConf??0);
+    if(!sid||sid==="*"){sid=(!raw&&info.sid)||sidScore(relOf(f)+" "+f.name);sidConf=raw?0:Math.min(1,info.chk.sidConf??0); /* matéria só pelo conteúdo: sempre pede confirmação */
       /* sem IA no envio (22/12): a IA às vezes não respondia e o envio ficava parado. Em dúvida, o PDF entra marcado para conferir */
       if(!sid&&!raw){const best=Object.entries(info.chk.sscore||{}).sort((a,b)=>b[1]-a[1])[0];if(best&&best[1]>0){sid=best[0];sidConf=0}}
       if(!sid){RES.push({bad:1,name:f.name,msg:"Não consegui descobrir a matéria deste PDF pelo conteúdo nem pelo nome. Escolha a matéria na lista e envie de novo."});continue}
