@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612222340"></script>
-<script>const JX_BUILD="20261223014500";</script>
+<script>const JX_BUILD="20261223015500";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -1503,7 +1503,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:14px}
 .upm-l{display:grid;gap:8px;text-align:left;max-height:40vh;overflow:auto}
 .upm-r{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:12px}
 .upm-r .d{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;background:#1f9d4c}
-.upm-r.warn .d{background:#d98a12}.upm-r.bad .d{background:#d14343}.upm-r .d svg{width:14px;height:14px;stroke-width:3}
+.upm-r.warn .d{background:#d98a12}.upm-r.bad .d{background:#d14343}.upm-r .d svg{width:14px;height:14px;stroke-width:3}.upm-ic .ex{font:800 40px/1 system-ui,sans-serif;font-style:normal;color:#fff}.upm-r .d .ex{font:800 15px/1 system-ui,sans-serif;font-style:normal;color:#fff}
 .upm-r b{display:block;font-size:14px;overflow-wrap:anywhere}.upm-r small{display:block;color:var(--mute);font-size:12px}.upm-r span:last-child{display:block;font-size:13px;margin-top:2px}
 .tecl{display:grid;gap:8px}
 .mvt{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:4px 0 12px}.mvt>button[aria-pressed]{display:flex;gap:6px;align-items:center;background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);font:600 15px var(--f-body,inherit);padding:8px 12px;cursor:pointer}.mvt>button[aria-pressed="true"]{color:var(--lime-txt);border-bottom-color:var(--lime)}.mvt svg{width:16px;height:16px}.mvt .sp{flex:1}
@@ -8478,7 +8478,9 @@ async function addPdfsRun(files,SID0,aulaSel0,assetId0){let sid=SID0;
     if(sidName){sid=sidName;if(info&&info.hitsFor&&info.sid!==sid)info.hits=info.hitsFor(sid)}
     if(info&&info.pages){const same0=PDFS().find(q=>q.size===f.size&&(q.pages||0)===info.pages&&q.id!==f._qid);
       if(same0){const was=same0.sid,tgt=SID0&&SID0!=="*"?SID0:sidName;if(tgt){STRONG.add(same0.id);if(was!==tgt)pdfToSid(same0,tgt,"escolha")}
-        RES.push({raw:1,dup:1,pid:same0.id,name:pdfDisp(same0),orig:f.name,where:SUB(same0.sid).n,msg:same0.sid!==was?`Este PDF já estava no painel em ${SUB(was).n}. Agora ficou em ${SUB(same0.sid).n}: confira só a aula abaixo.`:"Este PDF já estava no painel. Não foi adicionado de novo."});continue}}
+        /* já guardado e ligado a uma aula: não é erro, está tudo certo (verde) e entra nos resumos e mapas como as aulas novas */
+        if(same0.aula&&!same0.pend){RES.push({ok:1,dup:1,pid:same0.id,name:pdfDisp(same0),orig:f.name,where:SUB(same0.sid).n,msg:same0.sid!==was?`Estava em ${SUB(was).n}. Agora está em ${SUB(same0.sid).n} · ${auLabel(same0.sid,same0.aula)}.`:`Já está na ${auLabel(same0.sid,same0.aula)}. Nada a fazer.`});if(!NEWP.some(x=>x.sid===same0.sid&&x.aula===same0.aula))NEWP.push({sid:same0.sid,aula:same0.aula});continue}
+        RES.push({raw:1,dup:1,pid:same0.id,name:pdfDisp(same0),orig:f.name,where:SUB(same0.sid).n,msg:same0.sid!==was?`Este PDF já estava no painel em ${SUB(was).n}. Agora ficou em ${SUB(same0.sid).n}: confira só a aula abaixo.`:(same0.pend?"Este PDF já tinha sido enviado e falta só você confirmar a aula abaixo.":"Este PDF já tinha sido enviado, mas ainda sem aula. Abra Materiais e escolha a aula dele.")});continue}}
     if(!info){raw=true;info={pages:0,qc:0,secs:[],qs:[],hits:{}};setUp(f.name+": guardei o arquivo, mas não consegui ler as páginas ("+(window.pdfjsLib?"PDF protegido ou com imagem":"leitor de PDF não carregou")+"). As metas desta aula seguem por página informada.")}
     /* matéria e aula pelo conteúdo; a IA só entra quando a leitura sem IA fica em dúvida */
     let ai=null,pl=null,sidConf=(sid&&sid!=="*")?2:0;
@@ -8495,7 +8497,7 @@ async function addPdfsRun(files,SID0,aulaSel0,assetId0){let sid=SID0;
     /* confiança: escolha explícita do aluno liga direto; identificação automática só liga sozinha com certeza alta */
     const conf=aulaSel?2:Math.min(pl?pl.conf:0,sidConf);
     const pend=!raw&&!aulaSel&&(conf<2||!aula)?{sid,aula:aula||"",tops:(pl&&pl.tops)||[],conf,why:(pl&&pl.why)||[],alt:(pl&&pl.alt)||[]}:null;
-    {const same=aula&&pdfsOf(sid).find(q=>(q.aula===aula||(q.pend&&q.pend.aula===aula))&&q.size===f.size&&(q.pages||0)===(info.pages||0));if(same){RES.push({raw:1,name:pdfDispName(SUB(sid).n,aula?auLabel(sid,aula):"",raw?"":info.title,f.name),orig:f.name,where:SUB(sid).n+" · "+auLabel(sid,aula),msg:"Este mesmo PDF já está nesta aula ("+pdfDisp(same)+"). Não foi adicionado de novo."});continue}}
+    {const same=aula&&pdfsOf(sid).find(q=>(q.aula===aula||(q.pend&&q.pend.aula===aula))&&q.size===f.size&&(q.pages||0)===(info.pages||0));if(same){if(same.aula&&!same.pend){RES.push({ok:1,dup:1,pid:same.id,name:pdfDisp(same),orig:f.name,msg:`Já está na ${auLabel(same.sid,same.aula)}. Nada a fazer.`});if(!NEWP.some(x=>x.sid===same.sid&&x.aula===same.aula))NEWP.push({sid:same.sid,aula:same.aula})}else RES.push({raw:1,dup:1,pid:same.id,name:pdfDisp(same),orig:f.name,msg:"Este PDF já tinha sido enviado e falta só você confirmar a aula abaixo."});continue}}
     const id=f._qid||uid();if(sidName)STRONG.add(id);
     const pno=aula&&!pend?(partNo(f.name)||nextPart(sid,aula)):0;
     D["pdf-"+id]={id,name:f.name,orig:f.name,title:raw?"":(info.title||""),sid,aula:pend?"":aula,pend:pend||undefined,part:pno||undefined,tp:pl&&pl.tops&&pl.tops.length?pl.tops:undefined,raw:raw?1:0,pv:2,scan:raw?0:2,ts:info.ts||1,qo:info.qo||[],pages:info.pages,cur:1,qc:info.qc,secs:info.secs,qs:info.qs,hits:info.hits,tcn:info.chk&&info.chk.tc?info.chk.tc[sid]||[]:undefined,asset:assetId||"",size:f.size,added:today()};if(info.st)D["pdf-"+id].st=info.st;
@@ -8536,13 +8538,13 @@ async function addPdfsRun(files,SID0,aulaSel0,assetId0){let sid=SID0;
 function renderUpResult(){
   const {RES,NEWP}=LASTRES||{RES:[],NEWP:[]};
   const allOk=RES.length&&RES.every(r=>r.ok&&!(pdf(r.pid)||{}).warn&&!(pdf(r.pid)||{}).pend);
-  upModal(`<div class="upm-ic ${allOk?"ok":RES.some(r=>r.ok||r.raw)?"warn":"bad"}" aria-hidden="true">${ic(allOk||RES.some(r=>r.ok)?"check":"close")}</div>
+  upModal(`<div class="upm-ic ${allOk?"ok":RES.some(r=>r.ok||r.raw)?"warn":"bad"}" aria-hidden="true">${allOk?ic("check"):RES.some(r=>r.ok||r.raw)?'<i class="ex">!</i>':ic("close")}</div>
     <h3>${allOk?(RES.length>1?"PDFs carregados":"PDF carregado")+" com sucesso":RES.some(r=>r.ok||r.raw)?"Carregamento concluído com avisos":"Não foi possível carregar"}</h3>
     ${allOk?`<p class="muted" style="margin:0">Conteúdo absorvido: as metas já usam as páginas e os assuntos deste material.</p>`:""}
-    <div class="upm-l">${RES.map(r=>{const P=r.pid?pdf(r.pid):null,ws=P&&P.warn||[];return`<div class="upm-r ${r.ok&&!ws.length?"ok":r.ok||r.raw?"warn":"bad"}"><span class="d">${ic(r.ok&&!ws.length?"check":r.ok?"check":"close")}</span><div><b>${esc(r.name)}</b>${r.orig?`<small>arquivo enviado: ${esc(r.orig)}</small>`:""}${P?`<small>${esc(SUB(P.sid).n+(P.aula?" · "+auLabel(P.sid,P.aula):""))}</small>`:r.where?`<small>${esc(r.where)}</small>`:""}<span>${esc(r.msg)}</span>${r.cloud?(r.cloud.ok?`<small class="cl-ok">${ic("check")} Guardado na sua conta: abre no computador, no celular e no tablet</small>`:`<small class="cl-bad">Ficou só neste aparelho (${esc(upErrTx(r.cloud.why))}). O painel tenta enviar de novo sozinho — deixe-o aberto com internet, ou toque em "Enviar para a conta" em Materiais.</small>`):""}
+    <div class="upm-l">${RES.map(r=>{const P=r.pid?pdf(r.pid):null,ws=P&&P.warn||[];return`<div class="upm-r ${r.ok&&!ws.length&&!(P&&P.pend)?"ok":r.ok||r.raw?"warn":"bad"}"><span class="d">${r.ok&&!ws.length&&!(P&&P.pend)?ic("check"):r.ok||r.raw?'<i class="ex">!</i>':ic("close")}</span><div><b>${esc(r.name)}</b>${r.orig?`<small>arquivo enviado: ${esc(r.orig)}</small>`:""}${P?`<small>${esc(SUB(P.sid).n+(P.aula?" · "+auLabel(P.sid,P.aula):""))}</small>`:r.where?`<small>${esc(r.where)}</small>`:""}<span>${esc(r.msg)}</span>${r.cloud?(r.cloud.ok?`<small class="cl-ok">${ic("check")} Guardado na sua conta: abre no computador, no celular e no tablet</small>`:`<small class="cl-bad">Ficou só neste aparelho (${esc(upErrTx(r.cloud.why))}). O painel tenta enviar de novo sozinho — deixe-o aberto com internet, ou toque em "Enviar para a conta" em Materiais.</small>`):""}
       ${P&&P.pend?pendHTML(P):""}
       ${ws.length?`<div class="pwarn"><b>${ic("target")} Confira antes de estudar:</b>${ws.map(w=>`<span>${esc(w.msg)}</span>`).join("")}<div class="row">${ws.map(w=>w.k==="sid"?`<button class="btn sm pri" data-a="pfix" data-id="${P.id}" data-k="sid" data-v="${w.v}">Mover para ${esc(SUB(w.v).c)}</button>`:w.v?`<button class="btn sm pri" data-a="pfix" data-id="${P.id}" data-k="aula" data-v="${w.v}">Mover para ${esc(auLabel(P.sid,w.v))}</button>`:"").join("")}<button class="btn sm" data-a="pfix" data-id="${P.id}" data-k="keep">Está certo, manter</button></div></div>`:""}</div></div>`}).join("")}</div>
-    ${NEWP.length&&SAMPLE?`<p class="muted small" style="margin:0">${ic("resumos")} A IA já está montando, em segundo plano, o resumo, os cards e o mapa mental de cada aula nova. Eles aparecem em Resumos e Mapas assim que ficarem prontos.</p>`:""}
+    ${NEWP.length&&SAMPLE?`<p class="muted small" style="margin:0">${ic("resumos")} A IA já está montando, em segundo plano, o resumo, os cards e o mapa mental de cada aula enviada. Eles aparecem em Resumos e Mapas assim que ficarem prontos.</p>`:""}
     <div class="row" style="justify-content:center"><button class="btn pri" data-a="cfNo">OK</button></div>`);
   if(!renderUpResult.auto){renderUpResult.auto=1}
 }
