@@ -5985,7 +5985,7 @@ document.addEventListener("change",e=>{const el=e.target;if(!el||!el.dataset||el
 setInterval(()=>{try{if(document.hidden||!READY||(DB&&!PULLED))return;const c=core();
   if(ED.length<=ACT_MIN||c.act||c.actAsk)return;
   if(obPending()||csNeed()||UI.np||jxModalOpen()||UI.openT)return;
-  if(!started(curMeta()&&curMeta().n)){UI.actSel=null;actModal()}}catch(e){}},3000);
+  if(!started(curMeta()&&curMeta().n)){c.act=matSuggest(9);c.actAsk=1;c.actCard=1;touch("core");replanCurrent();render()}}catch(e){}},3000);
 document.addEventListener("change",e=>{const el=e.target;if(!el||!el.dataset)return;if(el.dataset.c==="esqS"){UI.esqS=el.value;UI.esqA="";UI.esqKeep={t:($("esqT")||{}).value||"",x:($("esqX")||{}).value||""};render();const k=UI.esqKeep;if($("esqT"))$("esqT").value=k.t;if($("esqX"))$("esqX").value=k.x}
   if(el.dataset.c==="kbS"){UI.kbS=el.value;render()}
   if(el.dataset.c==="esqFile"){const F=[...(el.files||[])];el.value="";if(F.length)esqFromFiles(F)}});
@@ -6339,7 +6339,7 @@ function planMeta(ctx,sim){
   ED.forEach(x=>skipKnown(x.id,ctx.prog[x.id]));
   const PSE=POS(),reta=!sim&&!provaTBD()&&((m85On()&&daysToExam()<=21)||(PSE&&daysToExam()<=30));
   const AC=MT?mtdActive(ctx):matActive(ctx);
-  const left=sid=>!reta&&(!AC||AC.has(sid))&&!(MT&&mtdDom(sid))&&ctx.prog[sid].i<AU(sid).length;
+  const left=sid=>!(reta&&!core().retaTeo)&&(!AC||AC.has(sid))&&!(MT&&mtdDom(sid))&&ctx.prog[sid].i<AU(sid).length;
   const anyT=ED.some(s=>left(s.id));
   /* Fluxo por assunto/tópico, independente por matéria:
      Teoria (sessões sequenciais) -> Revisão -> Mapeamento -> Questões -> Resumo de direcionamento.
@@ -6562,7 +6562,9 @@ function altSkip(sid,au){
   }
   return false;
 }
-function aulaKnown(sid,au){if(altSkip(sid,au))return true;if(!au||!au.tp||!au.tp.length)return false;const E=core().ed,i=EDI[sid];return au.tp.every(j=>{const e=E[i+":"+j];return e&&e.stud&&e.man})}
+function aulaKnown(sid,au){if(altSkip(sid,au))return true;
+  /* o aluno escolheu começar a matéria por uma aula mais à frente (ex.: não tem o PDF da Aula 00): as anteriores ficam puladas */
+  const pu=(core().pulo||{})[sid];if(pu&&au){const L=AU(sid),k=L.findIndex(a=>a.c===pu),j=L.indexOf(au);if(k>0&&j>=0&&j<k)return true}if(!au||!au.tp||!au.tp.length)return false;const E=core().ed,i=EDI[sid];return au.tp.every(j=>{const e=E[i+":"+j];return e&&e.stud&&e.man})}
 function skipKnown(sid,pr){const L=AU(sid);while(pr.i<L.length&&aulaKnown(sid,L[pr.i])){pr.i++;pr.pg=1}}
 function recalcAfterEdital(){
   const r=curMeta();simCache.key="";if(!r||r.done)return{m:0};
@@ -6603,6 +6605,8 @@ function createMeta(){
   c.cur=n;c.v=6;touch("core");simCache.key="";return true;
 }
 const started=n=>{const ts=tasksOf(n),ids=new Set(ts.map(t=>t.id));return ts.some(t=>t.done)||LOGS().some(l=>ids.has(l.t))};
+/* depois de uma escolha do aluno no Hoje: abre a primeira meta, ou refaz a atual */
+function planAgora(){try{if(!core().metas.length)createMeta();else replanCurrent()}catch(e){console.error(e)}render()}
 function replanCurrent(){
   if(core().gj)return false;
   const c=core(),r=curMeta();if(!r||r.done)return false;
@@ -7121,7 +7125,7 @@ function tcaCard(){try{const M=PLANS.me;if(M&&M.at&&!M.setupOk&&PLANS.onb)return
   return`<section class="card tlc"><div class="card-b row" style="gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span style="flex:1 1 260px">${ic("target")} <b>${dn?pj+" aula"+(pj>1?"s novas":" nova")+" sem caderno no TEC":"Cadernos do TEC para as suas aulas"}</b><br><span class="muted small">${dn?"Entraram aulas novas no seu concurso. ":""}A plataforma cria na sua conta do TEC um caderno de 25 questões por aula, com os assuntos do edital, e grava cada um na tarefa de questões.${isTouchDev()?" <b>No celular: faça essa criação uma vez pelo computador.</b>":""}</span></span><button class="btn pri sm" data-a="tcaOpen">Criar os cadernos</button></div></section>`}catch(e){return""}}
 /* logo depois de escolher o concurso (e quando entram aulas novas), a plataforma oferece criar os cadernos sozinha, uma vez */
 function tcaAuto(){try{if(!READY||obPending())return;const L3=$("layer3");if(L3&&jxModalOpen(L3)){setTimeout(tcaAuto,4000);return}
-  const c=core(),pj=tecJob().length;if(!pj)return;if(c.tcaAsk&&pj<=(c.tcaPend||0))return;c.tcaAsk=Date.now();c.tcaPend=pj;touch("core");tcaModal()}catch(e){}}
+  const c=core(),pj=tecJob().length;if(!pj)return;if(c.tcaAsk&&pj<=(c.tcaPend||0))return;c.tcaAsk=Date.now();c.tcaPend=pj;touch("core");if(TAB==="meta")render()}catch(e){}}
 function tecAutoSave(P){const c=core();c.tecAuto=c.tecAuto||{};let n=0,lim=0;(P.cads||[]).forEach(x=>{if(!x||!x.k||!(+x.id>0))return;const ent={id:+x.id,n:+x.n||25,b:String(x.b||"").slice(0,30),as:String(x.as||"").slice(0,300),g:x.g?1:0,ob:x.ob?1:0,pb:+x.pb||0,xb:x.xb?1:0,v:+x.v||0,t:String(x.t||"").slice(0,160),ids:(Array.isArray(x.ids)?x.ids:[]).map(Number).filter(n=>n>0).slice(0,10),flex:x.flex?1:0,nova:x.nova?1:0,semRep:x.semRep?1:0,tot:+x.tot||0,at:today()};c.tecAuto[x.k]=ent;
   /* caderno por assunto (Estudar › assunto): a chave-base passa a abrir o caderno mais recente e o registro guarda a sequência */
   const mt=String(x.k).match(/^(.*\|t:[^|]+)(?:\|n(\d+))?$/);if(mt){c.tecAuto[mt[1]]=ent;const R=tecTopRegK(mt[1],1);R.seq=Math.max(R.seq||0,+(mt[2]||0));R.cads=[...new Set([...(R.cads||[]),+x.id])].slice(-30);if(+x.tot>0)R.tot=Math.max(R.tot||0,+x.tot);R.at=today();if(x.nova&&!x.semRep)lim++}
@@ -11636,7 +11640,7 @@ function render0(){
   if(TAB===_rtab&&_scr)jxScrRestore($("view"),_scr);
   else if(TAB===_rtab&&_rsy>0&&Math.abs(window.scrollY-_rsy)>2)window.scrollTo(0,_rsy);
   if(READY)posWantGo();
-  if(TAB==="meta"&&READY){requestAnimationFrame(jwAnim);if(!PLANS.tour5)setTimeout(tourMaybe,1600)}
+  if(TAB==="meta"&&READY){requestAnimationFrame(jwAnim)}
 }
 /* ---------- Tudo começa fechado: uma seção só abre quando o aluno toca nela (vale para todas as abas) ---------- */
 function dKey(d){const sm=d.querySelector(":scope>summary");return TAB+"|"+(d.id||d.dataset.sid||d.dataset.k||d.dataset.s||"")+"|"+(sm?sm.textContent.replace(/[\d.,%]+/g,"").replace(/\s+/g," ").trim().slice(0,48):"")}
@@ -13369,7 +13373,7 @@ function iaModal(){$("layer3").innerHTML=`<div class="modal" role="dialog" aria-
 function pdfFalta(){return jxMemo("pdfFalta",()=>{const out=[];try{const c=core();if(c.gj||!ED.length)return out;const ctx=makeCtx(c.cur),AC=mtdOn()?mtdActive(ctx):matActive(ctx);
   ED.forEach(s=>{const sid=s.id;if(AC&&!AC.has(sid))return;const L=AU(sid),pr=ctx.prog[sid]||{i:0,pg:1};skipKnown(sid,pr);if(pr.i>=L.length)return;
     const au=L[pr.i],mc=mainCourse(sid);let n=0;L.forEach(a=>{if(auHasPdf(sid,a))n++});
-    out.push({sid,au,ok:auHasPdf(sid,au),n,tot:L.length,curso:mc&&mc.aulas&&mc.aulas.length?mc:null,pend:courseList(sid).find(k=>k.pend)||null})})}catch(e){console.error(e)}return out})}
+    const ok0=auHasPdf(sid,au);out.push({sid,au,ok:ok0,nx:ok0?null:L.slice(pr.i+1).find(a=>auHasPdf(sid,a))||null,n,tot:L.length,curso:mc&&mc.aulas&&mc.aulas.length?mc:null,pend:courseList(sid).find(k=>k.pend)||null})})}catch(e){console.error(e)}return out})}
 /* o aluno pode ocultar o cartão; o alerta continua no Hoje, piscando, numa linha só (22/12) */
 const plKey=()=>"jornada-plHide-"+(typeof ACTIVE!=="undefined"?ACTIVE:"x");
 const plHidden=()=>{try{return localStorage.getItem(plKey())==="1"}catch(e){return false}};
@@ -13381,24 +13385,41 @@ function pdfLembHTML(){const F=pdfFalta(),pes=x=>{try{return mtdPesada(x.sid)}ca
     return`<section class="pl-wrap"><div class="pl-mini pl-pisca${altas.length?" alta":""}" role="status"><span class="pl-dot" aria-hidden="true"></span><span class="pl-mt">${txt}</span><button class="btn sm" data-a="plShow">Mostrar</button></div></section>`}
   const row=x=>{const s=SUB(x.sid);return`<div class="pl-r"><span class="code" style="border-color:${s.col}">${esc(s.c)}</span><span class="pl-n"><b>${esc(s.n)}${!x.ok&&pes(x)?` <span class="chip bad pl-peso">Peso alto</span>`:""}</b>
     <small><span class="${x.curso?"pl-ok":"pl-no"}">${x.curso?"✓ Curso: "+esc(cName(x.curso))+(cFase(x.curso)?" · "+faseNm(cFase(x.curso)):" · fase não identificada"):x.pend?"✓ Curso: "+esc(cName(x.pend))+(cFase(x.pend)?" · "+faseNm(cFase(x.pend)):"")+" · 1. Faltam as aulas: abra o curso e traga a lista de aulas":"1. Ligar o curso desta matéria"}</span> · <span class="${x.ok?"pl-ok":"pl-no"}">${x.ok?"✓ Próxima aula com PDF":(x.curso?"":"2. ")+"Falta o PDF de "+esc(auLabel(x.sid,x.au.c))}</span> · ${x.n} de ${x.tot} ${x.au.f==="t"?"assuntos":"aulas"} com PDF</small></span>
-    <span class="pl-b">${x.curso?"":x.pend?`${x.pend.url?`<a class="btn sm" href="${esc(x.pend.url)}" target="_blank" rel="noopener">Abrir o curso ↗</a>`:""}<button class="btn sm pri" data-a="csImp" data-s="${x.sid}">${ic("plus")} Trazer as aulas</button>`:`<button class="btn sm pri" data-a="csImp" data-s="${x.sid}">${ic("plus")} Ligar curso</button>`}${x.ok?"":`<button class="btn sm${x.curso?" pri":""}" data-a="gtab" data-t="materiais">${ic("materiais")} Enviar PDF</button>`}</span></div>`};
+    <span class="pl-b">${x.curso?"":x.pend?`${x.pend.url?`<a class="btn sm" href="${esc(x.pend.url)}" target="_blank" rel="noopener">Abrir o curso ↗</a>`:""}<button class="btn sm pri" data-a="csImp" data-s="${x.sid}">${ic("plus")} Trazer as aulas</button>`:`<button class="btn sm pri" data-a="csImp" data-s="${x.sid}">${ic("plus")} Ligar curso</button>`}${x.ok?"":`<button class="btn sm${x.curso?" pri":""}" data-a="gtab" data-t="materiais">${ic("materiais")} Enviar PDF</button>`}${x.nx?`<button class="btn sm" data-a="plPulo" data-s="${x.sid}" data-c="${esc(x.nx.c)}" title="As aulas antes dela ficam puladas.">Começar pela ${esc(auLabel(x.sid,x.nx.c))}</button>`:""}</span></div>${x.nx?`<p class="muted small pl-nx" style="margin:-4px 0 4px 0">Você já enviou a ${esc(auLabel(x.sid,x.nx.c))}, mas a matéria começa pela ${esc(auLabel(x.sid,x.au.c))}. Envie o PDF dela ou comece pela ${esc(auLabel(x.sid,x.nx.c))}.</p>`:""}`};
   return`<section class="card pl-lemb"><div class="card-h"><h2>${inicio?"Comece por aqui: ligue o curso e envie os PDFs":"Faltam PDFs para a próxima meta"}</h2><span class="r" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="chip warn">${miss.length} de ${F.length} matéria${F.length>1?"s":""} esperando PDF</span><button class="btn sm" data-a="plHide" title="Ocultar este cartão. O alerta continua no Hoje.">Ocultar</button></span></div>
    <div class="card-b" style="display:grid;gap:10px"><p class="small" style="margin:0;max-width:75ch">A Jornada monta as metas só com os PDFs que você envia, na ordem das aulas do seu curso. Faça em dois passos, matéria por matéria: <b>1)</b> ligue o curso (cole o link ou a página da matéria com os assuntos); <b>2)</b> envie o PDF de cada aula. Enquanto a próxima aula não tiver PDF, a matéria fica parada esperando.</p>
    ${altasH}
    ${semCurso>1?`<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn pri sm" data-a="csFull" style="white-space:normal;height:auto;text-align:left">${ic("plus")} Ligar o curso inteiro (link ou página)</button><span class="muted small" style="align-self:center">ou ligue matéria por matéria abaixo</span></div>`:""}
    <div class="pl-l">${[...miss,...F.filter(x=>x.ok)].map(row).join("")}</div></div></section>`}
+/* ---------- Hoje sem meta: diz o motivo e oferece como começar (23/12) ---------- */
+const retaSemTeo=()=>{try{const c=core();return !c.gj&&!c.retaTeo&&!provaTBD()&&((m85On()&&daysToExam()<=21)||(POS()&&daysToExam()<=30))}catch(e){return false}};
+/* PDFs de matérias que ainda não estão entre as matérias em estudo */
+function semMetaFora(){try{const c=core();if(c.gj||mtdOn())return[];const AC=matActive(makeCtx(c.cur));if(!AC)return[];return[...new Set(PDFS().filter(p=>p.sid&&EDI[p.sid]!=null&&!AC.has(p.sid)).map(p=>p.sid))]}catch(e){return[]}}
+function semMetaHTML(temMeta){const reta=!temMeta&&retaSemTeo(),fora=semMetaFora();if(!reta&&!fora.length)return"";const d=daysToExam();
+  return`<section class="card sem-meta"><div class="card-h"><h2>${temMeta?"PDFs que ainda não entram nas metas":"Por que ainda não há meta"}</h2></div><div class="card-b" style="display:grid;gap:12px">
+   ${reta?`<div><p style="margin:0 0 8px;max-width:75ch"><b>Faltam ${d} dia${d===1?"":"s"} para a prova.</b> Na reta final a Jornada não abre teoria nova: as metas trazem só revisão e questões do que você já estudou. Como você ainda não estudou nenhuma aula aqui, não há o que revisar e a meta não abre.</p>
+    <button class="btn pri sm" data-a="retaTeo">${ic("play")} Estudar teoria mesmo assim</button></div>`:""}
+   ${fora.length?`<div><p style="margin:0 0 8px;max-width:75ch">Você enviou PDF de ${fora.length>1?"matérias que ainda não estão":"uma matéria que ainda não está"} entre as matérias em estudo agora. Elas entram sozinhas quando outra terminar, ou você pode incluir já:</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap">${fora.map(sid=>`<button class="btn sm" data-a="actInc" data-s="${sid}">${ic("plus")} Incluir ${esc(SUB(sid).n)}</button>`).join("")}</div></div>`:""}
+  </div></section>`}
+/* cartões opcionais do Hoje (no lugar das janelas que abriam sozinhas): matérias em estudo, cadernos do TEC e o tour */
+function hjOpcHTML(){let h="";try{const c=core();
+  if(c.actCard&&c.act&&c.act.length)h+=`<section class="card tlc"><div class="card-b row" style="gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span style="flex:1 1 260px">${ic("list")} <b>Você está estudando ${c.act.length} das ${ED.length} matérias</b><br><span class="muted small">Começamos pelas de maior peso. Quando uma termina, a próxima entra sozinha no planejamento.</span></span><span class="row" style="gap:8px"><button class="btn sm" data-a="actOpen">Mudar as matérias</button><button class="btn sm ghost" data-a="actOk">Entendi</button></span></div></section>`;
+  h+=tcaCard();
+  if(!PLANS.tour5&&PLANS.onb&&TAB==="meta")h+=`<section class="card tlc"><div class="card-b row" style="gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span style="flex:1 1 260px">${ic("play")} <b>Tour rápido da plataforma</b><br><span class="muted small">5 passos curtos mostrando onde fica cada coisa. Fica também em Tutorial.</span></span><span class="row" style="gap:8px"><button class="btn sm" data-a="tourGo" data-v="0">Ver o tour</button><button class="btn sm ghost" data-a="tourNo">Agora não</button></span></div></section>`}catch(e){console.error(e)}return h}
 function vMeta(){try{ensureCodes()}catch(e){console.error(e)}
   const c=core(),r=curMeta(),name=esc(c.cfg.name||"");
   let h=greetHTML(name)+obPerfilCard()+edThinHTML();
   /* topo do Hoje: cabeçalho do concurso, desempenho e o trilheiro da semana; depois a meta e as tarefas */
   const topo=()=>posBanner()+hjOrgHTML()+ppHTML()+pnHTML();
-  h+=pdfLembHTML();
+  h+=pdfLembHTML()+semMetaHTML(!!r)+hjOpcHTML();
   if(!r){
     h+=topo();h+=`<div class="arq-tools"><button class="btn pri" data-a="arqGo" data-n="1">${ic("meta")} Ver a Meta 01 toda</button><button class="btn" data-a="gtab" data-t="arquivo">${ic("concurso")} Arquivo de metas</button></div>`;
     const pv=previewMeta(),tot=remainingMetas();
+    if(!pv.length&&(retaSemTeo()||semMetaFora().length))return h;
     if(!pv.length&&pdfFalta().some(x=>!x.ok))return h+`<section class="card"><div class="card-b"><p class="muted" style="margin:0;max-width:70ch">A Meta 01 abre assim que a primeira aula de uma matéria tiver o PDF. As matérias entram na meta conforme os PDFs chegam, sempre na ordem das aulas do seu curso.</p></div></section>`;
     h+=`<section class="card mandado"><div class="m-head"><div class="m-num"><small>Prévia</small><b>Meta 01</b></div><div class="m-meta"><span class="code">OJ-TJSP · 01/${pad(tot)}</span><span class="muted small">${tot} metas previstas para cobrir o edital</span></div></div>
-     <div class="m-body"><p class="muted" style="margin:0;max-width:70ch">Escolha quanto tempo você tem por dia. Cada meta tem 18 tarefas: primeiro a revisão, o mapeamento ou as questões das aulas já estudadas (um passo por meta) e todas as 11 matérias entram em toda meta; as vagas que sobram vão para as matérias de maior peso no edital. As horas por dia definem o tamanho de cada bloco: de 1 a 18 páginas, terminando no fim de um assunto e sempre antes das listas de questões. A próxima meta só abre quando a atual for cumprida. Envie os PDFs das aulas na aba Materiais para as metas indicarem as páginas exatas.</p>
+     <div class="m-body"><p class="muted" style="margin:0;max-width:70ch">Escolha quanto tempo você tem por dia. Cada meta tem 18 tarefas: primeiro a revisão, o mapeamento ou as questões das aulas já estudadas (um passo por meta) e todas as ${ED.length} matérias entram em toda meta; as vagas que sobram vão para as matérias de maior peso no edital. As horas por dia definem o tamanho de cada bloco: de 1 a 18 páginas, terminando no fim de um assunto e sempre antes das listas de questões. A próxima meta só abre quando a atual for cumprida. Envie os PDFs das aulas na aba Materiais para as metas indicarem as páginas exatas.</p>
      <div class="segbar" aria-hidden="true">${pv.map(t=>`<i class="${t.ph} p"></i>`).join("")}</div>
      <div class="row"><div class="field" style="flex:0 1 260px"><label for="cfgHrs0">Horas de estudo por dia</label><select class="inp" id="cfgHrs0" data-c="hrs">${[...Array(10)].map((_,i)=>`<option value="${i+1}" ${c.cfg.hrs===i+1?"selected":""}>${i+1} h por dia, ${(i+1)*c.cfg.dias} h na meta</option>`).join("")}</select></div>
      <button class="btn pri" data-a="start">${ic("play")} Começar a Meta 01</button><button class="btn" data-a="tab" data-t="materiais">${ic("materiais")} Enviar PDFs antes</button></div></div></section>`;
@@ -20115,6 +20136,11 @@ const A={
   mtdSalva(){if(UI.mtd)mtdGrava(UI.mtd,"Ajustes salvos")},
   mtdDesl(){if(UI.mtd)mtdGrava(Object.assign({},core().mtd,{on:0}),"Método desligado: o planejamento voltou a ser como antes")},
   actOpen(){UI.actSel=null;actModal()},
+  actOk(){core().actCard=0;touch("core");render()},
+  actInc(el){const c=core(),sid=el.dataset.s;if(!c.act||!c.act.length)return;if(!c.act.includes(sid))c.act.push(sid);c.actCard=0;touch("core");planAgora();toast("Incluí "+SUB(sid).n+" nas matérias em estudo")},
+  plPulo(el){const c=core(),sid=el.dataset.s,cd=el.dataset.c;c.pulo=c.pulo||{};c.pulo[sid]=cd;touch("core");planAgora();toast(SUB(sid).n+" começa pela "+auLabel(sid,cd))},
+  retaTeo(){core().retaTeo=1;touch("core");planAgora();toast("Pronto: as metas voltam a trazer teoria das aulas com PDF")},
+  tourNo(){PLANS.tour5=1;try{savePlans()}catch(e){}render()},
   raOpen(el){resAddModal(el.dataset.s,el.dataset.c)},
   kbMetDel(el){const K=D[KBK(el.dataset.s)];if(!K||!K.m||!K.m[el.dataset.k])return;K.m[el.dataset.k].splice(+el.dataset.i,1);touch(KBK(el.dataset.s));render()},
   premGo(){$("layer3").innerHTML="";A.tab({dataset:{t:"assinatura"}})},
@@ -20146,8 +20172,8 @@ const A={
   lxPDrop(){try{localStorage.removeItem("jx-sx-pend")}catch(e){}$("layer3").innerHTML="";UI.lxP=null},
   afAdd(){const M=afMissing();if(!M.length)return;UI.np={edit:true,txt:"",subs:M};A.npSave()},
   actK(el){const k=+el.dataset.k;UI.actSel=k>=ED.length?ED.map(s=>s.id):matSuggest(k);actModal()},
-  actAll(){const c=core();c.act=[];c.actAsk=1;UI.actSel=null;touch("core");$("layer3").innerHTML="";replanCurrent();render();toast("Você vai estudar as "+ED.length+" matérias juntas")},
-  actSave(){const L=UI.actSel||[];if(L.length<3){toast("Escolha pelo menos 3 matérias");return}const c=core();c.act=L.length>=ED.length?[]:L.slice();c.actAsk=1;UI.actSel=null;touch("core");$("layer3").innerHTML="";replanCurrent();render();toast(c.act.length?"Começando com "+L.length+" matérias: as outras entram quando uma terminar":"Você vai estudar todas as matérias juntas")},
+  actAll(){const c=core();c.act=[];c.actCard=0;c.actAsk=1;UI.actSel=null;touch("core");$("layer3").innerHTML="";replanCurrent();render();toast("Você vai estudar as "+ED.length+" matérias juntas")},
+  actSave(){const L=UI.actSel||[];if(L.length<3){toast("Escolha pelo menos 3 matérias");return}const c=core();c.actCard=0;c.act=L.length>=ED.length?[]:L.slice();c.actAsk=1;UI.actSel=null;touch("core");$("layer3").innerHTML="";replanCurrent();render();toast(c.act.length?"Começando com "+L.length+" matérias: as outras entram quando uma terminar":"Você vai estudar todas as matérias juntas")},
   actX(){const c=core();c.actAsk=1;touch("core");UI.actSel=null;$("layer3").innerHTML="";render()},
   esqAdd(){const t=(($("esqX")||{}).value||"").trim();if(t.length<10){toast("Cole o esquema (ou envie PDF/fotos)");return}const sid=$("esqS").value,aula=$("esqA").value||"";UI.esqS=sid;UI.esqA=aula;const x={id:uid(),sid,aula,ti:(($("esqT")||{}).value||"").trim()||"Esquema",txt:t.slice(0,20000),src:"txt",d:today(),at:Date.now()};ESQ().unshift(x);touch("core");render();toast(aula==="auto"?"Esquema guardado: a IA está identificando a aula":"Esquema guardado: ele entra nos resumos dessa aula");
     (async()=>{if(x.aula==="auto"){await esqLink(x);touch("core");render();if(x.aula)toast("A IA ligou o esquema a "+auLabel(x.sid,x.aula))}kbTick(true)})()},

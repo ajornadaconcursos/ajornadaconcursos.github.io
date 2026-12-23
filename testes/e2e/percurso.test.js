@@ -112,6 +112,22 @@ const marca = p => p.evaluate(() => ({ pdfs: PDFS().map(x => x.orig || x.name).s
       /* simulado: as alternativas são embaralhadas; o comentário precisa citar as letras novas */
       const g = await a.p.evaluate(() => smExpLet("Resposta correta: A. As alternativas D e E estão erradas; a opção (C) erra o prazo.", [2, 0, 4, 1, 3]));
       ok("simulado: o comentário cita a mesma letra do gabarito depois de embaralhar", g === "Resposta correta: B. As alternativas E e C estão erradas; a opção (A) erra o prazo.", g); await a.A.ctx.close(); }
+
+    /* 10. Aluno novo: nenhuma janela abre sozinha depois da boas-vindas; sem o PDF da Aula 00 o Hoje explica e oferece começar pela aula enviada */
+    { const a = await novoAluno(br, { regular: true, modo: "curso" }); const jan = [];
+      for (let i = 0; i < 8; i++) { await a.p.waitForTimeout(1500); const t = await a.p.evaluate(() => { const l = document.getElementById("layer3"); return (l && l.firstElementChild ? (l.querySelector("h3,h2") || l).innerText.slice(0, 40) : "") + (document.getElementById("tour5") ? " tour" : ""); }); if (t.trim()) jan.push(t.trim()); }
+      await enviar(a.p, [PDF0 + "/Direito Tributário/1. Limitacoes ao Poder de Tributar.pdf"]); await irPara(a.p, "meta"); await a.p.waitForTimeout(1500);
+      const m0 = await a.p.evaluate(() => core().metas.length), bt = await a.p.locator('[data-a="plPulo"]').count();
+      if (bt) { await a.p.locator('[data-a="plPulo"]').first().click(); await a.p.waitForTimeout(2500); }
+      const m1 = await a.p.evaluate(() => core().metas.length);
+      ok("aluno novo: sem janelas seguidas e com caminho para começar sem a Aula 00", !jan.length && m0 === 0 && bt > 0 && m1 === 1 && !a.A.erros.length, `${jan.length ? "abriram sozinhas: " + [...new Set(jan)].join(", ") + "; " : ""}${bt ? "" : "sem o botão 'Começar pela aula'; "}metas antes ${m0}, depois ${m1} ${a.A.erros[0] || ""}`); await a.A.ctx.close(); }
+
+    /* 11. Reta final (prova em menos de 30 dias, pós-edital): o Hoje diz por que não há meta e deixa estudar teoria mesmo assim */
+    { const a = await novoAluno(br, { modo: "curso" }); await enviar(a.p, [PDF0 + "/Direito Tributário/0. Sistema Tributario Nacional e Tributo.pdf"]); await irPara(a.p, "meta"); await a.p.waitForTimeout(1500);
+      const r = await a.p.evaluate(() => ({ reta: retaSemTeo(), metas: core().metas.length, card: !!document.querySelector(".sem-meta [data-a=retaTeo]") }));
+      if (r.card) { await a.p.locator('[data-a="retaTeo"]').click(); await a.p.waitForTimeout(2500); }
+      const m1 = await a.p.evaluate(() => core().metas.length);
+      ok("reta final sem nada estudado: explica e deixa começar", !r.reta || (r.card && m1 >= 1 && !a.A.erros.length), r.reta ? `aviso ${r.card ? "aparece" : "NÃO aparece"} · metas depois: ${m1}` : "o concurso de teste não está na reta final hoje (cenário pulado)"); await a.A.ctx.close(); }
   } catch (e) { ok("o teste rodou até o fim", false, String(e && e.stack || e).split("\n").slice(0, 3).join(" | ")); }
   finally { await br.close(); srv.close(); fs.rmSync(TMP, { recursive: true, force: true }); }
   const f = R.filter(r => !r.passou); console.log(`\n${R.length - f.length} de ${R.length} cenários passaram.${f.length ? " Falharam: " + f.map(r => r.nome).join("; ") : ""}`);
