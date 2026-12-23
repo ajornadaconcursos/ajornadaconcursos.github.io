@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612222340"></script>
-<script>const JX_BUILD="20261223004500";</script>
+<script>const JX_BUILD="20261223010500";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -8306,7 +8306,7 @@ function pendHTML(p){const q=p.pend;if(!q)return"";const S=SUB(q.sid||p.sid),top
   const alt=(q.alt||[]).filter(x=>x.aula&&x.aula!==q.aula).slice(0,2);
   return`<div class="pwarn"><b>${ic("target")} Confira onde este PDF entra (${confLabel(q.conf)}):</b>
   <span><b>${esc(pdfDisp(p))}</b>${pdfOrig(p)?` <span class="muted">(arquivo enviado: ${esc(pdfOrig(p))})</span>`:""}</span>
-  <span>Pelo conteúdo, parece ser <b>${esc(S.n)}${q.aula?" · "+esc(auLabel(q.sid||p.sid,q.aula)):""}</b>${tops.length?` — assuntos do edital: ${esc(tops.join("; "))}`:""}. ${q.linked?"Ele já está ligado, mas o assunto parece diferente: confirme a troca ou descarte para manter como está.":"Ele ainda não entrou nas metas."}</span>
+  <span>Pelo conteúdo, parece ser <strong>${esc(S.n)}${q.aula?" · "+esc(auLabel(q.sid||p.sid,q.aula)):""}</strong>${tops.length?` — assuntos do edital: ${esc(tops.join("; "))}`:""}. ${q.linked?"Ele já está ligado, mas o assunto parece diferente: confirme a troca ou descarte para manter como está.":"Ele ainda não entrou nas metas."}</span>
   ${alt.length?`<span>Outras possibilidades: ${alt.map(x=>esc(auLabel(q.sid||p.sid,x.aula))).join(" · ")}</span>`:""}
   <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">${q.aula?`<button class="btn sm pri" data-a="pfix" data-id="${p.id}" data-k="conf">Confirmar esta ligação</button>`:""}
   <select class="inp" style="width:auto;max-width:100%" data-c="pendSid" data-id="${p.id}" aria-label="Matéria deste PDF">${ED.map(x=>`<option value="${x.id}" ${x.id===(q.sid||p.sid)?"selected":""}>${esc(x.n)}</option>`).join("")}</select>
@@ -8350,6 +8350,13 @@ async function organizarPdfs(only){const L=PDFS().filter(p=>(!only||p.sid===only
   render();LASTRES={RES,NEWP};renderUpResult();autoResumos(NEWP)}
 /* Enviar tudo de uma vez: descobre a matéria de cada PDF pelo nome, pela pasta e, se precisar, pelas primeiras páginas */
 const SID_STOP=new Set(["direito","nocoes","nocao","legislacao","lingua","de","da","do","das","dos","e","em","para","geral","basico","curso","completo","aula","pdf","concursos","area","fiscal","estrategia","conhecimentos","especificos","gerais","tjsp","atualizada"]);
+/* aula pelo nome do arquivo: "15. O Poder Judiciário. Disposições.pdf" -> Aula 15 quando o título bate com a aula do curso (nome cortado vale) */
+function aulaByName(sid,name){if(!sid||sid==="*")return"";const m=String(name||"").replace(/\.pdf$/i,"").match(/^\s*(?:aula\s*)?0*(\d{1,2})\s*[.\-–)_:]?\s+(.+)$/i);if(!m)return"";
+  const W=t=>norm(t).replace(/[^a-z0-9]+/g," ").trim().split(" ").filter(w=>w.length>3);
+  const fw=W(m[2]);if(!fw.length)return"";const L=AU(sid).filter(a=>!String(a.c).startsWith("x:"));
+  const fit=a=>{const aw=W(a.d||"");if(!aw.length)return 0;let h=0;fw.forEach((w,i)=>{if(aw.includes(w)||(i===fw.length-1&&aw.some(x=>x.startsWith(w))))h++});return h/fw.length};
+  const num=L.find(a=>a.c===pad(+m[1])||a.c===String(+m[1]));if(num&&fit(num)>=.6)return num.c;
+  const R=L.map(a=>[a,fit(a)]).filter(x=>x[1]>=.85).sort((a,b)=>b[1]-a[1]);return R.length===1||(R.length>1&&R[0][1]>R[1][1])?R[0][0].c:""}
 /* matéria pelo NOME COMPLETO dela escrito no texto (nome do arquivo/pasta ou cabeçalho do curso). Palavra solta não vale:
    "Responsabilidade Civil" não é Direito Civil, e "Contabilidade" sozinha não decide entre Geral e Pública */
 function sidFull(txt){const T=" "+norm(txt||"").replace(/[^a-z0-9]+/g," ")+" ";let best="",bc=0,bl=0;
@@ -8382,6 +8389,7 @@ function upGoBg(){UPBG=true;$("layer3").innerHTML="";upPill();toast("Pode contin
 /* um lote enviado em "descobrir sozinho" fica numa matéria só: a da maioria dos PDFs do lote.
    Os que tinham ido para outra matéria vêm para ela e ficam para conferir a aula (nada é apagado). */
 function pdfToSid(p,M,why){const E=core().ed;Object.keys(E).forEach(kk=>{const e=E[kk];if(e&&e.cov&&e.cov.id===p.id){delete e.cov;if(!e.stud)delete E[kk]}});
+  const an=aulaByName(M,p.orig||p.name);if(an){delete p.pend;linkPdf(p,M,an,p.tp||[]);return}
   const d=detectAula(M,p.orig||p.name)||"";p.sid=M;p.aula="";delete p.warn;delete p.fitOk;delete p.part;
   p.pend={sid:M,aula:d,tops:[],conf:0,why:[why||"lote"],alt:[]};namePdf(p,M,"",p.title||"");touch("pdf-"+p.id)}
 function lotMajor(L){const c={};L.forEach(p=>{c[p.sid]=(c[p.sid]||0)+1});const R=Object.entries(c).sort((a,b)=>b[1]-a[1]);return R[0]&&R[0][1]*2>=L.length&&R[0][1]>=2?R[0][0]:""}
@@ -8401,7 +8409,18 @@ function lotRepairAsk(n){const L=lotRepairList();if(!L.length)return;if(UP_RUN||
     <p class="muted" style="margin:0">Eles vieram no mesmo envio dos outros PDFs de ${esc(SUB(M).n)}. Você pode excluir e enviar de novo em ${esc(SUB(M).n)}, ou trazer de volta sem enviar.</p>
     <div class="upm-l">${X.map(x=>`<div class="upm-r warn"><span class="d">${ic("target")}</span><div><b>${esc(x.p.orig||x.p.name)}</b><small>Hoje em: ${esc(SUB(x.p.sid).n)}</small></div></div>`).join("")}</div>
     <div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn ghost" data-a="lotNo">Deixar como está</button><button class="btn" data-a="lotGo" data-v="${M}">Trazer para ${esc(SUB(M).n)}</button><button class="btn pri" data-a="lotDel" data-v="${M}">Excluir estes ${X.length} PDF${X.length>1?"s":""}</button></div></div></div>`}
-window.addEventListener("jornada-shown",()=>setTimeout(()=>{try{lotRepairAsk()}catch(e){}},6000),{once:true});
+function pendByName(){let n=0;PDFS().forEach(p=>{if(!p.pend||p.pend.linked)return;const sid=p.pend.sid||p.sid,an=aulaByName(sid,p.orig||p.name);if(!an)return;linkPdf(p,sid,an,p.pend.tops||[]);n++});
+  if(n){simCache.key="";render();toast(n+" PDF"+(n>1?"s":"")+" ligado"+(n>1?"s":"")+" à aula pelo nome do arquivo")}return n}
+window.addEventListener("jornada-shown",()=>setTimeout(()=>{try{pendByName()}catch(e){}try{lotRepairAsk()}catch(e){}},6000),{once:true});
+/* apagar vários PDFs de uma vez (por matéria ou todos), com a conta do que acontece antes de confirmar */
+function pdfBulkAsk(sid){const S=ED.filter(s=>PDFS().some(p=>p.sid===s.id)),L=PDFS().filter(p=>!sid||p.sid===sid),n=L.length;
+  $("layer3").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Apagar PDFs"><div class="box upm"><div class="upm-ic bad" aria-hidden="true">${ic("close")}</div>
+    <h3>Apagar PDFs</h3>
+    <label class="field" style="text-align:left"><span class="small" style="font-weight:600">Quais PDFs</span><select class="inp" data-c="pdfBulkSid"><option value="">Todas as matérias (${PDFS().length})</option>${S.map(s=>`<option value="${s.id}" ${s.id===sid?"selected":""}>${esc(s.n)} (${PDFS().filter(p=>p.sid===s.id).length})</option>`).join("")}</select></label>
+    <p style="margin:0;text-align:left"><b>${n} PDF${n===1?"":"s"}</b> ser${n===1?"á apagado":"ão apagados"} deste aparelho e da sua conta.</p>
+    <p class="muted small" style="margin:0;text-align:left">Continuam guardados: resumos, cartões e mapas mentais já feitos, o progresso das aulas e as metas. As aulas ficam sem PDF até você enviar de novo, e o reenvio entra como novo. Por 2 minutos dá para desfazer.</p>
+    <div class="row" style="justify-content:center;gap:8px"><button class="btn ghost" data-a="cfNo">Cancelar</button><button class="btn pri" data-a="pdfBulkGo" data-s="${sid||""}" ${n?"":"disabled"}>Apagar ${n} PDF${n===1?"":"s"}</button></div></div></div>`}
+document.addEventListener("change",e=>{const el=e.target;if(el&&el.dataset&&el.dataset.c==="pdfBulkSid")pdfBulkAsk(el.value)});
 /* retoma, ao abrir o painel, os PDFs que já estavam guardados mas não chegaram a ser organizados (janela fechada no meio) */
 async function upqResume(){if(UP_RUN)return;const L=upqLoad();if(!L.length)return;const fs=[];
   for(const x of L){if(D["pdf-"+x.id]){upqDrop(x.id);continue}const b=await idbGet(x.id);if(!b){upqDrop(x.id);continue}
@@ -8455,6 +8474,7 @@ async function addPdfsRun(files,SID0,aulaSel0,assetId0){let sid=SID0;
     let aula=aulaSel||"";
     if(!aula&&!raw){pl=placeOf(sid,info.chk,f.name);aula=pl.aula;
 }
+    if(!aulaSel&&!raw){const an=aulaByName(sid,f.name);if(an){aula=an;sidConf=2;pl=Object.assign({},pl||{tops:[],alt:[]},{aula:an,conf:2,why:["nome"]})}}
     if(!aula&&!aulaSel){const d=detectAula(sid,f.name);if(d){aula=d;pl=Object.assign({},pl||{tops:[],alt:[]},{aula:d,conf:0,why:["fn"]})}}
     /* confiança: escolha explícita do aluno liga direto; identificação automática só liga sozinha com certeza alta */
     const conf=aulaSel?2:Math.min(pl?pl.conf:0,sidConf);
@@ -8473,7 +8493,7 @@ async function addPdfsRun(files,SID0,aulaSel0,assetId0){let sid=SID0;
     if(raw){RES.push({raw:1,pid:id,name:pdfDisp(D["pdf-"+id]),orig:pdfOrig(D["pdf-"+id]),where,msg:"Arquivo guardado, mas não consegui ler as páginas (PDF protegido ou leitor indisponível). As metas desta aula seguem pela página que você informar."});continue}
     if(pend){RES.push({raw:1,pid:id,name:pdfDisp(D["pdf-"+id]),orig:pdfOrig(D["pdf-"+id]),where:SUB(sid).n,msg:`${info.pages} páginas lidas · identificação com ${confLabel(conf)}: confira a ligação sugerida abaixo. Ele só entra nas metas depois da sua confirmação.`});continue}
     if(aula)NEWP.push({sid,aula});
-    const warns=pdfWarnings(D["pdf-"+id],info,sid,aula);if(warns.length){D["pdf-"+id].warn=warns;touch("pdf-"+id)}
+    const warns=pdfWarnings(D["pdf-"+id],info,sid,aula).filter(w=>!(w.k==="aula"&&pl&&(pl.why||[]).includes("nome"))); /* o número e o título do arquivo já confirmaram a aula */if(warns.length){D["pdf-"+id].warn=warns;touch("pdf-"+id)}
     RES.push({ok:1,pid:id,warns,name:pdfDisp(D["pdf-"+id]),orig:pdfOrig(D["pdf-"+id]),where,msg:`${info.pages} páginas lidas · teoria da p. ${info.st?info.st.ts:info.ts||1} à ${info.st?info.st.te:info.qc?info.qc-1:info.pages}${info.st?" em "+stPlan(D["pdf-"+id],null).length+" partes":""} · ${info.qs.length} questões mapeadas · ${nc} tópico${nc===1?"":"s"} do edital riscado${nc===1?"":"s"}${aula?(pl&&pl.aula===aula||ai&&ai.aula===aula?" · "+pdfOnde(sid,aula,pl&&pl.tops,pl&&pl.no,!!(ai&&ai.aula===aula)):""):". Escolha a aula deste PDF na lista da matéria."}`});
    }catch(e){console.error(e);if(!(f._qid&&D["pdf-"+f._qid]))RES.push({bad:1,name:f.name,msg:"Algo deu errado ao organizar este PDF. Envie este arquivo de novo."})}
    finally{if(f._qid){upqDrop(f._qid);if(!D["pdf-"+f._qid])idbDel(f._qid);else{LOCALP.add(f._qid);if(dirty.size){clearTimeout(saveT);try{flush()}catch(e){}}}}}
@@ -17183,6 +17203,7 @@ function vMateriais(){
     <div class="field" style="flex:1 1 240px"><label>Arquivos PDF</label>${upBtn(ic("plus")+" Escolher PDFs","btn pri wide","","")}</div></div>
     <div class="allpdf"><div><b>${ic("materiais")} Enviar todos os PDFs de uma vez</b><span>Baixe os PDFs das aulas na plataforma do seu curso (Estratégia, Gran, Direção…) e envie todos aqui, mesmo sem nome no arquivo: a Jornada lê o conteúdo de cada um e descobre a matéria, a aula e os assuntos do edital. Ligação com certeza alta entra sozinha; na dúvida, você confere com um toque antes de entrar nas metas.</span></div><div class="row" style="gap:8px"><span class="upw btn pri" role="button">${ic("plus")} Escolher todos os PDFs<input type="file" accept="application/pdf,.pdf" multiple class="upf" data-all="1" aria-label="Escolher todos os PDFs"></span><span class="upw btn" role="button">${ic("list")} Escolher a pasta inteira<input type="file" webkitdirectory multiple class="upf" data-all="1" aria-label="Escolher a pasta com os PDFs"></span></div></div>
     ${(()=>{const L=PDFS().filter(p=>semLugar(p)||pdfNeedsFix(p)),n=L.length;return n?`<div class="allpdf"><div><b>${ic("target")} ${n} PDF${n>1?"s":""} para organizar pelo conteúdo</b><span>Releio cada um, corrijo a divisão da teoria (16 páginas por sessão, sem capa e sumário), nomeio pelo título do conteúdo e confiro a ligação com a matéria, a aula e os assuntos do edital. Na dúvida, você confirma com um toque. Você pode desfazer depois.</span></div><div class="row" style="gap:8px"><button class="btn pri" data-a="pOrg">${ic("target")} Organizar pelo conteúdo</button></div></div>`:""})()}
+    ${PDFS().length?`<div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn sm ghost" data-a="pdfBulk">${ic("close")} Apagar PDFs</button></div>`:""}
     <div class="brw"><span class="brw-tx"><b>No celular o botão não abre?</b> O app do Claude bloqueia o seletor de arquivos. Abra o painel no navegador, envie lá e os PDFs aparecem aqui sozinhos.</span><a class="btn sm" href="${APP_URL}" target="_blank" rel="noopener">${ic("plus")} Enviar pelo navegador</a></div>
     <details style="width:100%"><summary class="muted small" style="cursor:pointer">Seletor alternativo</summary><div class="row" style="margin-top:8px;align-items:flex-end"><div class="field" style="flex:1 1 260px"><label for="pFile">Arquivos PDF</label><input class="inp" id="pFile" type="file" accept="application/pdf,.pdf" multiple data-c="pfile"></div></div></details></div>
     <p class="muted small" style="margin:0" id="upst">${esc(upMsg)||"Arraste os PDFs para cá ou use o botão Enviar PDF em cada aula abaixo. A matéria e a aula de cada PDF são descobertas pelo conteúdo, mesmo com nome qualquer."}</p></div></div></section>
@@ -20694,6 +20715,10 @@ const A={
   cfYes(){const fn=UI.confirm;UI.confirm=null;$("layer3").innerHTML="";if(fn)fn()},
   cfNo(){UI.confirm=null;$("layer3").innerHTML=""},
   upBg(){upGoBg()},
+  pdfBulk(){pdfBulkAsk("")},
+  pdfBulkGo(el){const sid=el.dataset.s||"",L=PDFS().filter(p=>!sid||p.sid===sid);if(!L.length)return;pushUndo("Apagar "+L.length+" PDFs");const Ed=core().ed;
+    L.forEach(p=>{Object.keys(Ed).forEach(k=>{if(Ed[k]&&Ed[k].cov&&Ed[k].cov.id===p.id){delete Ed[k].cov;if(!Ed[k].stud)delete Ed[k]}});try{pdfPurgeLater(p)}catch(e){}delete D["pdf-"+p.id];touch("pdf-"+p.id);if(UI.pmap===p.id)UI.pmap=null});
+    upqSave([]);simCache.key="";const r=curMeta();if(r&&!r.done)replanCurrent();$("layer3").innerHTML="";render();toast(L.length+" PDF"+(L.length>1?"s":"")+" apagado"+(L.length>1?"s":"")+". Agora é só enviar de novo")},
   lotGo(el){const M=el.dataset.v,X=lotRepairList().filter(x=>x.M===M);pushUndo("Trazer PDFs de volta para "+SUB(M).n);const RES=[];
     X.forEach(x=>{pdfToSid(x.p,M,"lote");RES.push({raw:1,pid:x.p.id,name:pdfDisp(x.p),orig:pdfOrig(x.p),where:SUB(M).n,msg:"Voltou para "+SUB(M).n+". Confira a aula abaixo."})});
     simCache.key="";const r=curMeta();if(r&&!r.done)replanCurrent();LASTRES={RES,NEWP:[]};render();renderUpResult();toast(X.length+" PDF"+(X.length>1?"s":"")+" de volta em "+SUB(M).n)},
