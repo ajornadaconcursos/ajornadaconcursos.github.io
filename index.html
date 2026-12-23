@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612222340"></script>
-<script>const JX_BUILD="20261223135000";</script>
+<script>const JX_BUILD="20261223143900";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -8419,10 +8419,12 @@ const SID_STOP=new Set(["direito","nocoes","nocao","legislacao","lingua","de","d
 /* aula pelo nome do arquivo: "15. O Poder Judiciário. Disposições.pdf" -> Aula 15 quando o título bate com a aula do curso (nome cortado vale) */
 function aulaByName(sid,name){if(!sid||sid==="*")return"";const m=String(name||"").replace(/\.pdf$/i,"").match(/^\s*(?:aula\s*)?0*(\d{1,2})\s*[.\-–)_:]?\s+(.+)$/i);if(!m)return"";
   const W=t=>norm(t).replace(/[^a-z0-9]+/g," ").trim().split(" ").filter(w=>w.length>3);
-  const fw=W(m[2]);if(!fw.length)return"";const L=AU(sid).filter(a=>!String(a.c).startsWith("x:"));
+  const fw=W(m[2].replace(/^(\d+\.)+\d*\s*/,""));if(!fw.length)return"";const L=AU(sid).filter(a=>a.parte||!String(a.c).startsWith("x:"));
   const fit=a=>{const aw=W(a.d||"");if(!aw.length)return 0;let h=0;fw.forEach((w,i)=>{if(aw.includes(w)||(i===fw.length-1&&aw.some(x=>x.startsWith(w))))h++});return h/fw.length};
-  const num=L.find(a=>a.c===pad(+m[1])||a.c===String(+m[1]));if(num&&fit(num)>=.6)return num.c;
-  const R=L.map(a=>[a,fit(a)]).filter(x=>x[1]>=.85).sort((a,b)=>b[1]-a[1]);return R.length===1||(R.length>1&&R[0][1]>R[1][1])?R[0][0].c:""}
+  const R=L.map(a=>[a,fit(a)]).filter(x=>x[1]>=.85).sort((a,b)=>b[1]-a[1]);
+  const num=L.find(a=>!a.parte&&(a.c===pad(+m[1])||a.c===String(+m[1])));
+  /* número e título batem: liga; se o título bate melhor com outra aula (ex.: curso dividido por itens do edital), vale o título */
+  if(num&&fit(num)>=.6&&!(R.length&&R[0][0]!==num&&R[0][1]>fit(num)))return num.c;return R.length===1||(R.length>1&&R[0][1]>R[1][1])?R[0][0].c:""}
 /* matéria sem aulas do curso: cria a aula pelo nome do arquivo ("15. O Poder Judiciário..." -> Aula 15), num curso provisório
    que o curso de verdade substitui quando chegar (mesmos números de aula, então os PDFs continuam ligados) */
 function aulaFromName(sid,name){if(!sid||sid==="*")return"";const m=String(name||"").replace(/\.pdf$/i,"").match(/^\s*(?:aula\s*)?0*(\d{1,2})\s*[.\-–)_:]?\s+(.+)$/i);if(!m)return"";
