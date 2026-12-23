@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612222340"></script>
-<script>const JX_BUILD="20261223001500";</script>
+<script>const JX_BUILD="20261223003000";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -8162,7 +8162,8 @@ async function extractPdf(buf,sid,onp,hint){
     if(q&&q<=400&&!seen2[q]){seen2[q]=1;ql=q;qs.push({n:q,p,t:((m&&m[2]||l)+" "+(L[i+1]||"")).trim().slice(0,140),st:""})}})}}
   const title=pdfTitleFrom(LP,secs,ts,qc);
   const smp=LP.slice(0,5).map(L=>L.join(" ")).join("\n").slice(0,3500)+"\nTítulos: "+secs.slice(0,50).map(x=>x.t).join(" · ").slice(0,1500);
-  return{pages:n,title,secs:secs.slice(0,300),qc,qs:qs.slice(0,400),hits,hitsFor,sid,ts,qo:qo.slice(0,400),st,chk:{sscore,tcount,aulaNo,title,tc:tcs,how,sidConf,hd:norm((title?title+" ":"")+LP.slice(0,5).flat().join(" ")+" "+secs.slice(0,60).map(x=>x.t).join(" ")),smp}};
+  const h3=LP.slice(0,3).map(L=>L.join(" ")).join(" ").slice(0,6000);
+  return{pages:n,title,h3,secs:secs.slice(0,300),qc,qs:qs.slice(0,400),hits,hitsFor,sid,ts,qo:qo.slice(0,400),st,chk:{sscore,tcount,aulaNo,title,tc:tcs,how,sidConf,hd:norm((title?title+" ":"")+LP.slice(0,5).flat().join(" ")+" "+secs.slice(0,60).map(x=>x.t).join(" ")),smp}};
 }
 function detectAula(sid,name){{const q=name.match(/(?:extra|quiz)[^\d]*(\d)\s*[.,]\s*(\d)/i)||name.match(/aula\s*(\d)\s*[.,]\s*(\d)\b/i);if(q&&(QUIZ[sid]||[]).includes(q[1]+"."+q[2]))return q[1]+"."+q[2]}if(/aula\s*[úu]nica/i.test(name)&&AU(sid).some(a=>a.c==="U"))return"U";const m=name.match(/aula[\s_\-–.]*(\d{1,2})(?:\s*\.\s*(\d)(?!\d))?/i);if(!m)return"";const c=m[2]?(+m[1])+"."+m[2]:pad(+m[1]);return AU(sid).some(a=>a.c===c)||(QUIZ[sid]||[]).includes(c)?c:""}
 /* ================= Onde cada PDF entra: matéria, aula e assuntos do edital pelo CONTEÚDO (não pelo nome) =================
@@ -8379,8 +8380,9 @@ function pdfToSid(p,M,why){const E=core().ed;Object.keys(E).forEach(kk=>{const e
   const d=detectAula(M,p.orig||p.name)||"";p.sid=M;p.aula="";delete p.warn;delete p.fitOk;delete p.part;
   p.pend={sid:M,aula:d,tops:[],conf:0,why:[why||"lote"],alt:[]};namePdf(p,M,"",p.title||"");touch("pdf-"+p.id)}
 function lotMajor(L){const c={};L.forEach(p=>{c[p.sid]=(c[p.sid]||0)+1});const R=Object.entries(c).sort((a,b)=>b[1]-a[1]);return R[0]&&R[0][1]*2>=L.length&&R[0][1]>=2?R[0][0]:""}
-function lotSameSid(RES){const L=RES.filter(r=>r.pid).map(r=>pdf(r.pid)).filter(Boolean);if(L.length<3)return;const M=lotMajor(L);if(!M)return;
-  L.filter(p=>p.sid!==M).forEach(p=>{const was=p.sid;pdfToSid(p,M,"lote");const r=RES.find(x=>x.pid===p.id);if(r){delete r.ok;r.raw=1;r.where=SUB(M).n;r.msg=r.dup?`Este PDF já estava no painel em ${SUB(was).n}. Voltou para ${SUB(M).n}, junto com os outros deste envio: confira só a aula abaixo.`:`Ficou em ${SUB(M).n}, junto com os outros PDFs deste envio. Confira só a aula abaixo.`}})}
+function lotSameSid(RES,STRONG){const L=RES.filter(r=>r.pid).map(r=>pdf(r.pid)).filter(Boolean);if(L.length<3)return;const M=lotMajor(L);if(!M)return;
+  /* o que a matéria veio pelo nome ou pelo cabeçalho do curso não é mexido */
+  L.filter(p=>p.sid!==M&&!(STRONG&&STRONG.has(p.id))).forEach(p=>{const was=p.sid;pdfToSid(p,M,"lote");const r=RES.find(x=>x.pid===p.id);if(r){delete r.ok;r.raw=1;r.where=SUB(M).n;r.msg=r.dup?`Este PDF já estava no painel em ${SUB(was).n}. Voltou para ${SUB(M).n}, junto com os outros deste envio: confira só a aula abaixo.`:`Ficou em ${SUB(M).n}, junto com os outros PDFs deste envio. Confira só a aula abaixo.`}})}
 /* conserto dos envios de antes: PDFs do mesmo dia, numerados em sequência, que foram parar em outra matéria.
    Mostra a lista e só muda com o OK do aluno (o que ele colocou de propósito fica onde está). */
 function lotRepairList(){const by={};PDFS().forEach(p=>{if(p.added&&!p.lotOk)(by[p.added]=by[p.added]||[]).push(p)});const out=[];
@@ -8404,7 +8406,7 @@ window.addEventListener("jornada-shown",()=>setTimeout(()=>{upqResume().catch(()
 function addPdfs(...a){const r=UP_CHAIN.then(()=>addPdfsRun(...a));UP_CHAIN=r.catch(()=>{});return r}
 async function addPdfsRun(files,SID0,aulaSel0,assetId0){let sid=SID0;
   const fresh=!!core().cur&&!started(core().cur);
-  let added=0;const RES=[],NEWP=[];UP_RUN++;UP_DONE=0;upMsg="";
+  let added=0;const RES=[],NEWP=[],STRONG=new Set();UP_RUN++;UP_DONE=0;upMsg="";
   if(!UPBG)upModal(UPMODAL(files.length));else upPill();setPct(0);let fi=-1;
   /* 1º passo: guarda todos os arquivos neste aparelho antes de ler qualquer um (rápido: não abre o PDF) */
   if(files.some(f=>!f._qid)){const Q=upqLoad();let k=0,fail=0;
@@ -8431,8 +8433,11 @@ async function addPdfsRun(files,SID0,aulaSel0,assetId0){let sid=SID0;
     fpct(1);
     /* o mesmo arquivo já está no painel (em qualquer matéria): não duplica, mas entra no lote. Se o aluno escolheu a matéria, ele vai para ela;
        em "descobrir sozinho", fica na matéria da maioria do envio (lotSameSid) */
+    /* matéria do PDF como era antes de 16/12: o nome do arquivo/pasta e o cabeçalho das 3 primeiras páginas (que traz o nome do curso) valem mais que as palavras do conteúdo */
+    const sidName=(!sid||sid==="*")&&info?(sidScore(relOf(f)+" "+f.name)||sidScore(info.h3||"")):"";
+    if(sidName){sid=sidName;if(info&&info.hitsFor&&info.sid!==sid)info.hits=info.hitsFor(sid)}
     if(info&&info.pages){const same0=PDFS().find(q=>q.size===f.size&&(q.pages||0)===info.pages&&q.id!==f._qid);
-      if(same0){const was=same0.sid;if(SID0&&SID0!=="*"&&was!==SID0)pdfToSid(same0,SID0,"escolha");
+      if(same0){const was=same0.sid,tgt=SID0&&SID0!=="*"?SID0:sidName;if(tgt){STRONG.add(same0.id);if(was!==tgt)pdfToSid(same0,tgt,"escolha")}
         RES.push({raw:1,dup:1,pid:same0.id,name:pdfDisp(same0),orig:f.name,where:SUB(same0.sid).n,msg:same0.sid!==was?`Este PDF já estava no painel em ${SUB(was).n}. Agora ficou em ${SUB(same0.sid).n}: confira só a aula abaixo.`:"Este PDF já estava no painel. Não foi adicionado de novo."});continue}}
     if(!info){raw=true;info={pages:0,qc:0,secs:[],qs:[],hits:{}};setUp(f.name+": guardei o arquivo, mas não consegui ler as páginas ("+(window.pdfjsLib?"PDF protegido ou com imagem":"leitor de PDF não carregou")+"). As metas desta aula seguem por página informada.")}
     /* matéria e aula pelo conteúdo; a IA só entra quando a leitura sem IA fica em dúvida */
@@ -8450,7 +8455,7 @@ async function addPdfsRun(files,SID0,aulaSel0,assetId0){let sid=SID0;
     const conf=aulaSel?2:Math.min(pl?pl.conf:0,sidConf);
     const pend=!raw&&!aulaSel&&(conf<2||!aula)?{sid,aula:aula||"",tops:(pl&&pl.tops)||[],conf,why:(pl&&pl.why)||[],alt:(pl&&pl.alt)||[]}:null;
     {const same=aula&&pdfsOf(sid).find(q=>(q.aula===aula||(q.pend&&q.pend.aula===aula))&&q.size===f.size&&(q.pages||0)===(info.pages||0));if(same){RES.push({raw:1,name:pdfDispName(SUB(sid).n,aula?auLabel(sid,aula):"",raw?"":info.title,f.name),orig:f.name,where:SUB(sid).n+" · "+auLabel(sid,aula),msg:"Este mesmo PDF já está nesta aula ("+pdfDisp(same)+"). Não foi adicionado de novo."});continue}}
-    const id=f._qid||uid();
+    const id=f._qid||uid();if(sidName)STRONG.add(id);
     const pno=aula&&!pend?(partNo(f.name)||nextPart(sid,aula)):0;
     D["pdf-"+id]={id,name:f.name,orig:f.name,title:raw?"":(info.title||""),sid,aula:pend?"":aula,pend:pend||undefined,part:pno||undefined,tp:pl&&pl.tops&&pl.tops.length?pl.tops:undefined,raw:raw?1:0,pv:2,scan:raw?0:2,ts:info.ts||1,qo:info.qo||[],pages:info.pages,cur:1,qc:info.qc,secs:info.secs,qs:info.qs,hits:info.hits,tcn:info.chk&&info.chk.tc?info.chk.tc[sid]||[]:undefined,asset:assetId||"",size:f.size,added:today()};if(info.st)D["pdf-"+id].st=info.st;
     namePdf(D["pdf-"+id],sid,pend?"":aula,raw?"":info.title,pl&&pl.no);
@@ -8469,7 +8474,7 @@ async function addPdfsRun(files,SID0,aulaSel0,assetId0){let sid=SID0;
    finally{if(f._qid){upqDrop(f._qid);if(!D["pdf-"+f._qid])idbDel(f._qid);else{LOCALP.add(f._qid);if(dirty.size){clearTimeout(saveT);try{flush()}catch(e){}}}}}
   }
   if(!files.some(f=>PDFS().some(p=>p.raw&&p.name===f.name)))setUp("");
-  if(SID0==="*")lotSameSid(RES);
+  if(SID0==="*")lotSameSid(RES,STRONG);
   if(added||RES.some(r=>r.dup)){
     simCache.key="";
     if(fresh&&replanCurrent())toast("A meta atual foi refeita com as páginas do novo material");
