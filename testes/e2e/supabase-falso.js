@@ -12,7 +12,7 @@
     const q = { table, op: "select", cols: "*", f: [], ord: null, rng: null, single: false, rows: null, patch: null, opts: null };
     const b = {
       select(c) { if (q.op === "select") q.cols = c || "*"; return b; },
-      eq(k, v) { q.f.push(["eq", k, v]); return b; }, like(k, v) { q.f.push(["like", k, v]); return b; },
+      eq(k, v) { q.f.push(["eq", k, v]); return b; }, in(k, v) { q.f.push(["in", k, [...v]]); return b; }, like(k, v) { q.f.push(["like", k, v]); return b; },
       order(k, o) { q.ord = [k, !(o && o.ascending === false)]; return b; }, range(a, z) { q.rng = [a, z]; return b; },
       limit(n) { q.rng = [0, n - 1]; return b; },
       maybeSingle() { q.single = true; return b; }, single() { q.single = true; return b; },

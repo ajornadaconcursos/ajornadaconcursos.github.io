@@ -48,13 +48,26 @@
       return {
         doc: id => db.doc(path + "/" + id),
         async get() {
-          const rows = []; const N = 500;
+          /* Contas grandes (centenas de PDFs, resumos e leis) passavam do tempo limite do banco ao pedir 500 documentos
+             com o conteúdo de uma vez, e a conta não abria. Agora: primeiro só os nomes, depois o conteúdo em lotes
+             pequenos (4 ao mesmo tempo); lote que ainda estoura é dividido ao meio. */
+          const paths = []; const N = 1000;
           for (let from = 0; ; from += N) {
-            const { data, error } = await T().select("path,data").eq("parent", path).order("path").range(from, from + N - 1);
+            const { data, error } = await T().select("path").eq("parent", path).order("path").range(from, from + N - 1);
             if (error) throw pgErr(error);
-            rows.push(...(data || []));
+            paths.push(...(data || []).map(r => r.path));
             if (!data || data.length < N) break;
           }
+          const rows = [];
+          const one = async L => {
+            const { data, error } = await T().select("path,data").in("path", L);
+            if (!error) { rows.push(...(data || [])); return; }
+            if (L.length > 1) { const h = L.length >> 1; await one(L.slice(0, h)); await one(L.slice(h)); return; }
+            throw pgErr(error);
+          };
+          const Q = []; for (let i = 0; i < paths.length; i += 30) Q.push(paths.slice(i, i + 30));
+          await Promise.all([0, 1, 2, 3].map(async () => { while (Q.length) await one(Q.shift()); }));
+          rows.sort((x, y) => x.path < y.path ? -1 : x.path > y.path ? 1 : 0);
           const docs = rows.map(r => snap(lastSeg(r.path), r.data));
           return { docs, size: docs.length, empty: !docs.length, forEach: f => docs.forEach(f) };
         }

@@ -47,7 +47,7 @@ function banco() {
     if (op === "q") {
       const T = B.tables[a.table] || (B.tables[a.table] = []);
       const mine = r => a.table !== "docs" || r.user_id === a.uid;
-      const hit = r => mine(r) && a.f.every(([k, c, v]) => k === "eq" ? r[c] === v : likeRe(v).test(r[c]));
+      const hit = r => mine(r) && a.f.every(([k, c, v]) => k === "eq" ? r[c] === v : k === "in" ? v.includes(r[c]) : likeRe(v).test(r[c]));
       if (a.op === "upsert" || a.op === "insert") { for (const row of a.rows) { const r = { ...row }; if (a.table === "docs") r.user_id = a.uid;
           const keys = ((a.opts && a.opts.onConflict) || (a.table === "docs" ? "user_id,path" : "user_id")).split(",");
           const i = a.op === "upsert" ? T.findIndex(x => keys.every(k => x[k] === r[k])) : -1; if (i >= 0) T[i] = { ...T[i], ...r }; else T.push(r); }
