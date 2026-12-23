@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612222340"></script>
-<script>const JX_BUILD="20261223160000";</script>
+<script>const JX_BUILD="20261223163000";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -14610,11 +14610,11 @@ let SCAN_BUSY=false;
 function scanWanted(){const c=core(),W=new Set();const r=curMeta();if(r)tasksOf(r.n).forEach(t=>{if(t.pdf)W.add("id:"+t.pdf);aSet(t).forEach(a=>W.add(t.sid+"|"+a))});
   ED.forEach(sb=>{const pr=(c.prog||{})[sb.id]||{i:0},L=AU(sb.id);for(let k=pr.i;k<Math.min(L.length,pr.i+2);k++)W.add(sb.id+"|"+L[k].c)});(c.pend||[]).forEach(x=>W.add(x.sid+"|"+x.c));
   REFS().filter(x=>!x.done).forEach(x=>aSet(x).forEach(a=>W.add(x.sid+"|"+a)));return W}
-const SCAN_NO=new Set();
+const SCAN_NO=new Set(),ST_DONE=new Set();
 async function rescanPdfs(){if(SCAN_BUSY||!PULLED&&DB||document.hidden)return;const W=scanWanted();
   PDFS().filter(x=>x.pages>0&&!x.pend&&(W.has("id:"+x.id)||W.has(x.sid+"|"+x.aula))).slice(0,3).forEach(x=>{try{aiSplitPlan(x)}catch(e){}});
-  {const q=PDFS().find(x=>!x.raw&&x.pages>0&&(stNeeds(x)||pdfStructBad(x))&&!ST_NO.has(x.id)&&!SCAN_NO.has(x.id));
-   if(q){SCAN_BUSY=true;try{await stScan(q)}catch(e){ST_NO.add(q.id);if(!q.stUnc){q.stUnc=1;touch("pdf-"+q.id);if(TAB==="materiais")render()}}finally{SCAN_BUSY=false;setTimeout(()=>rescanPdfs(),1500)}return}}const p=PDFS().find(x=>!x.raw&&x.pages>0&&(x.scan||0)<2&&!SCAN_NO.has(x.id)&&(W.has("id:"+x.id)||W.has(x.sid+"|"+x.aula)));if(!p)return;SCAN_BUSY=true;
+  {const wq=x=>W.has("id:"+x.id)||W.has(x.sid+"|"+x.aula),q=PDFS().find(x=>!x.raw&&x.pages>0&&(stNeeds(x)&&(!(x.st&&x.st.v>=6)||wq(x))||pdfStructBad(x))&&!ST_NO.has(x.id)&&!ST_DONE.has(x.id)&&!SCAN_NO.has(x.id));
+   if(q){SCAN_BUSY=true;try{ST_DONE.add(q.id);await stScan(q)}catch(e){ST_NO.add(q.id);if(!q.stUnc){q.stUnc=1;touch("pdf-"+q.id);if(TAB==="materiais")render()}}finally{SCAN_BUSY=false;setTimeout(()=>rescanPdfs(),1500)}return}}const p=PDFS().find(x=>!x.raw&&x.pages>0&&(x.scan||0)<2&&!SCAN_NO.has(x.id)&&(W.has("id:"+x.id)||W.has(x.sid+"|"+x.aula)));if(!p)return;SCAN_BUSY=true;
   try{const R=await pdfLinesAll(p,1,p.pages);const T0=tocFromPages(R.pages,p.pages);
     const tq=T0.filter(x=>x.p>(p.ts||1)+2&&/^(questoes|lista de questoes|exercicios|bateria|simulado)/.test(norm(x.t))).map(x=>x.p);
     const q0=qcFromPages(R.pages.filter(x=>x.p>(p.ts||1)+2));
