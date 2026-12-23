@@ -12687,6 +12687,11 @@ window.JX_LEXIS={
     (o.items||[]).forEach(c=>{const f=String(c.q||"").trim(),b=String(c.b||"").trim();if(!f||have.has(f.toLowerCase()))return;have.add(f.toLowerCase());addCard({src:"fix",from:"scribax",sid,aula:(p&&p.aula)||"",f:f.slice(0,1200),b:b.slice(0,1500)});n++});
     if(n&&(TAB==="erradas"||TAB==="revisoes"||TAB==="meta"))setTimeout(render,50);return{n}}catch(e){return{n:0,why:"err"}}},
   addNote:o=>{const p=o&&o.pid?pdf(o.pid):null;if(!p||!p.sid||!p.aula)return false;const R0=resGet(p.sid,p.aula);R0.notes=R0.notes||[];R0.notes.push({id:uid(),txt:String(o.text||"").slice(0,8000),src:o.src||"Scribax",at:Date.now()});touch(resKey(p.sid,p.aula));setTimeout(()=>{try{kbTick(true)}catch(e){}},500);return true},
+  /* recorte de esquema feito no Scribax: entra nos esquemas da aula, com a página de origem; a imagem vai pelo esqKeep (aparelho e nuvem), nunca no core */
+  esqAdd:o=>{try{const p=o&&o.pid?pdf(o.pid):null;if(!p||!p.sid||EDI[p.sid]===undefined)return null;const x={id:uid(),sid:p.sid,aula:p.aula||"",ti:String(o.ti||"Esquema").trim().slice(0,120)||"Esquema",txt:String(o.txt||"").slice(0,20000),src:"img",via:"scribax",pid:o.pid,pg:+o.pg||0,box:Array.isArray(o.box)?o.box.slice(0,4).map(v=>Math.round(+v*10)/10):[],d:today(),at:Date.now()};
+    ESQ().unshift(x);touch("core");if(o.blob)esqKeep(x,[o.blob]).then(()=>touch("core")).catch(()=>{});if(TAB==="resumos"||TAB==="materiais")setTimeout(render,50);return x.id}catch(e){return null}},
+  esqDel:id=>{try{const L=ESQ(),i=L.findIndex(x=>x.id===id&&x.via==="scribax");if(i<0)return false;L.splice(i,1);try{idbDel("esq-"+id)}catch(e){}touch("core");return true}catch(e){return false}},
+  esqSet:(id,o)=>{try{const x=ESQ().find(x=>x.id===id&&x.via==="scribax");if(!x)return false;if(o&&o.ti!=null)x.ti=String(o.ti).trim().slice(0,120)||"Esquema";touch("core");return true}catch(e){return false}},
   task:()=>{const o=UI.lxTask,f=o&&findTask(o.tid);if(!f)return null;const t=f.t;return{tid:o.tid,pid:o.pid,title:taskTitle(t),pa:t.ph==="T"&&t.pa?t.pa:0,pb:t.ph==="T"&&t.pb?t.pb:0}},
   pagePos:o=>{try{if(o&&o.pid&&o.pg)ppSet(o.pid,+o.pg,+o.tot||0)}catch(e){}}
 };

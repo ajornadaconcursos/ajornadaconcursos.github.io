@@ -886,6 +886,93 @@ body:has(#playBtn.on) .sxm-sp i{animation-duration:calc(var(--t)*.45);box-shadow
 body:has(#playBtn.on) .sxmed::before{animation-duration:.9s}
 @media (prefers-reduced-motion:reduce){.sxm-sp i{animation:none;opacity:.7}}
 @media (prefers-reduced-motion:reduce){.sxm-fone,.sxm-ped,.sxmed::before{animation:none!important}}
+/* ---------- Anotar: barra de ferramentas e marcas ---------- */
+.anbar{display:flex;align-items:center;gap:6px;padding:6px max(10px,env(safe-area-inset-left,0px));background:var(--surface);border-bottom:1px solid var(--line);flex:none;position:relative;z-index:5;animation:lxDown .35s var(--ease) both}
+.anbar .angrp{display:flex;align-items:center;gap:2px}
+.anbar .antools{flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.anbar .antools::-webkit-scrollbar{display:none}
+.anbar .anopts{flex:none;gap:4px;padding-left:8px;border-left:1px solid var(--line)}
+.anbar .anend{flex:none;gap:2px;padding-left:6px;border-left:1px solid var(--line)}
+.anbar button{border:0;background:transparent;color:var(--ink);border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none}
+.anbar button svg{width:19px;height:19px}
+.anbar .ant{height:40px;padding:0 10px;font-size:13px;font-weight:600;color:var(--muted)}
+.anbar .ant:hover,.anbar .anx:hover:not(:disabled){background:var(--raised);color:var(--ink)}
+.anbar .ant.on{background:var(--accent);color:var(--accent-ink)}
+.anbar .anx{height:40px;min-width:38px;padding:0 8px;font-size:13px;font-weight:600}
+.anbar .anx:disabled{opacity:.35;cursor:default}
+.anbar .anx.on{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.anbar .anclose{background:var(--raised);padding:0 12px}
+.anbar .anc{height:34px;padding:0 8px 0 5px;font-size:12px;font-weight:600;color:var(--muted)}
+.anbar .anc i{width:22px;height:22px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--surface),0 0 0 3px var(--line)}
+.anbar .anc.on{color:var(--ink);background:var(--raised)}
+.anbar .anc.on i{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--c)}
+.anbar .anc.ink{padding:0 5px}
+.anbar .anw{width:34px;height:34px}
+.anbar .anw i{display:block;width:18px;border-radius:9px;background:currentColor;opacity:.55}
+.anbar .anw.on{background:var(--raised)}.anbar .anw.on i{opacity:1}
+.anbar .ansep{width:1px;height:22px;background:var(--line);margin:0 4px;flex:none}
+.anbar .ant span,.anbar .anc span{display:none}.anbar .ant{padding:0 10px}.anbar .ant.on span,.anbar .anc.on span{display:inline}
+@media (min-width:1700px){.anbar .anc span{display:inline}}
+@media (max-width:760px){
+  .anbar{flex-wrap:wrap;gap:4px;padding:5px 8px}
+  .anbar .antools{order:1;flex:1 1 100%}
+  .anbar .anopts{order:2;flex:1 1 0;min-width:0;border-left:0;padding-left:0;overflow-x:auto;scrollbar-width:none}
+  .anbar .anopts::-webkit-scrollbar{display:none}
+  .anbar .anend{order:3;border-left:0;padding-left:0;margin-left:auto}
+  .anbar .anclose span,.anbar .anx span,.anbar .ant.on span,.anbar .anc.on span{display:none}
+  .anbar .ant{height:42px;width:42px;padding:0}
+  .anbar .anx{min-width:36px;padding:0 6px}
+}
+#pages[data-tool="hl"] .page,#pages[data-tool="u"] .page,#pages[data-tool="s"] .page{cursor:text}
+#pages[data-tool="pen"] .page,#pages[data-tool="arw"] .page,#pages[data-tool="box"] .page{cursor:crosshair}
+#pages[data-tool="mk"] .page{cursor:cell}
+#pages[data-tool="note"] .page{cursor:copy}
+#pages[data-tool="er"] .page{cursor:pointer}
+.hl.st-u{background:none!important;mix-blend-mode:normal;box-shadow:inset 0 -2.5px 0 var(--mc)}
+.hl.st-s{background:linear-gradient(transparent calc(50% - 1.2px),var(--mc) calc(50% - 1.2px),var(--mc) calc(50% + 1.2px),transparent calc(50% + 1.2px))!important;mix-blend-mode:normal}
+.hl.esqbox{background:none;mix-blend-mode:normal;border:2px dashed var(--mc);border-radius:6px}
+.hl.esqbox span{position:absolute;left:6px;top:-11px;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--mc);color:#1a1300;font:700 11px/1 var(--f-ui);padding:4px 7px;border-radius:6px}
+.hl.anpv{opacity:.85}
+svg.ink{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+svg.ink .mkp{opacity:.42;mix-blend-mode:multiply}
+.hlnb,.anote{pointer-events:auto;position:absolute;border:0;cursor:pointer;padding:0}
+.hlnb{width:14px;height:14px;margin:-7px 0 0 -19px;border-radius:5px 5px 5px 1px;background:var(--mc);box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.hlnb::after{content:"";position:absolute;inset:4px 3px;border-top:2px solid rgba(20,20,20,.55);border-bottom:2px solid rgba(20,20,20,.55)}
+.anote{display:flex;align-items:flex-start;gap:5px;max-width:190px;min-width:28px;min-height:28px;margin:-14px 0 0 -14px;padding:5px;border-radius:8px 8px 8px 2px;background:#ffe27a;color:#3a2c00;box-shadow:0 2px 8px rgba(40,30,0,.28);text-align:left;font:600 11.5px/1.3 var(--f-ui)}
+.anote svg{width:16px;height:16px;flex:none}
+.anote span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;padding-right:2px}
+.anote:hover{z-index:4;transform:translateY(-1px)}
+@media (max-width:760px){.anote{min-width:24px;min-height:24px;margin:-12px 0 0 -12px;padding:4px}.anote span{display:none}.hl.esqbox span{font-size:9.5px;padding:3px 5px;top:-9px;max-width:60%}}
+.page.fav::before{content:"";position:absolute;right:14px;top:-4px;width:16px;height:26px;background:var(--gold);clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%);z-index:3;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}
+.favb svg{width:13px;height:13px}
+.favb.on{color:var(--gold)!important}.favb.on svg{fill:var(--gold)}
+.pop .popsep{width:1px;height:20px;background:var(--line);margin:0 2px}
+.pop .stb{padding:7px!important}.pop .stb.on{background:var(--accent-soft);color:var(--accent)}
+.anhelp{display:grid;gap:8px;max-height:60vh;overflow:auto}
+.anhelp p{margin:0;display:grid;grid-template-columns:170px 1fr;gap:10px;font-size:14px;align-items:start}
+.anhelp b{display:flex;align-items:center;gap:7px}.anhelp b svg{width:18px;height:18px;flex:none}
+.anhelp p.note{display:block;margin-top:6px}
+@media (max-width:560px){.anhelp p{grid-template-columns:1fr;gap:2px}}
+.antext{width:100%;box-sizing:border-box;min-height:150px;resize:vertical;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--raised);color:var(--ink);font:15px/1.5 var(--f-ui)}
+.anfmt{display:flex;justify-content:space-between;gap:10px;margin-top:6px}
+.aninp{width:100%;box-sizing:border-box;height:42px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--raised);color:var(--ink);font:inherit}
+.anesqimg{display:block;max-width:100%;max-height:40vh;margin:0 auto 12px;border-radius:10px;border:1px solid var(--line);background:#fff}
+.mtools{margin-bottom:8px}
+.mkinds{margin-bottom:8px}
+.mfav{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px;font-size:13px;color:var(--muted)}
+.mfav span{display:inline-flex;align-items:center;gap:5px;font-weight:700}.mfav span svg{width:15px;height:15px;fill:var(--gold);stroke:var(--gold)}
+.mfav button{border:1px solid var(--line);background:var(--raised);border-radius:999px;padding:3px 10px;font-size:13px}
+.mitem .mbody{flex:1;min-width:0}
+.mitem .mbody p{margin:0}
+.mitem .mact{display:flex;flex-direction:column;gap:2px}
+.mitem .mact .x svg{width:16px;height:16px}
+.mitem .mnt{display:flex;gap:6px;margin-top:6px!important;padding:7px 9px;border-radius:8px;background:var(--accent-soft);font-size:13.5px;cursor:pointer}
+.mitem .mnt svg{width:15px;height:15px;flex:none;margin-top:2px}
+.mitem .nsw{background:none!important;display:flex;align-items:center;justify-content:center;color:var(--muted)}.mitem .nsw svg{width:15px;height:15px}
+.mitem.mesq img{display:block;max-width:100%;max-height:160px;margin-top:6px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer}
+.mitem.mesq img:not([src]){display:none}
+.anempty p{margin:0 0 10px}
+.mitem.mesq{grid-template-columns:1fr auto}.mitem .nsw{width:16px}
 </style>
 
 <div class="app">
@@ -1160,7 +1247,9 @@ async function jxPull() {
     const p = S.pages[(it.p || 1) - 1]; if (!p || !p.tokens) continue;
     const ix = new Set(it.ix || []), toks = p.tokens.filter(t => t.type === 'w' && (t.ii || []).some(i => ix.has(i)));
     if (!toks.length) continue;
-    S.rec.highlights.push({ id: 'p' + it.id, jx: it.id, page: it.p, created: Date.now(), color: LX_P2C[it.c] || 'y', rects: rectsFromToks(toks), text: it.t || textFromToks(toks), y: toks[0].box[1], ii: [...ix] });
+    const nh = { id: 'p' + it.id, jx: it.id, page: it.p, created: Date.now(), color: LX_P2C[it.c] || 'y', rects: rectsFromToks(toks), text: it.t || textFromToks(toks), y: toks[0].box[1], ii: [...ix] };
+    if (it.st === 'u' || it.st === 's') nh.st = it.st; if (it.nt) nh.nt = String(it.nt).slice(0, 2000);
+    S.rec.highlights.push(nh);
     n++;
   }
   S.rec.jxKnown = [...new Set([...(S.rec.jxKnown || []), ...plat.map(x => x.id)])];
@@ -1169,9 +1258,9 @@ async function jxPull() {
 function jxPush() {
   const pid = S.jxPid; if (!pid || !S.rec) return;
   const plat = JXP.hlGet(pid) || [], byId = new Map(plat.map(x => [x.id, x])), known = new Set(S.rec.jxKnown || []);
-  const mine = S.rec.highlights.map(h => {
+  const mine = S.rec.highlights.filter(h => !h.esq).map(h => {
     const id = h.jx || ('lx' + h.id), o = byId.get(id) || {};
-    return Object.assign({}, o, { id, p: h.page, c: o.c === 'q' && h.color === 'o' ? 'q' : (LX_C2P[h.color] || 'am'), ix: (h.ii && h.ii.length ? h.ii : (o.ix || [])), t: String(h.text || o.t || '').slice(0, 600), at: o.at || new Date().toISOString().slice(0, 10), lx: 1 });
+    return Object.assign({}, o, { id, p: h.page, c: o.c === 'q' && h.color === 'o' ? 'q' : (LX_C2P[h.color] || 'am'), ix: (h.ii && h.ii.length ? h.ii : (o.ix || [])), t: String(h.text || o.t || '').slice(0, 600), at: o.at || new Date().toISOString().slice(0, 10), lx: 1, st: h.st || '', nt: h.nt ? String(h.nt).slice(0, 2000) : '' });
   });
   const mineIds = new Set(mine.map(x => x.id));
   /* o que você apagou aqui some lá também; o que foi marcado lá depois continua */
@@ -2704,15 +2793,17 @@ function rectsFromToks(toks) {
 function textFromToks(toks) {
   return toks.map(t => t.type === 'f' ? (t.desc ? `[Figura: ${t.desc}]` : t.inner ? `[Esquema: ${t.inner}]` : '[Figura]') : (t.joinT || (t.sp === '' ? '' : t.t))).filter(Boolean).join(' ');
 }
-function addHighlight(pg, toks, box, color) {
+function addHighlight(pg, toks, box, color, opt) {
   if (!S.rec) return;
+  if (window.AN && !(opt && opt.quiet)) AN.snap();
   const h = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), page: pg, created: Date.now(), color: color || prefs.color };
+  if (opt && opt.st) h.st = opt.st;
   if (toks && toks.length) { h.rects = rectsFromToks(toks); h.text = textFromToks(toks); h.y = toks[0].box[1]; h.ii = [...new Set(toks.flatMap(t => t.ii || []))]; }
   else { h.rects = [box.map(v => Math.round(v * 10) / 10)]; h.text = `[Área marcada na página ${pg}]`; h.y = box[1]; h.area = true; }
   S.rec.highlights.push(h);
   S.rec.highlights.sort((a, b) => a.page - b.page || a.y - b.y);
   renderMarks(); saveRecord(); renderStudy();
-  toast(`Marcado como “${colorOf(h.color).name}”. Veja em Estudar › Marcações.`);
+  toast(`${h.st === 'u' ? 'Sublinhado' : h.st === 's' ? 'Tachado' : 'Marcado'} como “${colorOf(h.color).name}”. Toque na marcação para escrever uma nota.`);
   if (h.area && S.sample && S.imgOK) describeBox(pg, box, '').then(d => { h.text = `[Área da página ${pg}] ${d}`; saveRecord(); renderStudy(); }).catch(() => {});
 }
 function markCurrent() {
@@ -2723,6 +2814,8 @@ function markCurrent() {
   addHighlight(t.page, unit.toks, t.box);
 }
 function removeHighlight(id) {
+  if (window.AN) AN.snap();
+  const g = S.rec.highlights.find(h => h.id === id); if (g && g.esq && g.eid) { try { JXP && JXP.esqDel && JXP.esqDel(g.eid); } catch {} }
   S.rec.highlights = S.rec.highlights.filter(h => h.id !== id);
   renderMarks(); saveRecord(); renderStudy();
 }
@@ -2730,16 +2823,36 @@ function renderMarks() {
   for (const p of S.pages) p.marksEl && (p.marksEl.innerHTML = '');
   if (!S.rec) return;
   for (const h of S.rec.highlights) {
-    const p = S.pages[h.page - 1]; if (!p) continue;
-    for (const [x, y, w, hh] of h.rects) { const d = boxDiv('mark', p, x, y, x + w, y + hh, 1); d.style.background = `rgba(${colorOf(h.color).rgb},.45)`; p.marksEl.appendChild(d); }
+    const p = S.pages[h.page - 1]; if (!p || !p.marksEl) continue;
+    const rgb = colorOf(h.color).rgb;
+    h.rects.forEach(([x, y, w, hh], i) => {
+      const d = boxDiv('mark', p, x, y, x + w, y + hh, 1);
+      if (h.esq) { d.className = 'hl esqbox'; d.style.setProperty('--mc', `rgb(${rgb})`); if (!i) d.innerHTML = `<span>${esc(h.nt || 'Esquema')}</span>`; }
+      else if (h.st === 'u' || h.st === 's') { d.classList.add('st-' + h.st); d.style.setProperty('--mc', `rgb(${rgb})`); }
+      else d.style.background = `rgba(${rgb},.45)`;
+      p.marksEl.appendChild(d);
+    });
+    if (h.nt && !h.esq && h.rects.length) {
+      const [x, y, w, hh] = h.rects[0], b = document.createElement('button');
+      b.type = 'button'; b.className = 'hlnb'; b.dataset.hn = h.id; b.title = h.nt; b.setAttribute('aria-label', 'Nota: ' + h.nt.slice(0, 80));
+      b.style.left = pct(Math.max(0, x), p.W); b.style.top = pct(y + hh / 2, p.H); b.style.setProperty('--mc', `rgb(${rgb})`);
+      p.marksEl.appendChild(b);
+    }
   }
+  if (window.AN) AN.paint();
 }
 function markPop(p, h, [x, y]) {
-  const pop = popAt(p, x, y, `<button data-a="read">${IC.play}Ouvir</button>${dotsHtml(h.color || 'y', 'data-c')}<button data-a="del">${IC.trash}Remover</button><button data-a="x" title="Fechar">${IC.x}</button>`);
+  const I = window.AN ? AN.ICO : {}, stb = (v, n, ic) => `<button data-st="${v}" class="stb ${(h.st || '') === v ? 'on' : ''}" title="${n}" aria-label="${n}">${ic || n}</button>`;
+  const pop = popAt(p, x, y, `<button data-a="read">${IC.play}Ouvir</button>${dotsHtml(h.color || 'y', 'data-c')}` +
+    (h.esq ? '' : `<span class="popsep"></span>${stb('', 'Marca-texto', I.hl)}${stb('u', 'Sublinhado', I.u)}${stb('s', 'Tachado', I.s)}<span class="popsep"></span>`) +
+    `<button data-a="note">${I.note || ''}${h.nt ? 'Ver nota' : 'Nota'}</button>${h.esq ? '' : `<button data-a="copy">${I.copy || ''}Copiar</button>`}<button data-a="del">${IC.trash}Remover</button><button data-a="x" title="Fechar">${IC.x}</button>`);
   pop.onclick = async ev => {
     const a = ev.target.closest('button'); if (!a) return;
     closePops();
-    if (a.dataset.c) { h.color = a.dataset.c; renderMarks(); saveRecord(); renderStudy(); return; }
+    if (a.dataset.c) { if (window.AN) AN.snap(); h.color = a.dataset.c; renderMarks(); saveRecord(); renderStudy(); return; }
+    if (a.dataset.st != null) { if (window.AN) AN.snap(); if (a.dataset.st) h.st = a.dataset.st; else delete h.st; renderMarks(); saveRecord(); renderStudy(); return; }
+    if (a.dataset.a === 'note') { if (window.AN) (h.esq ? AN.renameEsq(h) : AN.editHlNote(h)); return; }
+    if (a.dataset.a === 'copy') { const t = h.text + (h.nt ? '\n\nMinha nota: ' + h.nt : '') + `\n(p. ${h.page})`; try { await navigator.clipboard.writeText(t); toast('Texto copiado.'); } catch { toast('Não consegui copiar neste navegador.'); } return; }
     if (a.dataset.a === 'del') removeHighlight(h.id);
     if (a.dataset.a === 'read') readHighlight(h);
   };
@@ -2800,7 +2913,8 @@ const aiBusy = {};
 let aiCtl = null;
 function closeStudyAI() { if (aiCtl) { aiCtl.abort(); aiCtl = null; } }
 let markFilter = 'all';
-const marksFor = () => (S.rec ? S.rec.highlights : []).filter(h => markFilter === 'all' || (h.color || 'y') === markFilter);
+let markQ = '', markKind = 'all';
+const marksFor = () => (S.rec ? S.rec.highlights : []).filter(h => (markFilter === 'all' || (h.color || 'y') === markFilter) && (!markQ || (h.text + ' ' + (h.nt || '')).toLowerCase().includes(markQ.toLowerCase())));
 function heardUpTo() { return S.q && S.q.main ? S.pos.u : (S.curTok ? S.curTok.u : 0); }
 function curSrc() {
   if (src === 'pages' && S.pgA) return 'pages';
@@ -2880,6 +2994,7 @@ function renderStudy() {
     return;
   }
   if (tab === 'marks') {
+    if (window.AN && AN.marksHtml) { b.innerHTML = AN.marksHtml(); AN.afterMarks(b); return; }
     if (!R.highlights.length) { b.innerHTML = `<p class="empty">Nenhuma marcação ainda.<br><br>Para marcar: toque em <b>Marcar frase</b> enquanto ouve (a bolinha ao lado escolhe a cor), ou arraste sobre um trecho (com o mouse, ou com o dedo e a caneta depois de tocar em <b>Selecionar</b>) e toque numa cor.<br><br>Cores: <b>amarelo</b> importante, <b>verde</b> definição, <b>azul</b> exemplo, <b>rosa</b> dúvida, <b>laranja</b> revisar.</p>`; return; }
     const list = marksFor();
     b.innerHTML = colorChips(true) + `<div class="acts"><button class="btn primary" id="readMarks">${IC.play} Ouvir ${markFilter === 'all' ? 'todas' : 'estas'}</button>${S.sample ? `<button class="btn" id="marksSum">Resumir estas</button><button class="btn" id="marksCards">Flashcards</button><button class="btn" id="marksQuiz">Questões</button>` : ''}</div><div class="mlist">` +
@@ -4267,7 +4382,7 @@ const SX_TUT = [
   ['Boas-vindas', 'Este é o Scribax', 'O leitor da plataforma A Jornada: ele lê os seus PDFs em voz alta e destaca cada palavra enquanto fala. Assim você estuda com os olhos e os ouvidos ao mesmo tempo.', ['Os PDFs das suas aulas aparecem sozinhos na biblioteca, separados por matéria.', 'Também dá para enviar qualquer PDF ou colar um texto.'], 'M3 18v-6a9 9 0 0 1 18 0v6M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z'],
   ['Menu', 'O menu nunca some', 'No computador o menu fica recolhido numa faixa de ícones. Passe o mouse para ver tudo, ou use o botão no pé do menu para deixá-lo aberto.', ['Início, Biblioteca, Importar em lote e as suas pastas ficam sempre à mão.', 'No celular, toque no ☰ para abrir.'], 'M4 6h16M4 12h10M4 18h16'],
   ['Ouvir', 'Ouça no seu ritmo', 'Aperte o play e acompanhe. Escolha a voz e a velocidade nos ajustes do leitor.', ['Clique numa palavra para começar a ler dali.', 'Pule páginas ou selecione só uma área da página para ouvir.', 'Espaço pausa e retoma; as setas voltam ou avançam.'], 'M8 5.5v13l11-6.5z'],
-  ['Marcar', 'Marcações sincronizadas', 'Marque trechos com as cores do marca-texto. Elas aparecem no PDF da aula dentro da plataforma A Jornada, e o que você marcar lá aparece aqui.', ['Apagar uma marcação aqui apaga lá também.', 'Use as cores do mesmo jeito que usa na plataforma.'], 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z'],
+  ['Anotar', 'Marque, escreva e recorte', 'Toque em Anotar para usar marca-texto, sublinhar, tachar, caneta, notas e recortar esquemas. As marcações aparecem no PDF da aula na plataforma, e o que você marcar lá aparece aqui.', ['Toque numa marcação para trocar a cor, escrever uma nota ou copiar.', 'Os esquemas recortados entram no resumo da aula.', 'Ctrl+Z desfaz qualquer coisa.'], 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z'],
   ['Estudar', 'Estude a partir do PDF', 'O painel Estudar abre ao lado do PDF, sem cobrir a leitura: plano por tópicos, resumo, flashcards, questões e até um podcast a duas vozes sobre o material aberto.', ['Buscar no PDF (ou Ctrl+F), na barra do leitor, acha qualquer palavra no documento inteiro.', 'Em Ouvir o resumo, a frase que está sendo lida fica destacada.', 'Tudo usa a IA da sua conta e fica salvo junto do documento.'], 'M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z'],
   ['Metas', 'O seu tempo conta', 'O tempo que você passa lendo ou ouvindo no Scribax entra nas suas metas e no seu desempenho da plataforma A Jornada.', ['Abriu pelo botão “Ouvir no Scribax” de uma tarefa? O tempo vai para essa tarefa.', 'Terminou? Toque em A Jornada: o leitor fecha, você volta para a plataforma e registra o tempo.'], 'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z']
 ];
@@ -4424,6 +4539,502 @@ try{if(document.documentElement.classList.contains('sx-win')&&window.SX&&SX.setP
   await setupWorker();
   if (JXP) { $('#jxBack').hidden = false; $('#jxBack2').hidden = false; $('#jxBack3').hidden = false; $('#jxBack3').onclick = () => { try { JXL.flush(); } catch {} JXP.close(); }; const back = () => { try { JXL.flush(); } catch {} JXP.close(); }; $('#jxBack').onclick = back; $('#jxBack2').onclick = back; await capsReady; window.JXL.ready = true; return; }
   loadSample();
+})();
+</script>
+<script>
+/* ================= Anotar: ferramentas de escrita e marcação do Scribax =================
+   Marca-texto preciso (palavra a palavra), sublinhar, tachar, caneta, marcador, seta, caixa, nota na página,
+   recorte de esquema (vai para os esquemas da aula na plataforma), borracha, desfazer e refazer, páginas favoritas.
+   Onde fica guardado (tudo dentro do registro do PDF, S.rec, que já vai para a conta):
+   - S.rec.highlights: marcações de texto. Campos novos opcionais: st ('u' sublinhado, 's' tachado), nt (nota do aluno),
+     esq (recorte de esquema), eid (id do esquema na plataforma).
+   - S.rec.notes: notas soltas na página {id, page, x, y, t}.
+   - S.rec.ink: traços {id, page, k: 'pen'|'mk'|'arw'|'box', c, w, d}; d = pontos em meios-pontos do PDF, "x,y,x,y...".
+   - S.rec.bm: páginas favoritas. */
+(() => {
+  const INK = [
+    { id: 'k', name: 'Grafite', hex: '#1d2433' },
+    { id: 'r', name: 'Vermelho', hex: '#d42f2f' },
+    { id: 'u', name: 'Azul', hex: '#1f5fd6' },
+    { id: 'v', name: 'Verde', hex: '#18864b' },
+    { id: 'x', name: 'Roxo', hex: '#7a3ee0' },
+  ];
+  const inkOf = id => INK.find(c => c.id === id) || INK[0];
+  const TEXT = new Set(['hl', 'u', 's']), DRAW = new Set(['pen', 'mk', 'arw', 'box']);
+  const WID = { pen: [0.9, 1.7, 3], mk: [7, 11, 16], arw: [1.2, 2, 3.2], box: [1.2, 2, 3.2] };
+  const SV = (d, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ${extra}>${d}</svg>`;
+  const ICO = {
+    sel: SV('<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/>'),
+    hl: SV('<path d="M9 15l-4 4h5l2-2"/><path d="M14.5 4.5l5 5-7.5 7.5-5-5z"/><path d="M4 21h16" stroke-width="2.6" opacity=".55"/>'),
+    u: SV('<path d="M7 4v6a5 5 0 0 0 10 0V4"/><path d="M5 20h14"/>'),
+    s: SV('<path d="M16 6.5C15 5 13.6 4.4 12 4.4c-2.4 0-4 1.3-4 3.1 0 1.2.7 2 2 2.6"/><path d="M8 17.5c1 1.5 2.4 2.1 4 2.1 2.4 0 4-1.3 4-3.2 0-.9-.3-1.6-1-2.2"/><path d="M4 12h16"/>'),
+    pen: SV('<path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/><path d="M14.5 5.5l3 3"/>'),
+    mk: SV('<path d="M15.2 3.8l5 5-8.7 8.7H6.5v-5z"/><path d="M6.5 17.5L4 20h5" /><path d="M11 21h9" stroke-width="3" opacity=".5"/>'),
+    arw: SV('<path d="M5 19L19 5M10 5h9v9"/>'),
+    box: SV('<rect x="4" y="5" width="16" height="14" rx="2.5"/>'),
+    note: SV('<path d="M5 4h14v11l-5 5H5z"/><path d="M14 20v-5h5M8.5 9h7M8.5 12.5h4"/>'),
+    esq: SV('<path d="M6 3v13a2 2 0 0 0 2 2h13"/><path d="M3 6h13a2 2 0 0 1 2 2v13"/>'),
+    er: SV('<path d="M8.5 20H20"/><path d="M4.6 15.4l9.9-9.9a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L11 19H8.2z"/><path d="M9.5 10.5l5 5"/>'),
+    undo: SV('<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>'),
+    redo: SV('<path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>'),
+    x: SV('<path d="M6 6l12 12M18 6L6 18"/>'),
+    stylus: SV('<path d="M14.5 4.5l5 5L9 20H4v-5z"/><path d="M4 4l16 16" opacity=".55"/>'),
+    star: SV('<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z"/>'),
+    copy: SV('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>'),
+    help: SV('<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6M12 17.2h.01"/>'),
+  };
+  const TOOLS = [
+    ['hl', 'Marca-texto', 'Arraste sobre as palavras, ou toque numa frase para marcar a frase inteira'],
+    ['u', 'Sublinhar', 'Arraste sobre as palavras para sublinhar'],
+    ['s', 'Tachar', 'Arraste para riscar o que foi revogado ou está errado'],
+    ['pen', 'Caneta', 'Escreva ou desenhe à mão livre'],
+    ['mk', 'Marcador', 'Marcador livre; traço quase reto fica reto sozinho'],
+    ['arw', 'Seta', 'Arraste para ligar uma ideia a outra'],
+    ['box', 'Caixa', 'Arraste para circundar um trecho'],
+    ['note', 'Nota', 'Toque na página para escrever uma nota'],
+    ['esq', 'Recortar esquema', 'Arraste sobre um esquema, quadro ou tabela para guardar no resumo da aula'],
+    ['sel', 'Área', 'Arraste para ouvir, explicar ou estudar uma área'],
+    ['er', 'Borracha', 'Toque ou passe sobre o que quer apagar'],
+  ];
+  prefs.an = Object.assign({ hl: 'y', ink: 'k', w: 1, po: null }, prefs.an || {});
+  const A = { tool: null, undo: [], redo: [], cur: null };
+  const rid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const rec = () => { const R = S.rec; if (!R) return null; R.notes = R.notes || []; R.ink = R.ink || []; R.bm = R.bm || []; return R; };
+  const save = () => { saveRecord(); };
+
+  /* ---------- desfazer / refazer (fotografia leve das anotações deste PDF) ---------- */
+  const shot = () => { const R = rec(); return R ? JSON.stringify({ h: R.highlights, n: R.notes, i: R.ink, b: R.bm }) : null; };
+  function snap() { const s = shot(); if (!s) return; A.undo.push({ key: S.key, s }); if (A.undo.length > 60) A.undo.shift(); A.redo = []; syncBar(); }
+  function restore(from, to) {
+    const it = from.pop(); if (!it || it.key !== S.key) { if (it) from.length = 0; syncBar(); return false; }
+    to.push({ key: S.key, s: shot() });
+    const o = JSON.parse(it.s), R = rec();
+    const before = new Map(R.highlights.filter(h => h.esq && h.eid).map(h => [h.id, h]));
+    R.highlights = o.h; R.notes = o.n; R.ink = o.i; R.bm = o.b;
+    /* esquema desfeito some também da aula */
+    for (const [id, h] of before) if (!R.highlights.some(x => x.id === id)) { try { JXP && JXP.esqDel && JXP.esqDel(h.eid); } catch {} }
+    renderMarks(); save(); renderStudy(); syncBar(); return true;
+  }
+  const undo = () => { if (!restore(A.undo, A.redo)) toast('Nada para desfazer.'); };
+  const redo = () => { if (!restore(A.redo, A.undo)) toast('Nada para refazer.'); };
+
+  /* ---------- barra de ferramentas ---------- */
+  const bar = document.createElement('div');
+  bar.className = 'anbar'; bar.id = 'anbar'; bar.hidden = true; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Ferramentas de anotação');
+  const rp = document.querySelector('#reader .rprog'); rp.parentNode.insertBefore(bar, rp.nextSibling);
+  function barHtml() {
+    const t = A.tool, isText = TEXT.has(t) || t === 'mk', isInk = ['pen', 'arw', 'box'].includes(t);
+    const tools = TOOLS.map(([id, name, tip]) => `<button type="button" class="ant ${t === id ? 'on' : ''}" data-tool="${id}" title="${name}: ${tip}" aria-label="${name}" aria-pressed="${t === id}">${ICO[id]}<span>${name}</span></button>`).join('');
+    let col = '';
+    if (isText) col = COLORS.map(c => `<button type="button" class="anc ${prefs.an.hl === c.id ? 'on' : ''}" data-hc="${c.id}" title="${c.name}" aria-label="Cor ${c.name}" style="--c:rgb(${c.rgb})"><i></i><span>${c.name}</span></button>`).join('');
+    else if (isInk) col = INK.map(c => `<button type="button" class="anc ink ${prefs.an.ink === c.id ? 'on' : ''}" data-ic="${c.id}" title="${c.name}" aria-label="Tinta ${c.name}" style="--c:${c.hex}"><i></i></button>`).join('');
+    const wid = (DRAW.has(t)) ? `<span class="ansep"></span>` + [0, 1, 2].map(i => `<button type="button" class="anw ${prefs.an.w === i ? 'on' : ''}" data-w="${i}" title="${['Fino', 'Médio', 'Grosso'][i]}" aria-label="Espessura ${['fina', 'média', 'grossa'][i]}"><i style="height:${[2, 4, 7][i]}px"></i></button>`).join('') : '';
+    const po = DRAW.has(t) || t === 'er' ? `<span class="ansep"></span><button type="button" class="anx ${prefs.an.po ? 'on' : ''}" data-po title="Só a caneta escreve: o dedo rola a página (bom para tablet com caneta)" aria-pressed="${!!prefs.an.po}">${ICO.stylus}<span>Só caneta</span></button>` : '';
+    return `<div class="angrp antools">${tools}</div>` +
+      (col || wid || po ? `<div class="angrp anopts">${col}${wid}${po}</div>` : '') +
+      `<div class="angrp anend"><button type="button" class="anx" data-un title="Desfazer (Ctrl+Z)" aria-label="Desfazer" ${A.undo.length ? '' : 'disabled'}>${ICO.undo}</button><button type="button" class="anx" data-re title="Refazer (Ctrl+Y)" aria-label="Refazer" ${A.redo.length ? '' : 'disabled'}>${ICO.redo}</button><button type="button" class="anx anhelpb" data-anhelp title="Como usar as ferramentas" aria-label="Como usar">${ICO.help}</button><button type="button" class="anx anclose" data-anx title="Fechar e voltar a ler (Esc)" aria-label="Fechar ferramentas">${ICO.x}<span>Ler</span></button></div>`;
+  }
+  function syncBar() {
+    if (bar.hidden) return;
+    const sl = (bar.querySelector('.antools') || {}).scrollLeft || 0;
+    bar.innerHTML = barHtml();
+    const tl = bar.querySelector('.antools'); if (tl) tl.scrollLeft = sl;
+  }
+  function setTool(t) {
+    A.tool = t; closePops();
+    S.area = t === 'sel' || t === 'esq';
+    const pg = $('#pages');
+    pg.classList.toggle('area', !!t && t !== 'note');
+    pg.dataset.tool = t || '';
+    $('#areaBtn').classList.toggle('on', !bar.hidden);
+    syncBar();
+  }
+  function open(on) {
+    bar.hidden = !on; document.body.classList.toggle('an-on', on);
+    setTool(on ? (A.tool && A.tool !== 'sel' ? A.tool : 'hl') : null);
+    if (on && !SX.ls('sx.an1')) { SX.ls('sx.an1', '1'); toast('Escolha uma ferramenta e use direto na página. Toque em Ler para voltar a ouvir.', 4200); }
+  }
+  bar.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.tool) { setTool(b.dataset.tool); const tip = TOOLS.find(x => x[0] === b.dataset.tool); if (tip && innerWidth < 760) toast(tip[2]); return; }
+    if (b.dataset.hc) { prefs.an.hl = b.dataset.hc; prefs.color = b.dataset.hc; savePrefs(); showColor(); syncBar(); return; }
+    if (b.dataset.ic) { prefs.an.ink = b.dataset.ic; savePrefs(); syncBar(); return; }
+    if (b.dataset.w != null) { prefs.an.w = +b.dataset.w; savePrefs(); syncBar(); return; }
+    if (b.hasAttribute('data-po')) { prefs.an.po = !prefs.an.po; savePrefs(); syncBar(); toast(prefs.an.po ? 'Só a caneta escreve. Com o dedo, você rola a página.' : 'Dedo e caneta escrevem.'); return; }
+    if (b.hasAttribute('data-un')) return undo();
+    if (b.hasAttribute('data-re')) return redo();
+    if (b.hasAttribute('data-anhelp')) return helpModal();
+    if (b.hasAttribute('data-anx')) open(false);
+  });
+  /* o antigo "Selecionar" vira "Anotar": a seleção de área continua lá dentro */
+  const ab = $('#areaBtn');
+  ab.title = 'Anotar: marca-texto, sublinhar, caneta, notas, esquemas e borracha';
+  ab.innerHTML = ICO.pen + '<span class="lbl">Anotar</span>';
+  ab.onclick = () => open(bar.hidden);
+
+  function helpModal() {
+    openModal(`<h2>Ferramentas de anotação</h2><div class="anhelp">` + TOOLS.map(([id, n, tip]) => `<p><b>${ICO[id]} ${n}</b><span>${tip}.</span></p>`).join('') +
+      `<p><b>${ICO.undo} Desfazer</b><span>Ctrl+Z desfaz e Ctrl+Y refaz. Também vale para o que você apagou.</span></p>` +
+      `<p><b>${ICO.stylus} Só caneta</b><span>No tablet com caneta, o dedo rola a página e só a caneta escreve. Liga sozinho quando a caneta é usada.</span></p>` +
+      `<p><b>${ICO.star} Página favorita</b><span>A estrela ao lado do número da página guarda a página para voltar depois.</span></p>` +
+      `<p class="note">Toque numa marcação para trocar a cor, o estilo, escrever uma nota ou copiar o texto. Tudo aparece em Estudar › Marcações e vai para o marca-texto do PDF na plataforma. Os esquemas recortados entram nos esquemas da aula.</p></div><div class="acts"><button class="btn primary" type="button" data-close>Entendi</button></div>`);
+  }
+
+  /* ---------- desenho: traços em SVG por página, em unidades do PDF ---------- */
+  const enc = pts => pts.map(([x, y]) => Math.round(x * 2) + ',' + Math.round(y * 2)).join(',');
+  const dec = d => { const a = String(d || '').split(',').map(Number), o = []; for (let i = 0; i + 1 < a.length; i += 2) o.push([a[i] / 2, a[i + 1] / 2]); return o; };
+  function rdp(pts, eps) {
+    if (pts.length < 3) return pts;
+    const [a, b] = [pts[0], pts[pts.length - 1]]; let md = -1, mi = 0;
+    for (let i = 1; i < pts.length - 1; i++) { const d = segDist(pts[i], a, b); if (d > md) { md = d; mi = i; } }
+    if (md <= eps) return [a, b];
+    return rdp(pts.slice(0, mi + 1), eps).slice(0, -1).concat(rdp(pts.slice(mi), eps));
+  }
+  function segDist([px, py], [ax, ay], [bx, by]) {
+    const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy;
+    const t = L ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / L)) : 0;
+    return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+  }
+  function smoothPath(pts) {
+    if (!pts.length) return '';
+    if (pts.length === 1) return `M${pts[0][0]} ${pts[0][1]}l.01 0`;
+    if (pts.length === 2) return `M${pts[0][0]} ${pts[0][1]}L${pts[1][0]} ${pts[1][1]}`;
+    let d = `M${pts[0][0]} ${pts[0][1]}`;
+    for (let i = 1; i < pts.length - 1; i++) { const [x, y] = pts[i], [nx, ny] = pts[i + 1]; d += `Q${x} ${y} ${((x + nx) / 2).toFixed(1)} ${((y + ny) / 2).toFixed(1)}`; }
+    const l = pts[pts.length - 1]; return d + `L${l[0]} ${l[1]}`;
+  }
+  function strokeSvg(s) {
+    const p = dec(s.d), col = s.k === 'mk' ? `rgb(${colorOf(s.c).rgb})` : inkOf(s.c).hex;
+    if (s.k === 'arw') {
+      if (p.length < 2) return '';
+      const [[x0, y0], [x1, y1]] = p, ang = Math.atan2(y1 - y0, x1 - x0), L = Math.max(6, s.w * 4.5);
+      const h1 = [x1 - L * Math.cos(ang - .45), y1 - L * Math.sin(ang - .45)], h2 = [x1 - L * Math.cos(ang + .45), y1 - L * Math.sin(ang + .45)];
+      return `<path data-ink="${s.id}" d="M${x0} ${y0}L${x1} ${y1}M${h1[0].toFixed(1)} ${h1[1].toFixed(1)}L${x1} ${y1}L${h2[0].toFixed(1)} ${h2[1].toFixed(1)}" stroke="${col}" stroke-width="${s.w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    }
+    if (s.k === 'box') {
+      if (p.length < 2) return '';
+      const [[x0, y0], [x1, y1]] = p;
+      return `<rect data-ink="${s.id}" x="${Math.min(x0, x1)}" y="${Math.min(y0, y1)}" width="${Math.abs(x1 - x0)}" height="${Math.abs(y1 - y0)}" rx="${Math.min(6, s.w * 2.5)}" stroke="${col}" stroke-width="${s.w}" fill="none"/>`;
+    }
+    return `<path data-ink="${s.id}" d="${smoothPath(p)}" stroke="${col}" stroke-width="${s.w}" fill="none" stroke-linecap="${s.k === 'mk' ? 'butt' : 'round'}" stroke-linejoin="round" ${s.k === 'mk' ? 'class="mkp"' : ''}/>`;
+  }
+  function inkLayer(p) {
+    let svg = p.layer.querySelector('svg.ink');
+    if (!svg) { svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'ink'); p.layer.insertBefore(svg, p.marksEl.nextSibling); }
+    svg.setAttribute('viewBox', `0 0 ${p.W} ${p.H}`); svg.setAttribute('preserveAspectRatio', 'none');
+    return svg;
+  }
+  /* pinta traços, notas, selos de nota e favoritos (chamado por renderMarks) */
+  function paint() {
+    const R = rec();
+    for (const p of S.pages) {
+      if (!p.layer) continue;
+      p.layer.querySelectorAll('.anote').forEach(n => n.remove());
+      p.el.classList.toggle('fav', !!(R && R.bm.includes(p.n)));
+      const ink = R ? R.ink.filter(s => s.page === p.n) : [];
+      const old = p.layer.querySelector('svg.ink');
+      if (!ink.length) { if (old) old.innerHTML = ''; }
+      else inkLayer(p).innerHTML = ink.map(strokeSvg).join('');
+      if (!R) continue;
+      for (const n of R.notes.filter(n => n.page === p.n)) {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'anote'; b.dataset.note = n.id;
+        b.style.left = pct(n.x, p.W); b.style.top = pct(n.y, p.H);
+        b.title = n.t || 'Nota'; b.setAttribute('aria-label', 'Nota: ' + (n.t || '').slice(0, 80));
+        b.innerHTML = ICO.note + (n.t ? `<span>${esc(n.t.length > 90 ? n.t.slice(0, 90) + '…' : n.t)}</span>` : '');
+        p.layer.appendChild(b);
+      }
+    }
+    syncFav();
+  }
+
+  /* ---------- notas ---------- */
+  function noteModal(title, val, onSave, onDel) {
+    openModal(`<h2>${esc(title)}</h2><form id="anNoteF"><textarea id="anNoteT" class="antext" maxlength="2000" placeholder="Escreva com as suas palavras: o que entendeu, uma pegadinha, um macete, uma dúvida para o professor…">${esc(val || '')}</textarea>
+      <div class="anfmt"><span class="note">Dica: comece com <b>!</b> para pegadinha e <b>?</b> para dúvida.</span><span class="note" id="anNoteN"></span></div>
+      <div class="acts">${onDel ? '<button class="btn" type="button" id="anNoteDel">Apagar</button>' : ''}<span style="flex:1"></span><button class="btn" type="button" data-close>Cancelar</button><button class="btn primary" type="submit">Salvar</button></div></form>`,
+      fd => { onSave(String(fd.get ? ($('#anNoteT').value) : '').trim()); closeModal(); });
+    const t = $('#anNoteT'), cnt = () => { $('#anNoteN').textContent = t.value.length + ' / 2000'; };
+    t.addEventListener('input', cnt); cnt(); t.focus(); t.setSelectionRange(t.value.length, t.value.length);
+    t.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $('#anNoteF').requestSubmit(); } });
+    if (onDel) $('#anNoteDel').onclick = () => { onDel(); closeModal(); };
+  }
+  function addNoteAt(p, x, y) {
+    noteModal(`Nota na página ${p.n}`, '', t => { if (!t) return; snap(); rec().notes.push({ id: rid(), page: p.n, x: Math.round(Math.min(p.W - 12, x)), y: Math.round(y), t, at: Date.now() }); renderMarks(); save(); renderStudy(); toast('Nota guardada. Ela aparece em Estudar › Marcações.'); });
+  }
+  function editNote(id) {
+    const n = rec().notes.find(x => x.id === id); if (!n) return;
+    noteModal(`Nota da página ${n.page}`, n.t, t => { snap(); if (t) n.t = t; else rec().notes = rec().notes.filter(x => x !== n); renderMarks(); save(); renderStudy(); }, () => { snap(); rec().notes = rec().notes.filter(x => x !== n); renderMarks(); save(); renderStudy(); });
+  }
+  function editHlNote(h) {
+    noteModal('Nota da marcação', h.nt, t => { snap(); if (t) h.nt = t.slice(0, 2000); else delete h.nt; renderMarks(); save(); renderStudy(); }, h.nt ? () => { snap(); delete h.nt; renderMarks(); save(); renderStudy(); } : null);
+  }
+
+  /* ---------- esquema recortado ---------- */
+  async function toWebp(blob, max = 900) {
+    try {
+      const bmp = await createImageBitmap(blob), sc = Math.min(1, max / Math.max(bmp.width, bmp.height));
+      const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(bmp.width * sc)); c.height = Math.max(1, Math.round(bmp.height * sc));
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
+      const out = await new Promise(r => c.toBlob(r, 'image/webp', 0.72));
+      return out && out.type === 'image/webp' ? out : await new Promise(r => c.toBlob(r, 'image/jpeg', 0.75));
+    } catch { return blob; }
+  }
+  async function esqFlow(p, rect) {
+    if (!p.tokens) await ensurePage(p.n);
+    const toks = tokensInRect(p, rect), inner = toks.length ? textFromToks(toks) : '';
+    const box = [rect[0], rect[1], rect[2] - rect[0], rect[3] - rect[1]].map(v => Math.round(v * 10) / 10);
+    let url = '';
+    try { url = URL.createObjectURL(await cropBlob(p.n, box)); } catch {}
+    const linked = !!(JXP && JXP.esqAdd && S.jxPid);
+    openModal(`<h2>Guardar esquema</h2><form id="anEsqF">${url ? `<img class="anesqimg" src="${url}" alt="Recorte da página ${p.n}">` : ''}
+      <label class="plabel" for="anEsqT">Nome do esquema</label><input id="anEsqT" class="aninp" maxlength="120" placeholder="Ex.: Espécies de tributos" value="">
+      <p class="note">${linked ? 'Ele entra nos esquemas desta aula na plataforma, com a página de origem, e vai para o resumo da aula.' : 'Ele fica nas suas marcações deste PDF, com a página de origem.'}</p>
+      <div class="acts"><button class="btn" type="button" data-close>Cancelar</button><button class="btn primary" type="submit">Guardar</button></div></form>`,
+      async () => {
+        const ti = ($('#anEsqT').value || '').trim() || `Esquema da página ${p.n}`;
+        closeModal(); if (url) URL.revokeObjectURL(url);
+        snap();
+        const h = { id: rid(), page: p.n, created: Date.now(), color: prefs.an.hl || 'y', rects: [box], text: `[Esquema da página ${p.n}] ${ti}`, y: box[1], area: true, esq: true, nt: ti };
+        if (inner) h.text += ' — ' + inner.slice(0, 1200);
+        rec().highlights.push(h); rec().highlights.sort((a, b) => a.page - b.page || a.y - b.y);
+        renderMarks(); save(); renderStudy();
+        if (linked) {
+          try {
+            let blob = await cropBlob(p.n, box); blob = await toWebp(blob);
+            let txt = inner;
+            if (!txt && S.sample && S.imgOK) { try { txt = await describeBox(p.n, box, ''); } catch {} }
+            const eid = JXP.esqAdd({ pid: S.jxPid, pg: p.n, box, ti, txt: txt || `Esquema recortado da página ${p.n}.`, blob });
+            if (eid) { h.eid = eid; save(); toast('Esquema guardado na aula. Ele entra no resumo.'); }
+            else toast('Guardei aqui, mas este PDF não está ligado a uma aula na plataforma.');
+          } catch { toast('Guardei aqui, mas não consegui enviar para a aula agora.'); }
+        } else toast('Esquema guardado. Veja em Estudar › Marcações.');
+      });
+    setTimeout(() => { const i = $('#anEsqT'); if (i) i.focus(); }, 30);
+  }
+
+  /* ---------- seleção precisa de palavras ---------- */
+  const key = t => t.u * 100000 + (t.k || 0);
+  function tokAt(p, x, y, lim) {
+    let best = null, bd = lim;
+    for (const t of tokensOnPage(p)) {
+      if (t.u == null || !t.box) continue;
+      const [bx, by, bw, bh] = t.box;
+      const dx = Math.max(bx - x, 0, x - (bx + bw)), dy = Math.max(by - y, 0, y - (by + bh)), dd = Math.hypot(dx, dy * 1.6);
+      if (dd < bd) { bd = dd; best = t; if (dd === 0) break; }
+    }
+    return best;
+  }
+  function rangeToks(p, a, b) {
+    const lo = Math.min(key(a), key(b)), hi = Math.max(key(a), key(b));
+    return tokensOnPage(p).filter(t => t.u != null && t.box && key(t) >= lo && key(t) <= hi);
+  }
+  function previewToks(p, toks) {
+    p.layer.querySelectorAll('.hl.anpv').forEach(n => n.remove());
+    if (!toks.length) return;
+    const st = A.tool, rgb = colorOf(prefs.an.hl).rgb;
+    for (const [x, y, w, h] of rectsFromToks(toks)) {
+      const d = boxDiv('anpv', p, x, y, x + w, y + h, 1);
+      if (st === 'u') { d.classList.add('st-u'); d.style.setProperty('--mc', `rgb(${rgb})`); }
+      else if (st === 's') { d.classList.add('st-s'); d.style.setProperty('--mc', `rgb(${rgb})`); }
+      else d.style.background = `rgba(${rgb},.45)`;
+      p.layer.appendChild(d);
+    }
+  }
+  function markToks(p, toks) {
+    toks = toks.filter(t => t.type === 'w' || t.type === 'f'); if (!toks.length) return;
+    const st = A.tool === 'hl' ? '' : A.tool, txt = textFromToks(toks);
+    const same = S.rec.highlights.find(h => h.page === p.n && h.text === txt);
+    if (same) { snap(); same.color = prefs.an.hl; if (st) same.st = st; else delete same.st; renderMarks(); save(); renderStudy(); return; }
+    snap();
+    addHighlight(p.n, toks, toks[0].box, prefs.an.hl, { st, quiet: true });
+  }
+
+  /* ---------- borracha ---------- */
+  function eraseAt(p, x, y, r) {
+    const R = rec(); let hit = false;
+    const ink = R.ink.filter(s => {
+      if (s.page !== p.n) return true;
+      const pts = dec(s.d), tol = r + s.w / 2;
+      if (s.k === 'box' && pts.length > 1) { const [[x0, y0], [x1, y1]] = pts, a = [Math.min(x0, x1), Math.min(y0, y1)], b = [Math.max(x0, x1), Math.max(y0, y1)];
+        const near = segDist([x, y], a, [b[0], a[1]]) < tol || segDist([x, y], [b[0], a[1]], b) < tol || segDist([x, y], b, [a[0], b[1]]) < tol || segDist([x, y], [a[0], b[1]], a) < tol;
+        if (near) { hit = true; return false; } return true; }
+      for (let i = 0; i < pts.length; i++) { const d = i ? segDist([x, y], pts[i - 1], pts[i]) : Math.hypot(x - pts[0][0], y - pts[0][1]); if (d < tol) { hit = true; return false; } }
+      return true;
+    });
+    /* um toque apaga uma coisa por vez: primeiro o traço; esquema e área só pela borda, para não sumirem ao apagar um desenho por cima */
+    const inkHit = hit;
+    const hs = R.highlights.filter(h => { if (h.page !== p.n || inkHit) return true; const inR = h.rects.some(([rx, ry, rw, rh]) => h.area ? (segDist([x, y], [rx, ry], [rx + rw, ry]) < r + 2 || segDist([x, y], [rx + rw, ry], [rx + rw, ry + rh]) < r + 2 || segDist([x, y], [rx, ry + rh], [rx + rw, ry + rh]) < r + 2 || segDist([x, y], [rx, ry], [rx, ry + rh]) < r + 2) : (x >= rx - 1 && x <= rx + rw + 1 && y >= ry - 1 && y <= ry + rh + 1)); if (inR) { hit = true; if (h.esq && h.eid) { try { JXP && JXP.esqDel && JXP.esqDel(h.eid); } catch {} } } return !inR; });
+    if (!hit) return false;
+    if (!A.cur.snapped) { snap(); A.cur.snapped = true; }
+    R.ink = ink; R.highlights = hs; renderMarks(); A.cur.dirty = true; return true;
+  }
+
+  /* ---------- ponteiro: tudo passa por aqui antes do leitor ---------- */
+  const viewer = $('#viewer');
+  function liveSvg(p) { const svg = inkLayer(p); const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'live'); svg.appendChild(g); return g; }
+  viewer.addEventListener('pointerdown', e => {
+    const nb = e.target.closest('.anote'); if (nb) { e.stopPropagation(); e.preventDefault(); if (A.tool === 'er') { snap(); rec().notes = rec().notes.filter(n => n.id !== nb.dataset.note); renderMarks(); save(); renderStudy(); } else editNote(nb.dataset.note); return; }
+    const hb = e.target.closest('.hlnb'); if (hb) { e.stopPropagation(); e.preventDefault(); const h = S.rec && S.rec.highlights.find(x => x.id === hb.dataset.hn); if (h) editHlNote(h); return; }
+    if (e.pointerType === 'pen' && prefs.an.po == null) { prefs.an.po = true; savePrefs(); syncBar(); toast('Caneta detectada: agora só a caneta escreve e o dedo rola a página. Dá para mudar em Só caneta.', 5000); }
+    const t = A.tool; if (!t || t === 'sel' || t === 'esq') return;
+    if (e.target.closest('.pop,.skipb') || e.button > 0) return;
+    const el = e.target.closest('.page'); if (!el || !S.rec) return;
+    const p = S.pages[+el.dataset.n - 1]; if (!p) return;
+    e.stopPropagation(); closePops();
+    /* com "Só caneta", o dedo rola a página */
+    if (prefs.an.po && e.pointerType === 'touch' && (DRAW.has(t) || t === 'er')) { A.cur = { pan: true, id: e.pointerId, y: e.clientY, x: e.clientX }; try { el.setPointerCapture(e.pointerId); } catch {} return; }
+    e.preventDefault();
+    try { el.setPointerCapture(e.pointerId); } catch {}
+    const pt = pagePoint(p, e);
+    A.cur = { p, id: e.pointerId, a: pt, sx: e.clientX, sy: e.clientY, pts: [pt], moved: false };
+    if (t === 'note') return;
+    if (TEXT.has(t)) { (p.tokens ? Promise.resolve() : ensurePage(p.n)).then(() => { if (A.cur && A.cur.p === p) A.cur.t0 = tokAt(p, pt[0], pt[1], 26); }); return; }
+    if (t === 'er') { eraseAt(p, pt[0], pt[1], 5); return; }
+    A.cur.g = liveSvg(p);
+  }, true);
+  viewer.addEventListener('pointermove', e => {
+    const c = A.cur; if (!c || e.pointerId !== c.id) return;
+    e.stopPropagation();
+    if (c.pan) { viewer.scrollBy(c.x - e.clientX, c.y - e.clientY); c.x = e.clientX; c.y = e.clientY; return; }
+    const p = c.p, pt = pagePoint(p, e), t = A.tool;
+    if (!c.moved && Math.hypot(e.clientX - c.sx, e.clientY - c.sy) < 5) return;
+    c.moved = true;
+    if (TEXT.has(t)) { if (!c.t0) return; const t1 = tokAt(p, pt[0], pt[1], 60); if (t1) { c.toks = rangeToks(p, c.t0, t1); previewToks(p, c.toks); } return; }
+    if (t === 'er') { eraseAt(p, pt[0], pt[1], 5); return; }
+    if (t === 'note') return;
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    for (const ev of evs) c.pts.push(pagePoint(p, ev));
+    const w = WID[t][prefs.an.w];
+    const s = { id: 'live', page: p.n, k: t, c: t === 'mk' ? prefs.an.hl : prefs.an.ink, w, d: enc(t === 'arw' || t === 'box' ? [c.a, pt] : c.pts) };
+    c.g.innerHTML = strokeSvg(s);
+  }, true);
+  function finish(e, cancel) {
+    const c = A.cur; if (!c || e.pointerId !== c.id) return;
+    A.cur = null; e.stopPropagation();
+    if (c.pan) return;
+    const p = c.p, t = A.tool;
+    if (c.g) c.g.remove();
+    if (cancel) { p.layer.querySelectorAll('.hl.anpv').forEach(n => n.remove()); return; }
+    if (t === 'er') { if (c.dirty) { save(); renderStudy(); } return; }
+    if (t === 'note') { if (!c.moved) addNoteAt(p, c.a[0], c.a[1]); return; }
+    if (TEXT.has(t)) {
+      p.layer.querySelectorAll('.hl.anpv').forEach(n => n.remove());
+      if (!c.moved) {
+        const [x, y] = c.a, mark = S.rec.highlights.find(h => h.page === p.n && h.rects.some(r => x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y <= r[1] + r[3]));
+        if (mark) return markPop(p, mark, [x, y]);
+        const t0 = c.t0 || tokAt(p, x, y, 26); if (!t0) return toast('Não há texto aqui. Para esquemas e figuras, use Recortar esquema.');
+        const u = S.units[t0.u]; if (!u) return;
+        return markToks(p, u.toks.filter(k => k.page === p.n));
+      }
+      if (c.toks && c.toks.length) markToks(p, c.toks);
+      return;
+    }
+    /* traços */
+    let pts = t === 'arw' || t === 'box' ? [c.a, pagePoint(p, e)] : c.pts;
+    if (t === 'arw' || t === 'box') { if (Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]) < 4) return; }
+    else {
+      pts = rdp(pts, 0.35);
+      if (t === 'mk' && pts.length > 2) { const a = pts[0], b = pts[pts.length - 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L > 20 && Math.max(...pts.map(q => segDist(q, a, b))) < Math.max(3, L * 0.045)) pts = [a, [b[0], Math.abs(b[1] - a[1]) < L * 0.08 ? a[1] : b[1]]]; }
+    }
+    snap();
+    rec().ink.push({ id: rid(), page: p.n, k: t, c: t === 'mk' ? prefs.an.hl : prefs.an.ink, w: WID[t][prefs.an.w], d: enc(pts), at: Date.now() });
+    renderMarks(); save(); renderStudy();
+  }
+  viewer.addEventListener('pointerup', e => finish(e, false), true);
+  viewer.addEventListener('pointercancel', e => finish(e, true), true);
+  /* com uma ferramenta de desenho ativa, a página não rola com o dedo (só com "Só caneta") */
+  viewer.addEventListener('touchmove', e => { if (A.cur && !A.cur.pan && (DRAW.has(A.tool) || TEXT.has(A.tool) || A.tool === 'er')) e.preventDefault(); }, { passive: false, capture: true });
+
+  /* recorte de esquema usa a mesma seleção de área do leitor: interceptamos o fim da seleção */
+  const _sel = selectionMade;
+  selectionMade = async function (p, rect) { if (A.tool === 'esq') { closePops(); return esqFlow(p, rect); } return _sel(p, rect); };
+
+  /* ---------- páginas favoritas ---------- */
+  const fav = document.createElement('button'); fav.type = 'button'; fav.id = 'favBtn'; fav.className = 'tmi favb'; fav.innerHTML = ICO.star;
+  const pgInfo = $('#pgInfo'); pgInfo.parentNode.insertBefore(fav, pgInfo.nextSibling);
+  function curPg() { return S.curTok ? S.curTok.page : currentPage(); }
+  function syncFav() { const R = S.rec, n = S.pages.length ? curPg() : 0, on = !!(R && R.bm && R.bm.includes(n)); fav.classList.toggle('on', on); fav.title = on ? `Tirar a página ${n} das favoritas` : `Favoritar a página ${n}`; fav.setAttribute('aria-label', fav.title); fav.setAttribute('aria-pressed', on); }
+  fav.onclick = () => { const R = rec(); if (!R || !S.pages.length) return; const n = curPg(); snap(); if (R.bm.includes(n)) R.bm = R.bm.filter(x => x !== n); else { R.bm.push(n); R.bm.sort((a, b) => a - b); toast(`Página ${n} nas favoritas. Veja em Estudar › Marcações.`); } renderMarks(); save(); renderStudy(); };
+  const _ui = updateInfo; updateInfo = function () { _ui(); syncFav(); };
+
+  /* ---------- teclado ---------- */
+  document.addEventListener('keydown', e => {
+    if (document.body.dataset.view !== 'reader' || e.target.closest('input,select,textarea') || !$('#modal').hidden) return;
+    const k = e.key.toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
+    else if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); redo(); }
+    else if (e.key === 'Escape' && !bar.hidden) open(false);
+  });
+
+
+  /* ---------- Estudar › Marcações: tudo o que o aluno fez neste PDF ---------- */
+  function renameEsq(h) {
+    openModal(`<h2>Nome do esquema</h2><form><input id="anEsqR" class="aninp" maxlength="120" value="${esc(h.nt || '')}"><div class="acts"><button class="btn" type="button" data-close>Cancelar</button><button class="btn primary" type="submit">Salvar</button></div></form>`,
+      () => { const t = ($('#anEsqR').value || '').trim(); closeModal(); if (!t) return; snap(); h.nt = t; h.text = h.text.replace(/^(\[Esquema da página \d+\]) [^—]*/, `$1 ${t} `); if (h.eid) { try { JXP && JXP.esqSet && JXP.esqSet(h.eid, { ti: t }); } catch {} } renderMarks(); save(); renderStudy(); });
+  }
+  const STN = { u: 'Sublinhado', s: 'Tachado' };
+  function marksHtml() {
+    const R = rec() || blankRecord(), notes = R.notes || [], ink = R.ink || [], bm = R.bm || [];
+    const hs = R.highlights, txt = hs.filter(h => !h.esq), esqs = hs.filter(h => h.esq);
+    if (!hs.length && !notes.length && !ink.length && !bm.length) return `<div class="empty anempty"><p>Nada marcado ainda neste PDF.</p><p>Toque em <b>Anotar</b>, no alto, para usar <b>marca-texto</b>, <b>sublinhar</b>, <b>tachar</b>, <b>caneta</b>, <b>notas</b> e <b>recortar esquemas</b>. Enquanto ouve, o botão <b>Marcar</b> marca a frase lida.</p><p>Cores: <b>amarelo</b> importante, <b>verde</b> definição, <b>azul</b> exemplo, <b>rosa</b> dúvida, <b>laranja</b> revisar.</p></div>`;
+    const q = markQ.trim().toLowerCase(), m = s => !q || String(s || '').toLowerCase().includes(q);
+    const inkPages = [...new Set(ink.map(s => s.page))].sort((a, b) => a - b);
+    const K = markKind;
+    const kinds = [['all', 'Tudo', txt.length + esqs.length + notes.length + inkPages.length], ['texto', 'Marcações', txt.length], ['nota', 'Notas', notes.length + txt.filter(h => h.nt).length], ['esq', 'Esquemas', esqs.length], ['tinta', 'Desenhos', inkPages.length]].filter(k => k[0] === 'all' || k[2]);
+    let h = `<div class="mtools"><input id="mq" class="aninp" type="search" placeholder="Buscar nas marcações e notas" value="${esc(markQ)}" aria-label="Buscar nas marcações e notas"></div>`;
+    h += `<div class="chips mkinds">${kinds.map(([id, n, c]) => `<button data-mk="${id}" class="${K === id ? 'on' : ''}">${n} (${c})</button>`).join('')}</div>`;
+    if (bm.length) h += `<div class="mfav"><span>${ICO.star} Páginas favoritas</span>${bm.map(n => `<button data-pg="${n}">p. ${n}</button>`).join('')}</div>`;
+    if (K === 'all' || K === 'texto') h += colorChips(true);
+    if (txt.length && (K === 'all' || K === 'texto')) h += `<div class="acts"><button class="btn primary" id="readMarks">${IC.play} Ouvir ${markFilter === 'all' && !q ? 'todas' : 'estas'}</button>${S.sample ? `<button class="btn" id="marksSum">Resumir estas</button><button class="btn" id="marksCards">Flashcards</button><button class="btn" id="marksQuiz">Questões</button>` : ''}</div>`;
+    const items = [];
+    const okColor = x => markFilter === 'all' || (x.color || 'y') === markFilter;
+    if (K === 'all' || K === 'texto' || K === 'nota') for (const x of txt) { if (K === 'nota' && !x.nt) continue; if (!okColor(x) || !(m(x.text) || m(x.nt))) continue;
+      items.push({ pg: x.page, y: x.y || 0, html: `<div class="mitem" data-id="${x.id}"><span class="sw" style="background:${solid(x.color || 'y')}"></span><div class="mbody"><p data-go="${x.id}"><span class="pg">Página ${x.page} · ${colorOf(x.color).name}${x.st ? ' · ' + STN[x.st] : ''}</span>${esc(x.text)}</p>${x.nt ? `<p class="mnt" data-hnote="${x.id}">${ICO.note}<span>${esc(x.nt)}</span></p>` : ''}</div><div class="mact"><button class="x" data-hnote="${x.id}" title="${x.nt ? 'Editar nota' : 'Escrever nota'}" aria-label="${x.nt ? 'Editar nota' : 'Escrever nota'}">${ICO.note}</button><button class="x" data-del="${x.id}" title="Remover" aria-label="Remover">${IC.x}</button></div></div>` }); }
+    if (K === 'all' || K === 'esq') for (const x of esqs) { if (!okColor(x) || !(m(x.nt) || m(x.text))) continue;
+      items.push({ pg: x.page, y: x.y || 0, html: `<div class="mitem mesq" data-id="${x.id}"><div class="mbody"><p data-go="${x.id}"><span class="pg">Página ${x.page} · Esquema${x.eid ? ' · na aula' : ''}</span><b>${esc(x.nt || 'Esquema')}</b></p><img data-thumb="${x.id}" alt="Esquema: ${esc(x.nt || '')}" data-go="${x.id}"></div><div class="mact"><button class="x" data-esqren="${x.id}" title="Renomear" aria-label="Renomear esquema">${ICO.pen}</button><button class="x" data-del="${x.id}" title="Remover" aria-label="Remover esquema">${IC.x}</button></div></div>` }); }
+    if (K === 'all' || K === 'nota') for (const n of notes) { if (!m(n.t)) continue;
+      items.push({ pg: n.page, y: n.y, html: `<div class="mitem mnote"><span class="sw nsw">${ICO.note}</span><div class="mbody"><p data-pg="${n.page}" data-y="${n.y}"><span class="pg">Página ${n.page} · Nota</span>${esc(n.t)}</p></div><div class="mact"><button class="x" data-nedit="${n.id}" title="Editar" aria-label="Editar nota">${ICO.pen}</button><button class="x" data-ndel="${n.id}" title="Apagar" aria-label="Apagar nota">${IC.x}</button></div></div>` }); }
+    if ((K === 'all' || K === 'tinta') && !q) for (const pg of inkPages) { const n = ink.filter(s => s.page === pg).length;
+      items.push({ pg, y: 1e6, html: `<div class="mitem mink"><span class="sw nsw">${ICO.pen}</span><div class="mbody"><p data-pg="${pg}"><span class="pg">Página ${pg} · Desenhos</span>${n} traço${n > 1 ? 's' : ''} à mão</p></div><div class="mact"><button class="x" data-inkdel="${pg}" title="Apagar os desenhos desta página" aria-label="Apagar desenhos da página ${pg}">${IC.x}</button></div></div>` }); }
+    items.sort((a, b) => a.pg - b.pg || a.y - b.y);
+    h += items.length ? `<div class="mlist">${items.map(i => i.html).join('')}</div>` : `<p class="note">Nada encontrado${q ? ` para “${esc(markQ)}”` : ''}.</p>`;
+    return h;
+  }
+  const thumbs = new Map();
+  function afterMarks(b) {
+    const q = b.querySelector('#mq');
+    if (q) q.addEventListener('input', () => { markQ = q.value; const pos = q.selectionStart; renderStudy(); const n = $('#mq'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch {} } });
+    b.querySelectorAll('img[data-thumb]').forEach(async img => {
+      const h = S.rec && S.rec.highlights.find(x => x.id === img.dataset.thumb); if (!h) return;
+      const k = S.key + h.id;
+      if (!thumbs.has(k)) { try { const p = S.pages[h.page - 1]; if (!p || !p.page) return; const bl = await toWebp(await cropBlob(h.page, h.rects[0]), 520); thumbs.set(k, URL.createObjectURL(bl)); } catch { return; } }
+      img.src = thumbs.get(k);
+    });
+  }
+  $('#sbody').addEventListener('click', e => {
+    const t = e.target.closest('[data-mk],[data-pg],[data-hnote],[data-nedit],[data-ndel],[data-inkdel],[data-esqren]'); if (!t || !S.rec) return;
+    const R = rec(), d = t.dataset;
+    if (d.mk) { markKind = d.mk; renderStudy(); return; }
+    if (d.hnote) { const h = R.highlights.find(x => x.id === d.hnote); if (h) editHlNote(h); return; }
+    if (d.esqren) { const h = R.highlights.find(x => x.id === d.esqren); if (h) renameEsq(h); return; }
+    if (d.nedit) return editNote(d.nedit);
+    if (d.ndel) { snap(); R.notes = R.notes.filter(n => n.id !== d.ndel); renderMarks(); save(); renderStudy(); return; }
+    if (d.inkdel) { snap(); R.ink = R.ink.filter(s => s.page !== +d.inkdel); renderMarks(); save(); renderStudy(); toast('Desenhos apagados. Ctrl+Z desfaz.'); return; }
+    if (d.pg) { if (innerWidth < 760) toggleStudy(false); const pg = +d.pg; scrollToBox(pg, [0, +(d.y || 0), 10, 10], true); return; }
+  });
+
+  /* ---------- para o "Resumo da minha leitura": tudo o que o aluno marcou, em ordem ---------- */
+  window.SXR = {
+    items() {
+      const R = rec(); if (!R) return [];
+      const out = R.highlights.map(h => ({ page: h.page, y: h.y || 0, kind: h.esq ? 'esquema' : 'texto', text: h.esq ? (h.nt || '') : h.text, nt: h.esq ? '' : (h.nt || ''), color: h.color || 'y', colorName: colorOf(h.color).name, st: h.st || '', box: h.rects[0], eid: h.eid || '' }))
+        .concat(R.notes.map(n => ({ page: n.page, y: n.y, kind: 'nota', text: n.t, nt: '', color: '', colorName: '', st: '', box: [n.x, n.y, 0, 0] })));
+      return out.sort((a, b) => a.page - b.page || a.y - b.y);
+    },
+    async crop(page, box) { const b = await toWebp(await cropBlob(page, box)); return await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); }); },
+    favorites() { const R = rec(); return R ? R.bm.slice() : []; },
+  };
+  window.AN = { paint, snap, editHlNote, editNote, renameEsq, marksHtml, afterMarks, open, inkOf, ICO, get tool() { return A.tool; } };
 })();
 </script>
 
