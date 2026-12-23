@@ -106,7 +106,10 @@ const marca = p => p.evaluate(() => ({ pdfs: PDFS().map(x => x.orig || x.name).s
         delete t.bizu; delete t.fix; await genBizu(t); await genFix(t); await buildQuizGen(t);
         const fx = t.fix ? t.fix.L.map(x => x.s).join(" ") : "", qz = JSON.stringify(D).includes("Lucro bruto é a receita líquida");
         return { bizu: !!(t.bizu && /Balan/.test(t.bizu.txt)), fix: /balanço/i.test(fx), qz }; });
-      ok("IA respondendo sobre outra matéria: nada é salvo na aula errada", !r.semTarefa && !r.bizu && !r.fix && !r.qz && !a.A.erros.length, r.semTarefa ? "a aula 00 não virou tarefa" : `${r.bizu ? "bizu de Contabilidade salvo; " : ""}${r.fix ? "fixação de Contabilidade salva; " : ""}${r.qz ? "questões de Contabilidade salvas; " : ""}${a.A.erros[0] || ""}`); await a.A.ctx.close(); }
+      ok("IA respondendo sobre outra matéria: nada é salvo na aula errada", !r.semTarefa && !r.bizu && !r.fix && !r.qz && !a.A.erros.length, r.semTarefa ? "a aula 00 não virou tarefa" : `${r.bizu ? "bizu de Contabilidade salvo; " : ""}${r.fix ? "fixação de Contabilidade salva; " : ""}${r.qz ? "questões de Contabilidade salvas; " : ""}${a.A.erros[0] || ""}`);
+      /* simulado: as alternativas são embaralhadas; o comentário precisa citar as letras novas */
+      const g = await a.p.evaluate(() => smExpLet("Resposta correta: A. As alternativas D e E estão erradas; a opção (C) erra o prazo.", [2, 0, 4, 1, 3]));
+      ok("simulado: o comentário cita a mesma letra do gabarito depois de embaralhar", g === "Resposta correta: B. As alternativas E e C estão erradas; a opção (A) erra o prazo.", g); await a.A.ctx.close(); }
   } catch (e) { ok("o teste rodou até o fim", false, String(e && e.stack || e).split("\n").slice(0, 3).join(" | ")); }
   finally { await br.close(); srv.close(); fs.rmSync(TMP, { recursive: true, force: true }); }
   const f = R.filter(r => !r.passou); console.log(`\n${R.length - f.length} de ${R.length} cenários passaram.${f.length ? " Falharam: " + f.map(r => r.nome).join("; ") : ""}`);

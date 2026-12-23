@@ -64,6 +64,16 @@ function banco() {
   return B;
 }
 
+function leiTeste() {
+  const t = ["LEI DE TESTE, DE 1º DE JANEIRO DE 2000", "Dispõe sobre o sistema tributário de teste.", "TÍTULO I", "Disposições Gerais"];
+  for (let i = 1; i <= 120; i++) {
+    if (i % 30 === 1) t.push("CAPÍTULO " + "IV".slice(0, 1) + Math.ceil(i / 30), i < 60 ? "Do Tributo e suas Espécies" : "Da Competência Tributária");
+    t.push(`Art. ${i}${i < 10 ? "º" : "."} Tributo de teste número ${i} é prestação pecuniária compulsória, instituída em lei e cobrada mediante atividade administrativa plenamente vinculada, no prazo de ${i + 4} dias.`);
+    if (i % 3 === 0) t.push(`§ 1º O prazo do art. ${i} conta da notificação do sujeito passivo.`, `§ 2º Salvo disposição em contrário, aplica-se o art. ${Math.max(1, i - 1)}.`);
+    if (i % 4 === 0) t.push("I - impostos;", "II - taxas;", "III - contribuições de melhoria.");
+  }
+  return t.join("\n");
+}
 /* IA controlada: "ok" (responde rápido com texto genérico), "lenta" (demora), "muda" (nunca responde), "erro" (500), "desligada" (sem chave) */
 function ia(ctrl) {
   return async route => {
@@ -73,6 +83,8 @@ function ia(ctrl) {
     if (m === "lenta") await new Promise(r => setTimeout(r, ctrl.atraso || 25000));
     if (m === "erro") return route.fulfill({ status: 500, body: JSON.stringify({ error: "falha simulada" }) });
     if (m === "desligada") return route.fulfill({ status: 500, body: "ANTHROPIC_API_KEY ausente" });
+    /* lei seca: o servidor baixa a lei do Planalto; aqui devolve uma lei de teste com a mesma forma (artigos, parágrafos e incisos) */
+    if (body.mode === "lei_texto") return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ titulo: "Lei de teste (formato do Planalto)", url: body.url, texto: leiTeste() }) });
     const txt = ctrl.responder ? ctrl.responder(body) : "Resposta de teste.";
     if (body.stream) {
       const ev = o => "data: " + JSON.stringify(o) + "\n\n";

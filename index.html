@@ -10861,6 +10861,13 @@ function smPlan(kind,m){
 function smResTxt(sid,aulas){const ks=Object.keys(D).filter(k=>k.startsWith("res-"+sid+"-")&&D[k]&&D[k].txt);
   const pick=ks.filter(k=>aulas.includes(D[k].aula)),use=(pick.length?pick:ks).slice(0,6);return use.map(k=>String(D[k].txt)).join("\n\n").slice(0,9000)}
 const smShuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* as alternativas do simulado são embaralhadas: as letras citadas no comentário da IA ("Resposta correta: C", "a alternativa B erra…", "(D)")
+   são trocadas pelas letras novas, para o comentário não contradizer o gabarito */
+function smExpLet(t,ord){const Z="\u0001",nv=L=>Z+("ABCDE"[ord.indexOf("ABCDE".indexOf(L.toUpperCase()))]||L);/* Z marca a letra já trocada, para não trocar duas vezes */
+  return String(t||"").replace(/\b(alternativas?|letras?|op[çc][õoã](?:es|o)?|assertivas?|resposta correta(?: é)?(?: a)?|gabarito(?: é)?(?: a)?|correta é a|item)(\s*[:\-]?\s*\(?)([A-Ea-e])(?![A-Za-zÀ-ÿ])/gi,(m,k,s,L)=>k+s+nv(L))
+    .replace(/(\u0001?)\b([A-E])((?:\s*(?:,|e|ou)\s*\u0001?[A-E]\b)+)(?=([^.]{0,40}))/g,(m,z,a,rest,after)=>{/* lista de letras: "D e E estão erradas", "letras A, B e D" */
+      if(!z&&!/estão|são|erram|incorretas|corretas/.test(after))return m;return (z?z+a:nv(a))+rest.replace(/(\u0001?)([A-E])\b/g,(q,z2,b)=>z2?q:nv(b))})
+    .replace(/\(([A-E])\)/g,(m,L)=>"("+nv(L)+")").split(Z).join("")}
 async function smGenBatch(sid,tps,aulaOf,fresh){
   const S=ED[EDI[sid]],n=tps.reduce((a,x)=>a+x[1],0),lp=sid==="lp",inc=incShow(sid)||[];
   const difSeq=qbBaremaSeq(n,dsBanca());let difPos=0;const difDeItem=tps.map(([i,k])=>{const d=difSeq.slice(difPos,difPos+k);difPos+=k;return d});
@@ -10881,7 +10888,7 @@ Responda só com JSON: {"txt":"${lp?"título e texto base":""}","qs":[{"a":núme
     const alt=ao.map(x=>String(x&&typeof x==="object"?(x.t||x.texto||""):x||"").replace(/^\s*\(?[A-Ea-e][).:\-]\s+/,"").trim());const ok="ABCDE".indexOf(lqKey(q.ok??q.gabarito,false));
     if(alt.length!==5||ok<0||!q.en)return;const it=(tps[(+q.a||1)-1]||tps[0])[0],ord=smShuf([0,1,2,3,4]);
     const grupo=qbDifNorm(q.dif)?qbDifGrupo(qbDifNorm(q.dif)):(difDeItem[(+q.a||1)-1]||[])[out.filter(z=>z.tp===it).length]||"MEDIO";
-    out.push({sid,tp:it,aula:aulaOf[it]||"",fresh:fresh?1:0,en:String(q.en).slice(0,2500),alt:ord.map(i=>alt[i].slice(0,700)),ok:ord.indexOf(ok),exp:String(q.exp||"").slice(0,900),dif:grupo,grupo,qid:"sim-"+sid+"-"+it+"-"+Math.abs([...String(q.en)].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)).toString(36)})});
+    out.push({sid,tp:it,aula:aulaOf[it]||"",fresh:fresh?1:0,en:String(q.en).slice(0,2500),alt:ord.map(i=>alt[i].slice(0,700)),ok:ord.indexOf(ok),exp:smExpLet(String(q.exp||""),ord).slice(0,900),dif:grupo,grupo,qid:"sim-"+sid+"-"+it+"-"+Math.abs([...String(q.en)].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)).toString(36)})});
   if(!out.length)throw new Error("vazio");return{qs:out.slice(0,n),txt:lp&&o.txt?String(o.txt).slice(0,4000):""}}
 async function smGenerate(id){const x=smGet(id),d=smDoc(id);if(!x||!d)return;
   if(!SAMPLE){toast("A geração de questões precisa da IA, que só funciona no painel publicado.");return}
