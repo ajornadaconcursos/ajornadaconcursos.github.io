@@ -4389,7 +4389,18 @@ function tpFix(){if(IS_TJ)return 0;const P=PLANS.list.find(p=>p.id===ACTIVE);if(
       if(c.role==="principal"||isPart(S.id,c))fillUncovered(S.id,rows);
       rows.forEach((r,i)=>{if(JSON.stringify(c.aulas[i][2]||[])!==JSON.stringify(r.tp)){c.aulas[i][2]=r.tp.slice()}})})});
   if(!seen)return 0;P.tpFix="v1";touch("core");try{savePlans()}catch(e){}try{for(const k in AU_C)delete AU_C[k]}catch(e){}return n||1}
-[3200,9000].forEach(t=>setTimeout(()=>{try{const a=admSplitFix(),b=rfbAnPesos(),c=tpFix();if(a||b||c)render()}catch(e){}},t));
+/* Nome da matéria = nome do curso do aluno (pedido do presidente, 23/12): quando o edital junta duas matérias num nome só
+   ("Direito Tributário e Previdenciário") e o curso principal é só uma delas ("Direito Tributário"), a matéria fica com o nome do curso.
+   Não troca se outro curso da mesma matéria cobre a parte que sairia do nome (ex.: Estatística dentro de Raciocínio Lógico).
+   Só muda o nome: aulas, PDFs, progresso e questões (que continuam somadas em conjunto pelo edital) ficam iguais. */
+const courseBase=n=>String(n||"").replace(/\s*\([^)]*\)/g," ").replace(/\s+(p\/|para)\s.*$/i,"").replace(/\s*[-–]\s*profs?a?\.?\s.*$/i,"").replace(/\s+/g," ").trim();
+function subjNameFix(all){if(IS_TJ&&!all)return 0;let ch=0;const W=x=>norm(x).replace(/[^a-z0-9]+/g," ").split(" ").filter(w=>w.length>2&&!["para","dos","das"].includes(w));
+  ED.forEach(S=>{const m=mainCourse(S.id);if(!m||!m.nome||!m.aulas||!m.aulas.length)return;const b=courseBase(m.nome);if(!b||norm(b)===norm(S.n))return;
+    const SW=W(S.n),BW=W(b);if(!BW.length||!BW.every(w=>SW.includes(w)))return;const left=SW.filter(w=>!BW.includes(w)&&w!=="e");if(!left.length)return;
+    const other=courseList(S.id).some(c=>c!==m&&c.id!=="std"&&c.aulas&&c.aulas.length&&(c.fase||"")===(m.fase||"")&&left.some(w=>W(courseBase(c.nome)).includes(w)));if(other)return;
+    S.n=b;ch=1;const L=(PLANS.list.find(p=>p.id===ACTIVE)||{}).ed||[];const o=L.find(x=>x.id===S.id);if(o&&o!==S)o.n=b});
+  if(ch){try{savePlans()}catch(e){}}return ch}
+[3200,9000].forEach(t=>setTimeout(()=>{try{const a=admSplitFix(),b=rfbAnPesos(),c=tpFix(),d=subjNameFix();if(a||b||c||d)render()}catch(e){}},t));
 setTimeout(()=>{try{if(IS_TJ||!PLAN||(PLAN.afv||0)>=3||!isAfPre())return;const E=core().ed||{};let rp=0,ad=0;
   PLAN.ed.forEach((S,i)=>{const k=afKeyOf(S);if(!k||!AFX[k]||!AFX[k].cs)return;S.t=S.t||[];const nw=AFX[k].t,busy=Object.keys(E).some(x=>x.split(":")[0]===String(i)&&E[x]&&E[x].stud)||courseList(S.id).some(c=>c.role==="principal"&&c.id!=="std"&&(c.aulas||[]).length);
     if(!busy){S.t=nw.map(t=>[t,[norm(t)]]);rp++;return}const have=S.t.map(x=>norm(Array.isArray(x)?x[0]:x));nw.forEach(t=>{const n=norm(t);if(!have.includes(n)){S.t.push([t,[n]]);ad++}})});
@@ -17255,7 +17266,7 @@ function csApply(){const X=UI.cs,R=X.res||[],plat=X.est||/estrategiaconcursos/.t
     list.push(course);const ex=estExtra(X,s.id).map(i=>R[i]).map(rr=>({id:uid().slice(0,6),plat,nome:rr.curso,url:rr.url||"",aulas:tpOf(rr),role:"complementar",metas:false,useRes:true,useMap:false,at:today(),fase:rFase(rr)}));ex.forEach(c=>list.push(c));
     applyCourse(s.id,list,"Vincular "+r.curso+" em "+s.c);
     {const C=core();C.aLinks=C.aLinks||{};course.aulas.forEach(a=>{if(a[5])C.aLinks[aLinkKey(s.id,a[0])]=a[5]});ex.forEach(c=>c.aulas.forEach(a=>{if(a[5])C.aLinks[aLinkKey(s.id,"x:"+c.id+":"+a[0])]=a[5]}));touch("core")}
-    n++});return n}
+    n++});try{admSplitFix();subjNameFix()}catch(e){}return n}
 function csKeep(){const X=UI.cs;if(!X)return;const l=$("csLk"),t=$("csTx");if(l)X.link=l.value.trim();if(t)X.txt=t.value}
 document.addEventListener("change",e=>{const i=e.target;if(!i||!i.dataset||i.dataset.c!=="cmpTp"||!UI.cmp)return;const c=courseList(i.dataset.s).find(k=>k.id===i.dataset.id);if(!c)return;const a=c.aulas.find(x=>String(x[0])===i.dataset.k);if(!a)return;a[2]=i.value===""?[]:[+i.value];touch("core");simCache.key="";cmpModal();toast("Ligação da Aula "+i.dataset.k+" guardada")});
 document.addEventListener("change",async e=>{const i=e.target;if(!i||!i.dataset||!UI.cs)return;const X=UI.cs;

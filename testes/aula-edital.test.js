@@ -34,6 +34,14 @@ const URL=process.env.SITE||"http://localhost:8099/index.html";
     try{fixStalePdfs()}catch(e){out.erro4=String(e)}const q=D["pdf-tz1"];out.semAviso=!q.warn&&!q.pend;out.semFit=!pdfFit(q);
     const n1=n;try{fixStalePdfs()}catch(e){}out.naoRepete=n===n1;window.touch=T0;
     delete D["pdf-tz1"];touch("pdf-tz1");if(keep)C.courses[sid]=keep;else delete C.courses[sid];for(const k in AU_C)delete AU_C[k];
+    /* 5) nome da matéria = nome do curso quando o edital junta duas ("Direito Tributário e Previdenciário" → "Direito Tributário"),
+          mas não quando outro curso da matéria cobre a parte que sairia (Raciocínio Lógico + Estatística) */
+    const S1=ED[1],S2=ED[2],sn1=S1.n,sn2=S2.n,k1=C.courses[S1.id],k2=C.courses[S2.id];S1.n="Direito Tributário e Previdenciário";S2.n="Raciocínio Lógico-Matemático e Estatística";
+    const cc=(nome,fase,role)=>({id:uid().slice(0,6),plat:"Estratégia Concursos",nome,fase,role,metas:false,aulas:[["01","Aula",[]]]});
+    C.courses[S1.id]={list:[cc("Direito Tributário para Receita Federal (Analista Tributário)","pos","principal")]};
+    C.courses[S2.id]={list:[cc("Raciocínio Lógico Matemático para Receita Federal (Analista Tributário)","pos","principal"),cc("Estatística para Receita Federal (Analista Tributário)","pos","complementar")]};
+    subjNameFix(1);out.nomeTrib=S1.n==="Direito Tributário";out.nomeRlm=S2.n==="Raciocínio Lógico-Matemático e Estatística";
+    S1.n=sn1;S2.n=sn2;if(k1)C.courses[S1.id]=k1;else delete C.courses[S1.id];if(k2)C.courses[S2.id]=k2;else delete C.courses[S2.id];
     S.t=old;return out});
   const fails=Object.entries(r).filter(([k,v])=>typeof v==="boolean"&&!v).map(([k])=>k);
   if(errs.length)fails.push("erros: "+errs.join(" | "));
