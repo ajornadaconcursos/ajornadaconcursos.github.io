@@ -4507,12 +4507,35 @@ async function dbJoin(k,r,get){if(r&&Array.isArray(r._items)){const items=[];for
   if(!r||!r._big)return r;let s="";for(let i=0;i<r._big;i++){let c=null;try{c=await get(k+"~"+i)}catch(e){}if(!c||c._u!==r._u||typeof c.s!=="string")return undefined;s+=c.s}
   try{const o=JSON.parse(s);o._u=r._u;return o}catch(e){return undefined}}
 const dbGet=async id=>{const sn=await DB.doc(BASE+id).get();return sn.exists?JSON.parse(JSON.stringify(sn.data())):null};
+/* Aba antiga ou outro aparelho: se a conta mudou uma parte depois da última leitura desta aba, junta as duas versões
+   antes de gravar (o que só esta aba mudou fica, o que só a outra mudou também fica). Antes, a aba antiga gravava a cópia
+   inteira dela por cima e apagava o que foi feito na aba nova (ex.: Pomodoro que termina numa aba esquecida aberta). */
+function merge3(b,l,r){const J=JSON.stringify;if(J(l)===J(r))return l;if(b!==undefined&&J(l)===J(b))return r;if(b!==undefined&&J(r)===J(b))return l;
+  const isO=x=>x&&typeof x==="object"&&!Array.isArray(x);
+  if(isO(l)&&isO(r)){const B=isO(b)?b:{},o={};for(const k of new Set([...Object.keys(l),...Object.keys(r)])){
+      if(!(k in l)){if(k in B&&J(B[k])===J(r[k]))continue;o[k]=r[k];continue}
+      if(!(k in r)){if(k in B&&J(B[k])===J(l[k]))continue;o[k]=l[k];continue}
+      o[k]=merge3(B[k],l[k],r[k])}return o}
+  const idA=x=>Array.isArray(x)&&x.length>0&&x.every(e=>e&&typeof e==="object"&&e.id!=null);
+  if(idA(l)&&idA(r)){const B=idA(b)?b:[],bm=new Map(B.map(e=>[e.id,e])),rm=new Map(r.map(e=>[e.id,e])),lm=new Map(l.map(e=>[e.id,e])),out=[];
+    for(const e of l){if(rm.has(e.id))out.push(merge3(bm.get(e.id),e,rm.get(e.id)));else if(!bm.has(e.id)||J(bm.get(e.id))!==J(e))out.push(e)}
+    for(const e of r)if(!lm.has(e.id)&&!bm.has(e.id))out.push(e);return out}
+  return l}
+async function flushMerge(keys){let RI;try{const sn=await DB.doc(BASE+"idx").get();RI=sn.exists?sn.data():null}catch(e){return 0}if(!RI)return 0;let n=0;
+  for(const k of keys){if(SKIPK.has(k)||writing.has(k)||D[k]===undefined||!(RI[k]>0)||RI[k]===IDXC[k])continue;
+    try{let r=await dbGet(k);if(r&&(r._big||r._items)){r=await dbJoin(k,r,dbGet);if(r===undefined)continue}if(!r)continue;
+      let b;try{b=LASTS[k]!==undefined?JSON.parse(LASTS[k]):undefined}catch(e){}
+      const u=D[k]._u,up=D[k].upd,m=merge3(b,D[k],r);if(m&&typeof m==="object"){m._u=Math.max(u||0,RI[k]);if(up||r.upd)m.upd=Math.max(up||0,r.upd||0);D[k]=m}
+      IDXC[k]=RI[k];n++}catch(e){}}
+  return n}
 async function flush(){
   const okL=saveLocal();
   if(!DB||!PULLED){setSync(okL?"local":"err",okL?(DB?"Conectando à sua conta…":"Salvo neste navegador"):"Não foi possível salvar neste navegador");return}
   const keys=[...dirty];dirty.clear();if(!keys.length)return;
   setSync("busy","Salvando…");
   let bad=false,big=false;const ix={};
+  let merged=0;try{merged=await flushMerge(keys)}catch(e){}
+  if(merged){try{saveLocal()}catch(e){}try{simCache.key=""}catch(e){}try{render();if(UI.openT)renderDrawer()}catch(e){}}
   for(const k of keys){
     if(SKIPK.has(k))continue;
     if(k==="cards"&&IDBW){dirty.add(k);continue}
