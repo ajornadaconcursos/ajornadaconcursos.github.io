@@ -10834,12 +10834,15 @@ Responda só com JSON: {"ok":true,"txt":"explicação","trechos":["..."],"fontes
   catch(e){toast("A IA não respondeu agora. Tente de novo")}
   finally{MMIX.busy.delete(k);mmiRefresh(x)}}
 function mmiRefresh(x){const a=$("mmiAns");if(a&&UI.mmiSel&&UI.mmiSel.id===x.id)a.innerHTML=mmiAnsHTML(x)}
+/* mapa feito antes do resumo direcionado sair: avisa e oferece atualizar (só muda se o aluno tocar) */
+function mmUpdHTML(x){try{if(!x.aula||(x.kind!=="ai"&&x.kind!=="esqai"))return"";const R=resDoc(x.sid,x.aula),f=R&&R.fin;if(!f||!f.at||(x.ts||0)>=f.at)return"";
+  return`<div class="dica mm-upd" style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span>${ic("bulb")} Seu resumo direcionado desta aula saiu depois deste ${x.kind==="esqai"?"esquema":"mapa"}. Atualize para ele usar a versão final, com os seus erros.</span><button class="btn sm pri" data-a="mmRedo" data-id="${x.id}" ${UI.mmBusy?"disabled":""}>${UI.mmBusy?"Atualizando…":"Atualizar agora"}</button></div>`}catch(e){return""}}
 function mmViewer(x){UI.mmiCur=x.id;const S=ED[EDI[x.sid]]||ED[0],tp=x.tp!=null&&S.t[x.tp]?S.t[x.tp][0]:"";
-  const body=x.kind==="img"?`<div class="mm-img"><img src="${esc(mmUrl(x))}" alt="${esc(x.title)}"></div>`
+  const body=mmUpdHTML(x)+(x.kind==="img"?`<div class="mm-img"><img src="${esc(mmUrl(x))}" alt="${esc(x.title)}"></div>`
    :x.kind==="ai"?(UI.mmTxt?`<div class="mm-tree"><ul>${mmTreeHTML(x.tree,S.col)}</ul></div>`:mmiHTML(x,S))
    :x.kind==="esqai"?(UI.mmTxt?`<div class="rsout mm-esq">${mdLite(String(x.md||"").replace(/^#\s+.+\n?/,""))}</div>`:mmiHTML(x,S))
    :x.kind==="pdf"?`<iframe class="mm-pdf" id="mmPdf" title="${esc(x.title)}"></iframe>`
-   :`<p style="margin:0">Este mapa está fora do app. <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.url.length>70?x.url.slice(0,68)+"…":x.url)}</a></p>`;
+   :`<p style="margin:0">Este mapa está fora do app. <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.url.length>70?x.url.slice(0,68)+"…":x.url)}</a></p>`);
   $("layer3").innerHTML=`<div class="modal mm-modal" role="dialog" aria-modal="true" aria-label="${esc(x.title)}"><div class="box">
    <div class="vh"><h3>${esc(x.title)}<small class="muted">${esc(S.n)} · ${esc(mmCN(x.sid,x.course))}${x.src?" · base: "+({ambos:"resumos + esquemas",res:x.aula?"sua leitura + resumo da aula + seus erros"+(x.extra?" + material extra":""):"resumos",esq:"esquemas"})[x.src]:""}${tp?" · "+esc(tp):""}</small></h3>
     ${x.kind==="ai"||x.kind==="esqai"?`<span class="seg" role="group" aria-label="Ver como"><button data-a="mmTxt" data-id="${x.id}" data-v="0" aria-pressed="${!UI.mmTxt}">Interativo</button><button data-a="mmTxt" data-id="${x.id}" data-v="1" aria-pressed="${!!UI.mmTxt}">Lista</button></span>`:""}${x.kind==="img"||x.kind==="pdf"?`<a class="btn sm" href="${esc(mmUrl(x))}" target="_blank" rel="noopener" ${x.kind==="pdf"?'id="mmPdfA"':""}>${ic("ext")} Abrir em tela cheia</a>`:""}
