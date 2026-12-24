@@ -24151,5 +24151,37 @@ Object.assign(A,{
 .jkm-i{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
 .jkm-t{flex:1 1 200px;min-width:0;display:grid;gap:2px}.jkm-t b{overflow-wrap:anywhere}.jkm-t small{color:var(--mute);font-size:12.5px}
 .jkm-b{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.jkm-b .upw{position:relative}
-@media(max-width:560px){.jkm-b{width:100%}.jkm-b>*{flex:1 1 auto;justify-content:center}}</style>
+@media(max-width:560px){.jkm-b{width:100%}.jkm-b>*{flex:1 1 auto;justify-content:center}}
+/* ============ Botão principal com acabamento refinado (todos os temas) ============
+   Mantém a cor de cada tema; acrescenta profundidade, brilho suave no topo,
+   sombra na cor do tema e resposta ao toque. Sem contorno. Sem animação contínua. */
+.btn.pri{--pbg:linear-gradient(180deg,color-mix(in srgb,var(--lime) 82%,#fff) 0%,var(--lime) 52%,color-mix(in srgb,var(--lime) 80%,#000) 100%);--pglow:var(--lime);--pink:var(--lime-ink);--pedge:color-mix(in srgb,var(--lime) 55%,#000)}
+:root[data-vis="jornada"] .btn.pri{--pbg:linear-gradient(135deg,#8d4bff 0%,#c44fd2 55%,#ff6b95 100%);--pglow:#b44de0;--pink:#fff;--pedge:#5a23b8}
+:root[data-skin="arena"] .btn.pri{--pbg:linear-gradient(135deg,#8d4bff 0%,#b23fc0 55%,#e0418f 100%);--pglow:#b23fc0;--pink:#fff;--pedge:#55209e}
+:root[data-pos="1"] .btn.pri{--pbg:linear-gradient(100deg,#b9130a 0%,#e5300f 38%,#ff5a1f 72%,#ff9426 100%);--pglow:#ff4d1a;--pink:#fff;--pedge:#8f1206}
+:root[data-lav="1"] .btn.pri{--pbg:linear-gradient(135deg,#8550ff 0%,#a44fe0 50%,#ff6b95 100%);--pglow:#7b3cff;--pink:#fff;--pedge:#5a23b8}
+html:root .btn.pri:not([data-tecgo]):not(.tec-lk){
+  position:relative;isolation:isolate;overflow:hidden;
+  background:var(--pbg)!important;background-origin:border-box!important;
+  border:1px solid transparent!important;
+  color:var(--pink)!important;
+  font-weight:700;letter-spacing:.02em;
+  text-shadow:0 1px 0 rgba(0,0,0,.18);
+  box-shadow:0 1px 2px rgba(0,0,0,.3),0 10px 24px -12px var(--pglow)!important;
+  filter:none;
+  transition:transform .18s cubic-bezier(.2,.7,.3,1),box-shadow .18s ease,filter .18s ease}
+html:root .btn.pri:not([data-tecgo]):not(.tec-lk)::before{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;z-index:-1;
+  background:linear-gradient(180deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,0) 55%)}
+html:root .btn.pri:not([data-tecgo]):not(.tec-lk):not(:disabled):hover{
+  transform:translateY(-1px)!important;filter:brightness(1.07) saturate(1.06);
+  box-shadow:0 2px 3px rgba(0,0,0,.28),0 16px 30px -12px var(--pglow)!important}
+html:root .btn.pri:not([data-tecgo]):not(.tec-lk):not(:disabled):active{
+  transform:translateY(1px) scale(.985)!important;filter:brightness(.96);
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.25)!important}
+html:root .btn.pri:not([data-tecgo]):not(.tec-lk):focus-visible{outline:2px solid color-mix(in srgb,var(--pglow) 55%,#fff);outline-offset:3px}
+html:root .btn.pri:not([data-tecgo]):not(.tec-lk):disabled{filter:saturate(.55);box-shadow:none!important;text-shadow:none}
+/* No Scribax da plataforma, o botão principal mantém o próprio gradiente ao passar o mouse */
+html:root .sx-page .btn.pri.pri:not([data-tecgo]):not(.tec-lk){background:var(--pbg)!important;background-origin:border-box!important;color:var(--pink)!important;-webkit-text-fill-color:currentColor!important}
+@media (prefers-reduced-motion:reduce){html:root .btn.pri:not([data-tecgo]):not(.tec-lk){transition:none}html:root .btn.pri:not([data-tecgo]):not(.tec-lk):not(:disabled):hover,html:root .btn.pri:not([data-tecgo]):not(.tec-lk):not(:disabled):active{transform:none!important}}
+</style>
 </body></html>
