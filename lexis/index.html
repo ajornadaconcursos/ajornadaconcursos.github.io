@@ -141,7 +141,7 @@ html:root[data-theme="light"] .rail button:hover{color:#b5730c!important}
 .sxk-hero{margin-top:18px;max-width:620px}
 .sxk{position:relative;overflow:hidden;display:grid;gap:4px;min-height:96px;padding:14px 16px 13px;border-radius:18px;background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.03));border:1px solid rgba(159,188,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 18px 36px -26px rgba(0,0,0,.85);color:#eef1f9;transition:transform .2s ease,border-color .2s ease}
 .sxk::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,#c9800f,#f2b441,#5f8cff);opacity:.85}
-.sxk:hover{transform:translateY(-2px);border-color:rgba(242,180,65,.4)}
+
 .sxk small{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#f2b441;white-space:nowrap}
 .sxk-v{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:auto}
 .sxk b{font:600 28px/1 Oswald,var(--f-brand);color:#ffe2a0;letter-spacing:.01em;white-space:nowrap}.sxk b.sm{font-size:20px}
@@ -152,22 +152,42 @@ html:root[data-theme="light"] .rail button:hover{color:#b5730c!important}
 html:root[data-theme="light"] .sxk{background:#fff;border-color:rgba(47,116,240,.18);color:#16285e;box-shadow:0 10px 24px -18px rgba(30,60,140,.35)}
 html:root[data-theme="light"] .sxk small{color:#b5730c}html:root[data-theme="light"] .sxk b{color:#16285e}html:root[data-theme="light"] .sxk em{color:#5a6a92}
 html:root[data-theme="light"] .sxk-i{background:#fff4dc;border-color:rgba(201,128,15,.35)}html:root[data-theme="light"] .sxk-i svg{stroke:#b5730c}html:root[data-theme="light"] .sxk-trk{stroke:rgba(22,40,94,.1)}
+.sxk:hover{transform:translateY(-2px)}.sxk-g{overflow:visible}.sxk{transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
 @media (prefers-reduced-motion:reduce){.sxk:hover{transform:none}}
 /* Scribax: botões se iluminam ao passar o mouse, ao focar pelo teclado e no toque (anel dourado com brilho azul). Sem animação contínua. */
 :root{--sx-glow:0 0 0 1.5px rgba(255,214,122,.9),0 0 0 5px rgba(242,180,65,.18),0 0 22px 4px rgba(242,180,65,.5),0 0 48px 10px rgba(47,116,240,.42)}html:root[data-theme="light"]{--sx-glow:0 0 0 1.5px rgba(201,128,15,.85),0 0 0 5px rgba(242,180,65,.2),0 0 20px 4px rgba(242,180,65,.45),0 0 40px 8px rgba(47,116,240,.28)}
-:is(.navb,.fbtn,.addbtn,.jxback,.jxback2,.tb,.sxbtn,.lbtn,.ctile,.addtop,.sxpin,.brand,.ccard,.btn,.sxk):is(:hover,:focus-visible,:active){box-shadow:var(--sx-glow)!important;border-color:rgba(255,214,122,.7)!important;outline:none}
+:is(.navb,.fbtn,.addbtn,.jxback,.jxback2,.tb,.sxbtn,.lbtn,.ctile,.addtop,.sxpin,.brand,.ccard,.btn,.sxs-b,.sxk):is(:hover,:focus-visible,:active){box-shadow:var(--sx-glow)!important;border-color:rgba(255,214,122,.7)!important;outline:none}
 :is(.navb,.fbtn,.sxpin,.tb):is(:hover,:focus-visible,:active){background:rgba(242,180,65,.09)!important}
 html:root[data-theme="light"] :is(.navb,.fbtn,.sxpin,.tb):is(:hover,:focus-visible,:active){background:rgba(242,180,65,.12)!important}
 .brand:is(:hover,:focus-visible){border-radius:16px}
 /* menu lateral: botões não achatam e "Nova pasta" não fica atrás da barra de recolher */
 .sidetop{flex:0 0 auto!important}.sidetop>*{flex-shrink:0}.side .nav>*,.side #folders>*{flex-shrink:0}
 .jxback,.addbtn{min-height:44px}
+/* barra do leitor: nada se sobrepõe. Os botões não encolhem; só o nome do PDF e a busca cedem espaço */
+.rbar>*{flex-shrink:0}
+.rbar .docname{flex:1 1 0;min-width:0}
+.rbar .sxfind-b{flex:0 1 auto;min-width:38px;overflow:hidden}
+.rbar .sxfind-b .lbl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:1240px){.rbar .sxfind-b kbd{display:none}}
+@media (max-width:1100px){.rbar #areaBtn .lbl,.rbar #studyBtn .lbl,.rbar .sxfind-b .lbl{display:none}.rbar #areaBtn,.rbar #studyBtn,.rbar .sxfind-b{width:38px;min-width:38px;padding:0;justify-content:center}}
+@media (max-width:520px){.rbar{gap:4px;overflow-x:auto;scrollbar-width:none}.rbar::-webkit-scrollbar{display:none}}
+/* menu da área selecionada: duas linhas alinhadas (cores em cima, ações embaixo) */
+.pop.popsel{flex-direction:column;align-items:stretch;gap:2px;padding:6px 8px}
+.pop .poprow{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.pop .poprow+.poprow{border-top:1px solid var(--line);padding-top:4px}
+.pop .poplb{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:0 6px 0 2px}
+.pop .popx{margin-left:auto}.pop .popdel{color:#ff8a9a}html:root[data-theme="light"] .pop .popdel{color:#c4243f}.pop .poprow button{font:inherit;font-size:14px}
+/* menus que abrem em cima do PDF: fundo firme, sem transparência */
+:root:not([data-theme="light"]) :is(#setPanel,#speedPanel,#colorPanel){background:linear-gradient(160deg,#1a2a58,#0f1a3a)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color:#eef1f9}
+html:root[data-theme="light"] :is(#setPanel,#speedPanel,#colorPanel){background:#fff!important;color:#16285e}
+:root:not([data-theme="light"]) .rail{background:rgba(17,27,58,.96)!important}:root:not([data-theme="light"]) .rinfo{background:rgba(17,27,58,.94)!important}
+:root:not([data-theme="light"]) .pop{background:#14214a;border-color:#2b3c70;color:#eef1f9}
 </style>
 </head><body>
 <title>Scribax · Leia, ouça e fixe</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Literata:opsz,wght@7..72,600;7..72,700&family=Oswald:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Literata:opsz,wght@7..72,600;7..72,700&family=Oswald:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Barlow+Semi+Condensed:wght@500;600;700;800&family=Nunito+Sans:ital,opsz,wdth,wght@0,6..12,75..125,200..1000;1,6..12,75..125,200..1000&display=swap">
 <style>
 /* Layout: sidebar (add, home, library, folders, theme) beside one view: home, library list, or the reader with a tool rail and a floating player. */
 :root{
@@ -912,6 +932,131 @@ body:has(#playBtn.on) .sxm-sp i{animation-duration:calc(var(--t)*.45);box-shadow
 body:has(#playBtn.on) .sxmed::before{animation-duration:.9s}
 @media (prefers-reduced-motion:reduce){.sxm-sp i{animation:none;opacity:.7}}
 @media (prefers-reduced-motion:reduce){.sxm-fone,.sxm-ped,.sxmed::before{animation:none!important}}
+/* ---------- Anotar: barra de ferramentas e marcas ---------- */
+.anbar{display:flex;align-items:center;gap:6px;padding:6px max(10px,env(safe-area-inset-left,0px));background:var(--surface);border-bottom:1px solid var(--line);flex:none;position:relative;z-index:5;animation:lxDown .35s var(--ease) both}
+.anbar .angrp{display:flex;align-items:center;gap:2px}
+.anbar .antools{flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.anbar .antools::-webkit-scrollbar{display:none}
+.anbar .anopts{flex:none;gap:4px;padding-left:8px;border-left:1px solid var(--line)}
+.anbar .anend{flex:none;gap:2px;padding-left:6px;border-left:1px solid var(--line)}
+.anbar button{border:0;background:transparent;color:var(--ink);border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none}
+.anbar button svg{width:19px;height:19px}
+.anbar .ant{height:40px;padding:0 10px;font-size:13px;font-weight:600;color:var(--muted)}
+.anbar .ant:hover,.anbar .anx:hover:not(:disabled){background:var(--raised);color:var(--ink)}
+.anbar .ant.on{background:var(--accent);color:var(--accent-ink)}
+.anbar .anx{height:40px;min-width:38px;padding:0 8px;font-size:13px;font-weight:600}
+.anbar .anx:disabled{opacity:.35;cursor:default}
+.anbar .anx.on{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.anbar .anclose{background:var(--raised);padding:0 12px}
+.anbar .anc{height:34px;padding:0 8px 0 5px;font-size:12px;font-weight:600;color:var(--muted)}
+.anbar .anc i{width:22px;height:22px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--surface),0 0 0 3px var(--line)}
+.anbar .anc.on{color:var(--ink);background:var(--raised)}
+.anbar .anc.on i{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--c)}
+.anbar .anc.ink{padding:0 5px}
+.anbar .anw{width:34px;height:34px}
+.anbar .anw i{display:block;width:18px;border-radius:9px;background:currentColor;opacity:.55}
+.anbar .anw.on{background:var(--raised)}.anbar .anw.on i{opacity:1}
+.anbar .ansep{width:1px;height:22px;background:var(--line);margin:0 4px;flex:none}
+.anbar .ant span,.anbar .anc span{display:none}.anbar .ant{padding:0 10px}.anbar .ant.on span,.anbar .anc.on span{display:inline}
+@media (min-width:1700px){.anbar .anc span{display:inline}}
+@media (max-width:760px){
+  .anbar{flex-wrap:wrap;gap:4px;padding:5px 8px}
+  .anbar .antools{order:1;flex:1 1 100%}
+  .anbar .anopts{order:2;flex:1 1 0;min-width:0;border-left:0;padding-left:0;overflow-x:auto;scrollbar-width:none}
+  .anbar .anopts::-webkit-scrollbar{display:none}
+  .anbar .anend{order:3;border-left:0;padding-left:0;margin-left:auto}
+  .anbar .anclose span,.anbar .anx span,.anbar .ant.on span,.anbar .anc.on span{display:none}
+  .anbar .ant{height:42px;width:42px;padding:0}
+  .anbar .anx{min-width:36px;padding:0 6px}
+}
+#pages[data-tool="hl"] .page,#pages[data-tool="u"] .page,#pages[data-tool="s"] .page{cursor:text}
+#pages[data-tool="pen"] .page,#pages[data-tool="arw"] .page,#pages[data-tool="box"] .page{cursor:crosshair}
+#pages[data-tool="mk"] .page{cursor:cell}
+#pages[data-tool="note"] .page{cursor:copy}
+#pages[data-tool="er"] .page{cursor:pointer}
+.hl.st-u{background:none!important;mix-blend-mode:normal;box-shadow:inset 0 -2.5px 0 var(--mc)}
+.hl.st-s{background:linear-gradient(transparent calc(50% - 1.2px),var(--mc) calc(50% - 1.2px),var(--mc) calc(50% + 1.2px),transparent calc(50% + 1.2px))!important;mix-blend-mode:normal}
+.hl.esqbox{background:none;mix-blend-mode:normal;border:2px dashed var(--mc);border-radius:6px}
+.hl.esqbox span{position:absolute;left:6px;top:-11px;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--mc);color:#1a1300;font:700 11px/1 var(--f-ui);padding:4px 7px;border-radius:6px}
+.hl.anpv{opacity:.85}
+svg.ink{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+svg.ink .mkp{opacity:.42;mix-blend-mode:multiply}
+.hlnb,.anote{pointer-events:auto;position:absolute;border:0;cursor:pointer;padding:0}
+.hlnb{width:14px;height:14px;margin:-7px 0 0 -19px;border-radius:5px 5px 5px 1px;background:var(--mc);box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.hlnb::after{content:"";position:absolute;inset:4px 3px;border-top:2px solid rgba(20,20,20,.55);border-bottom:2px solid rgba(20,20,20,.55)}
+.anote{display:flex;align-items:flex-start;gap:5px;max-width:190px;min-width:28px;min-height:28px;margin:-14px 0 0 -14px;padding:5px;border-radius:8px 8px 8px 2px;background:#ffe27a;color:#3a2c00;box-shadow:0 2px 8px rgba(40,30,0,.28);text-align:left;font:600 11.5px/1.3 var(--f-ui)}
+.anote svg{width:16px;height:16px;flex:none}
+.anote span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;padding-right:2px}
+.anote:hover{z-index:4;transform:translateY(-1px)}
+@media (max-width:760px){.anote{min-width:24px;min-height:24px;margin:-12px 0 0 -12px;padding:4px}.anote span{display:none}.hl.esqbox span{font-size:9.5px;padding:3px 5px;top:-9px;max-width:60%}}
+.page.fav::before{content:"";position:absolute;right:14px;top:-4px;width:16px;height:26px;background:var(--gold);clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%);z-index:3;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}
+.favb svg{width:13px;height:13px}
+.favb.on{color:var(--gold)!important}.favb.on svg{fill:var(--gold)}
+.pop .popsep{width:1px;height:20px;background:var(--line);margin:0 2px}
+.pop .stb{padding:7px!important}.pop .stb.on{background:var(--accent-soft);color:var(--accent)}
+.anhelp{display:grid;gap:8px;max-height:60vh;overflow:auto}
+.anhelp p{margin:0;display:grid;grid-template-columns:170px 1fr;gap:10px;font-size:14px;align-items:start}
+.anhelp b{display:flex;align-items:center;gap:7px}.anhelp b svg{width:18px;height:18px;flex:none}
+.anhelp p.note{display:block;margin-top:6px}
+@media (max-width:560px){.anhelp p{grid-template-columns:1fr;gap:2px}}
+.antext{width:100%;box-sizing:border-box;min-height:150px;resize:vertical;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--raised);color:var(--ink);font:15px/1.5 var(--f-ui)}
+.anfmt{display:flex;justify-content:space-between;gap:10px;margin-top:6px}
+.aninp{width:100%;box-sizing:border-box;height:42px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--raised);color:var(--ink);font:inherit}
+.anesqimg{display:block;max-width:100%;max-height:40vh;margin:0 auto 12px;border-radius:10px;border:1px solid var(--line);background:#fff}
+.mtools{margin-bottom:8px}
+.mkinds{margin-bottom:8px}
+.mfav{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px;font-size:13px;color:var(--muted)}
+.mfav span{display:inline-flex;align-items:center;gap:5px;font-weight:700}.mfav span svg{width:15px;height:15px;fill:var(--gold);stroke:var(--gold)}
+.mfav button{border:1px solid var(--line);background:var(--raised);border-radius:999px;padding:3px 10px;font-size:13px}
+.mitem .mbody{flex:1;min-width:0}
+.mitem .mbody p{margin:0}
+.mitem .mact{display:flex;flex-direction:column;gap:2px}
+.mitem .mact .x svg{width:16px;height:16px}
+.mitem .mnt{display:flex;gap:6px;margin-top:6px!important;padding:7px 9px;border-radius:8px;background:var(--accent-soft);font-size:13.5px;cursor:pointer}
+.mitem .mnt svg{width:15px;height:15px;flex:none;margin-top:2px}
+.mitem .nsw{background:none!important;display:flex;align-items:center;justify-content:center;color:var(--muted)}.mitem .nsw svg{width:15px;height:15px}
+.mitem.mesq img{display:block;max-width:100%;max-height:160px;margin-top:6px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer}
+.mitem.mesq img:not([src]){display:none}
+.anempty p{margin:0 0 10px}
+.mitem.mesq{grid-template-columns:1fr auto}.mitem .nsw{width:16px}
+/* Fontes iguais às da A Jornada: títulos grandes em Oswald, títulos de bloco e números em Barlow Semi Condensed, textos e rótulos em Nunito Sans */
+:root{--f-ui:"Nunito Sans","Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif!important;--f-num:"Barlow Semi Condensed","Barlow",sans-serif}
+body{font-family:var(--f-ui)}
+.sec h2,.lhead h2,.sxh-t b,.mbox h2{font-family:var(--f-num)!important;font-weight:700!important;letter-spacing:.01em!important}
+.sxk b,.sxh-k b,.sxstat b{font-family:var(--f-num)!important;font-weight:800!important}
+.jw-art text{font-family:var(--f-num);font-weight:800}
+.jxbrand{font:600 1.04em/1 Oswald,var(--f-num);letter-spacing:.08em;text-transform:uppercase}
+.jxback2 .jxbrand{font-size:13px}
+/* caixas do início: rótulo, número e legenda bem juntos, sem vão no meio */
+.sxk-g{align-items:start}
+.sxk{min-height:0;align-content:start;gap:2px;padding:14px 16px}
+.sxk-v{margin-top:8px}
+/* cartões de PDF e de matéria: etiqueta e título sempre na mesma altura */
+.ccard.jw{grid-template-rows:auto 1fr auto auto}
+.jw-t{-webkit-line-clamp:3!important;line-height:1.25!important;height:3.75em;max-height:3.75em;align-self:end}
+.sxacts .sxbtn{white-space:nowrap}.sxacts .sxbtn[data-open]{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+/* listas de escolha no padrão da Jornada (cores do Scribax) */
+select.sxs-n{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;overflow:hidden!important;margin:0!important;padding:0!important;border:0!important}
+.sxs-b{display:inline-flex;align-items:center;justify-content:space-between;gap:10px;height:38px;min-width:132px;padding:0 12px 0 14px;border-radius:999px;border:1px solid rgba(159,188,255,.22);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03));color:var(--ink,#eef1f9);font:600 14px/1 var(--f-ui);cursor:pointer;text-align:left}
+.sxs-b .sxs-v{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sxs-b svg{width:16px;height:16px;flex:none;color:#f2b441;transition:transform .2s ease}.sxs-b.open svg{transform:rotate(180deg)}
+.sxs-b:disabled{opacity:.5;cursor:default}
+.panel .sxs-b,.mbox .sxs-b{display:flex;width:100%;height:42px;border-radius:12px}
+.menu .sxs-b{margin:4px 8px 6px;height:36px;border-radius:10px}
+.sxs-l{position:fixed;z-index:10050;overflow:auto;padding:6px;border-radius:16px;background:linear-gradient(160deg,#1a2a58,#0f1a3a);border:1px solid rgba(255,214,122,.35);box-shadow:0 0 0 4px rgba(242,180,65,.08),0 24px 50px -18px rgba(0,0,0,.85),0 0 30px -8px rgba(47,116,240,.45);color:#eef1f9;font:500 14px/1.3 var(--f-ui);overscroll-behavior:contain;scrollbar-width:thin}
+.sxs-o{position:relative;display:flex;align-items:center;gap:10px;min-height:40px;padding:8px 34px 8px 12px;border-radius:10px;cursor:pointer;white-space:nowrap}
+.sxs-o.k{background:rgba(242,180,65,.12);color:#fff}
+.sxs-o.on{font-weight:700;color:#ffd27a}
+.sxs-o.on::after{content:"";position:absolute;right:12px;top:50%;width:9px;height:5px;margin-top:-4px;border-left:2px solid #f2b441;border-bottom:2px solid #f2b441;transform:rotate(-45deg)}
+.sxs-o[aria-disabled]{opacity:.45;cursor:default}
+html:root[data-theme="light"] .sxs-b{background:#fff;border-color:rgba(47,116,240,.22);color:#16285e}
+html:root[data-theme="light"] .sxs-b svg{color:#c9800f}
+html:root[data-theme="light"] .sxs-l{background:#fff;border-color:rgba(201,128,15,.4);color:#16285e;box-shadow:0 0 0 4px rgba(242,180,65,.1),0 20px 44px -18px rgba(30,60,140,.45)}
+html:root[data-theme="light"] .sxs-o.k{background:#fff4dc;color:#16285e}html:root[data-theme="light"] .sxs-o.on{color:#b5730c}
+@media (pointer:coarse){.sxs-o{min-height:46px}}
+/* caixas de números do leitor: a mesma regra de cor das caixas da plataforma */
+.sxk b{color:#ffe2a0!important}.sxk em{color:#9fb4e6}.sxk-trk{stroke:#24356a}
+html:root[data-theme="light"] .sxk b{color:#16285e!important}html:root[data-theme="light"] .sxk em{color:#4a5f92}
 
 /* Botão principal com acabamento refinado (mesmo padrão da plataforma, dourado do Scribax). Sem animação contínua. */
 html:root .btn.primary,html:root .btn.pri{position:relative;isolation:isolate;overflow:hidden;
@@ -932,7 +1077,7 @@ html:root .btn.primary:disabled,html:root .btn.pri:disabled{filter:saturate(.5);
 <aside class="side" id="side" aria-label="Menu">
   <div class="sidetop">
     <button class="brand" id="brandBtn" title="Início"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="zbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f74f0"/><stop offset="1" stop-color="#0f3596"/></linearGradient><linearGradient id="ztrail" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#ffc83a"/><stop offset="1" stop-color="#ffc83a" stop-opacity="0"/></linearGradient><linearGradient id="ztrailA" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#ffffff" stop-opacity=".85"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient><linearGradient id="zcover" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#f29a1a"/></linearGradient><radialGradient id="zhalo" cx="112" cy="98" r="66" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffd25a" stop-opacity=".28"/><stop offset="1" stop-color="#ffd25a" stop-opacity="0"/></radialGradient><linearGradient id="zlxcream" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe8"/><stop offset="1" stop-color="#ffe9a8"/></linearGradient><linearGradient id="zlxgold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6cf"/><stop offset=".45" stop-color="#ffd25a"/><stop offset="1" stop-color="#f08a12"/></linearGradient><filter id="zlxglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter><mask id="zcuts" maskUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="100"><rect x="-20" y="-20" width="160" height="100" fill="#fff"/><path d="M-20 16H74M-20 30H120M30 44H130" stroke="#000" stroke-width="3.4"/></mask><filter id="zblur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter><g id="zbook"><path d="M136 56l12 6v84l-12-4z" fill="#fff7e6"/><path d="M140 58v84M144 60v84" stroke="#e2d2ad" stroke-width=".7"/><path d="M58 52h78a6 6 0 0 1 6 6v78a6 6 0 0 1-6 6H58a6 6 0 0 1-6-6V58a6 6 0 0 1 6-6z" fill="url(#zcover)"/><path d="M52 58a6 6 0 0 1 6-6h10v90H58a6 6 0 0 1-6-6z" fill="#c9750f"/><path d="M53 70h14M53 124h14" stroke="#ffd76a" stroke-width="1.4"/></g></defs><rect x=".75" y=".75" width="198.5" height="198.5" rx="43.5" fill="url(#zbg)" /><g transform="translate(100 100) scale(.9) translate(-114 -100)"><g stroke="#8fb6ff" stroke-linecap="round" fill="none" opacity=".55"><path d="M118 30h52M142 40h34" stroke-width="2.2"/><path d="M24 160c12-6 26-6 38 0" stroke-width="1.8"/><path d="M150 178h28M34 180h40" stroke-width="2"/></g><circle cx="112" cy="98" r="66" fill="url(#zhalo)"/><path d="M64 61.9L14 64L64 66.1Z" fill="url(#ztrail)"/><path d="M62 72.9L30 74L62 75.1Z" fill="url(#ztrailA)"/><path d="M60 83.5L4 86L60 88.5Z" fill="url(#ztrail)"/><path d="M58 96.8L24 98L58 99.2Z" fill="url(#ztrailA)"/><path d="M58 107.8L10 110L58 112.2Z" fill="url(#ztrail)"/><path d="M56 120.9L30 122L56 123.1Z" fill="url(#ztrailA)"/><path d="M56 132.2L16 134L56 135.8Z" fill="url(#ztrail)"/><use href="#zbook" transform="translate(-6 0) translate(0 100) skewX(-12) translate(0 -100)" opacity=".18" filter="url(#zblur)"/><g transform="translate(14 0) translate(0 100) skewX(-12) translate(0 -100)"><use href="#zbook"/><rect x="70" y="60" width="70" height="76" rx="6" fill="none" stroke="#b8650c" stroke-width="1.4" opacity=".75"/><g transform="translate(1.1 1.3) translate(105 98) scale(0.57) translate(-45 -30)" fill="#8a4706" opacity=".75"><rect x="-9" y="-9" width="108" height="78" rx="10"/></g><g transform="translate(105 98) scale(0.57) translate(-45 -30)" fill="url(#zlxcream)"><rect x="-9" y="-9" width="108" height="78" rx="10"/><path d="M0 0H40V13H13V23.5H40V60H0V47H27V36.5H0Z M50 0L70 21L90 0L79 30L90 60L70 39L50 60L61 30Z" fill="#f4a72a"/><circle cx="70" cy="30" r="3.4" fill="#fff"/></g></g><ellipse cx="118" cy="160" rx="46" ry="4" fill="#0a2a7a" opacity=".35"/><path d="M74 168H170" stroke="#ffc83a" stroke-width="3" stroke-linecap="round" opacity=".75"/><path d="M100 176H164" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity=".5"/><path d="M176 58l2.4 6.6 6.6 2.4-6.6 2.4-2.4 6.6-2.4-6.6-6.6-2.4 6.6-2.4z" fill="#ffd25a"/><g fill="#ffd25a"><circle cx="166" cy="92" r="1.6"/><circle cx="180" cy="112" r="1.2"/><circle cx="170" cy="134" r="1.4"/></g></g></svg><span class="bname">SCRIBAX<small>Leitura rápida, conhecimento que fica.</small></span></button>
-    <button class="jxback" id="jxBack" hidden title="Voltar para A Jornada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Voltar para A Jornada</button>
+    <button class="jxback" id="jxBack" hidden title="Voltar para A Jornada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Voltar para <b class="jxbrand">A Jornada</b></button>
     <button class="addbtn" id="addBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Adicionar</button>
     <nav class="nav">
       <button class="navb" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Início</button>
@@ -948,13 +1093,13 @@ html:root .btn.primary:disabled,html:root .btn.pri:disabled{filter:saturate(.5);
 <div class="scrim" id="scrim" hidden></div>
 <div class="edge" id="edge" aria-hidden="true"></div>
 <div class="mainwrap">
-  <header class="topbar" id="topbar"><button class="tb icon" data-menu title="Menu" aria-label="Abrir menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><button class="tb jxback2" id="jxBack3" hidden title="Voltar para A Jornada">A Jornada</button><button class="tbrand" data-go-home title="Início">SCRIBAX</button><span class="sp"></span><button class="addtop" id="addTop" title="Adicionar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span class="lbl">Adicionar</span></button><div class="theme" role="radiogroup" aria-label="Tema"><button data-th="light" role="radio" title="Claro" aria-label="Tema claro"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button><button data-th="dark" role="radio" title="Escuro" aria-label="Tema escuro"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button><button data-th="auto" role="radio" title="Automático: segue o aparelho" aria-label="Tema automático, segue o aparelho"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></svg></button></div><button class="tb icon" id="setSide" title="Ajustes" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button></header>
+  <header class="topbar" id="topbar"><button class="tb icon" data-menu title="Menu" aria-label="Abrir menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><button class="tb jxback2" id="jxBack3" hidden title="Voltar para A Jornada"><b class="jxbrand">A Jornada</b></button><button class="tbrand" data-go-home title="Início">SCRIBAX</button><span class="sp"></span><button class="addtop" id="addTop" title="Adicionar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span class="lbl">Adicionar</span></button><div class="theme" role="radiogroup" aria-label="Tema"><button data-th="light" role="radio" title="Claro" aria-label="Tema claro"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button><button data-th="dark" role="radio" title="Escuro" aria-label="Tema escuro"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button><button data-th="auto" role="radio" title="Automático: segue o aparelho" aria-label="Tema automático, segue o aparelho"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></svg></button></div><button class="tb icon" id="setSide" title="Ajustes" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button></header>
   <section class="view" id="home" aria-label="Início"><div class="vin" id="homein"></div></section>
   <section class="view" id="libview" aria-label="Biblioteca"><div class="vin" id="libmain"></div></section>
   <section class="view" id="reader" aria-label="Leitor">
     <header class="rbar">
       <button class="tb icon mob" data-menu title="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-      <button class="tb jxback2" id="jxBack2" hidden title="Voltar para A Jornada">A Jornada</button>
+      <button class="tb jxback2" id="jxBack2" hidden title="Voltar para A Jornada"><b class="jxbrand">A Jornada</b></button>
       <button class="tb icon" id="backBtn" title="Voltar para a biblioteca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
       <div class="docname" id="docname"></div>
       <button class="tb" id="areaBtn" title="Selecionar área com o dedo ou a caneta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/></svg><span class="lbl">Selecionar</span></button>
@@ -1200,7 +1345,9 @@ async function jxPull() {
     const p = S.pages[(it.p || 1) - 1]; if (!p || !p.tokens) continue;
     const ix = new Set(it.ix || []), toks = p.tokens.filter(t => t.type === 'w' && (t.ii || []).some(i => ix.has(i)));
     if (!toks.length) continue;
-    S.rec.highlights.push({ id: 'p' + it.id, jx: it.id, page: it.p, created: Date.now(), color: LX_P2C[it.c] || 'y', rects: rectsFromToks(toks), text: it.t || textFromToks(toks), y: toks[0].box[1], ii: [...ix] });
+    const nh = { id: 'p' + it.id, jx: it.id, page: it.p, created: Date.now(), color: LX_P2C[it.c] || 'y', rects: rectsFromToks(toks), text: it.t || textFromToks(toks), y: toks[0].box[1], ii: [...ix] };
+    if (it.st === 'u' || it.st === 's') nh.st = it.st; if (it.nt) nh.nt = String(it.nt).slice(0, 2000);
+    S.rec.highlights.push(nh);
     n++;
   }
   S.rec.jxKnown = [...new Set([...(S.rec.jxKnown || []), ...plat.map(x => x.id)])];
@@ -1209,9 +1356,9 @@ async function jxPull() {
 function jxPush() {
   const pid = S.jxPid; if (!pid || !S.rec) return;
   const plat = JXP.hlGet(pid) || [], byId = new Map(plat.map(x => [x.id, x])), known = new Set(S.rec.jxKnown || []);
-  const mine = S.rec.highlights.map(h => {
+  const mine = S.rec.highlights.filter(h => !h.esq).map(h => {
     const id = h.jx || ('lx' + h.id), o = byId.get(id) || {};
-    return Object.assign({}, o, { id, p: h.page, c: o.c === 'q' && h.color === 'o' ? 'q' : (LX_C2P[h.color] || 'am'), ix: (h.ii && h.ii.length ? h.ii : (o.ix || [])), t: String(h.text || o.t || '').slice(0, 600), at: o.at || new Date().toISOString().slice(0, 10), lx: 1 });
+    return Object.assign({}, o, { id, p: h.page, c: o.c === 'q' && h.color === 'o' ? 'q' : (LX_C2P[h.color] || 'am'), ix: (h.ii && h.ii.length ? h.ii : (o.ix || [])), t: String(h.text || o.t || '').slice(0, 600), at: o.at || new Date().toISOString().slice(0, 10), lx: 1, st: h.st || '', nt: h.nt ? String(h.nt).slice(0, 2000) : '' });
   });
   const mineIds = new Set(mine.map(x => x.id));
   /* o que você apagou aqui some lá também; o que foi marcado lá depois continua */
@@ -2693,8 +2840,12 @@ async function selectionMade(p, rect) {
   if (!p.tokens) await ensurePage(p.n);
   const toks = tokensInRect(p, rect);
   const ai = S.sample && S.imgOK;
+  /* marcações que a área toca: dá para remover daqui mesmo (Ctrl+Z desfaz) */
+  const hit = (S.rec ? S.rec.highlights : []).filter(h => h.page === p.n && (h.rects || []).some(([x, y, w, hh]) => x < rect[2] && x + w > rect[0] && y < rect[3] && y + hh > rect[1]));
   const pop = popAt(p, (rect[0] + rect[2]) / 2, rect[3],
-    `<button data-a="read">${IC.play}Ouvir</button>${dotsHtml('', 'data-c')}${S.sample && toks.length ? `<button data-a="study">${IC.book}Resumir e estudar</button>` : ''}${ai ? `<button data-a="desc">${IC.spark}Descrever</button>` : ''}<button data-a="x" title="Fechar">${IC.x}</button>`);
+    `<div class="poprow"><span class="poplb">Marcar</span>${dotsHtml('', 'data-c')}<button data-a="x" class="popx" title="Fechar" aria-label="Fechar">${IC.x}</button></div><div class="poprow">` +
+    `<button data-a="read">${IC.play}Ouvir</button>${S.sample && toks.length ? `<button data-a="study">${IC.book}Resumir e estudar</button>` : ''}${ai ? `<button data-a="desc">${IC.spark}Descrever</button>` : ''}${hit.length ? `<button data-a="unmark" class="popdel">${IC.trash}${hit.length > 1 ? 'Remover ' + hit.length + ' marcações' : 'Remover marcação'}</button>` : ''}</div>`);
+  pop.classList.add('popsel');
   pop.onclick = async ev => {
     const a = ev.target.closest('button'); if (!a) return;
     closePops();
@@ -2709,6 +2860,14 @@ async function selectionMade(p, rect) {
     } else if (a.dataset.a === 'study') {
       studySelection(p.n, toks);
     } else if (a.dataset.a === 'desc') describeAndSpeak(p.n, box);
+    else if (a.dataset.a === 'unmark') {
+      if (window.AN) AN.snap();
+      const ids = new Set(hit.map(h => h.id));
+      hit.forEach(g => { if (g.esq && g.eid) { try { JXP && JXP.esqDel && JXP.esqDel(g.eid); } catch {} } });
+      S.rec.highlights = S.rec.highlights.filter(h => !ids.has(h.id));
+      renderMarks(); saveRecord(); renderStudy();
+      toast((ids.size > 1 ? ids.size + ' marcações removidas' : 'Marcação removida') + '. Ctrl+Z desfaz.');
+    }
   };
 }
 async function describeAndSpeak(pg, box) {
@@ -2744,15 +2903,17 @@ function rectsFromToks(toks) {
 function textFromToks(toks) {
   return toks.map(t => t.type === 'f' ? (t.desc ? `[Figura: ${t.desc}]` : t.inner ? `[Esquema: ${t.inner}]` : '[Figura]') : (t.joinT || (t.sp === '' ? '' : t.t))).filter(Boolean).join(' ');
 }
-function addHighlight(pg, toks, box, color) {
+function addHighlight(pg, toks, box, color, opt) {
   if (!S.rec) return;
+  if (window.AN && !(opt && opt.quiet)) AN.snap();
   const h = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), page: pg, created: Date.now(), color: color || prefs.color };
+  if (opt && opt.st) h.st = opt.st;
   if (toks && toks.length) { h.rects = rectsFromToks(toks); h.text = textFromToks(toks); h.y = toks[0].box[1]; h.ii = [...new Set(toks.flatMap(t => t.ii || []))]; }
   else { h.rects = [box.map(v => Math.round(v * 10) / 10)]; h.text = `[Área marcada na página ${pg}]`; h.y = box[1]; h.area = true; }
   S.rec.highlights.push(h);
   S.rec.highlights.sort((a, b) => a.page - b.page || a.y - b.y);
   renderMarks(); saveRecord(); renderStudy();
-  toast(`Marcado como “${colorOf(h.color).name}”. Veja em Estudar › Marcações.`);
+  toast(`${h.st === 'u' ? 'Sublinhado' : h.st === 's' ? 'Tachado' : 'Marcado'} como “${colorOf(h.color).name}”. Toque na marcação para escrever uma nota.`);
   if (h.area && S.sample && S.imgOK) describeBox(pg, box, '').then(d => { h.text = `[Área da página ${pg}] ${d}`; saveRecord(); renderStudy(); }).catch(() => {});
 }
 function markCurrent() {
@@ -2763,6 +2924,8 @@ function markCurrent() {
   addHighlight(t.page, unit.toks, t.box);
 }
 function removeHighlight(id) {
+  if (window.AN) AN.snap();
+  const g = S.rec.highlights.find(h => h.id === id); if (g && g.esq && g.eid) { try { JXP && JXP.esqDel && JXP.esqDel(g.eid); } catch {} }
   S.rec.highlights = S.rec.highlights.filter(h => h.id !== id);
   renderMarks(); saveRecord(); renderStudy();
 }
@@ -2770,16 +2933,36 @@ function renderMarks() {
   for (const p of S.pages) p.marksEl && (p.marksEl.innerHTML = '');
   if (!S.rec) return;
   for (const h of S.rec.highlights) {
-    const p = S.pages[h.page - 1]; if (!p) continue;
-    for (const [x, y, w, hh] of h.rects) { const d = boxDiv('mark', p, x, y, x + w, y + hh, 1); d.style.background = `rgba(${colorOf(h.color).rgb},.45)`; p.marksEl.appendChild(d); }
+    const p = S.pages[h.page - 1]; if (!p || !p.marksEl) continue;
+    const rgb = colorOf(h.color).rgb;
+    h.rects.forEach(([x, y, w, hh], i) => {
+      const d = boxDiv('mark', p, x, y, x + w, y + hh, 1);
+      if (h.esq) { d.className = 'hl esqbox'; d.style.setProperty('--mc', `rgb(${rgb})`); if (!i) d.innerHTML = `<span>${esc(h.nt || 'Esquema')}</span>`; }
+      else if (h.st === 'u' || h.st === 's') { d.classList.add('st-' + h.st); d.style.setProperty('--mc', `rgb(${rgb})`); }
+      else d.style.background = `rgba(${rgb},.45)`;
+      p.marksEl.appendChild(d);
+    });
+    if (h.nt && !h.esq && h.rects.length) {
+      const [x, y, w, hh] = h.rects[0], b = document.createElement('button');
+      b.type = 'button'; b.className = 'hlnb'; b.dataset.hn = h.id; b.title = h.nt; b.setAttribute('aria-label', 'Nota: ' + h.nt.slice(0, 80));
+      b.style.left = pct(Math.max(0, x), p.W); b.style.top = pct(y + hh / 2, p.H); b.style.setProperty('--mc', `rgb(${rgb})`);
+      p.marksEl.appendChild(b);
+    }
   }
+  if (window.AN) AN.paint();
 }
 function markPop(p, h, [x, y]) {
-  const pop = popAt(p, x, y, `<button data-a="read">${IC.play}Ouvir</button>${dotsHtml(h.color || 'y', 'data-c')}<button data-a="del">${IC.trash}Remover</button><button data-a="x" title="Fechar">${IC.x}</button>`);
+  const I = window.AN ? AN.ICO : {}, stb = (v, n, ic) => `<button data-st="${v}" class="stb ${(h.st || '') === v ? 'on' : ''}" title="${n}" aria-label="${n}">${ic || n}</button>`;
+  const pop = popAt(p, x, y, `<button data-a="read">${IC.play}Ouvir</button>${dotsHtml(h.color || 'y', 'data-c')}` +
+    (h.esq ? '' : `<span class="popsep"></span>${stb('', 'Marca-texto', I.hl)}${stb('u', 'Sublinhado', I.u)}${stb('s', 'Tachado', I.s)}<span class="popsep"></span>`) +
+    `<button data-a="note">${I.note || ''}${h.nt ? 'Ver nota' : 'Nota'}</button>${h.esq ? '' : `<button data-a="copy">${I.copy || ''}Copiar</button>`}<button data-a="del">${IC.trash}Remover</button><button data-a="x" title="Fechar">${IC.x}</button>`);
   pop.onclick = async ev => {
     const a = ev.target.closest('button'); if (!a) return;
     closePops();
-    if (a.dataset.c) { h.color = a.dataset.c; renderMarks(); saveRecord(); renderStudy(); return; }
+    if (a.dataset.c) { if (window.AN) AN.snap(); h.color = a.dataset.c; renderMarks(); saveRecord(); renderStudy(); return; }
+    if (a.dataset.st != null) { if (window.AN) AN.snap(); if (a.dataset.st) h.st = a.dataset.st; else delete h.st; renderMarks(); saveRecord(); renderStudy(); return; }
+    if (a.dataset.a === 'note') { if (window.AN) (h.esq ? AN.renameEsq(h) : AN.editHlNote(h)); return; }
+    if (a.dataset.a === 'copy') { const t = h.text + (h.nt ? '\n\nMinha nota: ' + h.nt : '') + `\n(p. ${h.page})`; try { await navigator.clipboard.writeText(t); toast('Texto copiado.'); } catch { toast('Não consegui copiar neste navegador.'); } return; }
     if (a.dataset.a === 'del') removeHighlight(h.id);
     if (a.dataset.a === 'read') readHighlight(h);
   };
@@ -2840,7 +3023,8 @@ const aiBusy = {};
 let aiCtl = null;
 function closeStudyAI() { if (aiCtl) { aiCtl.abort(); aiCtl = null; } }
 let markFilter = 'all';
-const marksFor = () => (S.rec ? S.rec.highlights : []).filter(h => markFilter === 'all' || (h.color || 'y') === markFilter);
+let markQ = '', markKind = 'all';
+const marksFor = () => (S.rec ? S.rec.highlights : []).filter(h => (markFilter === 'all' || (h.color || 'y') === markFilter) && (!markQ || (h.text + ' ' + (h.nt || '')).toLowerCase().includes(markQ.toLowerCase())));
 function heardUpTo() { return S.q && S.q.main ? S.pos.u : (S.curTok ? S.curTok.u : 0); }
 function curSrc() {
   if (src === 'pages' && S.pgA) return 'pages';
@@ -2920,6 +3104,7 @@ function renderStudy() {
     return;
   }
   if (tab === 'marks') {
+    if (window.AN && AN.marksHtml) { b.innerHTML = AN.marksHtml(); AN.afterMarks(b); return; }
     if (!R.highlights.length) { b.innerHTML = `<p class="empty">Nenhuma marcação ainda.<br><br>Para marcar: toque em <b>Marcar frase</b> enquanto ouve (a bolinha ao lado escolhe a cor), ou arraste sobre um trecho (com o mouse, ou com o dedo e a caneta depois de tocar em <b>Selecionar</b>) e toque numa cor.<br><br>Cores: <b>amarelo</b> importante, <b>verde</b> definição, <b>azul</b> exemplo, <b>rosa</b> dúvida, <b>laranja</b> revisar.</p>`; return; }
     const list = marksFor();
     b.innerHTML = colorChips(true) + `<div class="acts"><button class="btn primary" id="readMarks">${IC.play} Ouvir ${markFilter === 'all' ? 'todas' : 'estas'}</button>${S.sample ? `<button class="btn" id="marksSum">Resumir estas</button><button class="btn" id="marksCards">Flashcards</button><button class="btn" id="marksQuiz">Questões</button>` : ''}</div><div class="mlist">` +
@@ -4295,7 +4480,7 @@ renderHome = function () {
   hero.innerHTML = `<div class="sxart" aria-hidden="true"><div class="sxring r1"></div><div class="sxring r2"></div><div class="sxmed"><img class="sxm-ped" src="../img/sx-pedestal-solto.webp?v=1" alt=""><img class="sxm-fone" src="../img/sx-fone-solto.webp?v=1" alt=""><span class="sxm-sp" aria-hidden="true"><i style="left:35%;top:65%;--s:5.6px;--d:0.22s;--t:3.4s"></i><i style="left:29%;top:61%;--s:5.0px;--d:0.11s;--t:3.2s"></i><i style="left:79%;top:53%;--s:4.7px;--d:2.48s;--t:2.6s"></i><i style="left:57%;top:75%;--s:6.8px;--d:1.73s;--t:3.1s"></i><i style="left:80%;top:38%;--s:6.4px;--d:0.87s;--t:2.7s"></i><i style="left:76%;top:61%;--s:6.3px;--d:0.54s;--t:3.4s"></i><i style="left:26%;top:20%;--s:5.2px;--d:0.19s;--t:2.5s"></i><i style="left:62%;top:75%;--s:4.7px;--d:0.94s;--t:3.5s"></i><i style="left:16%;top:50%;--s:6.2px;--d:2.10s;--t:2.8s"></i><i style="left:15%;top:28%;--s:6.5px;--d:2.19s;--t:2.9s"></i><i style="left:82%;top:39%;--s:4.7px;--d:2.27s;--t:2.7s"></i><i style="left:19%;top:44%;--s:5.7px;--d:2.29s;--t:3.4s"></i><i style="left:75%;top:22%;--s:5.8px;--d:1.78s;--t:3.4s"></i><i style="left:7%;top:52%;--s:6.8px;--d:1.42s;--t:3.6s"></i><i style="left:90%;top:55%;--s:5.6px;--d:2.98s;--t:3.9s"></i><i style="left:42%;top:71%;--s:5.7px;--d:0.07s;--t:3.2s"></i><i style="left:66%;top:64%;--s:3.2px;--d:2.30s;--t:2.6s"></i><i style="left:51%;top:72%;--s:6.5px;--d:0.24s;--t:3.2s"></i></span></div><div class="sxeq">${Array.from({length:21},(_,i)=>`<i style="--d:${(i*0.11%1.3).toFixed(2)}s;--h:${[30,52,76,44,90,62,38,70,96,58,82,48,100,66,40,78,54,88,46,64,34][i]}%"></i>`).join('')}</div></div><h1>${greeting()}${nm ? ', <em>' + esc(nm) + '</em>' : ''}!</h1>
     <p>${docs.length ? 'Bem-vindo de volta ao <b>Scribax</b>. Continue de onde parou: leia, ouça e marque os seus PDFs. Tudo o que você marcar aparece também na plataforma A Jornada.' : 'Bem-vindo ao <b>Scribax</b>, o seu leitor que lê os PDFs em voz alta, com o texto acompanhando palavra por palavra. Envie um PDF ou abra uma aula da Jornada para começar.'}</p>
     <div class="sxk-g sxk-hero"><span class="sxk"><small>PDFs</small><span class="sxk-v"><b>${docs.length}</b><i class="sxk-i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></i></span><em>na sua biblioteca</em></span><span class="sxk"><small>Pastas</small><span class="sxk-v"><b>${(LIB.folders || []).length}</b><i class="sxk-i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></i></span><em>para organizar os PDFs</em></span>${last && last.opened ? `<span class="sxk"><small>Última leitura</small><span class="sxk-v"><b class="${String(fmtDate(last.opened)).length > 6 ? 'sm' : ''}">${esc(fmtDate(last.opened))}</b><i class="sxk-i" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i></span><em>continue de onde parou</em></span>` : ''}</div>
-    <div class="sxacts">${last && last.opened ? `<button class="sxbtn" data-open="${last.key}">${SX_I.play} Continuar “${esc(last.name.length > 34 ? last.name.slice(0, 33) + '…' : last.name)}”</button>` : ''}<button class="sxbtn ${last && last.opened ? 'ghost' : ''}" data-sxgo="lib">${SX_I.book} Biblioteca</button><button class="sxbtn ghost" data-sxtut>${SX_I.help} Como usar</button></div>`;
+    <div class="sxacts">${last && last.opened ? `<button class="sxbtn" data-open="${last.key}">${SX_I.play} Continuar “${esc(last.name.length > 26 ? last.name.slice(0, 25).trim() + '…' : last.name)}”</button>` : ''}<button class="sxbtn ${last && last.opened ? 'ghost' : ''}" data-sxgo="lib">${SX_I.book} Biblioteca</button><button class="sxbtn ghost" data-sxtut>${SX_I.help} Como usar</button></div>`;
   head.after(hero);
   if (!head.querySelector('*')) head.remove();
 };
@@ -4304,7 +4489,7 @@ const SX_TUT = [
   ['Boas-vindas', 'Este é o Scribax', 'O leitor da plataforma A Jornada: ele lê os seus PDFs em voz alta e destaca cada palavra enquanto fala. Assim você estuda com os olhos e os ouvidos ao mesmo tempo.', ['Os PDFs das suas aulas aparecem sozinhos na biblioteca, separados por matéria.', 'Também dá para enviar qualquer PDF ou colar um texto.'], 'M3 18v-6a9 9 0 0 1 18 0v6M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z'],
   ['Menu', 'O menu nunca some', 'No computador o menu fica recolhido numa faixa de ícones. Passe o mouse para ver tudo, ou use o botão no pé do menu para deixá-lo aberto.', ['Início, Biblioteca, Importar em lote e as suas pastas ficam sempre à mão.', 'No celular, toque no ☰ para abrir.'], 'M4 6h16M4 12h10M4 18h16'],
   ['Ouvir', 'Ouça no seu ritmo', 'Aperte o play e acompanhe. Escolha a voz e a velocidade nos ajustes do leitor.', ['Clique numa palavra para começar a ler dali.', 'Pule páginas ou selecione só uma área da página para ouvir.', 'Espaço pausa e retoma; as setas voltam ou avançam.'], 'M8 5.5v13l11-6.5z'],
-  ['Marcar', 'Marcações sincronizadas', 'Marque trechos com as cores do marca-texto. Elas aparecem no PDF da aula dentro da plataforma A Jornada, e o que você marcar lá aparece aqui.', ['Apagar uma marcação aqui apaga lá também.', 'Use as cores do mesmo jeito que usa na plataforma.'], 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z'],
+  ['Anotar', 'Marque, escreva e recorte', 'Toque em Anotar para usar marca-texto, sublinhar, tachar, caneta, notas e recortar esquemas. As marcações aparecem no PDF da aula na plataforma, e o que você marcar lá aparece aqui.', ['Toque numa marcação para trocar a cor, escrever uma nota ou copiar.', 'Os esquemas recortados entram no resumo da aula.', 'Ctrl+Z desfaz qualquer coisa.'], 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z'],
   ['Estudar', 'Estude a partir do PDF', 'O painel Estudar abre ao lado do PDF, sem cobrir a leitura: plano por tópicos, resumo, flashcards, questões e até um podcast a duas vozes sobre o material aberto.', ['Buscar no PDF (ou Ctrl+F), na barra do leitor, acha qualquer palavra no documento inteiro.', 'Em Ouvir o resumo, a frase que está sendo lida fica destacada.', 'Tudo usa a IA da sua conta e fica salvo junto do documento.'], 'M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z'],
   ['Metas', 'O seu tempo conta', 'O tempo que você passa lendo ou ouvindo no Scribax entra nas suas metas e no seu desempenho da plataforma A Jornada.', ['Abriu pelo botão “Ouvir no Scribax” de uma tarefa? O tempo vai para essa tarefa.', 'Terminou? Toque em A Jornada: o leitor fecha, você volta para a plataforma e registra o tempo.'], 'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z']
 ];
@@ -4463,5 +4648,558 @@ try{if(document.documentElement.classList.contains('sx-win')&&window.SX&&SX.setP
   loadSample();
 })();
 </script>
+<script>
+/* ================= Anotar: ferramentas de escrita e marcação do Scribax =================
+   Marca-texto preciso (palavra a palavra), sublinhar, tachar, caneta, marcador, seta, caixa, nota na página,
+   recorte de esquema (vai para os esquemas da aula na plataforma), borracha, desfazer e refazer, páginas favoritas.
+   Onde fica guardado (tudo dentro do registro do PDF, S.rec, que já vai para a conta):
+   - S.rec.highlights: marcações de texto. Campos novos opcionais: st ('u' sublinhado, 's' tachado), nt (nota do aluno),
+     esq (recorte de esquema), eid (id do esquema na plataforma).
+   - S.rec.notes: notas soltas na página {id, page, x, y, t}.
+   - S.rec.ink: traços {id, page, k: 'pen'|'mk'|'arw'|'box', c, w, d}; d = pontos em meios-pontos do PDF, "x,y,x,y...".
+   - S.rec.bm: páginas favoritas. */
+(() => {
+  const INK = [
+    { id: 'k', name: 'Grafite', hex: '#1d2433' },
+    { id: 'r', name: 'Vermelho', hex: '#d42f2f' },
+    { id: 'u', name: 'Azul', hex: '#1f5fd6' },
+    { id: 'v', name: 'Verde', hex: '#18864b' },
+    { id: 'x', name: 'Roxo', hex: '#7a3ee0' },
+  ];
+  const inkOf = id => INK.find(c => c.id === id) || INK[0];
+  const TEXT = new Set(['hl', 'u', 's']), DRAW = new Set(['pen', 'mk', 'arw', 'box']);
+  const WID = { pen: [0.9, 1.7, 3], mk: [7, 11, 16], arw: [1.2, 2, 3.2], box: [1.2, 2, 3.2] };
+  const SV = (d, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ${extra}>${d}</svg>`;
+  const ICO = {
+    sel: SV('<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/>'),
+    hl: SV('<path d="M9 15l-4 4h5l2-2"/><path d="M14.5 4.5l5 5-7.5 7.5-5-5z"/><path d="M4 21h16" stroke-width="2.6" opacity=".55"/>'),
+    u: SV('<path d="M7 4v6a5 5 0 0 0 10 0V4"/><path d="M5 20h14"/>'),
+    s: SV('<path d="M16 6.5C15 5 13.6 4.4 12 4.4c-2.4 0-4 1.3-4 3.1 0 1.2.7 2 2 2.6"/><path d="M8 17.5c1 1.5 2.4 2.1 4 2.1 2.4 0 4-1.3 4-3.2 0-.9-.3-1.6-1-2.2"/><path d="M4 12h16"/>'),
+    pen: SV('<path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/><path d="M14.5 5.5l3 3"/>'),
+    mk: SV('<path d="M15.2 3.8l5 5-8.7 8.7H6.5v-5z"/><path d="M6.5 17.5L4 20h5" /><path d="M11 21h9" stroke-width="3" opacity=".5"/>'),
+    arw: SV('<path d="M5 19L19 5M10 5h9v9"/>'),
+    box: SV('<rect x="4" y="5" width="16" height="14" rx="2.5"/>'),
+    note: SV('<path d="M5 4h14v11l-5 5H5z"/><path d="M14 20v-5h5M8.5 9h7M8.5 12.5h4"/>'),
+    esq: SV('<path d="M6 3v13a2 2 0 0 0 2 2h13"/><path d="M3 6h13a2 2 0 0 1 2 2v13"/>'),
+    er: SV('<path d="M8.5 20H20"/><path d="M4.6 15.4l9.9-9.9a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L11 19H8.2z"/><path d="M9.5 10.5l5 5"/>'),
+    undo: SV('<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>'),
+    redo: SV('<path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>'),
+    x: SV('<path d="M6 6l12 12M18 6L6 18"/>'),
+    stylus: SV('<path d="M14.5 4.5l5 5L9 20H4v-5z"/><path d="M4 4l16 16" opacity=".55"/>'),
+    star: SV('<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z"/>'),
+    copy: SV('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>'),
+    help: SV('<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6M12 17.2h.01"/>'),
+  };
+  const TOOLS = [
+    ['hl', 'Marca-texto', 'Arraste sobre as palavras, ou toque numa frase para marcar a frase inteira'],
+    ['u', 'Sublinhar', 'Arraste sobre as palavras para sublinhar'],
+    ['s', 'Tachar', 'Arraste para riscar o que foi revogado ou está errado'],
+    ['pen', 'Caneta', 'Escreva ou desenhe à mão livre'],
+    ['mk', 'Marcador', 'Marcador livre; traço quase reto fica reto sozinho'],
+    ['arw', 'Seta', 'Arraste para ligar uma ideia a outra'],
+    ['box', 'Caixa', 'Arraste para circundar um trecho'],
+    ['note', 'Nota', 'Toque na página para escrever uma nota'],
+    ['esq', 'Recortar esquema', 'Arraste sobre um esquema, quadro ou tabela para guardar no resumo da aula'],
+    ['sel', 'Área', 'Arraste para ouvir, explicar ou estudar uma área'],
+    ['er', 'Borracha', 'Toque ou passe sobre o que quer apagar'],
+  ];
+  prefs.an = Object.assign({ hl: 'y', ink: 'k', w: 1, po: null }, prefs.an || {});
+  const A = { tool: null, undo: [], redo: [], cur: null };
+  const rid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const rec = () => { const R = S.rec; if (!R) return null; R.notes = R.notes || []; R.ink = R.ink || []; R.bm = R.bm || []; return R; };
+  const save = () => { saveRecord(); };
 
+  /* ---------- desfazer / refazer (fotografia leve das anotações deste PDF) ---------- */
+  const shot = () => { const R = rec(); return R ? JSON.stringify({ h: R.highlights, n: R.notes, i: R.ink, b: R.bm }) : null; };
+  function snap() { const s = shot(); if (!s) return; A.undo.push({ key: S.key, s }); if (A.undo.length > 60) A.undo.shift(); A.redo = []; syncBar(); }
+  function restore(from, to) {
+    const it = from.pop(); if (!it || it.key !== S.key) { if (it) from.length = 0; syncBar(); return false; }
+    to.push({ key: S.key, s: shot() });
+    const o = JSON.parse(it.s), R = rec();
+    const before = new Map(R.highlights.filter(h => h.esq && h.eid).map(h => [h.id, h]));
+    R.highlights = o.h; R.notes = o.n; R.ink = o.i; R.bm = o.b;
+    /* esquema desfeito some também da aula */
+    for (const [id, h] of before) if (!R.highlights.some(x => x.id === id)) { try { JXP && JXP.esqDel && JXP.esqDel(h.eid); } catch {} }
+    renderMarks(); save(); renderStudy(); syncBar(); return true;
+  }
+  const undo = () => { if (!restore(A.undo, A.redo)) toast('Nada para desfazer.'); };
+  const redo = () => { if (!restore(A.redo, A.undo)) toast('Nada para refazer.'); };
+
+  /* ---------- barra de ferramentas ---------- */
+  const bar = document.createElement('div');
+  bar.className = 'anbar'; bar.id = 'anbar'; bar.hidden = true; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Ferramentas de anotação');
+  const rp = document.querySelector('#reader .rprog'); rp.parentNode.insertBefore(bar, rp.nextSibling);
+  function barHtml() {
+    const t = A.tool, isText = TEXT.has(t) || t === 'mk', isInk = ['pen', 'arw', 'box'].includes(t);
+    const tools = TOOLS.map(([id, name, tip]) => `<button type="button" class="ant ${t === id ? 'on' : ''}" data-tool="${id}" title="${name}: ${tip}" aria-label="${name}" aria-pressed="${t === id}">${ICO[id]}<span>${name}</span></button>`).join('');
+    let col = '';
+    if (isText) col = COLORS.map(c => `<button type="button" class="anc ${prefs.an.hl === c.id ? 'on' : ''}" data-hc="${c.id}" title="${c.name}" aria-label="Cor ${c.name}" style="--c:rgb(${c.rgb})"><i></i><span>${c.name}</span></button>`).join('');
+    else if (isInk) col = INK.map(c => `<button type="button" class="anc ink ${prefs.an.ink === c.id ? 'on' : ''}" data-ic="${c.id}" title="${c.name}" aria-label="Tinta ${c.name}" style="--c:${c.hex}"><i></i></button>`).join('');
+    const wid = (DRAW.has(t)) ? `<span class="ansep"></span>` + [0, 1, 2].map(i => `<button type="button" class="anw ${prefs.an.w === i ? 'on' : ''}" data-w="${i}" title="${['Fino', 'Médio', 'Grosso'][i]}" aria-label="Espessura ${['fina', 'média', 'grossa'][i]}"><i style="height:${[2, 4, 7][i]}px"></i></button>`).join('') : '';
+    const po = DRAW.has(t) || t === 'er' ? `<span class="ansep"></span><button type="button" class="anx ${prefs.an.po ? 'on' : ''}" data-po title="Só a caneta escreve: o dedo rola a página (bom para tablet com caneta)" aria-pressed="${!!prefs.an.po}">${ICO.stylus}<span>Só caneta</span></button>` : '';
+    return `<div class="angrp antools">${tools}</div>` +
+      (col || wid || po ? `<div class="angrp anopts">${col}${wid}${po}</div>` : '') +
+      `<div class="angrp anend"><button type="button" class="anx" data-un title="Desfazer (Ctrl+Z)" aria-label="Desfazer" ${A.undo.length ? '' : 'disabled'}>${ICO.undo}</button><button type="button" class="anx" data-re title="Refazer (Ctrl+Y)" aria-label="Refazer" ${A.redo.length ? '' : 'disabled'}>${ICO.redo}</button><button type="button" class="anx anhelpb" data-anhelp title="Como usar as ferramentas" aria-label="Como usar">${ICO.help}</button><button type="button" class="anx anclose" data-anx title="Fechar e voltar a ler (Esc)" aria-label="Fechar ferramentas">${ICO.x}<span>Ler</span></button></div>`;
+  }
+  function syncBar() {
+    if (bar.hidden) return;
+    const sl = (bar.querySelector('.antools') || {}).scrollLeft || 0;
+    bar.innerHTML = barHtml();
+    const tl = bar.querySelector('.antools'); if (tl) tl.scrollLeft = sl;
+  }
+  function setTool(t) {
+    A.tool = t; closePops();
+    S.area = t === 'sel' || t === 'esq';
+    const pg = $('#pages');
+    pg.classList.toggle('area', !!t && t !== 'note');
+    pg.dataset.tool = t || '';
+    $('#areaBtn').classList.toggle('on', !bar.hidden);
+    syncBar();
+  }
+  function open(on) {
+    bar.hidden = !on; document.body.classList.toggle('an-on', on);
+    setTool(on ? (A.tool && A.tool !== 'sel' ? A.tool : 'hl') : null);
+    if (on && !SX.ls('sx.an1')) { SX.ls('sx.an1', '1'); toast('Escolha uma ferramenta e use direto na página. Toque em Ler para voltar a ouvir.', 4200); }
+  }
+  bar.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.tool) { setTool(b.dataset.tool); const tip = TOOLS.find(x => x[0] === b.dataset.tool); if (tip && innerWidth < 760) toast(tip[2]); return; }
+    if (b.dataset.hc) { prefs.an.hl = b.dataset.hc; prefs.color = b.dataset.hc; savePrefs(); showColor(); syncBar(); return; }
+    if (b.dataset.ic) { prefs.an.ink = b.dataset.ic; savePrefs(); syncBar(); return; }
+    if (b.dataset.w != null) { prefs.an.w = +b.dataset.w; savePrefs(); syncBar(); return; }
+    if (b.hasAttribute('data-po')) { prefs.an.po = !prefs.an.po; savePrefs(); syncBar(); toast(prefs.an.po ? 'Só a caneta escreve. Com o dedo, você rola a página.' : 'Dedo e caneta escrevem.'); return; }
+    if (b.hasAttribute('data-un')) return undo();
+    if (b.hasAttribute('data-re')) return redo();
+    if (b.hasAttribute('data-anhelp')) return helpModal();
+    if (b.hasAttribute('data-anx')) open(false);
+  });
+  /* o antigo "Selecionar" vira "Anotar": a seleção de área continua lá dentro */
+  const ab = $('#areaBtn');
+  ab.title = 'Anotar: marca-texto, sublinhar, caneta, notas, esquemas e borracha';
+  ab.innerHTML = ICO.pen + '<span class="lbl">Anotar</span>';
+  ab.onclick = () => open(bar.hidden);
+
+  function helpModal() {
+    openModal(`<h2>Ferramentas de anotação</h2><div class="anhelp">` + TOOLS.map(([id, n, tip]) => `<p><b>${ICO[id]} ${n}</b><span>${tip}.</span></p>`).join('') +
+      `<p><b>${ICO.undo} Desfazer</b><span>Ctrl+Z desfaz e Ctrl+Y refaz. Também vale para o que você apagou.</span></p>` +
+      `<p><b>${ICO.stylus} Só caneta</b><span>No tablet com caneta, o dedo rola a página e só a caneta escreve. Liga sozinho quando a caneta é usada.</span></p>` +
+      `<p><b>${ICO.star} Página favorita</b><span>A estrela ao lado do número da página guarda a página para voltar depois.</span></p>` +
+      `<p class="note">Toque numa marcação para trocar a cor, o estilo, escrever uma nota ou copiar o texto. Tudo aparece em Estudar › Marcações e vai para o marca-texto do PDF na plataforma. Os esquemas recortados entram nos esquemas da aula.</p></div><div class="acts"><button class="btn primary" type="button" data-close>Entendi</button></div>`);
+  }
+
+  /* ---------- desenho: traços em SVG por página, em unidades do PDF ---------- */
+  const enc = pts => pts.map(([x, y]) => Math.round(x * 2) + ',' + Math.round(y * 2)).join(',');
+  const dec = d => { const a = String(d || '').split(',').map(Number), o = []; for (let i = 0; i + 1 < a.length; i += 2) o.push([a[i] / 2, a[i + 1] / 2]); return o; };
+  function rdp(pts, eps) {
+    if (pts.length < 3) return pts;
+    const [a, b] = [pts[0], pts[pts.length - 1]]; let md = -1, mi = 0;
+    for (let i = 1; i < pts.length - 1; i++) { const d = segDist(pts[i], a, b); if (d > md) { md = d; mi = i; } }
+    if (md <= eps) return [a, b];
+    return rdp(pts.slice(0, mi + 1), eps).slice(0, -1).concat(rdp(pts.slice(mi), eps));
+  }
+  function segDist([px, py], [ax, ay], [bx, by]) {
+    const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy;
+    const t = L ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / L)) : 0;
+    return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+  }
+  function smoothPath(pts) {
+    if (!pts.length) return '';
+    if (pts.length === 1) return `M${pts[0][0]} ${pts[0][1]}l.01 0`;
+    if (pts.length === 2) return `M${pts[0][0]} ${pts[0][1]}L${pts[1][0]} ${pts[1][1]}`;
+    let d = `M${pts[0][0]} ${pts[0][1]}`;
+    for (let i = 1; i < pts.length - 1; i++) { const [x, y] = pts[i], [nx, ny] = pts[i + 1]; d += `Q${x} ${y} ${((x + nx) / 2).toFixed(1)} ${((y + ny) / 2).toFixed(1)}`; }
+    const l = pts[pts.length - 1]; return d + `L${l[0]} ${l[1]}`;
+  }
+  function strokeSvg(s) {
+    const p = dec(s.d), col = s.k === 'mk' ? `rgb(${colorOf(s.c).rgb})` : inkOf(s.c).hex;
+    if (s.k === 'arw') {
+      if (p.length < 2) return '';
+      const [[x0, y0], [x1, y1]] = p, ang = Math.atan2(y1 - y0, x1 - x0), L = Math.max(6, s.w * 4.5);
+      const h1 = [x1 - L * Math.cos(ang - .45), y1 - L * Math.sin(ang - .45)], h2 = [x1 - L * Math.cos(ang + .45), y1 - L * Math.sin(ang + .45)];
+      return `<path data-ink="${s.id}" d="M${x0} ${y0}L${x1} ${y1}M${h1[0].toFixed(1)} ${h1[1].toFixed(1)}L${x1} ${y1}L${h2[0].toFixed(1)} ${h2[1].toFixed(1)}" stroke="${col}" stroke-width="${s.w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    }
+    if (s.k === 'box') {
+      if (p.length < 2) return '';
+      const [[x0, y0], [x1, y1]] = p;
+      return `<rect data-ink="${s.id}" x="${Math.min(x0, x1)}" y="${Math.min(y0, y1)}" width="${Math.abs(x1 - x0)}" height="${Math.abs(y1 - y0)}" rx="${Math.min(6, s.w * 2.5)}" stroke="${col}" stroke-width="${s.w}" fill="none"/>`;
+    }
+    return `<path data-ink="${s.id}" d="${smoothPath(p)}" stroke="${col}" stroke-width="${s.w}" fill="none" stroke-linecap="${s.k === 'mk' ? 'butt' : 'round'}" stroke-linejoin="round" ${s.k === 'mk' ? 'class="mkp"' : ''}/>`;
+  }
+  function inkLayer(p) {
+    let svg = p.layer.querySelector('svg.ink');
+    if (!svg) { svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'ink'); p.layer.insertBefore(svg, p.marksEl.nextSibling); }
+    svg.setAttribute('viewBox', `0 0 ${p.W} ${p.H}`); svg.setAttribute('preserveAspectRatio', 'none');
+    return svg;
+  }
+  /* pinta traços, notas, selos de nota e favoritos (chamado por renderMarks) */
+  function paint() {
+    const R = rec();
+    for (const p of S.pages) {
+      if (!p.layer) continue;
+      p.layer.querySelectorAll('.anote').forEach(n => n.remove());
+      p.el.classList.toggle('fav', !!(R && R.bm.includes(p.n)));
+      const ink = R ? R.ink.filter(s => s.page === p.n) : [];
+      const old = p.layer.querySelector('svg.ink');
+      if (!ink.length) { if (old) old.innerHTML = ''; }
+      else inkLayer(p).innerHTML = ink.map(strokeSvg).join('');
+      if (!R) continue;
+      for (const n of R.notes.filter(n => n.page === p.n)) {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'anote'; b.dataset.note = n.id;
+        b.style.left = pct(n.x, p.W); b.style.top = pct(n.y, p.H);
+        b.title = n.t || 'Nota'; b.setAttribute('aria-label', 'Nota: ' + (n.t || '').slice(0, 80));
+        b.innerHTML = ICO.note + (n.t ? `<span>${esc(n.t.length > 90 ? n.t.slice(0, 90) + '…' : n.t)}</span>` : '');
+        p.layer.appendChild(b);
+      }
+    }
+    syncFav();
+  }
+
+  /* ---------- notas ---------- */
+  function noteModal(title, val, onSave, onDel) {
+    openModal(`<h2>${esc(title)}</h2><form id="anNoteF"><textarea id="anNoteT" class="antext" maxlength="2000" placeholder="Escreva com as suas palavras: o que entendeu, uma pegadinha, um macete, uma dúvida para o professor…">${esc(val || '')}</textarea>
+      <div class="anfmt"><span class="note">Dica: comece com <b>!</b> para pegadinha e <b>?</b> para dúvida.</span><span class="note" id="anNoteN"></span></div>
+      <div class="acts">${onDel ? '<button class="btn" type="button" id="anNoteDel">Apagar</button>' : ''}<span style="flex:1"></span><button class="btn" type="button" data-close>Cancelar</button><button class="btn primary" type="submit">Salvar</button></div></form>`,
+      fd => { onSave(String(fd.get ? ($('#anNoteT').value) : '').trim()); closeModal(); });
+    const t = $('#anNoteT'), cnt = () => { $('#anNoteN').textContent = t.value.length + ' / 2000'; };
+    t.addEventListener('input', cnt); cnt(); t.focus(); t.setSelectionRange(t.value.length, t.value.length);
+    t.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $('#anNoteF').requestSubmit(); } });
+    if (onDel) $('#anNoteDel').onclick = () => { onDel(); closeModal(); };
+  }
+  function addNoteAt(p, x, y) {
+    noteModal(`Nota na página ${p.n}`, '', t => { if (!t) return; snap(); rec().notes.push({ id: rid(), page: p.n, x: Math.round(Math.min(p.W - 12, x)), y: Math.round(y), t, at: Date.now() }); renderMarks(); save(); renderStudy(); toast('Nota guardada. Ela aparece em Estudar › Marcações.'); });
+  }
+  function editNote(id) {
+    const n = rec().notes.find(x => x.id === id); if (!n) return;
+    noteModal(`Nota da página ${n.page}`, n.t, t => { snap(); if (t) n.t = t; else rec().notes = rec().notes.filter(x => x !== n); renderMarks(); save(); renderStudy(); }, () => { snap(); rec().notes = rec().notes.filter(x => x !== n); renderMarks(); save(); renderStudy(); });
+  }
+  function editHlNote(h) {
+    noteModal('Nota da marcação', h.nt, t => { snap(); if (t) h.nt = t.slice(0, 2000); else delete h.nt; renderMarks(); save(); renderStudy(); }, h.nt ? () => { snap(); delete h.nt; renderMarks(); save(); renderStudy(); } : null);
+  }
+
+  /* ---------- esquema recortado ---------- */
+  async function toWebp(blob, max = 900) {
+    try {
+      const bmp = await createImageBitmap(blob), sc = Math.min(1, max / Math.max(bmp.width, bmp.height));
+      const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(bmp.width * sc)); c.height = Math.max(1, Math.round(bmp.height * sc));
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
+      const out = await new Promise(r => c.toBlob(r, 'image/webp', 0.72));
+      return out && out.type === 'image/webp' ? out : await new Promise(r => c.toBlob(r, 'image/jpeg', 0.75));
+    } catch { return blob; }
+  }
+  async function esqFlow(p, rect) {
+    if (!p.tokens) await ensurePage(p.n);
+    const toks = tokensInRect(p, rect), inner = toks.length ? textFromToks(toks) : '';
+    const box = [rect[0], rect[1], rect[2] - rect[0], rect[3] - rect[1]].map(v => Math.round(v * 10) / 10);
+    let url = '';
+    try { url = URL.createObjectURL(await cropBlob(p.n, box)); } catch {}
+    const linked = !!(JXP && JXP.esqAdd && S.jxPid);
+    openModal(`<h2>Guardar esquema</h2><form id="anEsqF">${url ? `<img class="anesqimg" src="${url}" alt="Recorte da página ${p.n}">` : ''}
+      <label class="plabel" for="anEsqT">Nome do esquema</label><input id="anEsqT" class="aninp" maxlength="120" placeholder="Ex.: Espécies de tributos" value="">
+      <p class="note">${linked ? 'Ele entra nos esquemas desta aula na plataforma, com a página de origem, e vai para o resumo da aula.' : 'Ele fica nas suas marcações deste PDF, com a página de origem.'}</p>
+      <div class="acts"><button class="btn" type="button" data-close>Cancelar</button><button class="btn primary" type="submit">Guardar</button></div></form>`,
+      async () => {
+        const ti = ($('#anEsqT').value || '').trim() || `Esquema da página ${p.n}`;
+        closeModal(); if (url) URL.revokeObjectURL(url);
+        snap();
+        const h = { id: rid(), page: p.n, created: Date.now(), color: prefs.an.hl || 'y', rects: [box], text: `[Esquema da página ${p.n}] ${ti}`, y: box[1], area: true, esq: true, nt: ti };
+        if (inner) h.text += ' — ' + inner.slice(0, 1200);
+        rec().highlights.push(h); rec().highlights.sort((a, b) => a.page - b.page || a.y - b.y);
+        renderMarks(); save(); renderStudy();
+        if (linked) {
+          try {
+            let blob = await cropBlob(p.n, box); blob = await toWebp(blob);
+            let txt = inner;
+            if (!txt && S.sample && S.imgOK) { try { txt = await describeBox(p.n, box, ''); } catch {} }
+            const eid = JXP.esqAdd({ pid: S.jxPid, pg: p.n, box, ti, txt: txt || `Esquema recortado da página ${p.n}.`, blob });
+            if (eid) { h.eid = eid; save(); toast('Esquema guardado na aula. Ele entra no resumo.'); }
+            else toast('Guardei aqui, mas este PDF não está ligado a uma aula na plataforma.');
+          } catch { toast('Guardei aqui, mas não consegui enviar para a aula agora.'); }
+        } else toast('Esquema guardado. Veja em Estudar › Marcações.');
+      });
+    setTimeout(() => { const i = $('#anEsqT'); if (i) i.focus(); }, 30);
+  }
+
+  /* ---------- seleção precisa de palavras ---------- */
+  const key = t => t.u * 100000 + (t.k || 0);
+  function tokAt(p, x, y, lim) {
+    let best = null, bd = lim;
+    for (const t of tokensOnPage(p)) {
+      if (t.u == null || !t.box) continue;
+      const [bx, by, bw, bh] = t.box;
+      const dx = Math.max(bx - x, 0, x - (bx + bw)), dy = Math.max(by - y, 0, y - (by + bh)), dd = Math.hypot(dx, dy * 1.6);
+      if (dd < bd) { bd = dd; best = t; if (dd === 0) break; }
+    }
+    return best;
+  }
+  function rangeToks(p, a, b) {
+    const lo = Math.min(key(a), key(b)), hi = Math.max(key(a), key(b));
+    return tokensOnPage(p).filter(t => t.u != null && t.box && key(t) >= lo && key(t) <= hi);
+  }
+  function previewToks(p, toks) {
+    p.layer.querySelectorAll('.hl.anpv').forEach(n => n.remove());
+    if (!toks.length) return;
+    const st = A.tool, rgb = colorOf(prefs.an.hl).rgb;
+    for (const [x, y, w, h] of rectsFromToks(toks)) {
+      const d = boxDiv('anpv', p, x, y, x + w, y + h, 1);
+      if (st === 'u') { d.classList.add('st-u'); d.style.setProperty('--mc', `rgb(${rgb})`); }
+      else if (st === 's') { d.classList.add('st-s'); d.style.setProperty('--mc', `rgb(${rgb})`); }
+      else d.style.background = `rgba(${rgb},.45)`;
+      p.layer.appendChild(d);
+    }
+  }
+  function markToks(p, toks) {
+    toks = toks.filter(t => t.type === 'w' || t.type === 'f'); if (!toks.length) return;
+    const st = A.tool === 'hl' ? '' : A.tool, txt = textFromToks(toks);
+    const same = S.rec.highlights.find(h => h.page === p.n && h.text === txt);
+    if (same) { snap(); same.color = prefs.an.hl; if (st) same.st = st; else delete same.st; renderMarks(); save(); renderStudy(); return; }
+    snap();
+    addHighlight(p.n, toks, toks[0].box, prefs.an.hl, { st, quiet: true });
+  }
+
+  /* ---------- borracha ---------- */
+  function eraseAt(p, x, y, r) {
+    const R = rec(); let hit = false;
+    const ink = R.ink.filter(s => {
+      if (s.page !== p.n) return true;
+      const pts = dec(s.d), tol = r + s.w / 2;
+      if (s.k === 'box' && pts.length > 1) { const [[x0, y0], [x1, y1]] = pts, a = [Math.min(x0, x1), Math.min(y0, y1)], b = [Math.max(x0, x1), Math.max(y0, y1)];
+        const near = segDist([x, y], a, [b[0], a[1]]) < tol || segDist([x, y], [b[0], a[1]], b) < tol || segDist([x, y], b, [a[0], b[1]]) < tol || segDist([x, y], [a[0], b[1]], a) < tol;
+        if (near) { hit = true; return false; } return true; }
+      for (let i = 0; i < pts.length; i++) { const d = i ? segDist([x, y], pts[i - 1], pts[i]) : Math.hypot(x - pts[0][0], y - pts[0][1]); if (d < tol) { hit = true; return false; } }
+      return true;
+    });
+    /* um toque apaga uma coisa por vez: primeiro o traço; esquema e área só pela borda, para não sumirem ao apagar um desenho por cima */
+    const inkHit = hit;
+    const hs = R.highlights.filter(h => { if (h.page !== p.n || inkHit) return true; const inR = h.rects.some(([rx, ry, rw, rh]) => h.area ? (segDist([x, y], [rx, ry], [rx + rw, ry]) < r + 2 || segDist([x, y], [rx + rw, ry], [rx + rw, ry + rh]) < r + 2 || segDist([x, y], [rx, ry + rh], [rx + rw, ry + rh]) < r + 2 || segDist([x, y], [rx, ry], [rx, ry + rh]) < r + 2) : (x >= rx - 1 && x <= rx + rw + 1 && y >= ry - 1 && y <= ry + rh + 1)); if (inR) { hit = true; if (h.esq && h.eid) { try { JXP && JXP.esqDel && JXP.esqDel(h.eid); } catch {} } } return !inR; });
+    if (!hit) return false;
+    if (!A.cur.snapped) { snap(); A.cur.snapped = true; }
+    R.ink = ink; R.highlights = hs; renderMarks(); A.cur.dirty = true; return true;
+  }
+
+  /* ---------- ponteiro: tudo passa por aqui antes do leitor ---------- */
+  const viewer = $('#viewer');
+  function liveSvg(p) { const svg = inkLayer(p); const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'live'); svg.appendChild(g); return g; }
+  viewer.addEventListener('pointerdown', e => {
+    const nb = e.target.closest('.anote'); if (nb) { e.stopPropagation(); e.preventDefault(); if (A.tool === 'er') { snap(); rec().notes = rec().notes.filter(n => n.id !== nb.dataset.note); renderMarks(); save(); renderStudy(); } else editNote(nb.dataset.note); return; }
+    const hb = e.target.closest('.hlnb'); if (hb) { e.stopPropagation(); e.preventDefault(); const h = S.rec && S.rec.highlights.find(x => x.id === hb.dataset.hn); if (h) editHlNote(h); return; }
+    if (e.pointerType === 'pen' && prefs.an.po == null) { prefs.an.po = true; savePrefs(); syncBar(); toast('Caneta detectada: agora só a caneta escreve e o dedo rola a página. Dá para mudar em Só caneta.', 5000); }
+    const t = A.tool; if (!t || t === 'sel' || t === 'esq') return;
+    if (e.target.closest('.pop,.skipb') || e.button > 0) return;
+    const el = e.target.closest('.page'); if (!el || !S.rec) return;
+    const p = S.pages[+el.dataset.n - 1]; if (!p) return;
+    e.stopPropagation(); closePops();
+    /* com "Só caneta", o dedo rola a página */
+    if (prefs.an.po && e.pointerType === 'touch' && (DRAW.has(t) || t === 'er')) { A.cur = { pan: true, id: e.pointerId, y: e.clientY, x: e.clientX }; try { el.setPointerCapture(e.pointerId); } catch {} return; }
+    e.preventDefault();
+    try { el.setPointerCapture(e.pointerId); } catch {}
+    const pt = pagePoint(p, e);
+    A.cur = { p, id: e.pointerId, a: pt, sx: e.clientX, sy: e.clientY, pts: [pt], moved: false };
+    if (t === 'note') return;
+    if (TEXT.has(t)) { (p.tokens ? Promise.resolve() : ensurePage(p.n)).then(() => { if (A.cur && A.cur.p === p) A.cur.t0 = tokAt(p, pt[0], pt[1], 26); }); return; }
+    if (t === 'er') { eraseAt(p, pt[0], pt[1], 5); return; }
+    A.cur.g = liveSvg(p);
+  }, true);
+  viewer.addEventListener('pointermove', e => {
+    const c = A.cur; if (!c || e.pointerId !== c.id) return;
+    e.stopPropagation();
+    if (c.pan) { viewer.scrollBy(c.x - e.clientX, c.y - e.clientY); c.x = e.clientX; c.y = e.clientY; return; }
+    const p = c.p, pt = pagePoint(p, e), t = A.tool;
+    if (!c.moved && Math.hypot(e.clientX - c.sx, e.clientY - c.sy) < 5) return;
+    c.moved = true;
+    if (TEXT.has(t)) { if (!c.t0) return; const t1 = tokAt(p, pt[0], pt[1], 60); if (t1) { c.toks = rangeToks(p, c.t0, t1); previewToks(p, c.toks); } return; }
+    if (t === 'er') { eraseAt(p, pt[0], pt[1], 5); return; }
+    if (t === 'note') return;
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    for (const ev of evs) c.pts.push(pagePoint(p, ev));
+    const w = WID[t][prefs.an.w];
+    const s = { id: 'live', page: p.n, k: t, c: t === 'mk' ? prefs.an.hl : prefs.an.ink, w, d: enc(t === 'arw' || t === 'box' ? [c.a, pt] : c.pts) };
+    c.g.innerHTML = strokeSvg(s);
+  }, true);
+  function finish(e, cancel) {
+    const c = A.cur; if (!c || e.pointerId !== c.id) return;
+    A.cur = null; e.stopPropagation();
+    if (c.pan) return;
+    const p = c.p, t = A.tool;
+    if (c.g) c.g.remove();
+    if (cancel) { p.layer.querySelectorAll('.hl.anpv').forEach(n => n.remove()); return; }
+    if (t === 'er') { if (c.dirty) { save(); renderStudy(); } return; }
+    if (t === 'note') { if (!c.moved) addNoteAt(p, c.a[0], c.a[1]); return; }
+    if (TEXT.has(t)) {
+      p.layer.querySelectorAll('.hl.anpv').forEach(n => n.remove());
+      if (!c.moved) {
+        const [x, y] = c.a, mark = S.rec.highlights.find(h => h.page === p.n && h.rects.some(r => x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y <= r[1] + r[3]));
+        if (mark) return markPop(p, mark, [x, y]);
+        const t0 = c.t0 || tokAt(p, x, y, 26); if (!t0) return toast('Não há texto aqui. Para esquemas e figuras, use Recortar esquema.');
+        const u = S.units[t0.u]; if (!u) return;
+        return markToks(p, u.toks.filter(k => k.page === p.n));
+      }
+      if (c.toks && c.toks.length) markToks(p, c.toks);
+      return;
+    }
+    /* traços */
+    let pts = t === 'arw' || t === 'box' ? [c.a, pagePoint(p, e)] : c.pts;
+    if (t === 'arw' || t === 'box') { if (Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]) < 4) return; }
+    else {
+      pts = rdp(pts, 0.35);
+      if (t === 'mk' && pts.length > 2) { const a = pts[0], b = pts[pts.length - 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L > 20 && Math.max(...pts.map(q => segDist(q, a, b))) < Math.max(3, L * 0.045)) pts = [a, [b[0], Math.abs(b[1] - a[1]) < L * 0.08 ? a[1] : b[1]]]; }
+    }
+    snap();
+    rec().ink.push({ id: rid(), page: p.n, k: t, c: t === 'mk' ? prefs.an.hl : prefs.an.ink, w: WID[t][prefs.an.w], d: enc(pts), at: Date.now() });
+    renderMarks(); save(); renderStudy();
+  }
+  viewer.addEventListener('pointerup', e => finish(e, false), true);
+  viewer.addEventListener('pointercancel', e => finish(e, true), true);
+  /* com uma ferramenta de desenho ativa, a página não rola com o dedo (só com "Só caneta") */
+  viewer.addEventListener('touchmove', e => { if (A.cur && !A.cur.pan && (DRAW.has(A.tool) || TEXT.has(A.tool) || A.tool === 'er')) e.preventDefault(); }, { passive: false, capture: true });
+
+  /* recorte de esquema usa a mesma seleção de área do leitor: interceptamos o fim da seleção */
+  const _sel = selectionMade;
+  selectionMade = async function (p, rect) { if (A.tool === 'esq') { closePops(); return esqFlow(p, rect); } return _sel(p, rect); };
+
+  /* ---------- páginas favoritas ---------- */
+  const fav = document.createElement('button'); fav.type = 'button'; fav.id = 'favBtn'; fav.className = 'tmi favb'; fav.innerHTML = ICO.star;
+  const pgInfo = $('#pgInfo'); pgInfo.parentNode.insertBefore(fav, pgInfo.nextSibling);
+  function curPg() { return S.curTok ? S.curTok.page : currentPage(); }
+  function syncFav() { const R = S.rec, n = S.pages.length ? curPg() : 0, on = !!(R && R.bm && R.bm.includes(n)); fav.classList.toggle('on', on); fav.title = on ? `Tirar a página ${n} das favoritas` : `Favoritar a página ${n}`; fav.setAttribute('aria-label', fav.title); fav.setAttribute('aria-pressed', on); }
+  fav.onclick = () => { const R = rec(); if (!R || !S.pages.length) return; const n = curPg(); snap(); if (R.bm.includes(n)) R.bm = R.bm.filter(x => x !== n); else { R.bm.push(n); R.bm.sort((a, b) => a - b); toast(`Página ${n} nas favoritas. Veja em Estudar › Marcações.`); } renderMarks(); save(); renderStudy(); };
+  const _ui = updateInfo; updateInfo = function () { _ui(); syncFav(); };
+
+  /* ---------- teclado ---------- */
+  document.addEventListener('keydown', e => {
+    if (document.body.dataset.view !== 'reader' || e.target.closest('input,select,textarea') || !$('#modal').hidden) return;
+    const k = e.key.toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
+    else if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); redo(); }
+    else if (e.key === 'Escape' && !bar.hidden) open(false);
+  });
+
+
+  /* ---------- Estudar › Marcações: tudo o que o aluno fez neste PDF ---------- */
+  function renameEsq(h) {
+    openModal(`<h2>Nome do esquema</h2><form><input id="anEsqR" class="aninp" maxlength="120" value="${esc(h.nt || '')}"><div class="acts"><button class="btn" type="button" data-close>Cancelar</button><button class="btn primary" type="submit">Salvar</button></div></form>`,
+      () => { const t = ($('#anEsqR').value || '').trim(); closeModal(); if (!t) return; snap(); h.nt = t; h.text = h.text.replace(/^(\[Esquema da página \d+\]) [^—]*/, `$1 ${t} `); if (h.eid) { try { JXP && JXP.esqSet && JXP.esqSet(h.eid, { ti: t }); } catch {} } renderMarks(); save(); renderStudy(); });
+  }
+  const STN = { u: 'Sublinhado', s: 'Tachado' };
+  function marksHtml() {
+    const R = rec() || blankRecord(), notes = R.notes || [], ink = R.ink || [], bm = R.bm || [];
+    const hs = R.highlights, txt = hs.filter(h => !h.esq), esqs = hs.filter(h => h.esq);
+    if (!hs.length && !notes.length && !ink.length && !bm.length) return `<div class="empty anempty"><p>Nada marcado ainda neste PDF.</p><p>Toque em <b>Anotar</b>, no alto, para usar <b>marca-texto</b>, <b>sublinhar</b>, <b>tachar</b>, <b>caneta</b>, <b>notas</b> e <b>recortar esquemas</b>. Enquanto ouve, o botão <b>Marcar</b> marca a frase lida.</p><p>Cores: <b>amarelo</b> importante, <b>verde</b> definição, <b>azul</b> exemplo, <b>rosa</b> dúvida, <b>laranja</b> revisar.</p></div>`;
+    const q = markQ.trim().toLowerCase(), m = s => !q || String(s || '').toLowerCase().includes(q);
+    const inkPages = [...new Set(ink.map(s => s.page))].sort((a, b) => a - b);
+    const K = markKind;
+    const kinds = [['all', 'Tudo', txt.length + esqs.length + notes.length + inkPages.length], ['texto', 'Marcações', txt.length], ['nota', 'Notas', notes.length + txt.filter(h => h.nt).length], ['esq', 'Esquemas', esqs.length], ['tinta', 'Desenhos', inkPages.length]].filter(k => k[0] === 'all' || k[2]);
+    let h = `<div class="mtools"><input id="mq" class="aninp" type="search" placeholder="Buscar nas marcações e notas" value="${esc(markQ)}" aria-label="Buscar nas marcações e notas"></div>`;
+    h += `<div class="chips mkinds">${kinds.map(([id, n, c]) => `<button data-mk="${id}" class="${K === id ? 'on' : ''}">${n} (${c})</button>`).join('')}</div>`;
+    if (bm.length) h += `<div class="mfav"><span>${ICO.star} Páginas favoritas</span>${bm.map(n => `<button data-pg="${n}">p. ${n}</button>`).join('')}</div>`;
+    if (K === 'all' || K === 'texto') h += colorChips(true);
+    if (txt.length && (K === 'all' || K === 'texto')) h += `<div class="acts"><button class="btn primary" id="readMarks">${IC.play} Ouvir ${markFilter === 'all' && !q ? 'todas' : 'estas'}</button>${S.sample ? `<button class="btn" id="marksSum">Resumir estas</button><button class="btn" id="marksCards">Flashcards</button><button class="btn" id="marksQuiz">Questões</button>` : ''}</div>`;
+    const items = [];
+    const okColor = x => markFilter === 'all' || (x.color || 'y') === markFilter;
+    if (K === 'all' || K === 'texto' || K === 'nota') for (const x of txt) { if (K === 'nota' && !x.nt) continue; if (!okColor(x) || !(m(x.text) || m(x.nt))) continue;
+      items.push({ pg: x.page, y: x.y || 0, html: `<div class="mitem" data-id="${x.id}"><span class="sw" style="background:${solid(x.color || 'y')}"></span><div class="mbody"><p data-go="${x.id}"><span class="pg">Página ${x.page} · ${colorOf(x.color).name}${x.st ? ' · ' + STN[x.st] : ''}</span>${esc(x.text)}</p>${x.nt ? `<p class="mnt" data-hnote="${x.id}">${ICO.note}<span>${esc(x.nt)}</span></p>` : ''}</div><div class="mact"><button class="x" data-hnote="${x.id}" title="${x.nt ? 'Editar nota' : 'Escrever nota'}" aria-label="${x.nt ? 'Editar nota' : 'Escrever nota'}">${ICO.note}</button><button class="x" data-del="${x.id}" title="Remover" aria-label="Remover">${IC.x}</button></div></div>` }); }
+    if (K === 'all' || K === 'esq') for (const x of esqs) { if (!okColor(x) || !(m(x.nt) || m(x.text))) continue;
+      items.push({ pg: x.page, y: x.y || 0, html: `<div class="mitem mesq" data-id="${x.id}"><div class="mbody"><p data-go="${x.id}"><span class="pg">Página ${x.page} · Esquema${x.eid ? ' · na aula' : ''}</span><b>${esc(x.nt || 'Esquema')}</b></p><img data-thumb="${x.id}" alt="Esquema: ${esc(x.nt || '')}" data-go="${x.id}"></div><div class="mact"><button class="x" data-esqren="${x.id}" title="Renomear" aria-label="Renomear esquema">${ICO.pen}</button><button class="x" data-del="${x.id}" title="Remover" aria-label="Remover esquema">${IC.x}</button></div></div>` }); }
+    if (K === 'all' || K === 'nota') for (const n of notes) { if (!m(n.t)) continue;
+      items.push({ pg: n.page, y: n.y, html: `<div class="mitem mnote"><span class="sw nsw">${ICO.note}</span><div class="mbody"><p data-pg="${n.page}" data-y="${n.y}"><span class="pg">Página ${n.page} · Nota</span>${esc(n.t)}</p></div><div class="mact"><button class="x" data-nedit="${n.id}" title="Editar" aria-label="Editar nota">${ICO.pen}</button><button class="x" data-ndel="${n.id}" title="Apagar" aria-label="Apagar nota">${IC.x}</button></div></div>` }); }
+    if ((K === 'all' || K === 'tinta') && !q) for (const pg of inkPages) { const n = ink.filter(s => s.page === pg).length;
+      items.push({ pg, y: 1e6, html: `<div class="mitem mink"><span class="sw nsw">${ICO.pen}</span><div class="mbody"><p data-pg="${pg}"><span class="pg">Página ${pg} · Desenhos</span>${n} traço${n > 1 ? 's' : ''} à mão</p></div><div class="mact"><button class="x" data-inkdel="${pg}" title="Apagar os desenhos desta página" aria-label="Apagar desenhos da página ${pg}">${IC.x}</button></div></div>` }); }
+    items.sort((a, b) => a.pg - b.pg || a.y - b.y);
+    h += items.length ? `<div class="mlist">${items.map(i => i.html).join('')}</div>` : `<p class="note">Nada encontrado${q ? ` para “${esc(markQ)}”` : ''}.</p>`;
+    return h;
+  }
+  const thumbs = new Map();
+  function afterMarks(b) {
+    const q = b.querySelector('#mq');
+    if (q) q.addEventListener('input', () => { markQ = q.value; const pos = q.selectionStart; renderStudy(); const n = $('#mq'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch {} } });
+    b.querySelectorAll('img[data-thumb]').forEach(async img => {
+      const h = S.rec && S.rec.highlights.find(x => x.id === img.dataset.thumb); if (!h) return;
+      const k = S.key + h.id;
+      if (!thumbs.has(k)) { try { const p = S.pages[h.page - 1]; if (!p || !p.page) return; const bl = await toWebp(await cropBlob(h.page, h.rects[0]), 520); thumbs.set(k, URL.createObjectURL(bl)); } catch { return; } }
+      img.src = thumbs.get(k);
+    });
+  }
+  $('#sbody').addEventListener('click', e => {
+    const t = e.target.closest('[data-mk],[data-pg],[data-hnote],[data-nedit],[data-ndel],[data-inkdel],[data-esqren]'); if (!t || !S.rec) return;
+    const R = rec(), d = t.dataset;
+    if (d.mk) { markKind = d.mk; renderStudy(); return; }
+    if (d.hnote) { const h = R.highlights.find(x => x.id === d.hnote); if (h) editHlNote(h); return; }
+    if (d.esqren) { const h = R.highlights.find(x => x.id === d.esqren); if (h) renameEsq(h); return; }
+    if (d.nedit) return editNote(d.nedit);
+    if (d.ndel) { snap(); R.notes = R.notes.filter(n => n.id !== d.ndel); renderMarks(); save(); renderStudy(); return; }
+    if (d.inkdel) { snap(); R.ink = R.ink.filter(s => s.page !== +d.inkdel); renderMarks(); save(); renderStudy(); toast('Desenhos apagados. Ctrl+Z desfaz.'); return; }
+    if (d.pg) { if (innerWidth < 760) toggleStudy(false); const pg = +d.pg; scrollToBox(pg, [0, +(d.y || 0), 10, 10], true); return; }
+  });
+
+  /* ---------- para o "Resumo da minha leitura": tudo o que o aluno marcou, em ordem ---------- */
+  window.SXR = {
+    items() {
+      const R = rec(); if (!R) return [];
+      const out = R.highlights.map(h => ({ page: h.page, y: h.y || 0, kind: h.esq ? 'esquema' : 'texto', text: h.esq ? (h.nt || '') : h.text, nt: h.esq ? '' : (h.nt || ''), color: h.color || 'y', colorName: colorOf(h.color).name, st: h.st || '', box: h.rects[0], eid: h.eid || '' }))
+        .concat(R.notes.map(n => ({ page: n.page, y: n.y, kind: 'nota', text: n.t, nt: '', color: '', colorName: '', st: '', box: [n.x, n.y, 0, 0] })));
+      return out.sort((a, b) => a.page - b.page || a.y - b.y);
+    },
+    async crop(page, box) { const b = await toWebp(await cropBlob(page, box)); return await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); }); },
+    favorites() { const R = rec(); return R ? R.bm.slice() : []; },
+  };
+  window.AN = { paint, snap, editHlNote, editNote, renameEsq, marksHtml, afterMarks, open, inkOf, ICO, get tool() { return A.tool; } };
+})();
+</script>
+
+<script>
+/* Listas de escolha do Scribax com o acabamento da A Jornada (cores do Scribax): substitui o menu do navegador.
+   Funciona no teclado (setas, Enter, Esc, letra inicial) e no toque; abre para cima quando falta espaço e nunca passa da borda da tela. */
+(function(){
+  const done=new WeakSet();let cur=null;
+  const chev='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  const btnOf=s=>{const b=s.nextElementSibling;return b&&b.classList.contains('sxs-b')?b:null};
+  function label(s,b){const o=s.options[s.selectedIndex];b.querySelector('.sxs-v').textContent=o?o.textContent:'';b.disabled=s.disabled}
+  function close(focus){if(!cur)return;const {L,b}=cur;L.remove();b.setAttribute('aria-expanded','false');b.classList.remove('open');cur=null;if(focus)b.focus()}
+  function act(it,noScroll){if(!cur||!it)return;cur.L.querySelectorAll('.sxs-o.k').forEach(x=>x.classList.remove('k'));it.classList.add('k');cur.k=+it.dataset.i;cur.b.setAttribute('aria-activedescendant',it.id);if(!noScroll)it.scrollIntoView({block:'nearest'})}
+  function pick(i){const {s,b}=cur;close(true);if(s.selectedIndex!==i){s.selectedIndex=i;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))}if(s.isConnected)label(s,b)}
+  function open(s,b){close();label(s,b);const L=document.createElement('div'),id='sxs'+Math.random().toString(36).slice(2,7);L.className='sxs-l';L.id=id;L.setAttribute('role','listbox');
+    const t=b.getAttribute('data-t');if(t)L.setAttribute('aria-label',t);
+    [...s.options].forEach((o,i)=>{if(o.hidden)return;const it=document.createElement('div');it.className='sxs-o'+(i===s.selectedIndex?' on':'');it.id=id+'-'+i;it.setAttribute('role','option');it.setAttribute('aria-selected',i===s.selectedIndex?'true':'false');it.dataset.i=i;it.textContent=o.textContent;if(o.disabled)it.setAttribute('aria-disabled','true');L.appendChild(it)});
+    document.body.appendChild(L);
+    const r=b.getBoundingClientRect(),vw=document.documentElement.clientWidth,vh=innerHeight;
+    L.style.minWidth=Math.min(Math.max(r.width,160),vw-16)+'px';L.style.maxWidth=(vw-16)+'px';
+    const below=vh-r.bottom-12,above=r.top-12,need=Math.min(L.scrollHeight,320),up=below<need&&above>below;
+    L.style.maxHeight=Math.max(96,Math.min(320,up?above:below))+'px';
+    L.style.left=Math.max(8,Math.min(vw-L.offsetWidth-8,r.left))+'px';
+    if(up)L.style.bottom=(vh-r.top+6)+'px';else L.style.top=(r.bottom+6)+'px';
+    b.setAttribute('aria-expanded','true');b.setAttribute('aria-controls',id);b.classList.add('open');cur={L,b,s,k:s.selectedIndex};
+    act(L.querySelector('.sxs-o.on')||L.querySelector('.sxs-o:not([aria-disabled])'));
+    L.addEventListener('pointerdown',e=>e.preventDefault());
+    L.addEventListener('click',e=>{const it=e.target.closest('.sxs-o');if(it&&!it.hasAttribute('aria-disabled'))pick(+it.dataset.i)});
+    L.addEventListener('pointermove',e=>{const it=e.target.closest('.sxs-o');if(it&&!it.classList.contains('k'))act(it,true)});
+  }
+  function enh(s){if(done.has(s))return;done.add(s);const b=document.createElement('button');b.type='button';b.className='sxs-b'+(s.classList.contains('btn')?' btn':'');
+    b.setAttribute('aria-haspopup','listbox');b.setAttribute('aria-expanded','false');
+    const t=s.getAttribute('aria-label')||(s.labels&&s.labels[0]?s.labels[0].textContent.trim():'');if(t){b.setAttribute('data-t',t);b.title=t}
+    if(s.id&&s.labels&&s.labels[0]){b.id=s.id+'-b';s.labels[0].htmlFor=b.id}
+    b.innerHTML='<span class="sxs-v"></span>'+chev;s.after(b);s.classList.add('sxs-n');s.tabIndex=-1;s.setAttribute('aria-hidden','true');label(s,b);
+    b.addEventListener('click',e=>{e.stopPropagation();if(cur&&cur.b===b)close();else open(s,b)});
+    b.addEventListener('keydown',e=>{
+      if(!cur||cur.b!==b){if(['ArrowDown','ArrowUp','Enter',' '].includes(e.key)){e.preventDefault();open(s,b)}return}
+      const its=[...cur.L.querySelectorAll('.sxs-o:not([aria-disabled])')],ci=Math.max(0,its.findIndex(x=>+x.dataset.i===cur.k));
+      if(e.key==='ArrowDown'){e.preventDefault();act(its[Math.min(its.length-1,ci+1)])}
+      else if(e.key==='ArrowUp'){e.preventDefault();act(its[Math.max(0,ci-1)])}
+      else if(e.key==='Home'||e.key==='PageUp'){e.preventDefault();act(its[0])}
+      else if(e.key==='End'||e.key==='PageDown'){e.preventDefault();act(its[its.length-1])}
+      else if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(cur.k)}
+      else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close(true)}
+      else if(e.key==='Tab')close();
+      else if(e.key.length===1){const q=e.key.toLowerCase(),n=its.slice(ci+1).concat(its.slice(0,ci+1)).find(x=>x.textContent.trim().toLowerCase().startsWith(q));if(n)act(n)}});
+    new MutationObserver(()=>label(s,b)).observe(s,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled']});
+    s.addEventListener('change',()=>label(s,b));
+  }
+  function scan(){document.querySelectorAll('select:not(.sxs-n)').forEach(enh)}
+  let q=0;new MutationObserver(()=>{if(!q)q=requestAnimationFrame(()=>{q=0;scan()})}).observe(document.body,{childList:true,subtree:true});
+  /* o app às vezes troca o valor por código: o rótulo se acerta antes de cada toque */
+  document.addEventListener('pointerdown',e=>{document.querySelectorAll('select.sxs-n').forEach(s=>{const b=btnOf(s);if(b)label(s,b)});if(cur&&!cur.L.contains(e.target)&&!cur.b.contains(e.target))close()},true);
+  document.addEventListener('focusin',e=>{const b=e.target.closest&&e.target.closest('.sxs-b');if(b&&b.previousElementSibling)label(b.previousElementSibling,b)});
+  addEventListener('resize',()=>close());
+  document.addEventListener('scroll',e=>{if(cur&&!cur.L.contains(e.target))close()},true);
+  scan();
+})();
+</script>
 </body></html>
