@@ -629,7 +629,9 @@ body:has(>#pfWrap:not([hidden]))>.app{content-visibility:hidden}
 :root[data-vis="jornada"]:not([data-navc="1"]) .nav>button[aria-current="page"]::before{animation:none!important}
 :root[data-vis="jornada"]:not([data-navc="1"]) .nav>button[aria-current="page"]::after{content:"";position:absolute;left:14px;top:50%;width:10px;height:10px;margin-top:-7px;border-radius:50%;background:rgba(255,95,143,.6);z-index:0;pointer-events:none;opacity:0;animation:jxRing 2.2s ease-out infinite;will-change:transform,opacity}
 @keyframes jxRing{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(2.4);opacity:0}}
-@media (prefers-reduced-motion:reduce){:root[data-vis="jornada"] .nav>button[aria-current="page"]::after{animation:none;display:none}}body:has(>#pfWrap:not([hidden]))>.app *,body:has(>#pfWrap:not([hidden]))>.app *::before,body:has(>#pfWrap:not([hidden]))>.app *::after{animation-play-state:paused!important}</style>
+@media (prefers-reduced-motion:reduce){:root[data-vis="jornada"] .nav>button[aria-current="page"]::after{animation:none;display:none}}body:has(>#pfWrap:not([hidden]))>.app *,body:has(>#pfWrap:not([hidden]))>.app *::before,body:has(>#pfWrap:not([hidden]))>.app *::after{animation-play-state:paused!important}.own-mk{display:inline-block;font-size:.78em;font-weight:700;color:#e9a93a;background:rgba(233,169,58,.14);border:1px solid rgba(233,169,58,.45);border-radius:999px;padding:0 7px;margin-right:4px;white-space:nowrap;vertical-align:1px}.mm-add{margin-top:10px;border-top:1px solid rgba(255,255,255,.12);padding-top:8px}.mm-add summary{cursor:pointer;font-weight:700}
+.esteira{margin:8px 16px 4px;padding:10px 12px;border-radius:12px;background:rgba(233,169,58,.08);border:1px solid rgba(233,169,58,.35)}.esteira .es-h{display:flex;justify-content:space-between;gap:8px;font-size:.86em}.esteira .es-h span{color:#e9a93a;font-weight:700}.esteira ol{list-style:none;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:8px 0 6px;padding:0}.esteira li{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.74em;text-align:center;opacity:.55}.esteira li i,.esteira li svg{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1.5px solid currentColor;font-style:normal;font-weight:700}.esteira li.ok{opacity:.9;color:#7fe8b6}.esteira li.now{opacity:1;color:#e9a93a;font-weight:700}.esteira li.now i{background:#e9a93a;color:#1b1233;border-color:#e9a93a}.esteira p{margin:0;font-size:.86em}.rspend{border-left:3px solid #e9a93a;padding-left:10px}
+</style>
 </head><body>
 <style>#jx-splash{position:fixed;inset:0;z-index:2147483550;display:grid;place-items:center;color:#f1ecff;font:600 15px Figtree,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(900px 620px at 50% 40%,rgba(160,107,255,.30),transparent 62%),linear-gradient(160deg,#120d2b 0%,#0c0a1d 55%,#0a0817 100%);transition:opacity .28s ease}
 #jx-splash.out{opacity:0;pointer-events:none}
@@ -6466,6 +6468,21 @@ document.addEventListener("change",e=>{const el=e.target,k=el&&el.dataset&&el.da
   if(k==="mtdAdv")UI.mtd.adv=+el.value;else{const o=k==="mtdPin"?"pin":"lv";UI.mtd[o]=UI.mtd[o]||{};const v=o==="pin"?+el.value:el.value;if(v)UI.mtd[o][el.dataset.s]=v;else delete UI.mtd[o][el.dataset.s]}mtdModal()});
 function mtdGrava(m,msg){const c=core();c.mtd=m;UI.mtd=null;delete c.nextDraft;touch("core");simCache.key="";$("layer3").innerHTML="";try{replanCurrent()}catch(e){console.error(e)}render();toast(msg)}
 
+/* ciclo da aula (padrão do presidente, 24/12): Teoria -> Revisão -> Mapeamento das questões do PDF -> Questões do TEC -> Teste -> Resumo direcionado */
+const CY_NX={R:"M",M:"Q",Q:"E",E:"S"},CY_TST=3,CY_NQ=20,CY_MIN=40;
+/* assunto do caderno de teste: as aulas que ele cobre (até 70 letras) */
+function tstName(sid,c){let n="";try{const p=(partsOf(sid,c)||[])[0];if(p)n=String(p.title||"").split("(")[0].trim()||String(p.name||"").replace(/\.pdf$/i,"").replace(/^\d+\.\s*/,"")}catch(e){}if(!n){const a=auOf(sid,c);n=a&&a.d||""}return n.replace(/[:(;.]/g,",").replace(/[,\s]+$/,"")}
+function tstTopic(t){const L=aSet(t);return("Teste "+(L.length>1?"Aulas "+L[0]+" a "+L[L.length-1]:"Aula "+L[0])+" - "+L.map(c=>tstName(t.sid,c)).filter(Boolean).join(", ")).replace(/[:(;]/g,",")}
+/* esteira da aula: em que passo o aluno está e qual é o próximo */
+const ES_PH=[["Teoria","Leia a aula e marque o que achar importante. As suas marcações viram o resumo da sua leitura."],["Revisão","Revise com o resumo da aula e o resumo das suas marcações (os dois saem em PDF)."],["Mapeamento","Resolva aqui as questões do PDF da aula, numeradas numa janela só. Cada erro já vai para o reforço."],["Questões do TEC","Resolva o caderno do TEC desta aula e traga o resultado. Os erros vão para o reforço."],["Teste","Teste das últimas aulas, sem consulta: veja os comentários só no fim. Os erros vão para o reforço."],["Resumo direcionado","Feche a aula com o resumo direcionado (PDF): o que mais cai e onde você errou."]];
+const esStep=t=>t.ph==="T"?0:t.sum?5:t.ph==="R"?1:t.ph==="M"?2:t.tst?4:t.ph==="Q"?3:-1;
+function esteiraHTML(t){try{if(t.ref||t.fu||t.gen||t.acc||!t.aula||String(t.aula).startsWith("x:"))return"";const k=esStep(t);if(k<0)return"";const c=t.tst?aSet(t)[aSet(t).length-1]:t.aula;
+  const all=allTasks().filter(x=>x.sid===t.sid&&!x.ref&&!x.fu&&!x.gen&&!x.acc&&(x.tst?aSet(x)[aSet(x).length-1]===c:x.aula===c)),st=ES_PH.map((_,i)=>{const L=all.filter(x=>esStep(x)===i);return!L.length?"":L.every(x=>x.done)?"ok":"todo"});
+  const nx=st.findIndex((v,i)=>v==="todo"&&i>k);
+  return`<div class="esteira" aria-label="Passos da ${esc(auLabel(t.sid,c))}"><div class="es-h"><b>${esc(auLabel(t.sid,c))} · linha de produção</b><span>Passo ${k+1} de 6</span></div><ol>${ES_PH.map(([n],i)=>`<li class="${i===k?"now":st[i]}">${st[i]==="ok"&&i!==k?ic("check"):`<i>${i+1}</i>`}<span>${n}</span></li>`).join("")}</ol><p>${ES_PH[k][1]}${nx>=0?` <b>Depois:</b> ${ES_PH[nx][0]}.`:""}</p></div>`}catch(e){return""}}
+/* erros que chegam ao resumo: o aluno escolhe (padrão) ou entram sozinhos (core().errRes==="auto") */
+function resErrAdd(R0,ent){R0.err=R0.err||[];R0.errPend=R0.errPend||[];if(R0.err.some(e=>e.qk===ent.qk)||R0.errPend.some(e=>e.qk===ent.qk)||(R0.errNo||[]).includes(ent.qk))return;
+  if(core().errRes==="auto")R0.err.push(ent);else R0.errPend.push(ent)}
 function planMeta(ctx,sim){
   const MT=mtdOn(),nMax=MT?mtdNT():NT();
   const cfg=core().cfg,B=cfg.hrs*cfg.dias*60,out=[];
@@ -6489,22 +6506,25 @@ function planMeta(ctx,sim){
     else if(st==="M"){const sem=[];aus.forEach(a=>{const p=pdfOfAula(sid,a.c)||(pdfForTopicAula(sid,a)||{}).p;if(!p){sem.push(a.c);return}const ms=partsOf(sid,a.c).filter(q=>q.qc);(ms.length?ms:[p]).forEach(q=>plan.push({ph:"M",sid,aula:a.c,pdf:q.id,pa:q.qc||0,pb:q.qc?q.pages:0,min:z.M}))});
       if(sem.length)plan.push({ph:"M",sid,aula:sem[0],aulas:sem,pdf:"",pa:0,pb:0,min:clamp(r5(z.M*k),25,120)})}
     else if(st==="Q"){const nq=QNQ(Math.round(z.nq*k));plan.push({ph:"Q",sid,aula:cs[0],aulas:cs,nq,min:nq*MINQ,quiz:aus.map(a=>a.q).filter(Boolean).join(", ")})}
+    else if(st==="E"){/* fase TESTE: fecha o ciclo da aula com um teste das últimas aulas já estudadas da matéria (até 3, terminando nesta) */
+      const L=AU(sid),ix=L.findIndex(a=>a.c===cs[cs.length-1]),ta=L.slice(Math.max(0,ix-(CY_TST-1)),ix+1).filter(a=>a.tp&&a.tp.length&&!String(a.c).startsWith("x:")).map(a=>a.c);
+      plan.push({ph:"Q",sid,aula:ta[0]||cs[0],aulas:ta.length?ta:cs,tst:1,cy:1,nq:CY_NQ,min:CY_MIN})}
     return plan};
+  /* o ciclo da aula anda inteiro dentro da meta; só o que não couber (meta cheia) passa para a próxima */
+  const chain=(sid,c,st)=>{let s=st;while(s){if(out.length>=nMax){pOut.push({sid,c,st:s});return}cyclePlan(sid,[c],s).forEach(mk);cnt[sid]=(cnt[sid]||0)+1;s=CY_NX[s]}};
   const KN=core().conh||{},ERR=PSE?(()=>{const m={};try{REV().forEach(x=>{if(x.tq||x.k==="err")m[x.sid]=(m[x.sid]||0)+1})}catch(e){}return m})():{};
   const W=sid=>{const i=EDI[sid],L=AU(sid),pr=ctx.prog[sid],kn=KN[sid]==null?1:[1.2,1.05,.9,.7][+KN[sid]]||1,er=PSE?1+Math.min(.5,(ERR[sid]||0)*.04):1;return Math.max(.5,qOf(ED[i]))*LVS[lvl(i)].m*auRel(sid,pr&&L[pr.i])*mwOf(sid)*kn*er*(PSE?Math.max(.6,qOf(ED[i])/Math.max(1,100/ED.length)):1)};
   const cnt=ctx.cnt;
   const byWeight=()=>{const m=new Map(),Wc=s=>{let v=m.get(s);if(v===undefined){v=W(s);m.set(s,v)}return v};return(a,b)=>(cnt[a]||0)/Wc(a)-(cnt[b]||0)/Wc(b)||EDI[a]-EDI[b]};
   /* 1) um passo pendente por matéria (o assunto mais antigo da fila daquela matéria) */
   const queue={};pIn.forEach(x=>{(queue[x.sid]=queue[x.sid]||[]).push(x)});
-  Object.values(queue).forEach(L=>L.sort((x,y)=>{const A=AU(x.sid),ia=A.findIndex(a=>a.c===x.c),ib=A.findIndex(a=>a.c===y.c);return (x.st==="X")-(y.st==="X")||ia-ib||"RMQSX".indexOf(x.st)-"RMQSX".indexOf(y.st)}));
+  Object.values(queue).forEach(L=>L.sort((x,y)=>{const A=AU(x.sid),ia=A.findIndex(a=>a.c===x.c),ib=A.findIndex(a=>a.c===y.c);return (x.st==="X")-(y.st==="X")||ia-ib||"RMQESX".indexOf(x.st)-"RMQESX".indexOf(y.st)}));
   if(!MT)Object.keys(queue).sort(byWeight()).forEach(sid=>{
     const L=queue[sid],x=L[0],au=auOf(sid,x.c);
     if(!au){L.slice(1).forEach(y=>pOut.push(y));return}
     if(out.length>=nMax){L.forEach(y=>pOut.push(y));return}
-    if(x.st==="X")mk({ph:"T",sid,aula:x.c,whole:1,xo:1,min:45});
-    else cyclePlan(sid,[x.c],x.st).forEach(mk);
-    cnt[sid]=(cnt[sid]||0)+1;
-    const nx={R:"M",M:"Q",Q:"S"}[x.st];if(nx)pOut.push({sid,c:x.c,st:nx});
+    if(x.st==="X"){mk({ph:"T",sid,aula:x.c,whole:1,xo:1,min:45});cnt[sid]=(cnt[sid]||0)+1}
+    else chain(sid,x.c,x.st);
     L.slice(1).forEach(y=>pOut.push(y));
   });
   /* 2) teoria: uma sessão por matéria, só de quem não tem ciclo pendente */
@@ -6574,7 +6594,8 @@ function planMeta(ctx,sim){
     ctx.pend=live;ctx.day=addDays(ctx.day||today(),Math.max(1,cfg.dias));
     const o=mtdSpread(out);o.forEach((t,i)=>{t.k=i+1});ctx.prevT=groupT(o);return o}
   ED.map(x=>x.id).filter(sid=>left(sid)&&!pendSid.has(sid)&&!out.some(t=>t.sid===sid)).sort(byWeight())
-    .forEach(sid=>{if(out.length<nMax)takeT(sid)});
+    .forEach(sid=>{if(out.length<nMax){takeT(sid);/* aula terminada nesta meta: revisão, mapeamento, questões e teste entram logo atrás */
+      completed.splice(0).forEach(({sid:s2,au})=>{if(au.tp&&au.tp.length)chain(s2,au.c,"R");const tmp=[];pushPend(tmp,s2,au,ctx.xq);tmp.filter(x=>x.st!=="R").forEach(x=>pOut.push(x))})}});
   /* 3) revisões acumuladas só preenchem vaga de matéria sem tarefa nesta meta (não aceleram o ciclo) */
   if(!sim&&out.length<nMax){const busy=new Set([...pIn,...pOut].map(x=>x.sid+":"+x.c));out.forEach(t=>aSet(t).forEach(a=>busy.add(t.sid+":"+a)));
     const due=accDue(ctx,busy).filter(x=>!out.some(t=>t.sid===x.sid)&&!pendSid.has(x.sid)),bySid={};
@@ -6638,9 +6659,9 @@ function applyPick(ctx,t){
     if(t.open&&t.pb>=EST_PG){pr.i=idx+1;pr.pg=1;push(t.aula)}else{pr.i=idx;pr.pg=t.pb+1}return;
   }
   if(t.gen)return;
-  const st=t.sum?"S":t.ph;
+  const st=t.sum?"S":t.tst&&t.cy?"E":t.ph;
   aSet(t).forEach(c=>{const j=pend.findIndex(x=>x.sid===sid&&x.c===c&&(x.st||"R")===st);if(j<0)return;pend.splice(j,1);
-    if(st==="R")pend.push({sid,c,st:"M"});else if(st==="M")pend.push({sid,c,st:"Q"});else if(st==="Q")pend.push({sid,c,st:"S"})});
+    const nx=CY_NX[st];if(nx)pend.push({sid,c,st:nx})});
 }
 function addMore(k,day,only){
   const c=core(),r=curMeta();if(!r)return 0;
@@ -6750,8 +6771,8 @@ function replanCurrent(){
   const logged0=new Set(LOGS().map(l=>l.t));
   const keep=(md.tasks||[]).filter(t=>t.done||logged0.has(t.id));
   const oldPend=(md.tasks||[]).filter(t=>!keep.includes(t));
-  const sigOf=t=>[t.sid,t.ph,t.sum?1:0,t.aula||"",aSet(t).join(","),t.whole?1:0,t.pa||0,t.pb||0,t.pdf||""].join("|");
-  const sameTask=(a,b)=>a.sid===b.sid&&a.ph===b.ph&&!!a.sum===!!b.sum&&(aSet(a).some(x=>aSet(b).includes(x))||(!aSet(a).length&&!aSet(b).length&&(a.aula||"")===(b.aula||"")))&&(b.ph!=="T"||a.whole||b.whole||!a.pa||!b.pa||(a.pdf&&b.pdf&&a.pdf===b.pdf&&a.pa<=b.pb&&b.pa<=a.pb)||(mtdOn()&&!a.pdf&&!b.pdf&&a.pa<=b.pb&&b.pa<=a.pb));
+  const sigOf=t=>[t.sid,t.ph,t.sum?1:0,t.tst||0,t.aula||"",aSet(t).join(","),t.whole?1:0,t.pa||0,t.pb||0,t.pdf||""].join("|");
+  const sameTask=(a,b)=>a.sid===b.sid&&a.ph===b.ph&&!!a.sum===!!b.sum&&!!a.tst===!!b.tst&&(aSet(a).some(x=>aSet(b).includes(x))||(!aSet(a).length&&!aSet(b).length&&(a.aula||"")===(b.aula||"")))&&(b.ph!=="T"||a.whole||b.whole||!a.pa||!b.pa||(a.pdf&&b.pdf&&a.pdf===b.pdf&&a.pa<=b.pb&&b.pa<=a.pb)||(mtdOn()&&!a.pdf&&!b.pdf&&a.pa<=b.pb&&b.pa<=a.pb));
   const dupOf=t=>keep.some(k=>sameTask(k,t));
   c.rq=md.snap&&md.snap.rq?Object.assign({},md.snap.rq):(c.rq||{});c.prog=md.snap&&md.snap.prog?JSON.parse(JSON.stringify(md.snap.prog)):{};c.pend=md.snap&&md.snap.pend?JSON.parse(JSON.stringify(md.snap.pend)):[];c.tcnt=md.snap&&md.snap.cnt?Object.assign({},md.snap.cnt):{};c.xq=md.snap&&md.snap.xq?Object.assign({},md.snap.xq):(c.xq||{});
   const fu=(md.tasks||[]).filter(t=>t.fu);md.tasks=[];
@@ -6798,12 +6819,13 @@ function phaseLocks(ts){const M=JX_MEMO;if(M){const W=M.__pl||(M.__pl=new WeakMa
   const lk={};
   ts.forEach(t=>{
     if(t.gen||!t.aula||t.done)return;
-    const ts0=aSet(t),same=x=>x!==t&&!x.gen&&x.sid===t.sid&&aSet(x).some(c=>ts0.includes(c));
+    const ts0=aSet(t),same=x=>x!==t&&!x.gen&&!x.fu&&x.sid===t.sid&&aSet(x).some(c=>ts0.includes(c));
     let pre=null,why="";
     if(t.ph==="T"){pre=ts.filter(x=>same(x)&&x.ph==="T"&&x.aula===t.aula&&(x.pa||0)<(t.pa||0)).find(x=>!x.done);why="a parte anterior desta aula"}
-    else if(t.sum){pre=ts.find(x=>same(x)&&x.ph==="Q"&&!x.done)||ts.find(x=>same(x)&&(x.ph==="M"||(x.ph==="R"&&!x.sum))&&!x.done)||ts.find(x=>same(x)&&x.ph==="T"&&!x.done);why=pre&&pre.ph==="Q"?"as questões desta aula":pre&&pre.ph==="M"?"o mapeamento desta aula":pre&&pre.ph==="R"?"a revisão desta aula":"a leitura desta aula"}
+    else if(t.sum){pre=ts.find(x=>same(x)&&x.tst&&!x.done)||ts.find(x=>same(x)&&x.ph==="Q"&&!x.done)||ts.find(x=>same(x)&&(x.ph==="M"||(x.ph==="R"&&!x.sum))&&!x.done)||ts.find(x=>same(x)&&x.ph==="T"&&!x.done);why=pre&&pre.tst?"o teste desta aula":pre&&pre.ph==="Q"?"as questões desta aula":pre&&pre.ph==="M"?"o mapeamento desta aula":pre&&pre.ph==="R"?"a revisão desta aula":"a leitura desta aula"}
     else if(t.ph==="R"){pre=ts.find(x=>same(x)&&x.ph==="T"&&!x.done);why="a leitura desta aula"}
     else if(t.ph==="M"){pre=ts.find(x=>same(x)&&x.ph==="R"&&!x.sum&&!x.done)||ts.find(x=>same(x)&&x.ph==="T"&&!x.done);why=pre&&pre.ph==="R"?"a revisão desta aula":"a leitura desta aula"}
+    else if(t.ph==="Q"&&t.tst&&t.cy){pre=ts.find(x=>same(x)&&x.ph==="Q"&&!x.tst&&!x.done);why="as questões do TEC desta aula";if(!pre){pre=ts.find(x=>same(x)&&x.ph==="M"&&!x.done)||ts.find(x=>same(x)&&x.ph==="R"&&!x.sum&&!x.done)||ts.find(x=>same(x)&&x.ph==="T"&&!x.done);why=pre&&pre.ph==="M"?"o mapeamento desta aula":pre&&pre.ph==="R"?"a revisão desta aula":"a leitura desta aula"}}
     else if(t.ph==="Q"){pre=ts.find(x=>same(x)&&x.ph==="M"&&!x.done)||ts.find(x=>same(x)&&x.ph==="R"&&!x.sum&&!x.done)||ts.find(x=>same(x)&&x.ph==="T"&&!x.done);why=pre&&pre.ph==="M"?"o mapeamento "+(ts0.length>1?"destas aulas":"desta aula"):pre&&pre.ph==="R"?"a revisão desta aula":"a leitura desta aula"}
     if(pre)lk[t.id]=why;
   });
@@ -7360,7 +7382,7 @@ function tecCadCard(c,t){const tm=tecCadMin(c),done=t&&t.done;
    Já existe caderno na conta do aluno → abre direto nas questões. "Novas" cria outro pedindo ao TEC para remover as já resolvidas
    (o favorito procura esse filtro na tela do TEC) e manda também os números já registrados aqui; se o TEC não deixar excluir,
    a plataforma avisa ao voltar — não promete o que não dá. */
-const tShort=x=>{let y=String(x).split(/[:(;]/)[0].trim();if(y.length>70)y=y.slice(0,70).replace(/\s+\S*$/,"");return y||String(x).slice(0,70)};
+const tShort=x=>{let y=String(x).split(/[:(;]/)[0].trim();const lim=/^Teste Aulas? /.test(y)?160:70;if(y.length>lim)y=y.slice(0,lim).replace(/\s+\S*$/,"");return y||String(x).slice(0,70)};
 const TEC_TOPIC_N=30;
 const tecTopicKey=(sid,topic)=>sid+"|t:"+norm(tShort(topic)).slice(0,40);
 function tecTopRegK(k,create){const c=core();c.tecTop=c.tecTop||{};if(create&&!c.tecTop[k])c.tecTop[k]={seq:0,cads:[],done:[],err:[]};return c.tecTop[k]||{seq:0,cads:[],done:[],err:[]}}
@@ -7989,10 +8011,12 @@ function qbRecord(q,ok){try{qbRecordBarema(q,ok,"caderno");qbEnqueueCaderno(q,ok
  const key="qb:"+q.id,ex=REV().find(r=>r.key===key&&!r.fixed);
  if(ok){if(ex){ex.fixed=today();ex.done=true;touch("rev")}return}
  if(ex)return;
- const aula=tecAulaDoAssunto(X.sid,q.assunto||X.topic,"");
+ let aula="";try{const ft=X.tid?findTask(X.tid):null;if(ft){const L=aSet(ft.t);aula=L[L.length-1]||ft.t.aula||""}}catch(e){}
+ const tm=/^Teste Aulas? (\d+)(?: a (\d+))?/.exec(String(X.topic||""));if(!aula&&tm)aula=tm[2]||tm[1];
+ if(!aula)aula=tecAulaDoAssunto(X.sid,q.assunto||X.topic,"");
  const rid=uid();REV().push({id:rid,key,label:"Questão do banco próprio · "+(q.assunto||X.topic),sid:X.sid,d0:today(),step:0,done:false,tq:1,link:"",kind:"err",note:q.com||"",as:q.assunto||X.topic,aula,why:"",mass:1,qb:1});touch("rev");
  try{const ent={id:uid(),qk:key,tema:String(q.assunto||X.topic).slice(0,80),motivo:"",regra:("Gabarito: Letra "+q.k+". "+(q.com||"")).slice(0,800),base:(qbBaseInfo(q).fonte+" — "+qbBaseInfo(q).regra).slice(0,800),q:String(q.q||"").slice(0,240),link:"",at:Date.now()};
-  if(aula){const R0=resGet(X.sid,aula);R0.err=R0.err||[];if(!R0.err.some(e=>e.qk===key)){R0.err.push(ent);touch(resKey(X.sid,aula))}}
+  if(aula){const R0=resGet(X.sid,aula);resErrAdd(R0,ent);touch(resKey(X.sid,aula))}
   else{const RM=resmGet(X.sid);RM.errTec=RM.errTec||[];if(!RM.errTec.some(e=>e.qk===key)){RM.errTec.push(ent);touch(resmKey(X.sid))}}}catch(e){}
 }
 function qbParseCSV(tx){const lines=tx.split(/\r?\n/).filter(l=>l.trim());if(lines.length<2)return[];
@@ -8844,7 +8868,7 @@ async function drawPage(){
    (resumo automático + marcações, ou resumo só das marcações); por padrão o resumo é automático, pela incidência. */
 const HLC={am:["Importante","#ffe14a"],vd:["Conceito / definição","#7ee08a"],rs:["Exceção / pegadinha","#ff8fc0"],az:["Lei / artigo","#7cc4ff"],q:["Caiu em questão","#ffa53d"]};
 const HLS=pid=>{const k="hl-"+pid;return(D[k]||(D[k]={items:[]})).items};
-const hlCfg=()=>Object.assign({on:false,mode:"mix"},core().hlc||{});
+const hlCfg=()=>Object.assign({on:true,mode:"mix"},core().hlc||{});
 const hlIn=(pid,a,b)=>HLS(pid).filter(h=>h.p>=a&&h.p<=b).sort((x,y)=>x.p-y.p||(x.ix[0]||0)-(y.ix[0]||0));
 const hlUniq=L=>{const S=new Set();return L.filter(h=>{const k=String(h.t).toLowerCase().replace(/\W+/g,"").slice(0,90);if(S.has(k))return false;S.add(k);return true})};
 const hlAula=(sid,c)=>partsOf(sid,c).flatMap(p=>HLS(p.id).map(h=>Object.assign({pid:p.id},h))).sort((x,y)=>x.p-y.p);
@@ -8920,7 +8944,7 @@ async function mmToPdf(x){if(!window.PDFLib)await loadScript("https://cdnjs.clou
       else pg.drawRectangle({x:x0,y,width:boxW,height:h,color:rgb(1,1,1),borderColor:t.d===1?cc:line,borderWidth:t.d===1?1.4:.8});
       t.ls.forEach((l,i)=>pg.drawText(l,{x:x0+5,y:y+h-4-(i+1)*fs*1.2+1,size:fs,font:t.d<=1?FB:F,color:t.d===0?rgb(1,1,1):ink}))};
     draw(T);return T}
-  const sub=S.n+" · "+(x.src?"base: "+({ambos:"resumos + esquemas",res:"resumos",esq:"esquemas"})[x.src]:"mapa da IA")+" · "+new Date().toLocaleDateString("pt-BR");
+  const sub=S.n+" · "+(x.src?"base: "+({ambos:"resumos + esquemas",res:x.aula?"sua leitura + resumo da aula + seus erros"+(x.extra?" + material extra":""):"resumos",esq:"esquemas"})[x.src]:"mapa da IA")+" · "+new Date().toLocaleDateString("pt-BR");
   const count=n=>1+kids(n).reduce((a,k)=>a+count(k),0);
   if(count(x.tree)<=40)drawTree(x.tree,x.title,sub);
   else{drawTree({t:x.tree.t,c:kids(x.tree).map(k=>({t:k.t}))},x.title+" · visão geral",sub);kids(x.tree).forEach((k,i)=>drawTree(k,(i+1)+". "+k.t,x.title))}
@@ -8986,7 +9010,7 @@ function txtCleanSym(t){return String(t||"")
   .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\uFFFD\uE000-\uF8FF\u200B-\u200F\uFEFF]/g," ")
   .replace(/\bfi\s+(?=[a-zà-ú])/gi,"fi").replace(/\bfl\s+(?=[a-zà-ú])/gi,"fl")
   .replace(/\s*(?:→|➜|➔|⟶|⇒|↳)\s*/g,"; ")
-  .replace(/[□■☐☑☒✓✔✗✘•▪◦◆◇★☆►▶◀◄⬤●○]/g," ")
+  .replace(/[□■☐☑☒✓✔✗✘•▪◦◆◇☆►▶◀◄⬤●○]/g," ")
   .replace(/\(\*\)/g," ").replace(/\s+([,.;:!?])/g,"$1").replace(/([.;:])\s*([.;:])/g,"$1")
   .replace(/[ \t]+/g," ")}
 /* Transcrição/resumo sem fragmento solto: enumeração quebrada em bullets (", a ANP", ", a CNEN",
@@ -10804,10 +10828,10 @@ function mmViewer(x){UI.mmiCur=x.id;const S=ED[EDI[x.sid]]||ED[0],tp=x.tp!=null&
    :x.kind==="pdf"?`<iframe class="mm-pdf" id="mmPdf" title="${esc(x.title)}"></iframe>`
    :`<p style="margin:0">Este mapa está fora do app. <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.url.length>70?x.url.slice(0,68)+"…":x.url)}</a></p>`;
   $("layer3").innerHTML=`<div class="modal mm-modal" role="dialog" aria-modal="true" aria-label="${esc(x.title)}"><div class="box">
-   <div class="vh"><h3>${esc(x.title)}<small class="muted">${esc(S.n)} · ${esc(mmCN(x.sid,x.course))}${x.src?" · base: "+({ambos:"resumos + esquemas",res:"resumos",esq:"esquemas"})[x.src]:""}${tp?" · "+esc(tp):""}</small></h3>
+   <div class="vh"><h3>${esc(x.title)}<small class="muted">${esc(S.n)} · ${esc(mmCN(x.sid,x.course))}${x.src?" · base: "+({ambos:"resumos + esquemas",res:x.aula?"sua leitura + resumo da aula + seus erros"+(x.extra?" + material extra":""):"resumos",esq:"esquemas"})[x.src]:""}${tp?" · "+esc(tp):""}</small></h3>
     ${x.kind==="ai"||x.kind==="esqai"?`<span class="seg" role="group" aria-label="Ver como"><button data-a="mmTxt" data-id="${x.id}" data-v="0" aria-pressed="${!UI.mmTxt}">Interativo</button><button data-a="mmTxt" data-id="${x.id}" data-v="1" aria-pressed="${!!UI.mmTxt}">Lista</button></span>`:""}${x.kind==="img"||x.kind==="pdf"?`<a class="btn sm" href="${esc(mmUrl(x))}" target="_blank" rel="noopener" ${x.kind==="pdf"?'id="mmPdfA"':""}>${ic("ext")} Abrir em tela cheia</a>`:""}
     ${x.kind==="ai"?`<button class="btn sm" data-a="mmRedo" data-id="${x.id}" ${UI.mmBusy?"disabled":""}>${ic("bulb")} ${UI.mmBusy?"Refazendo…":"Refazer com mais conteúdo"}</button><button class="btn sm pri" data-a="mmPdf" data-id="${x.id}">${ic("dl")} Baixar em PDF</button>`:""}${x.kind==="esqai"?`<button class="btn sm" data-a="mmRedo" data-id="${x.id}" ${UI.mmBusy?"disabled":""}>${ic("bulb")} ${UI.mmBusy?"Refazendo…":"Refazer"}</button><button class="btn sm pri" data-a="mmPdf" data-id="${x.id}">${ic("dl")} Baixar em PDF</button>`:""}<button class="btn sm ghost" data-a="mmDel" data-id="${x.id}">${ic("trash")} Excluir</button><button class="ibtn" data-a="volClose" aria-label="Fechar">${ic("close")}</button></div>
-   ${body}</div></div>`;
+   ${body}${x.kind==="ai"&&x.aula?`<details class="mm-add"${x.extra?" open":""}><summary>${ic("plus")} Juntar outro material a este mapa</summary><p class="muted small" style="margin:6px 0">O mapa sai da sua leitura (marcações e esquemas desta aula), do resumo da aula e dos seus erros. Cole aqui um trecho de outro material (apostila, anotação, questão comentada) e a IA refaz o mapa juntando tudo. Esquema guardado em Adicionar ao resumo › Meu material entra sozinho.</p><textarea class="inp" id="mmExtra" rows="4" placeholder="Cole aqui o outro material">${esc(x.extra||"")}</textarea><div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn sm pri" data-a="mmRedo" data-id="${x.id}" data-ex="1" ${UI.mmBusy?"disabled":""}>${ic("bulb")} Refazer o mapa com este material</button></div></details>`:""}</div></div>`;
   if(x.kind==="pdf"){fetch(mmUrl(x)).then(r=>r.ok?r.blob():null).then(b=>{if(!b)return;const u=URL.createObjectURL(new Blob([b],{type:"application/pdf"})),f=$("mmPdf"),a=$("mmPdfA");if(f)f.src=u;if(a)a.href=u}).catch(()=>{})}}
 /* fontes do mapa: resumos produzidos (aba Resumos) e esquemas enviados (PDF ou imagem, aba Mapas Mentais) */
 const MM_SRC=[["ambos","Resumos + esquemas","Junta o que os seus resumos e os esquemas enviados trazem"],["res","Só os resumos","Usa os resumos produzidos das aulas"],["esq","Só os esquemas","Usa os esquemas em PDF ou imagem que você enviou"]];
@@ -10820,15 +10844,20 @@ async function mmPdfText(x,max){try{const r=await fetch(mmUrl(x));if(!r.ok)retur
 const mmPointer=t=>{t=String(t||"").trim();const w=t.split(/\s+/).length;return /^(ver|veja|consulte|confira)\b|\b(o (pdf|material|texto|autor|professor) (trata|aborda|explica|apresenta|traz))|^(p|pág|página)\.?\s*\d+$/i.test(t)||(w<=4&&/^(conceito|definição|noções?|introdução|características|classificação|espécies|aspectos|exemplos?|hipóteses|requisitos|efeitos|princípios)( d[aoe]s?\b.*)?$/i.test(t))};
 /* junta o material do aluno (resumos, teoria do PDF da aula, esquemas enviados e texto colado) para os mapas e os esquemas da IA */
 async function mmMaterial(S,tp,src,extra,aula){const au_=aula?auOf(S.id,aula):null,as=au_?auLabel(S.id,aula)+" – "+au_.d:tp!=null&&S.t[tp]?S.t[tp][0]:S.n,useR=src!=="esq",useE=src!=="res";let txt="",imgs=[],nR=0,nE=0,nP=0;
-  if(useR){const allR=mmResumos(S.id,null),pref=aula?allR.filter(r=>r.aula===aula):mmResumos(S.id,tp),R=[...pref,...allR.filter(r=>!pref.includes(r))];nR=R.length;txt+=R.map(r=>"## Resumo "+auLabel(S.id,r.aula)+"\n"+mmResumoTxt(r).slice(0,12000)).join("\n\n").slice(0,useE?24000:32000)}
+  if(useR&&aula){const RD=resDoc(S.id,aula)||{},mine=(RD.mine&&RD.mine.txt)||rsMineSrc(S.id,aula);
+    if(String(mine||"").trim()){txt+="## Minha leitura (o que o aluno marcou e os esquemas dele: é a base do mapa)\n"+String(mine).slice(0,12000)+"\n\n";nR++}
+    const b=resBest(S.id,aula);if(b){txt+="## Resumo da aula ("+b.l+")\n"+b.txt.slice(0,14000)+"\n\n";nR++}
+    const er=(RD.err||[]).map(e=>"- "+(e.tema||"Questão")+": "+(e.regra||"")+(e.motivo?" (por que errou: "+e.motivo+")":"")).join("\n");
+    if(er)txt+="## Onde o aluno errou (essas folhas começam com ATENÇÃO:)\n"+er+"\n\n"}
+  else if(useR){const allR=mmResumos(S.id,null),pref=mmResumos(S.id,tp),R=[...pref,...allR.filter(r=>!pref.includes(r))];nR=R.length;txt+=R.map(r=>"## Resumo "+auLabel(S.id,r.aula)+"\n"+mmResumoTxt(r).slice(0,12000)).join("\n\n").slice(0,useE?24000:32000)}
   /* a teoria do próprio PDF da aula entra junto: é dela que sai o conteúdo das folhas */
-  if(useR){try{const allA=AU(S.id).map(a=>a.c),prefA=aula?[aula]:AU(S.id).filter(a=>tp==null||(a.tp||[]).includes(tp)).map(a=>a.c),aulas=[...new Set([...prefA,...allA])];let got=0;
+  if(useR){try{const allA=AU(S.id).map(a=>a.c),prefA=aula?[aula]:AU(S.id).filter(a=>tp==null||(a.tp||[]).includes(tp)).map(a=>a.c),aulas=aula?prefA:[...new Set([...prefA,...allA])];let got=0;
     for(const c of aulas){if(got>=42000)break;for(const p of partsOf(S.id,c)){if(got>=42000)break;const t=await pagesText(p,Math.max(1,p.ts||1),teoEnd(p),Math.min(42000-got,24000));if(t&&t.trim()){txt+="\n\n## Teoria do PDF "+auLabel(S.id,c)+"\n"+t;got+=t.length;nP++}}}}catch(e){}}
-  if(useE){try{const allE=ESQ().filter(e=>e.sid===S.id&&String(e.txt||"").trim()),prefE=aula?allE.filter(e=>e.aula===aula):allE;[...prefE,...allE.filter(e=>!prefE.includes(e))].slice(0,10).forEach(e=>{txt+="\n\n## Esquema: "+(e.ti||"sem título")+"\n"+String(e.txt).slice(0,12000);nE++})}catch(e){}
+  if(useE){try{const allE=ESQ().filter(e=>e.sid===S.id&&String(e.txt||"").trim()),prefE=aula?allE.filter(e=>e.aula===aula):allE;(aula?prefE:[...prefE,...allE.filter(e=>!prefE.includes(e))]).slice(0,10).forEach(e=>{txt+="\n\n## Esquema: "+(e.ti||"sem título")+"\n"+String(e.txt).slice(0,12000);nE++})}catch(e){}
     const E=mmEsquemas(S.id,tp);for(const x of E.slice(0,8)){if(x.kind==="pdf"){const t=await mmPdfText(x,15000);if(t.trim()){txt+="\n\n## Esquema: "+x.title+"\n"+t;nE++}}else imgs.push(x)}
     if(imgs.length){let lim=null;try{lim=await SAMPLE.limits()}catch(e){}const mx=lim&&lim.images?Math.min(4,lim.images.maxCount||lim.images.max||4):0;
       const bl=[];for(const x of imgs.slice(0,mx)){try{const r=await fetch(mmUrl(x));if(r.ok){const b=await r.blob();bl.push(new File([b],"esquema.jpg",{type:b.type||"image/jpeg"}));nE++}}catch(e){}}imgs=bl}}
-  if(extra)txt+="\n\n## Texto do aluno\n"+extra.slice(0,8000);
+  if(extra)txt+="\n\n## Outro material que o aluno juntou\n"+extra.slice(0,8000);
   return{txt,imgs,nR,nE,nP,as,au_}}
 async function mmGenerate(S,tp,src,extra,aula){const M=await mmMaterial(S,tp,src,extra,aula);let {txt,imgs,nR,nE,nP}=M;const as=M.as;
   if(!txt.trim()&&!imgs.length)throw{code:"vazio"};
@@ -11243,12 +11272,12 @@ function renderNav(){
 }
 function renderTimerSel(){
   const r=curMeta(),ts=r?tasksOf(r.n):[],lk=phaseLocks(ts);
-  const opts=ts.filter(t=>!t.done&&!lk[t.id]).map(t=>`<option value="${t.id}">Tarefa ${t.k} · ${PHN[t.ph]} · ${SUB(t.sid).c} · ${esc(taskTitle(t)).slice(0,70)}</option>`);
+  const opts=ts.filter(t=>!t.done&&!lk[t.id]).map(t=>`<option value="${t.id}">Tarefa ${t.k} · ${(t.tst?"Teste":t.sum?"Resumo direcionado":PHN[t.ph])} · ${SUB(t.sid).c} · ${esc(taskTitle(t)).slice(0,70)}</option>`);
   jxSetHTML($("tAct"),`<option value="">Estudo livre, sem atividade</option>`+opts.join(""));
   $("tAct").value=ts.some(t=>t.id===TM.tid&&!t.done)?TM.tid:"";
   $("tAct").disabled=TM.run;tRegSync();
 }
-function tRegSync(){try{const sel=$("tAct"),bx=$("tReg");if(!sel||!bx)return;const v=sel.value,r=curMeta(),t=v&&r?tasksOf(r.n).find(x=>x.id===v):null;bx.dataset.on=TM.run?"1":"0";$("tRegK").textContent=TM.run?"Registrando agora":"Registro do estudo";if(t){$("tRegT").textContent=SUB(t.sid).n+" · "+PHN[t.ph];$("tRegS").textContent="Tarefa "+t.k+" · "+taskTitle(t)}else{$("tRegT").textContent="Estudo livre";$("tRegS").textContent="sem atividade ligada · conta no seu dia"}}catch(e){}}
+function tRegSync(){try{const sel=$("tAct"),bx=$("tReg");if(!sel||!bx)return;const v=sel.value,r=curMeta(),t=v&&r?tasksOf(r.n).find(x=>x.id===v):null;bx.dataset.on=TM.run?"1":"0";$("tRegK").textContent=TM.run?"Registrando agora":"Registro do estudo";if(t){$("tRegT").textContent=SUB(t.sid).n+" · "+(t.tst?"Teste":t.sum?"Resumo direcionado":PHN[t.ph]);$("tRegS").textContent="Tarefa "+t.k+" · "+taskTitle(t)}else{$("tRegT").textContent="Estudo livre";$("tRegS").textContent="sem atividade ligada · conta no seu dia"}}catch(e){}}
 document.addEventListener("change",e=>{if(e.target&&e.target.id==="tAct")tRegSync()});
 /* ================= Tutorial: cada função da plataforma em uma animação, com o passo a passo e dicas ================= */
 /* cada cena é uma tela simplificada; cada passo leva o cursor até um elemento (k), mostra a legenda (c),
@@ -12227,10 +12256,10 @@ function rowsHTML(ts,locks,mbt,preview,all){
   list.forEach(t=>{
     const s=SUB(t.sid),lk=locks[t.id],sp=mbt[t.id]||t.gsp||0,pf=t.q&&t.q.f?Math.round(t.q.a/t.q.f*100)+"%":"–",st0=core().gj&&t.rel?{n:t.rel,tip:"Relevância "+t.rel+" de 5 (Guruja)"}:relInfo(t),st=st0.n;
     const pfx=t.q&&t.q.f?Math.round(t.q.a/t.q.f*100)+"%":(()=>{try{const z=t.ph==="Q"||t.ph==="M"?qzTask(t):null;return z&&z.f?z.pct+"%":"-"}catch(e){return"-"}})();
-    h+=`<div class="arow ${t.done?"done":""} ${lk?"lock":""}" data-v2="1" ${preview?"":`data-a="openT" data-id="${t.id}" tabindex="0" role="button"`} aria-label="Tarefa ${t.k}, ${t.ref?"Reforço":PHN[t.ph]}: ${esc(taskTitle(t))}${t.done?", cumprida":lk?", bloqueada":""}">
+    h+=`<div class="arow ${t.done?"done":""} ${lk?"lock":""}" data-v2="1" ${preview?"":`data-a="openT" data-id="${t.id}" tabindex="0" role="button"`} aria-label="Tarefa ${t.k}, ${t.ref?"Reforço":(t.tst?"Teste":t.sum?"Resumo direcionado":PHN[t.ph])}: ${esc(taskTitle(t))}${t.done?", cumprida":lk?", bloqueada":""}">
       <button type="button" class="sdot qdot" data-a="qfOpen" data-id="${t.id}" ${preview?"disabled":""} title="${t.done?"Editar desempenho":lk?"Ver por que está bloqueada":"Finalizar sem abrir a tarefa"}" aria-label="${t.done?"Editar desempenho da tarefa":lk?"Ver por que a tarefa está bloqueada":"Finalizar a tarefa pela bolinha"} ${t.k}: ${esc(taskTitle(t))}"></button><span class="num">${t.k}</span>
       <span class="ac-dn" title="${esc(s.c?s.c+" · "+s.n:s.n)}">${esc(s.n||s.c)}</span>
-      <span class="ac-tp"><span class="tpc ${t.ref?"F":t.ph}">${phIc(t.ref?"F":t.ph)}${t.ref?"Reforço":PHN[t.ph]}</span>${t.grau?" "+grauBars(t.grau):""}</span>
+      <span class="ac-tp"><span class="tpc ${t.ref?"F":t.ph}">${phIc(t.ref?"F":t.ph)}${t.ref?"Reforço":(t.tst?"Teste":t.sum?"Resumo direcionado":PHN[t.ph])}</span>${t.grau?" "+grauBars(t.grau):""}</span>
       <span class="ttl">${esc(taskTitle(t))}</span>
       ${relMeter(st,st0.tip)}
       <span class="tm${sp?"":" prev"}" title="${sp?"Estudado: "+fmtH(sp)+" · previsto: "+fmtM(t.min):"Previsto: "+fmtM(t.min)}${t.skip?" · ignorada":lk?" · bloqueada":""}">${sp?fmtH(sp):fmtM(t.min)}<small>${t.skip?"ignorada":lk?"bloqueada":sp?"de "+fmtM(t.min):"previsto"}</small></span>
@@ -12917,7 +12946,7 @@ function metaNums(m){const ts=tasksOf(m.n),mbt=minutesByTask(),td=today();let mi
 function arqTaskRows(ts){try{return`<div class="card alcard arq-al">${rowsHTML(ts,{},minutesByTask(),false,true)}</div>`}catch(e){console.error(e);return arqTaskRows0(ts)}}
 function arqTaskRows0(ts){const mbt=minutesByTask();
   return`<div class="arq-tw"><table class="arq-tb"><thead><tr><th>#</th><th>Disciplina</th><th>Tipo</th><th>Título</th><th>Relevância</th><th>Tempo</th><th>Desempenho</th><th>Código</th></tr></thead><tbody>${ts.map((t,i)=>{const s=SUB(t.sid),st=core().gj&&t.rel?t.rel:relInfo(t).n,sp=mbt[t.id]||t.gsp||0,pf=t.q&&t.q.f?Math.round((t.q.a||0)/t.q.f*1000)/10+"%":"–";
-    return`<tr data-a="openT" data-id="${t.id}" class="arq-r"><td class="arq-st"><button type="button" class="arq-dot qdot ${t.done?"ok":""}" data-a="qfOpen" data-id="${t.id}" title="${t.done?"Editar desempenho":"Finalizar sem abrir a tarefa"}" aria-label="${t.done?"Editar desempenho da tarefa":"Finalizar a tarefa pela bolinha"}: ${esc(taskTitle(t))}"></button><span class="arq-i">${t.k||i+1}</span></td><td class="arq-ds" data-l="Disciplina">${esc(s.n)}</td><td data-l="Tipo"><span class="tpc ${t.ref?"F":t.ph}">${ic(TPI[t.ref?"F":t.ph]||"book")}${esc(t.ref?"Reforço":PHN[t.ph]||"Atividade")}</span></td><td class="arq-ttl" data-l="Título"><span>${esc(taskTitle(t))}</span></td><td data-l="Relevância"><span class="stars ${relCls(st)}">${"★".repeat(st)}<s>${"★".repeat(5-st)}</s></span></td><td data-l="Tempo">${sp?fmtH(sp):"–"}</td><td data-l="Desempenho">${pf}</td><td class="arq-cd" data-l="Código">${esc(tcode(t))}</td></tr>`}).join("")}</tbody></table></div>`}
+    return`<tr data-a="openT" data-id="${t.id}" class="arq-r"><td class="arq-st"><button type="button" class="arq-dot qdot ${t.done?"ok":""}" data-a="qfOpen" data-id="${t.id}" title="${t.done?"Editar desempenho":"Finalizar sem abrir a tarefa"}" aria-label="${t.done?"Editar desempenho da tarefa":"Finalizar a tarefa pela bolinha"}: ${esc(taskTitle(t))}"></button><span class="arq-i">${t.k||i+1}</span></td><td class="arq-ds" data-l="Disciplina">${esc(s.n)}</td><td data-l="Tipo"><span class="tpc ${t.ref?"F":t.ph}">${ic(TPI[t.ref?"F":t.ph]||"book")}${esc(t.ref?"Reforço":(t.tst?"Teste":t.sum?"Resumo direcionado":PHN[t.ph])||"Atividade")}</span></td><td class="arq-ttl" data-l="Título"><span>${esc(taskTitle(t))}</span></td><td data-l="Relevância"><span class="stars ${relCls(st)}">${"★".repeat(st)}<s>${"★".repeat(5-st)}</s></span></td><td data-l="Tempo">${sp?fmtH(sp):"–"}</td><td data-l="Desempenho">${pf}</td><td class="arq-cd" data-l="Código">${esc(tcode(t))}</td></tr>`}).join("")}</tbody></table></div>`}
 /* cartões da meta no Arquivo: o mesmo padrão dos cartões da tela Hoje (escuros, com anel, barra e minigráfico) */
 function arqKpis(m,N){try{const alvo=Math.max(1,(core().cfg.hrs||4)*60),ring=(v,c)=>{const L=2*Math.PI*16;return`<svg viewBox="0 0 40 40" class="pj-mr"><circle cx="20" cy="20" r="16" class="pj-trk" stroke-width="5" fill="none"/>${v>0?`<circle cx="20" cy="20" r="16" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(L*Math.min(100,v)/100).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 20 20)"/>`:""}</svg>`};
   const k=(t,v,s,vis,cl)=>`<div class="pj-k${cl?" "+cl:""}"><small>${t}</small><div class="pj-kv"><b>${v}</b>${vis||""}</div><span>${s}</span></div>`;
@@ -12933,7 +12962,7 @@ function arqKpis(m,N){try{const alvo=Math.max(1,(core().cfg.hrs||4)*60),ring=(v,
 function vArquivo(){const c=core(),q=norm(UI.arqQ||""),ms=[...(c.metas||[])].sort((a,b)=>b.n-a.n),open=UI.arqOpen;
   const hello=`<div class="hello"><h1>Arquivo de metas</h1><p>Acesse seus planejamentos e metas anteriores — e a Meta 01 inteira, sempre que quiser.</p></div><div class="arq-tools"><button class="btn pri" data-a="arqGo" data-n="1">${ic("meta")} Ver a Meta 01 toda</button><button class="btn" data-a="arqGo" data-n="${c.cur||1}">Meta atual</button><span class="sp"></span><span class="muted small">${ms.length} meta${ms.length===1?"":"s"} no arquivo</span></div>`;
   const search=`<div class="arq-s"><input class="inp" id="arqQ" value="${esc(UI.arqQ||"")}" placeholder="Buscar pelo código da atividade" data-c="arqQ"></div>`;
-  if(q){const hits=[];ms.forEach(m=>tasksOf(m.n).forEach(t=>{if(norm(tcode(t)).includes(q)||norm(taskTitle(t)+" "+(t.ref?"Reforço":PHN[t.ph]||"")+" "+SUB(t.sid).n).includes(q))hits.push(t)}));
+  if(q){const hits=[];ms.forEach(m=>tasksOf(m.n).forEach(t=>{if(norm(tcode(t)).includes(q)||norm(taskTitle(t)+" "+(t.ref?"Reforço":(t.tst?"Teste":t.sum?"Resumo direcionado":PHN[t.ph])||"")+" "+SUB(t.sid).n).includes(q))hits.push(t)}));
     return hello+search+`<section class="card"><div class="card-h"><h2>Resultado da busca</h2><span class="r muted small">${hits.length} atividade${hits.length===1?"":"s"}</span></div><div class="card-b">${hits.length?arqTaskRows(hits.slice(0,200)):`<p class="muted" style="margin:0">Nenhuma atividade com esse código ou título.</p>`}</div></section>`}
   if(!ms.length)return hello+`<div class="empty">Ainda não há metas. A primeira aparece em Hoje.</div>`;
   const card=m=>{const T=metaTag(m),N=metaNums(m),cur=m.n===c.cur&&!m.done,sel=open===m.n,dv=N.dev>0?"+ "+dias(N.dev):N.dev<0?"- "+dias(-N.dev):"0 dias";
@@ -13643,7 +13672,7 @@ function calHTML(r,ts,locks){
   const col=d=>{const L=dayList(ts,d),dn=L.filter(t=>t.done).length,isT=d===td,past=d<td,wd=WDN[pd(d).getDay()];
     const TM={};if(rOn)try{rotAgenda(d).out.forEach(({t,st,en,cut})=>{if(!TM[t.id])TM[t.id]=mT(st)+"–"+mT(en)+(cut?" (continua)":"")})}catch(e){}
     const items=L.map((t,pos)=>{const s=SUB(t.sid),lk=locks[t.id],i=days.indexOf(d),canL=!t.done&&i>0&&days[i-1]>=td,canR=!t.done&&i<days.length-1;
-      return`<div class="cc ${t.done?"done":""} ${lk?"lock":""}" draggable="${!t.done}" data-tid="${t.id}"><button class="cc-b" data-a="openT" data-id="${t.id}" title="${esc(taskTitle(t))}"><span class="pd ${t.ph}"></span><b>${s.c}</b><span class="ph-t">${PHN[t.ph]}</span><span class="tt">${esc((readInfo(t).lab||"")+(readInfo(t).d?" · "+readInfo(t).d:"")||taskTitle(t))}</span>${rOn&&!t.done?`<span class="ctm">${ic("clock")} ${TM[t.id]||"sem horário na rotina"}</span>`:""}${readInfo(t).pg?`<span class="pgs">${esc(readInfo(t).pg)}</span>`:""}</button>
+      return`<div class="cc ${t.done?"done":""} ${lk?"lock":""}" draggable="${!t.done}" data-tid="${t.id}"><button class="cc-b" data-a="openT" data-id="${t.id}" title="${esc(taskTitle(t))}"><span class="pd ${t.ph}"></span><b>${s.c}</b><span class="ph-t">${(t.tst?"Teste":t.sum?"Resumo direcionado":PHN[t.ph])}</span><span class="tt">${esc((readInfo(t).lab||"")+(readInfo(t).d?" · "+readInfo(t).d:"")||taskTitle(t))}</span>${rOn&&!t.done?`<span class="ctm">${ic("clock")} ${TM[t.id]||"sem horário na rotina"}</span>`:""}${readInfo(t).pg?`<span class="pgs">${esc(readInfo(t).pg)}</span>`:""}</button>
         <div class="cc-n"><button class="ibtn xs" data-a="mvDay" data-id="${t.id}" data-d="-1" ${canL?"":"disabled"} aria-label="Passar para o dia anterior">${ic("left")}</button><span class="ud"><button class="ibtn xs up" data-a="mvOrd" data-id="${t.id}" data-d="-1" ${pos>0?"":"disabled"} aria-label="Subir no dia">${ic("left")}</button><span>${t.done?ic("check"):fmtM(t.min)}</span><button class="ibtn xs dn" data-a="mvOrd" data-id="${t.id}" data-d="1" ${pos<L.length-1?"":"disabled"} aria-label="Descer no dia">${ic("left")}</button></span><button class="ibtn xs" data-a="mvDay" data-id="${t.id}" data-d="1" ${canR?"":"disabled"} aria-label="Passar para o dia seguinte">${ic("right")}</button></div></div>`}).join("");
     const rf=R0.filter(x=>rdue(x)===d),cf=CD.filter(c=>cdue(c)===d),rr=REFS().filter(x=>!x.done&&(x.due<td?td:x.due)===d);
     return{h:`<div class="cd ${isT?"today":""} ${past?"past":""}" data-day="${d}"><div class="cd-h"><span>${isT?"Hoje":wd}</span><b>${dm(d)}</b><i style="--p:${L.length?dn/L.length*100:0}%"></i><small>${L.length}</small></div><div class="cd-l">${items}${past?(items?"":`<span class="muted small cd-e">—</span>`):`<button class="slot" data-a="slotPick" data-day="${d}">${ic("plus")}<span>${L.length?"Adicionar neste dia":"Dia livre · adicionar"}</span></button>`}</div></div>`,
@@ -13807,6 +13836,12 @@ function guide(t){
     G.intro.push(`<b>Vamos mapear ${t.aula?E(grpDa(t)).replace(/^d/,""):E(s.n)}!</b>`,"As atividades de mapeamento servem para identificarmos como as bancas costumam cobrar esses conteúdos, analisando as questões e a resolução trazida pelo professor no próprio PDF.","Bons estudos!");
     G.steps.push({h:`MAPEAMENTO – analise as questões comentadas da aula${t.pa?" (págs. "+t.pa+" a "+t.pb+")":", ao final do PDF "+E(grpDa(t))}, buscando identificar como as bancas cobram os pontos abaixo, tendo como limite o tempo de ${fmtM(t.min)}:`,items:tp.length?li(tp):[E(d||s.n)]});
     G.steps.push({h:"Registre o que mais cai, as pegadinhas recorrentes e os artigos citados nos enunciados."});
+  }else if(t.tst&&t.cy){
+    const tl=tstTopic(t),nq=t.nq||CY_NQ,tm=t.min||nq*2;
+    G.intro.push("Chegamos a mais uma <b>atividade teste</b>.",`Nela vamos revisar através de questões os assuntos estudados ${E(grpDa(t))}${aSet(t).length>1?", incluindo as aulas anteriores":""}.`,"Faça <b>todas as questões antes de ver os comentários</b>. É assim que o resultado mostra o seu rendimento de verdade. Depois, não deixe de ler os comentários: sempre há bizus valiosos.","Mãos à obra!");
+    G.steps.push({h:`1) TESTE – resolva o caderno de teste: ${nq} questões inéditas no estilo da ${E(bancaAtual()||"banca")}, só ${E(grpDa(t))}. Tempo ideal ${tm} min, máximo ${tm+10} min, sem consultar o material.`,html:`<div class="row" style="margin:8px 0"><button class="btn sm pri" data-qb="genOpen" data-cad="1" data-s="${t.sid}" data-topic="${E(tl)}" data-tid="${E(t.id||"")}" data-n="${nq}">${ic("check")} Abrir o caderno de teste · ${nq} questões</button></div>`});
+    G.steps.push({h:"2) Confira o comentário das questões que errou. Cada erro já foi para Erradas e para o reforço; escolha quais também entram no resumo da aula."});
+    G.steps.push({h:`3) Ao finalizar, o resultado vem preenchido com o que você respondeu. Abaixo de ${REF_T()}% entra um reforço desses assuntos.`});
   }else{
     G.intro.push("Olá, futuro servidor! Tudo tranquilo?",`Agora que já tivemos o nosso primeiro momento com ${gjVidLab(t)?"o conteúdo":"as questões do PDF"}${au?" <b>"+E(grpDa(t))+"</b>":""}, vamos resolver questões da ${bancaAtual()||"banca"} e ver como está o nosso entendimento do assunto que acabamos de ver.`,"Para isso, use o <b>caderno da Jornada</b> desta atividade: a IA monta questões inéditas no estilo da banca, só da matéria e do assunto, em nível igual ou mais difícil, com gabarito, comentário de professor e embasamento. Criado uma vez, o caderno fica guardado e reabre direto nas questões.","Mantenha-se atento aos detalhes e às formas de cobrança. Vamos começar?");
     G.steps.push({h:'1) <span class="opt">(OPCIONAL)</span> Faça uma revisão rápida dos assuntos abordados nesta atividade.'});
@@ -14034,7 +14069,7 @@ function skModal(id){const f=findTask(id);if(!f)return;const t=f.t,S=SUB(t.sid),
   const m=f.n?core().metas.find(x=>x.n===f.n):null,days=m?metaDays(m).filter(d=>d>=td&&d!==t.day):[];
   $("layer3").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Ignorar atividade"><div class="box skb">
    <h3 style="margin:0">Ignorar esta atividade?</h3>
-   <div class="rcc" style="border-left:3px solid ${S.col};padding:8px 12px;border-radius:10px;background:var(--raise)"><b>${esc(S.n)}</b> · <span class="wph ${t.ref?"Q":t.ph}">${t.ref?"Reforço":PHN[t.ph]}</span><div class="muted small">${esc(taskTitle(t))}</div></div>
+   <div class="rcc" style="border-left:3px solid ${S.col};padding:8px 12px;border-radius:10px;background:var(--raise)"><b>${esc(S.n)}</b> · <span class="wph ${t.ref?"Q":t.ph}">${t.ref?"Reforço":(t.tst?"Teste":t.sum?"Resumo direcionado":PHN[t.ph])}</span><div class="muted small">${esc(taskTitle(t))}</div></div>
    <b class="small">Você já estudou esse conteúdo, ou prefere deixar para depois?</b>
    ${t.tm!=null?`<button class="sko" data-a="skTm" data-id="${t.id}"><span class="ski">${ic("clock")}</span><span><b>Só tirar deste horário</b><small>Sai do horário que você fixou e volta a se encaixar sozinha no tempo de estudo do dia.</small></span></button>`:""}
    <button class="sko" data-a="skDone" data-id="${t.id}"><span class="ski ok">${ic("check")}</span><span><b>Já estudei este conteúdo</b><small>Fica concluída e riscada${t.ph==="T"?", e os assuntos ficam marcados no edital":""}. Não conta tempo de estudo.</small></span></button>
@@ -14760,7 +14795,11 @@ function gjLinkAll(){const c=core();if(!c.gj)return;const r=curMeta();if(!r)retu
    documento "qz-<pdf>" e deixa o aluno responder aqui: verde se acertou, vermelho se errou, percentual ao vivo.
    Errou: a questão entra em Erradas e nas revisões, como no mapa de questões. */
 const qzDoc=id=>D["qz-"+id]||null;
-function qzTask(t){const ps=[...new Set([t.pdf,...aSet(t).flatMap(c=>partsOf(t.sid,c).map(p=>p.id)),...(t.ph==="Q"?["ai-"+t.id,...aSet(t).map(c=>"ai-au~"+t.sid+"~"+c),...aSet(t).map(c=>"tec-"+t.sid+"~"+c)].filter(id=>qzDoc(id)):[])].filter(Boolean))];let f=0,ok=0;ps.forEach(id=>{const S=qzStats(qzDoc(id));f+=S.f;ok+=S.ok});return{f,ok,pct:f?Math.round(ok/f*100):0}}
+function qzTask(t){const tt=t.ph==="Q"&&t.tst&&t.cy,z=tt?{f:0,ok:0,pct:0}:qzTask0(t);if(t.ph!=="Q")return z;try{const st=qbStore(),tp=tt?tstTopic(t):(taskEdTopics(t)[0]||"");const c=tp&&st.cad[cadKey(t.sid,tShort(tp))];if(c&&c.feitas){if(tt)return{f:c.feitas,ok:c.ok,pct:Math.round(c.ok/c.feitas*100)};const f=z.f+c.feitas,ok=z.ok+c.ok;return{f,ok,pct:Math.round(ok/f*100)}}}catch(e){}return z}
+function qzTask0(t){const qIds=qzTaskIds(t);let f=0,ok=0;qIds.forEach(id=>{const S=qzStats(qzDoc(id));f+=S.f;ok+=S.ok});return{f,ok,pct:f?Math.round(ok/f*100):0}}
+/* questões do PDF são do mapeamento: na tarefa de questões (TEC) só entram se a aula não tem mapeamento */
+function qzTaskIds(t){let noPdf=false;try{noPdf=t.ph==="Q"&&aSet(t).every(c=>aulaTasks(t.sid,c).some(x=>x.ph==="M"))}catch(e){}
+  return[...new Set([...(noPdf?[]:[t.pdf,...aSet(t).flatMap(c=>partsOf(t.sid,c).map(p=>p.id))]),...(t.ph==="Q"?["ai-"+t.id,...aSet(t).map(c=>"ai-au~"+t.sid+"~"+c),...aSet(t).map(c=>"tec-"+t.sid+"~"+c)].filter(id=>qzDoc(id)):[])].filter(Boolean))]}
 const QZ_BUSY=new Set(),QZ_RE=new Set(),QZ_FAIL=new Set(),QZ_TOK=new Map();
 const qzTimeout=(pr,ms)=>Promise.race([pr,new Promise((_,rj)=>setTimeout(()=>rj(new Error("timeout")),ms))]);
 async function pdfLinesAll(p,a,b){const buf=await pdfBytes(p);if(!buf||!(await ensurePdfjs()))throw new Error("pdf");
@@ -15080,7 +15119,7 @@ function qzErrResumo(p,q){try{const Z=qzDoc(p.id),qk=p.id+"|"+q.id,c=qzAulaOf(p,
     motivo:"Errou a questão "+q.n+" do PDF"+(q.p?" (p. "+q.p+")":"")+(kk?"; gabarito: "+kk:"")+".",
     regra:String(m?("Trecho cobrado (p. "+m.p+" da teoria): "+m.s):(q.c||"Releia o trecho da teoria e refaça a questão.")).slice(0,800),
     base:m?"p. "+m.p+" da teoria":q.p?"p. "+q.p+" do PDF":"",q:String(q.s||"").slice(0,240),at:Date.now()};
-  if(p.sid&&c){const R0=resGet(p.sid,c);R0.err=R0.err||[];if(!R0.err.some(e=>e.qk===qk)){R0.err.push(ent);touch(resKey(p.sid,c))}}
+  if(p.sid&&c){const R0=resGet(p.sid,c);resErrAdd(R0,ent);touch(resKey(p.sid,c))}
   else if(p.sid){const RM=resmGet(p.sid);RM.errTec=RM.errTec||[];if(!RM.errTec.some(e=>e.qk===qk)){RM.errTec.push(ent);touch(resmKey(p.sid))}}}catch(e){}}
 function qzClearMiss(p,q){try{const n=qzNum(q),key=p.id+":"+n,R=REV(),i=R.findIndex(r=>r.key===key&&!r.done);
   if(i>=0){R.splice(i,1);touch("rev")}
@@ -15282,7 +15321,7 @@ function fixHTML(t){
 }
 function renderDrawer(){try{if(!UI.openT&&window.__jxOpenTask)UI.openT=window.__jxOpenTask.id;const r=renderDrawer0();brandDom($("layer"));try{$("layer").querySelectorAll(".av-main>details.sec[data-k]").forEach(d=>{d.open=true})}catch(x){}try{const L=$("layer");mergeSecs(L,["avPq","avG"],"Questões destas páginas","list",["Do PDF","Criadas para você"],"msQ");mergeSecs(L,["avF","avK"],"Fixação e cards","brain",["Fixação ativa","Cards de revisão"],"msF")}catch(x){}try{const f=findTask(UI.openT);if(f&&SAMPLE&&!f.t.ref){const t=f.t;if(!t.gx&&!GX_TRY.has(t.id)){GX_TRY.add(t.id);setTimeout(()=>genGuia(t),60)}if(!t.bizu&&(t.ph==="T"||t.ph==="Q")&&!AUX_BUSY.has("b"+t.id)&&!GX_TRY.has("b"+t.id)){GX_TRY.add("b"+t.id);setTimeout(()=>genBizu(t),400)}}}catch(x){}return r}catch(e){
   const f=jxRecoverOpenTask();if(!f){if(document.querySelector("#layer .av"))return;if(window.__jxOpenTask&&Date.now()-(window.__jxOpenTask.at||0)<15000)return;jxForgetOpenTask();UI.openT=null;$("layer").innerHTML="";return}const t=f.t,I=readInfo(t);
-  $("layer").innerHTML=`<div class="av-scrim" data-a="closeT"><section class="av" role="dialog" aria-modal="true" data-stop="1"><header class="av-h"><div class="crumb"><span class="ph ${t.ref?"F":t.ph}">${t.ref?"Reforço":PHN[t.ph]}</span><b>${esc(SUB(t.sid).n)}</b></div><button class="ibtn" data-a="closeT" data-x="1" aria-label="Fechar">${ic("close")}</button></header>
+  $("layer").innerHTML=`<div class="av-scrim" data-a="closeT"><section class="av" role="dialog" aria-modal="true" data-stop="1"><header class="av-h"><div class="crumb"><span class="ph ${t.ref?"F":t.ph}">${t.ref?"Reforço":(t.tst?"Teste":t.sum?"Resumo direcionado":PHN[t.ph])}</span><b>${esc(SUB(t.sid).n)}</b></div><button class="ibtn" data-a="closeT" data-x="1" aria-label="Fechar">${ic("close")}</button></header>
     <div class="av-main" style="padding:18px"><h3 style="margin:0 0 8px">${esc(I.lab)}${I.d?" · "+esc(I.d):""}</h3>${I.pg?`<p class="rdline"><b>${esc(I.pg)}</b></p>`:""}<p class="muted small">Não consegui montar a tela completa desta atividade (${esc(String(e&&e.message||e))}). Os dados dela estão salvos.</p></div>
     <footer class="av-f"><div class="finb"><button class="btn fin" data-a="${t.ph==="Q"?"finQ":t.open?"finT":"fin"}" data-id="${t.id}">${ic("check")} Finalizar</button></div></footer></section></div>`;
   console.error(e)}}
@@ -15375,11 +15414,11 @@ function renderDrawer0(){
      <div class="row"><div class="field" style="flex:1 1 140px"><label for="qF">Questões feitas</label><input class="inp" id="qF" type="number" min="1" value="${qzTask(t).f||t.nq}"></div><div class="field" style="flex:1 1 140px"><label for="qA">Acertos</label><input class="inp" id="qA" type="number" min="0" value="${qzTask(t).f?qzTask(t).ok:""}"></div></div>
      ${qzTask(t).f?`<p class="muted small" style="margin:0">Preenchido com o que você respondeu aqui na plataforma: ${qzTask(t).ok} de ${qzTask(t).f} (${qzTask(t).pct}%).${qzTask(t).pct<REF_T()?" Abaixo de "+REF_T()+"%: entra um reforço.":""}</p>`:""}
      <div class="field"><label for="qE">Assuntos que você errou, um por linha</label><textarea class="inp" id="qE" placeholder="Ex.: Citação por hora certa"></textarea></div>
-     ${t.aula?`<div class="tecb"><div class="tecb-h">${ic("bulb")} <b>Caderno do TEC</b><span class="muted small">entra no resumo da aula, com acertos e erros</span></div>
+     ${t.aula&&!t.tst?`<div class="tecb"><div class="tecb-h">${ic("bulb")} <b>Caderno do TEC</b><span class="muted small">entra no resumo da aula, com acertos e erros</span></div>
       <p class="muted small" style="margin:0">O app não entra no TEC sozinho, porque ele exige o seu login. Traga o caderno resolvido de um destes jeitos: envie o PDF do caderno (opção de imprimir do TEC) ou abra o caderno, selecione a página inteira (Ctrl+A), copie e cole abaixo. Todas as questões, inclusive as que você acertou, entram no resumo da aula.</p>
       <div class="row" style="align-items:center"><label class="btn sm" style="cursor:pointer">${ic("materiais")} Enviar o PDF do caderno<input type="file" accept="application/pdf,.pdf" data-c="tecPdfQ" data-id="${t.id}" hidden></label><span class="muted small" id="qTecSt">${UI.tecPdf&&UI.tecPdf[t.id]?"PDF lido. As questões entram no resumo quando você salvar.":""}</span></div>
       <textarea class="inp" id="qTec" style="min-height:90px" placeholder="Ou cole aqui o caderno do TEC (enunciados, gabaritos, comentários e o seu resultado)"></textarea><div><button class="btn sm ghost" data-a="adOpen" data-s="${t.sid}" data-c="${esc(t.aula)}" data-k="q">${ic("plus")} Uma questão avulsa? Adicionar ao resumo</button></div></div>`:""}
-     <div class="tecb"><div class="tecb-h">${ic("target")} <b>Print do resultado do TEC</b><span class="muted small">a plataforma lê quantas questões, quantos minutos e onde você errou</span></div>
+     ${t.tst?`<p class="muted small" style="margin:6px 0">${ic("check")} Resultado trazido do caderno de teste da Jornada. Confira e salve.</p>`:""}<div class="tecb"${t.tst?" hidden":""}><div class="tecb-h">${ic("target")} <b>Print do resultado do TEC</b><span class="muted small">a plataforma lê quantas questões, quantos minutos e onde você errou</span></div>
       <div class="row" style="align-items:center"><label class="btn sm pri" style="cursor:pointer">${ic("plus")} Enviar o print do resultado<input type="file" accept="image/*" multiple data-c="tecShot" data-id="${t.id}" hidden></label><span class="muted small" id="qShotSt"></span></div>${tecResHow(true)}<div id="qShotOut"></div></div>
      <div class="row"><button class="btn fin" data-a="saveQ" data-id="${t.id}">${ic("check")} Salvar e finalizar</button><button class="btn ghost" data-a="cancelQ">Cancelar</button></div></div></details>`:"";
   let fin="";
@@ -15391,9 +15430,10 @@ function renderDrawer0(){
   const tv0=(UI.tmin&&UI.tmin[t.id])||(UI.finAsk===t.id?Math.max(0,Math.round(((tsec.tot||0)-(tsec.logged||0))/60)):0);
   const status=t.done?(t.skip?`<span class="chip">Ignorada em ${dm(t.done)}</span>`:`<span class="chip ok">Cumprida em ${dm(t.done)}</span>`):lk?`<span class="chip">Bloqueada</span>`:`<span class="chip">Pendente</span>`;
   $("layer").innerHTML=`<div class="av-scrim${UI.avMax?" max":""}" data-a="closeT"><section class="av${UI.avMax?" max":""}" role="dialog" aria-modal="true" aria-label="Tarefa ${t.k}: ${esc(taskTitle(t))}" data-stop="1">
-    <header class="av-h"><div class="crumb"><span class="ph ${t.ref?"F":t.ph}">${t.ref?"Reforço":PHN[t.ph]}</span><b>${esc(s.n)}</b><span class="sep"></span><span class="tt" title="${esc(taskTitle(t))}">${esc(readInfo(t).lab||taskTitle(t))}${readInfo(t).d?" · "+esc(readInfo(t).d):""}</span></div>
+    <header class="av-h"><div class="crumb"><span class="ph ${t.ref?"F":t.ph}">${t.ref?"Reforço":(t.tst?"Teste":t.sum?"Resumo direcionado":PHN[t.ph])}</span><b>${esc(s.n)}</b><span class="sep"></span><span class="tt" title="${esc(taskTitle(t))}">${esc(readInfo(t).lab||taskTitle(t))}${readInfo(t).d?" · "+esc(readInfo(t).d):""}</span></div>
       <div class="tools"><div class="atimer ${run?"run":""}" title="Tempo de estudo desta atividade">${ic("clock")}<b id="avClock">${hms(tsec.tot)}</b>${canTime?`<button class="ibtn" data-a="avPlay" data-id="${t.id}" aria-label="${run?"Pausar":"Iniciar"} o cronômetro desta atividade">${ic(run?"pause":"play")}</button><button class="ibtn" data-a="avReset" data-id="${t.id}" aria-label="Descartar a sessão atual" ${TM.tid===t.id&&elapsed()>0?"":"disabled"}>${ic("reset")}</button>`:""}</div>
       <button class="ibtn" data-a="openT" data-id="${prev?prev.id:""}" ${prev?"":"disabled"} aria-label="Atividade anterior">${ic("left")}</button><button class="ibtn" data-a="openT" data-id="${next?next.id:""}" ${next?"":"disabled"} aria-label="Próxima atividade">${ic("right")}</button>${SAMPLE?`<button class="btn sm duv-b" data-a="duvOpen" data-s="${t.sid}" data-c="${esc(t.aula&&!String(t.aula).startsWith("x:")?t.aula:"")}" title="Tirar dúvida com o professor">🎓<span> Dúvida</span></button>`:""}<button class="ibtn av-mx" data-a="avMax" aria-pressed="${!!UI.avMax}" aria-label="${UI.avMax?"Voltar ao tamanho normal":"Expandir a janela"}" title="${UI.avMax?"Voltar ao tamanho normal":"Expandir a janela"}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${UI.avMax?'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>':'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'}</svg></button><button class="ibtn" data-a="closeT" data-x="1" aria-label="Fechar">${ic("close")}</button></div></header>
+    ${esteiraHTML(t)}
     ${SIMPLE?"":(()=>{const I=readInfo(t);return I.pg?`<div class="rdbar">${ic("book")}<b>${t.ph==="T"&&t.pa?"Ler: ":""}${esc(I.pg)}</b><span class="muted small">${t.ph==="T"&&t.pa?rdStop(t):""}${t.min?" · previsto "+fmtM(t.min):""}</span></div>`:""})()}
     ${SIMPLE?tSteps(t,p,pa,pb,G,mat,tform):`<div class="av-body"><nav class="av-rail" aria-label="Seções da atividade">${avKeys(t).map(k=>AV_SEC[k]).map(([k,i2,l])=>`<button data-a="avTab" data-k="${k}" title="${l}" aria-label="${l}" aria-pressed="${(avKeys(t).includes(UI.avTab)?UI.avTab:"C")===k}">${ic(i2)}<span>${l}</span></button>`).join("")}</nav>
     <div class="av-main" data-tab="${avKeys(t).includes(UI.avTab)?UI.avTab:"C"}">
@@ -16212,7 +16252,7 @@ function mdLite(t){t=String(t||"");
   try{t=rsDocFix(t)}catch(e){}
   let raw=txtFragFix(txtCleanSym(t)).replace(/🧠\s*/g,"Mnemônico: ");
   if((raw.match(/\*\*/g)||[]).length%2)raw=raw.replace(/\*\*(?![\s\S]*\*\*)/,"");
-  const e=esc(raw).replace(/\[([^\]]+)\]\((#[a-z0-9-]+)\)/g,'<a href="$2">$1</a>').replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>').replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(ATEN[ÇC][ÃA]O[:!]|Grave:)/g,"<mark>$1</mark>");let h="",ls=null,sn=0;const L=e.split(/\n/),seenId={};const aid=t=>{let id=norm(String(t).replace(/<[^>]+>/g,"").replace(/&[a-z]+;/g," ").replace(/&#\d+;/g," ")).replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,90);if(!id)return"";if(seenId[id])id=id+"-"+(++seenId[id]);else seenId[id]=1;return id};
+  const e=esc(raw).replace(/\[([^\]]+)\]\((#[a-z0-9-]+)\)/g,'<a href="$2">$1</a>').replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>').replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(ATEN[ÇC][ÃA]O[:!]|Grave:)/g,"<mark>$1</mark>").replace(/★\s*/g,'<span class="own-mk" title="Você marcou isto na leitura">★ sua marcação</span> ');let h="",ls=null,sn=0;const L=e.split(/\n/),seenId={};const aid=t=>{let id=norm(String(t).replace(/<[^>]+>/g,"").replace(/&[a-z]+;/g," ").replace(/&#\d+;/g," ")).replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,90);if(!id)return"";if(seenId[id])id=id+"-"+(++seenId[id]);else seenId[id]=1;return id};
   const close=()=>{if(ls){h+="</"+ls+">";ls=null}},row=x=>/^\|.*\|$/.test(x),cells=r=>r.replace(/^\||\|$/g,"").split("|").map(c=>c.trim()),sep=r=>/-/.test(r)&&/^\|?[\s:|-]+\|?$/.test(r);
   for(let i=0;i<L.length;i++){const x=L[i].trim(),y=x.replace(/^[-•*]\s+/,"");if(/^([-—_*]\s*){3,}$/.test(x)){close();continue}
     if(row(x)){close();const R=[];while(i<L.length&&row(L[i].trim())){R.push(L[i].trim());i++}i--;const hd=R.length>1&&sep(R[1])?cells(R[0]):null,B=R.filter((r,k)=>!sep(r)&&!(hd&&k===0));
@@ -16475,8 +16515,9 @@ ${ch[k].t}
   const run=async()=>{while(i<ch.length){const k=i++;for(let t=0;t<2&&!R[k];t++){try{R[k]=await one(k)}catch(e){console.error(e)}}tot.d++;if(prog)prog()}};
   await Promise.all([run(),run(),run()]);return R.filter(Boolean).flat()}
 function rsPerf(sid,c){const L=aulaTasks(sid,c),Q=L.filter(t=>t.q&&t.q.f);let f=0,a=0;Q.forEach(t=>{f+=t.q.f;a+=t.q.a||0});
-  let qz={f:0,ok:0};try{L.forEach(t=>{if(t.pdf||t.ph==="Q"){const S=qzTask(t);qz.f+=S.f;qz.ok+=S.ok}})}catch(e){}
-  const ln=[];if(f)ln.push(`Questões do TEC registradas nas atividades: ${a} acertos em ${f} (${Math.round(a/f*100)}%).`);
+  let qz={f:0,ok:0};try{const seen=new Set();L.forEach(t=>{if(t.pdf||t.ph==="Q"){qzTaskIds(t).forEach(id=>{if(seen.has(id))return;seen.add(id);const S=qzStats(qzDoc(id));qz.f+=S.f;qz.ok+=S.ok})}})}catch(e){}
+  const ln=[],grp=(lab,fl)=>{const G=Q.filter(fl);if(!G.length)return;const ff=G.reduce((s,t)=>s+t.q.f,0),aa=G.reduce((s,t)=>s+(t.q.a||0),0);ln.push(`${lab}: ${aa} acertos em ${ff} (${Math.round(aa/ff*100)}%).`)};
+  grp("Questões do TEC registradas",t=>t.ph==="Q"&&!t.tst);grp("Teste (caderno sem consulta)",t=>t.tst);grp("Outras atividades com resultado registrado",t=>t.ph!=="Q");
   if(qz.f)ln.push(`Questões do PDF e criadas pelo app, respondidas no app: ${qz.ok} acertos em ${qz.f} (${Math.round(qz.ok/qz.f*100)}%).`);
   const miss=REV().filter(r=>r.sid===sid&&!r.done&&!r.tq&&/^(t:|ai-)/.test(String(r.key||""))).slice(-20).map(r=>"- "+r.label);if(miss.length)ln.push("Erros anotados nesta matéria:\n"+miss.join("\n"));
   return{f,a,txt:ln.join("\n")}}
@@ -16572,11 +16613,11 @@ function r3InlineHTML(sid,c,n){
   if(busy)body=`<p class="muted small" style="margin:0"><span class="spin"></span> Montando a etapa ${busy} do resumo…</p>`+body;
   return`<section class="r3inline" data-r3inline="1" aria-label="Resumo da aula aberto nesta janela"><div class="r3inline-h"><b>${ic("resumos")} ${esc(auLabel(sid,c))} · ${esc(label)}</b><button class="btn sm ghost" data-a="r3InlineClose" aria-expanded="true">Fechar resumo</button></div>${body}</section>`}
 /* bloco do resumo dentro da revisão, do mapeamento e das questões: uma linha por aula, com a etapa do resumo único */
-function r3Box(t){if(t.ref||t.rv)return"";const n=t.ph==="R"?1:t.ph==="M"?2:t.ph==="Q"?3:0;if(!n)return"";const sid=t.sid,cs=aSet(t).filter(c=>c&&!String(c).startsWith("x:"));if(!cs.length)return"";
+function r3Box(t){if(t.ref||t.rv)return"";const n=t.sum?3:t.ph==="R"?1:t.ph==="M"?2:t.ph==="Q"?3:0;if(!n)return"";const sid=t.sid,cs=aSet(t).filter(c=>c&&!String(c).startsWith("x:"));if(!cs.length)return"";
   const k=cs.reduce((a,c)=>a+hlAula(sid,c).filter(h=>h.c!=="q").length,0);
-  return`<div class="r3b"><div class="r3h"><b>${ic("resumos")} Resumo da aula</b><span class="muted small">Quando quiser, toque em Gerar para montar a etapa ${n} (${RS_ST[n-1][1]}) do resumo da aula.</span></div>
+  return`<div class="r3b"><div class="r3h"><b>${ic("resumos")} Resumo da aula</b><span class="muted small">${cs.every(c=>rsStage(resDoc(sid,c))>=n)?(t.sum?"O resumo direcionado está pronto: abra para ler ou baixe em PDF para revisar antes da prova.":`A etapa ${n} (${RS_ST[n-1][1]}) está pronta: abra para ler ou baixe em PDF.`):`Quando quiser, toque em Gerar para montar a etapa ${n} (${RS_ST[n-1][1]}) do resumo da aula.`}</span></div>
    ${cs.map(c=>{const R0=resDoc(sid,c),st=rsStage(R0),busy=r3Busy(sid,c,n),on=r3InlineOn(sid,c,"r3");return`<div class="r3r"><span><b>${esc(auLabel(sid,c))}</b><small class="muted">${busy?'<span class="spin"></span> Montando…':st?"Etapa "+st+" de 3 · "+RS_ST[st-1][1]:"Ainda sem etapa pronta"}</small></span>
-     ${SAMPLE&&st<n&&rsTheoryClosed(sid,c)?`<button class="btn sm pri" data-a="r3Gen" data-s="${sid}" data-c="${esc(c)}" data-n="${n}" ${busy?"disabled":""}>${ic("bulb")} Gerar etapa ${n}</button>`:""}<button class="btn sm" data-a="r3Open" data-inline="r3" data-s="${sid}" data-c="${esc(c)}" data-n="${st}" aria-expanded="${on}">${ic("resumos")} ${on?"Fechar":"Abrir"}</button><button class="btn sm ghost" data-a="adOpen" data-s="${sid}" data-c="${esc(c)}" data-k="meu">${ic("plus")} Adicionar</button></div>${on?r3InlineHTML(sid,c,st):""}`}).join("")}
+     ${SAMPLE&&st<n&&rsTheoryClosed(sid,c)?`<button class="btn sm pri" data-a="r3Gen" data-s="${sid}" data-c="${esc(c)}" data-n="${n}" ${busy?"disabled":""}>${ic("bulb")} Gerar etapa ${n}</button>`:""}<button class="btn sm" data-a="r3Open" data-inline="r3" data-s="${sid}" data-c="${esc(c)}" data-n="${st}" aria-expanded="${on}">${ic("resumos")} ${on?"Fechar":"Abrir"}</button>${st?`<button class="btn sm" data-a="r3PdfT" data-s="${sid}" data-c="${esc(c)}" data-n="${st}">${ic("dl")} PDF</button>`:""}<button class="btn sm ghost" data-a="adOpen" data-s="${sid}" data-c="${esc(c)}" data-k="meu">${ic("plus")} Adicionar</button></div>${on?r3InlineHTML(sid,c,st):""}${n>=2?resErrPendHTML(sid,c):""}`}).join("")}
    ${n===1&&k?`<label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-c="rsMk" ${rsMkOn()?"checked":""}> Usar minhas marcações no resumo (${k})</label>`:""}</div>`}
 async function genFinal(sid,c,auto){if(!rsTheoryClosed(sid,c)){if(!auto)toast(RS_GATE_MSG);return}const key=resKey(sid,c),bk=key+":fin";if(RES_BUSY.has(bk))return;const R0=resDoc(sid,c);
   const B0=R0&&(R0.r2||R0.r1)?(R0.r2||R0.r1).txt:(R0&&R0.txt)||"";if(!B0){if(!auto)toast("Monte primeiro a etapa 1 ou 2 do resumo desta aula");return}if(!SAMPLE){toast("A reta final do resumo precisa da IA");return}
@@ -17787,7 +17828,7 @@ function tecErrResumo(o,rid){if(o.k!=="err"&&o.k!=="chu"&&o.k!=="duv")return;con
   const ent={id:uid(),qk,tema:String(o.as||"Questão do TEC").slice(0,80),motivo:String(o.note||"").replace(/^Gabarito:[^.]*\.\s*/,"").slice(0,500),
     regra:String(o.gab?("Gabarito: "+o.gab+". "):"")+(o.note||"Refaça a questão no TEC e anote a regra cobrada."),base:"",q:String(o.q||"").slice(0,240),link:tecQUrl(o.n),at:Date.now()};
   ent.regra=ent.regra.slice(0,800);
-  if(aula){const R0=resGet(o.sid,aula);R0.err=R0.err||[];if(!R0.err.some(e=>e.qk===qk)){R0.err.push(ent);touch(resKey(o.sid,aula))}return aula}
+  if(aula){const R0=resGet(o.sid,aula);resErrAdd(R0,ent);touch(resKey(o.sid,aula));return aula}
   const RM=resmGet(o.sid);RM.errTec=RM.errTec||[];if(!RM.errTec.some(e=>e.qk===qk)){RM.errTec.push(ent);touch(resmKey(o.sid))}return ""}
 function addTecQ(o){
   const num=tecQNum(o),link=tecQUrl(o.n);
@@ -18432,7 +18473,7 @@ async function genGuia(t,force){if(!SAMPLE||t.ref||GX_BUSY.has(t.id)||(t.gx&&!fo
     const pa=t.pa||(p&&p.ts)||0,pb=t.pb||(p?teoEnd(p):0);
     const r=await SAMPLE.json(`Você é um planejador pedagógico sênior e curador de editais, no padrão das plataformas de mentoria para concursos. Monte a orientação desta atividade para um candidato a ${dsCargo()} (banca ${dsBanca()}).
 ${C.head}
-Etapa: ${PHN[t.ph]||"Teoria"}.${pa&&pb?` Páginas do PDF desta atividade: ${pa} a ${pb} (${pb-pa+1} páginas).`:""}
+Etapa: ${(t.tst?"Teste":t.sum?"Resumo direcionado":PHN[t.ph])||"Teoria"}.${pa&&pb?` Páginas do PDF desta atividade: ${pa} a ${pb} (${pb-pa+1} páginas).`:""}
 ${metodoFor(t.sid)}
 Prioridade dos assuntos da matéria (incidência x volume de material), use nos Tópicos de maior atenção:
 ${prioTxt(t.sid)}
@@ -18441,7 +18482,7 @@ Responda só com JSON:
 {"assuntos":["4 a 10 tópicos curtos e objetivos, no estilo de ementa/edital, com os artigos de lei, súmulas ou julgados entre parênteses no fim quando o material citar (ex.: arts. 39 a 41 da CF/1988)"],
 "mensagem":"1 a 2 frases acolhedoras e motivadoras para o aluno",
 "dicas":["2 a 3 dicas práticas de estudo para este tema (ex.: lei seca, mapa mental, esquema)"],
-"orientacao":"instrução principal: onde começar e onde terminar${pa&&pb?" (as páginas "+pa+" a "+pb+")":""} e o foco desta ${PHN[t.ph]||"atividade"}",
+"orientacao":"instrução principal: onde começar e onde terminar${pa&&pb?" (as páginas "+pa+" a "+pb+")":""} e o foco desta ${(t.tst?"Teste":t.sum?"Resumo direcionado":PHN[t.ph])||"atividade"}",
 "abordagem":"1 frase: como estudar com produtividade e retenção",
 "atencao":["3 a 5 pontos-chave de maior incidência em prova ou maior complexidade, curtos"],
 "fixacao":"1 sugestão rápida de fixação ativa para consolidar esta sessão"}
@@ -18544,8 +18585,12 @@ Use só o que está na questão, no comentário e no material; não invente arti
   if(!o||!o.regra)o={tema:q.as||"Questão errada",motivo:ch?"Você marcou "+ch+"; o gabarito é "+kk+".":"",regra:(q.c||"Gabarito: "+kk).slice(0,600),base:q.pg||q.p?"(p. "+(q.pg||q.p)+")":""};
   R0.err.push({id:uid(),qk:pid+"|"+qid,tema:String(o.tema||"").slice(0,80),motivo:String(o.motivo||"").slice(0,500),regra:String(o.regra||"").slice(0,800),base:String(o.base||"").slice(0,240),q:q.s.slice(0,240),at:Date.now()});
   touch(resKey(sid,c));rerenderQz();toast("Pronto: o motivo do erro entrou no resumo de "+auLabel(sid,c))}
-function resErrHTML(sid,c){const L=((resDoc(sid,c)||{}).err)||[];if(!L.length)return"";
-  return`<div class="rserr"><h3>${ic("erradas")} Erros que viraram resumo <small class="muted">(${L.length})</small></h3>${L.map(e=>`<div class="rse"><div><b>${esc(e.tema||"Questão")}</b>${e.motivo?`<p><b>Por que errei:</b> ${esc(e.motivo)}</p>`:""}<p><b>Regra:</b> ${esc(e.regra)}</p>${e.base?`<p class="muted small"><b>Base:</b> ${esc(e.base)}</p>`:""}${e.link?`<p><a href="${esc(e.link)}" target="_blank" rel="noopener">Refazer no TEC ↗</a></p>`:""}</div><button class="ibtn" data-a="resErrDel" data-s="${sid}" data-c="${esc(c)}" data-id="${e.id}" aria-label="Tirar do resumo">${ic("trash")}</button></div>`).join("")}</div>`}
+function resErrPendHTML(sid,c){const P=((resDoc(sid,c)||{}).errPend)||[];if(!P.length)return"";
+  return`<div class="rserr rspend"><h3>${ic("erradas")} ${P.length} erro${P.length>1?"s":""} esperando a sua escolha <small class="muted">já estão em Erradas e no reforço</small></h3><p class="muted small" style="margin:0 0 6px">Quer levar para o resumo da aula? Entra na próxima vez que você gerar ou atualizar o resumo e o mapa.</p>${P.map(e=>`<div class="rse"><div><b>${esc(e.tema||"Questão")}</b><p><b>Regra:</b> ${esc(e.regra)}</p></div><span class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn sm pri" data-a="resErrOk" data-s="${sid}" data-c="${esc(c)}" data-k="${esc(e.qk)}">Levar ao resumo</button><button class="btn sm ghost" data-a="resErrNo" data-s="${sid}" data-c="${esc(c)}" data-k="${esc(e.qk)}">Só revisar</button></span></div>`).join("")}${P.length>1?`<div class="row" style="justify-content:flex-end"><button class="btn sm" data-a="resErrOk" data-s="${sid}" data-c="${esc(c)}" data-k="*">Levar os ${P.length} ao resumo</button></div>`:""}</div>`}
+setTimeout(()=>Object.assign(A,{r3PdfT(el){UI.rsSid=el.dataset.s;UI.rsAula=el.dataset.c;return A.r3Pdf(el)},resErrOk(el){const sid=el.dataset.s,c=el.dataset.c,k=el.dataset.k,R=resGet(sid,c);R.err=R.err||[];const P=R.errPend||[],mv=P.filter(e=>k==="*"||e.qk===k);R.errPend=P.filter(e=>!mv.includes(e));mv.forEach(e=>R.err.push(e));touch(resKey(sid,c));render();try{r3Paint()}catch(e){}toast(mv.length>1?mv.length+" erros vão para o resumo":"O erro vai para o resumo")},
+  resErrNo(el){const sid=el.dataset.s,c=el.dataset.c,k=el.dataset.k,R=resGet(sid,c);R.errPend=(R.errPend||[]).filter(e=>e.qk!==k);R.errNo=R.errNo||[];R.errNo.push(k);touch(resKey(sid,c));render();try{r3Paint()}catch(e){}toast("Fica só na revisão e no reforço")}}),0);
+function resErrHTML(sid,c){const L=((resDoc(sid,c)||{}).err)||[],PH=resErrPendHTML(sid,c);if(!L.length)return PH;
+  return PH+`<div class="rserr"><h3>${ic("erradas")} Erros que viraram resumo <small class="muted">(${L.length})</small></h3>${L.map(e=>`<div class="rse"><div><b>${esc(e.tema||"Questão")}</b>${e.motivo?`<p><b>Por que errei:</b> ${esc(e.motivo)}</p>`:""}<p><b>Regra:</b> ${esc(e.regra)}</p>${e.base?`<p class="muted small"><b>Base:</b> ${esc(e.base)}</p>`:""}${e.link?`<p><a href="${esc(e.link)}" target="_blank" rel="noopener">Refazer no TEC ↗</a></p>`:""}</div><button class="ibtn" data-a="resErrDel" data-s="${sid}" data-c="${esc(c)}" data-id="${e.id}" aria-label="Tirar do resumo">${ic("trash")}</button></div>`).join("")}</div>`}
 const resErrTxt=(sid,c)=>(((resDoc(sid,c)||{}).err)||[]).map(e=>"- "+(e.tema?e.tema+": ":"")+e.regra+(e.motivo?" (erro comum: "+e.motivo+")":"")+(e.base?" "+e.base:"")).join("\n");
 /* questões gerais da matéria: vão para o mapeamento e os resumos, sem contar no desempenho */
 const QGER=sid=>{const c=core();c.qGer=c.qGer||{};return c.qGer[sid]||(c.qGer[sid]=[])};
@@ -19044,8 +19089,8 @@ function vRotina(){
   // agenda
   const r=curMeta(),days=r?metaDays(r):[td];let ad=UI.rotDay&&days.includes(UI.rotDay)?UI.rotDay:(days.includes(td)?td:days[0]);
   const AG=rotAgenda(ad);
-  const agRows=AG.out.map(({t,st,en,cut})=>{const S=SUB(t.sid);return`<button class="ragi ${t.done?"done":""}" data-a="openT" data-id="${t.id}"><span class="tm">${mT(st)}<small>${mT(en)}</small></span><span class="bd" style="border-color:${S.col}"><span class="ph ${t.ph}">${PHN[t.ph]}</span> <b>${esc(S.n)}</b><small>${esc(taskTitle(t))}${cut?" · continua em outro dia":""}</small></span>${t.done?ic("check"):""}</button>`}).join("");
-  const agRest=AG.rest.length?`<div class="muted small" style="padding:8px 2px">Sem horário de estudo para: ${AG.rest.map(t=>esc(SUB(t.sid).c)+" ("+PHN[t.ph]+")").join(", ")}. Aumente os blocos de estudo deste dia ou mova as atividades no calendário da Meta.</div>`:"";
+  const agRows=AG.out.map(({t,st,en,cut})=>{const S=SUB(t.sid);return`<button class="ragi ${t.done?"done":""}" data-a="openT" data-id="${t.id}"><span class="tm">${mT(st)}<small>${mT(en)}</small></span><span class="bd" style="border-color:${S.col}"><span class="ph ${t.ph}">${(t.tst?"Teste":t.sum?"Resumo direcionado":PHN[t.ph])}</span> <b>${esc(S.n)}</b><small>${esc(taskTitle(t))}${cut?" · continua em outro dia":""}</small></span>${t.done?ic("check"):""}</button>`}).join("");
+  const agRest=AG.rest.length?`<div class="muted small" style="padding:8px 2px">Sem horário de estudo para: ${AG.rest.map(t=>esc(SUB(t.sid).c)+" ("+(t.tst?"Teste":t.sum?"Resumo direcionado":PHN[t.ph])+")").join(", ")}. Aumente os blocos de estudo deste dia ou mova as atividades no calendário da Meta.</div>`:"";
   const dayBtns=days.map(d=>`<button data-a="rotDay" data-d="${d}" aria-pressed="${d===ad}">${RWS[wdOf(d)]} ${dm(d)}</button>`).join("");
   const plan=c.cfg.hrs*60,dif=avg-plan;
   const perPlan=multi?allPlans().map(p=>`${esc(planMark(p))} ${fmtHs(tot[pCode(p)]||0)}`).join(" · "):"";
@@ -19271,7 +19316,7 @@ function tmOpen(id){const f=findTask(id);if(!f)return;const t=f.t,ds=tmDays(t);l
 function tmModal(){WCB.tmSt=v=>{UI.tm.slot=+v;const e=$("tmTxt");if(e)e.innerHTML=tmTxt()};const E=UI.tm,f=findTask(E.id);if(!f){$("layer3").innerHTML="";return}const t=f.t,s=SUB(t.sid),ds=tmDays(t),sl=studySlots(E.d);
   const vals=sl.length?sl:[...Array(RS)].map((_,i)=>i);if(!vals.includes(E.slot))E.slot=vals[0];
   $("layer3").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Escolher horário"><div class="box" style="max-width:480px;width:100%;display:grid;gap:14px">
-   <h3 style="margin:0">Quando estudar</h3><div class="rcc" style="border-left:3px solid ${s.col};padding:8px 12px;border-radius:10px;background:var(--raise)"><b>${esc(s.n)}</b> · ${PHN[t.ph]}<div class="muted small">${esc(taskTitle(t))} · ${fmtM(t.min)}</div></div>
+   <h3 style="margin:0">Quando estudar</h3><div class="rcc" style="border-left:3px solid ${s.col};padding:8px 12px;border-radius:10px;background:var(--raise)"><b>${esc(s.n)}</b> · ${(t.tst?"Teste":t.sum?"Resumo direcionado":PHN[t.ph])}<div class="muted small">${esc(taskTitle(t))} · ${fmtM(t.min)}</div></div>
    <div class="tabs2 rdays2" role="group" aria-label="Dia">${ds.map(d=>`<button data-a="tmDay" data-d="${d}" aria-pressed="${d===E.d}">${RWS[wdOf(d)]} ${dm(d)}</button>`).join("")}</div>
    ${sl.length?"":`<div class="small" style="color:var(--warn)">Este dia não tem bloco de ${esc(RCI[MYC][1])} na rotina. Você ainda pode escolher um horário, mas ele fica fora do tempo de estudo.</div>`}
    <div class="whs" style="grid-template-columns:1fr">${wheel("tmSt",vals,E.slot,slotT,sl.length?"Começa às (só horários de estudo)":"Começa às")}</div>
@@ -19293,14 +19338,14 @@ function wkView(){
     while(i<RS){let j=i;while(j<RS&&x[j]===x[i])j++;const C=RCI[x[i]];if(C){const isS=SCODES.has(x[i]);bg+=`<div class="wk-bg ${isS?"st":""}" style="top:${i*sp}px;height:${(j-i)*sp}px;--c:${C[2]}">${(j-i)*sp>=16?`<span>${esc(isS&&multi?"Estudo "+planMark(SPLAN[x[i]]):isS?"Estudo":C[1])}</span>`:""}</div>`}i=j}
     let ev="";allPlans().forEach(p=>{const L=planDayTasks(p,d);if(!L.length)return;const by=new Map(L.map(z=>[z.t,z])),A=fitAgenda2(L.map(z=>z.t),rotBlocks(w,pCode(p)));
       A.out.forEach(({t,segs,fixed})=>segs.forEach(([st,en],si)=>{const X=by.get(t),top=st/SLM*sp,h=Math.max(18,(en-st)/SLM*sp-2),mine=X.mine,can=mine&&!t.done;
-        ev+=`<div class="wk-ev ${fixed?"fx":"sg"} ${t.done?"done":""} ${mine?"":"ro"} ${h<34?"sm":""}" ${can?`data-tid="${t.id}"`:""} style="top:${top}px;height:${h}px;--c:${X.S.col}" title="${esc(X.S.n+" · "+PHN[t.ph]+" · "+pName(p)+" · "+mT(st)+"–"+mT(en)+(fixed?" · horário fixo":" · encaixe automático")+(t.done?" · concluída":""))}">
-          <div class="l1"><b>${esc(X.S.c)}</b><span class="wph ${t.ref?"Q":t.ph}">${t.ref?"Reforço":PHN[t.ph]}</span></div><div class="l2">${multi||!mine?`<span class="pl">${esc(planMark(p))}</span>`:""}${fixed?"📌":""}${mT(st)}–${mT(en)}${segs.length>1?` (${si+1}/${segs.length})`:""}</div>
+        ev+=`<div class="wk-ev ${fixed?"fx":"sg"} ${t.done?"done":""} ${mine?"":"ro"} ${h<34?"sm":""}" ${can?`data-tid="${t.id}"`:""} style="top:${top}px;height:${h}px;--c:${X.S.col}" title="${esc(X.S.n+" · "+(t.tst?"Teste":t.sum?"Resumo direcionado":PHN[t.ph])+" · "+pName(p)+" · "+mT(st)+"–"+mT(en)+(fixed?" · horário fixo":" · encaixe automático")+(t.done?" · concluída":""))}">
+          <div class="l1"><b>${esc(X.S.c)}</b><span class="wph ${t.ref?"Q":t.ph}">${t.ref?"Reforço":(t.tst?"Teste":t.sum?"Resumo direcionado":PHN[t.ph])}</span></div><div class="l2">${multi||!mine?`<span class="pl">${esc(planMark(p))}</span>`:""}${fixed?"📌":""}${mT(st)}–${mT(en)}${segs.length>1?` (${si+1}/${segs.length})`:""}</div>
           ${mine&&si===0?`<button class="wk-ck ${t.done?"on":""}" data-a="rqFin" data-id="${t.id}" aria-label="${t.done?"Concluída":"Concluir"}">${ic("check")}</button>${t.done?"":`<button class="wk-x" data-a="wkOut" data-id="${t.id}" aria-label="Tirar do quadro (a tarefa continua na meta)" title="Tirar do quadro">${ic("close")}</button>`}`:""}</div>`}))});
     return`<div class="wk-c ${mdays.has(d)?"":"off"} ${d===td?"today":""}" data-d="${d}" style="height:${RS*sp}px">${bg}${ev}</div>`}).join("");
   const head=dates.map(d=>`<div class="wk-dh ${d===td?"today":""} ${mdays.has(d)?"":"off"}"><b>${d===td?"Hoje":RWS[wdOf(d)]}</b><span>${dm(d)}</span><small>${fmtHs(rotStudyDay(d))} de estudo</small></div>`).join("");
   // bandeja: atividades sem horário fixo
   const ts=r?tasksOf(r.n).filter(t=>!t.done&&t.tm==null):[],rf=REFS().filter(t=>!t.done&&t.tm==null);
-  const chip=t=>{const S=SUB(t.sid);return`<div class="wk-chip" data-tid="${t.id}" style="--c:${S.col}" title="${esc(S.n+" · "+taskTitle(t))}"><b>${esc(S.c)}</b><span class="wph ${t.ref?"Q":t.ph}">${t.ref?"Reforço":PHN[t.ph]}</span><span class="pl">${esc(planMark(me))}</span><small>${esc(S.n)} · ${fmtM(t.min)}${t.day?" · "+RWS[wdOf(t.day)]+" "+dm(t.day):""}${t.np?" · fora do quadro":""}</small></div>`};
+  const chip=t=>{const S=SUB(t.sid);return`<div class="wk-chip" data-tid="${t.id}" style="--c:${S.col}" title="${esc(S.n+" · "+taskTitle(t))}"><b>${esc(S.c)}</b><span class="wph ${t.ref?"Q":t.ph}">${t.ref?"Reforço":(t.tst?"Teste":t.sum?"Resumo direcionado":PHN[t.ph])}</span><span class="pl">${esc(planMark(me))}</span><small>${esc(S.n)} · ${fmtM(t.min)}${t.day?" · "+RWS[wdOf(t.day)]+" "+dm(t.day):""}${t.np?" · fora do quadro":""}</small></div>`};
   const doneN=r?tasksOf(r.n).filter(t=>t.done).length:0,fixN=r?tasksOf(r.n).filter(t=>!t.done&&t.tm!=null).length:0;
   return`<section class="card wkcard"><div class="card-h"><h2>Semana · ${dm(dates[0])} a ${dm(dates[6])}</h2><span class="r muted small">${r?`Meta ${pad(r.n)}: ${doneN} concluídas · ${fixN} com horário fixo · ${ts.length} para encaixar`:""}</span></div>
    <div class="wk-wrap"><aside class="wk-tray" aria-label="Atividades para encaixar"><div class="wk-th"><b>Para encaixar</b><span class="muted small">${ts.length+rf.length}</span></div>
@@ -20304,7 +20349,7 @@ const A={
   skDay(el){const f=findTask(el.dataset.id);if(!f)return;placeInDay(f.n,f.t,el.dataset.d,null);$("layer3").innerHTML="";render();if(UI.openT)renderDrawer();toast(SUB(f.t.sid).c+" passou para "+dm(el.dataset.d))},
   skNext(el){const f=findTask(el.dataset.id);if(!f||!f.n)return;const t=f.t,md=metaDoc(f.n),c=core();md.tasks=md.tasks.filter(x=>x!==t);md.tasks.forEach((x,i)=>{x.k=i+1});
     const cp=JSON.parse(JSON.stringify(t));["day","ord","tm","done","skip"].forEach(k=>delete cp[k]);cp.carried=f.n;(c.carry=c.carry||[]).push(cp);touch("m-"+f.n);touch("core");
-    $("layer3").innerHTML="";if(UI.openT===t.id){UI.openT=null;$("layer").innerHTML=""}render();toast(SUB(t.sid).c+" · "+PHN[t.ph]+" vai para a Meta "+pad(f.n+1)+". Ela entra como atividade extra, no começo da próxima meta")},
+    $("layer3").innerHTML="";if(UI.openT===t.id){UI.openT=null;$("layer").innerHTML=""}render();toast(SUB(t.sid).c+" · "+(t.tst?"Teste":t.sum?"Resumo direcionado":PHN[t.ph])+" vai para a Meta "+pad(f.n+1)+". Ela entra como atividade extra, no começo da próxima meta")},
   jtab(el){UI.jtab=el.dataset.v;render()},
   pgSort(el){UI.pgSort=el.dataset.v;render()},
   pgOpen(el){UI.pgOpen=UI.pgOpen===el.dataset.v?null:el.dataset.v;render()},
@@ -21273,7 +21318,7 @@ Object.assign(A,{
     if(t.done){askConfirm("Reabrir esta atividade?","Ela volta a ficar pendente na Meta e na Rotina. O tempo já registrado continua salvo.","Reabrir",()=>{A.reopen({dataset:{id:t.id}})});return}
     if(t.ph==="Q"){UI.openT=t.id;UI.qform=null;renderDrawer();A.finQ({dataset:{id:t.id}});return}
     if(t.open){UI.openT=t.id;UI.qform=null;renderDrawer();A.finT({dataset:{id:t.id}});return}
-    const keep=UI.openT;finishTask(t);UI.openT=keep&&keep!==t.id?keep:null;if(!UI.openT)$("layer").innerHTML="";render();toast("Concluída e riscada: "+SUB(t.sid).c+" · "+PHN[t.ph])},
+    const keep=UI.openT;finishTask(t);UI.openT=keep&&keep!==t.id?keep:null;if(!UI.openT)$("layer").innerHTML="";render();toast("Concluída e riscada: "+SUB(t.sid).c+" · "+(t.tst?"Teste":t.sum?"Resumo direcionado":PHN[t.ph]))},
 });
 document.addEventListener("toggle",e=>{const d=e.target;if(d.classList&&d.classList.contains("bkd-w")){UI.bkOpen=d.open;if(d.open)initWheels(d)}},true);
 
@@ -21321,7 +21366,7 @@ Object.assign(A,{
   edOpen(el){const f=findTask(el.dataset.id);if(!f)return;const t=f.t,m=Math.round(taskSecs(t.id).logged/60),isQ=t.ph==="Q"||!!t.q;
     $("layer3").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Editar desempenho"><div class="box edm">
      <div class="vh"><h3>Editar desempenho</h3><button class="ibtn" data-a="volClose" aria-label="Fechar">${ic("close")}</button></div>
-     <div class="muted small">${esc(SUB(t.sid).n)} · ${t.ref?"Reforço":PHN[t.ph]}</div>
+     <div class="muted small">${esc(SUB(t.sid).n)} · ${t.ref?"Reforço":(t.tst?"Teste":t.sum?"Resumo direcionado":PHN[t.ph])}</div>
      <div class="edg"><div class="field"><label for="edH">Horas</label><input class="inp" id="edH" type="number" min="0" max="12" inputmode="numeric" value="${pad(Math.floor(m/60))}"></div><div class="field"><label for="edM">Minutos</label><input class="inp" id="edM" type="number" min="0" max="59" inputmode="numeric" value="${pad(m%60)}"></div>
      ${isQ?`<div class="field"><label for="edQF">Questões feitas</label><input class="inp" id="edQF" type="number" min="0" inputmode="numeric" value="${t.q?t.q.f:""}"></div><div class="field"><label for="edQA">Acertos</label><input class="inp" id="edQA" type="number" min="0" inputmode="numeric" value="${t.q?t.q.a:""}"></div>`:""}</div>
      <div class="row ed-f"><button class="lnk small" data-a="edReopen" data-id="${t.id}">Reabrir atividade</button><span style="flex:1"></span><button class="btn" data-a="volClose">Cancelar</button><button class="btn pri" data-a="edSave" data-id="${t.id}">Salvar</button></div></div></div>`;
@@ -21557,8 +21602,9 @@ Object.assign(A,{
     try{toast("Montando o PDF do esquema…");const b=await mdToPdf("Esquema - "+SUB(x.sid).n,x.title||"",String(x.md||"").replace(/^#\s+.+\n?/,""),"A JORNADA - "+SUB(x.sid).c);await saveFile((x.title||"Esquema").replace(/[\\/:*?"<>|]/g,"").slice(0,80)+".pdf",b)}catch(e){toast("Não consegui montar o PDF agora")}},
   async mmRedo(el){const x=MM().items.find(m=>m.id===el.dataset.id);if(!x||UI.mmBusy)return;if(!SAMPLE){toast("A IA não está disponível agora");return}const S=ED[EDI[x.sid]];if(!S)return;
     if(x.kind==="esqai"){UI.mmBusy=1;mmViewer(x);toast("Montando o esquema de novo…");try{const g=await esqGenerate(S,x.tp,x.src||"ambos","",x.aula||null);x.md=g.md;x.title=g.title;x.ts=Date.now();touch("mm");UI.mmBusy=0;render();mmViewer(x);toast("Esquema refeito")}catch(e){UI.mmBusy=0;mmViewer(x);toast(e&&e.code==="vazio"?"Não há material para este esquema":"Não consegui refazer o esquema agora. Tente de novo.")}return}
+    if(el.dataset.ex){const v=(($("mmExtra")||{}).value||"").trim();if(!v){toast("Cole o outro material no campo antes de refazer");return}x.extra=v.slice(0,8000);touch("mm")}
     UI.mmBusy=1;mmViewer(x);toast("Lendo o material de novo e montando o mapa com o conteúdo…");
-    try{const g=x.aula?await mmGenerate(S,null,x.src||"res","",x.aula):await mmGenerate(S,x.tp,x.src||"ambos","",null);x.tree=g.tree;x.title=(x.aula?auLabel(x.sid,x.aula)+" · ":"")+g.tree.t;x.v=3;x.ts=Date.now();touch("mm");UI.mmBusy=0;render();mmViewer(x);toast("Mapa refeito com o conteúdo do material")}
+    try{const g=x.aula?await mmGenerate(S,null,x.src||"res",x.extra||"",x.aula):await mmGenerate(S,x.tp,x.src||"ambos","",null);x.tree=g.tree;x.title=(x.aula?auLabel(x.sid,x.aula)+" · ":"")+g.tree.t;x.v=3;x.ts=Date.now();touch("mm");UI.mmBusy=0;render();mmViewer(x);toast("Mapa refeito com o conteúdo do material")}
     catch(e){UI.mmBusy=0;mmViewer(x);toast(e&&e.code==="vazio"?"Não há material para este mapa":"Não consegui refazer o mapa agora. Tente de novo.")}},
   async mmPdfAll(el){const sid=el.dataset.s,L=MM().items.filter(m=>m.sid===sid&&m.kind==="ai");if(!L.length){toast("Esta matéria ainda não tem mapas da IA");return}
     try{toast("Montando o PDF com "+L.length+" mapa"+(L.length>1?"s":"")+"…");if(!window.PDFLib)await loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js");const {PDFDocument}=PDFLib,out=await PDFDocument.create();
@@ -21965,7 +22011,7 @@ function cal(M){const td=today(),U=(typeof UI!=="undefined"&&UI)||{},off=U.pdM||
 function metas(){const r=curMeta();if(!r)return null;const ts=tasksOf(r.n),lk=phaseLocks(ts),mbt=minutesByTask(),dn=ts.filter(t=>t.done).length;
  const pend=ts.filter(t=>!t.done&&!lk[t.id]),feitas=ts.filter(t=>t.done===today());
  const lista=[...feitas.slice(-2),...pend].slice(0,6);
- return{r,dn,tot:ts.length,rows:lista.map(t=>`<button class="pd-rw${t.done?" ok":""}" data-a="openT" data-id="${t.id}" aria-label="${t.done?"Cumprida: ":"Abrir: "}${esc(taskTitle(t))}"><span class="pd-ck" aria-hidden="true"></span><span class="pd-tt"><span class="pd-sb">${esc(SUB(t.sid).c)} · ${PHN[t.ph]}</span>${esc(taskTitle(t))}</span><span class="pd-mi">${fmtM(t.min)}</span></button>`).join("")}}
+ return{r,dn,tot:ts.length,rows:lista.map(t=>`<button class="pd-rw${t.done?" ok":""}" data-a="openT" data-id="${t.id}" aria-label="${t.done?"Cumprida: ":"Abrir: "}${esc(taskTitle(t))}"><span class="pd-ck" aria-hidden="true"></span><span class="pd-tt"><span class="pd-sb">${esc(SUB(t.sid).c)} · ${(t.tst?"Teste":t.sum?"Resumo direcionado":PHN[t.ph])}</span>${esc(taskTitle(t))}</span><span class="pd-mi">${fmtM(t.min)}</span></button>`).join("")}}
 function foco(){let pomo=false,lim=25,run=false,left=lim*60,frac=0;try{pomo=TM.mode==="pomo";lim=core().cfg.pomo||25;run=!!TM.run;const e=elapsed();if(pomo){left=Math.max(0,lim*60000-e)/1000;frac=Math.min(1,e/(lim*60000))}else{left=e/1000;frac=(e/1000%3600)/3600}}catch(x){}
  const s=Math.floor(left),txt=pomo||s<3600?String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"):Math.floor(s/3600)+"h"+String(Math.floor(s/60)%60).padStart(2,"0");
  const C=2*Math.PI*62;return{txt,dash:(C*frac).toFixed(1)+" "+C.toFixed(1),pomo,run,lim}}
@@ -23170,7 +23216,7 @@ html body .arq-dot.qdot.ok::after{content:"✓";position:absolute;inset:0;displa
   $("layer3").innerHTML=`<div class="modal qfin-wrap" data-a="qfClose" role="dialog" aria-modal="true" aria-label="${title}">
    <section class="box qfin" data-stop="1">
     <div class="vh"><h3>${title}</h3><button type="button" class="ibtn" data-a="qfClose" aria-label="Fechar">${ic("close")}</button></div>
-    <div class="qfin-task"><b>${esc(taskTitle(t))}</b><span>${esc(SUB(t.sid).n)} · ${t.ref?"Reforço":PHN[t.ph]}${t.done?" · cumprida em "+dm(t.done):lk?" · bloqueada":" · pendente"}</span></div>
+    <div class="qfin-task"><b>${esc(taskTitle(t))}</b><span>${esc(SUB(t.sid).n)} · ${t.ref?"Reforço":(t.tst?"Teste":t.sum?"Resumo direcionado":PHN[t.ph])}${t.done?" · cumprida em "+dm(t.done):lk?" · bloqueada":" · pendente"}</span></div>
     ${lk?`<div class="qfin-lock">${ic("lock")} Esta tarefa libera depois de concluir <b>${esc(lk)}</b>. Ela não foi finalizada.</div>
       <div class="qfin-f"><button type="button" class="btn" data-a="qfClose">Cancelar</button><span class="sp"></span><button type="button" class="btn pri" data-a="qfFull" data-id="${t.id}">Abrir a tarefa</button></div>`
     :`<div class="edg">
