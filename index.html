@@ -5874,7 +5874,7 @@ function psHigh(pages,st,junk,A,E){const bf=st.bf,bh=st.bh,out=[];
 /* Cada questão do PDF é ligada à frase da teoria que ela cobra (texto real das páginas, palavras raras pesam mais).
    Assim a tarefa de teoria mostra só as questões das suas páginas, e os pontos de atenção saem do que as questões cobram. */
 const QMAP_BUSY=new Set(),QMAP_FAIL=new Set();
-const QJUNK=/a seguir (listad|indicad|relacionad|transcrit)|seguintes (assertivas|afirma|itens|cl[aá]usulas|proposi)|^considere|\bno caso hipot|cobrad[oa]s? em prova|gabarito|est[aá] (correta|incorreta|certa|errada)|a alternativa [a-e]\b|alternativas? [a-e] (e|est)|quest[aã]o (est|anterior|seguinte)|\(\s*[A-Z][^()]{1,60}\d{4}\s*\)|^\s*(i|ii|iii|iv|v)\s*[.)–-]\s|assinale|julgue|marque a|itens corret|alternativa (correta|incorreta|correspondente)|\(\s*\)|^\s*[a-e]\)\s|^(coment[aá]rios?|gabarito|resposta|letra [a-e]\b|[a-e]\s*[:.\-–]\s*(certa|errada|correta|incorreta|certo|errado))|^\(?[A-Z]{2,}[A-Za-z\/ -]{0,30}[-–\/ ]\d{4}\)/i;
+const QJUNK=/a seguir (listad|indicad|relacionad|transcrit)|seguintes (assertivas|afirma|itens|cl[aá]usulas|proposi)|^considere|\bno caso hipot|cobrad[oa]s? em prova|gabarito|est[aá] (correta|incorreta|certa|errada)|a alternativa [a-e]\b|alternativas? [a-e] (e|est)|quest[aã]o (est|anterior|seguinte)|\(\s*(?!(?:lei|lc|decreto|decreto-lei|ec|emenda|mp|medida|s[uú]mula|resolu|portaria|in|adi|adc|adpf|ado|re|resp|hc|ms|art)\b)[A-Z][^()]{1,60}\d{4}\s*\)|^\s*(i|ii|iii|iv|v)\s*[.)–-]\s|assinale|julgue|marque a|itens corret|alternativa (correta|incorreta|correspondente)|\(\s*\)|^\s*[a-e]\)\s|^(coment[aá]rios?|gabarito|resposta|letra [a-e]\b|[a-e]\s*[:.\-–]\s*(certa|errada|correta|incorreta|certo|errado))|^\(?[A-Z]{2,}[A-Za-z\/ -]{0,30}[-–\/ ]\d{4}\)/i;
 function qSent(items){return items.join(" ").replace(/\s+/g," ").replace(/\s+([,.;:)])/g,"$1").replace(/([(])\s+/g,"$1").replace(/([a-zà-ú])\s+-\s+([a-zà-ú])/g,"$1-$2").split(/(?<=[.!?])\s+(?=[A-ZÁ-ÚÀÂÊÔÃÕÇ0-9"“(])/).map(x=>x.trim().replace(/^(\d{1,3}\s+){1,3}(?=[A-ZÁ-Ú§])/,"")).filter(x=>x.length>=35&&!QJUNK.test(x))}
 async function qMapAll(p){const Z=qzDoc(p.id);if(!Z||!Z.L.length||QMAP_BUSY.has(p.id))return;QMAP_BUSY.add(p.id);
   try{const T=await qzTimeout(qdocTxt(p),90000);if(!T){QMAP_FAIL.add(p.id);return}const pages=Object.keys(T.pages).map(Number),S={},df={};
@@ -5885,8 +5885,8 @@ async function qMapAll(p){const Z=qzDoc(p.id);if(!Z||!Z.L.length||QMAP_BUSY.has(
       const qArts=new Set();(q.s+" "+right+" "+String(q.c||"")+" "+(q.o||[]).map(o=>o[1]).join(" ")).replace(/\barts?\.?\s*(\d{1,3})/gi,(m,a)=>{qArts.add(a);return m});
       pages.forEach(pg=>S[pg].forEach(x=>{if(x.k.size>=6){let c=0;x.k.forEach(w=>{if(QS.has(w))c++});if(c/x.k.size>.8)return}let v=0,n=0;x.k.forEach(w=>{if(Q.has(w)){v+=idf(w);n++}});
         if(qArts.size){const sArts=new Set();x.s.replace(/\barts?\.?\s*(\d{1,3})/gi,(m,a)=>{sArts.add(a);return m});qArts.forEach(a=>{if(sArts.has(a))v+=2.5})}
-        if(n>=3&&(!best||v>best.v))best={v,n,p:pg,s:x.s}}));
-      if(best&&(best.v>=3.5||(best.n>=4&&best.v>=2.6)))out[q.id]={p:best.p,s:best.s};
+        const ts0=stOk(p)?p.st.ts:(p.ts||1);if(pg<ts0)v*=.7;if(n>=3&&(!best||v>best.v))best={v,n,p:pg,s:x.s}}));
+      if(best&&(best.v>=3.5||(best.n>=4&&best.v>=2.6)))out[q.id]={p:best.p,s:best.s,c:"frase"};
       else{/* sem frase casada: apontamento no título real da teoria que a questão
           cobra (frase da página do título, ou o próprio título com a página) */
         const qTxt=norm(q.s+" "+(q.o||[]).map(o=>o[1]).join(" "));
@@ -5894,13 +5894,13 @@ async function qMapAll(p){const Z=qzDoc(p.id);if(!Z||!Z.L.length||QMAP_BUSY.has(
           const ov=hk.filter(w=>QS.has(w)||qTxt.includes(w)).length;
           if(ov>=2&&ov/hk.length>=.6&&(!bh||ov>bh.ov))bh={h,ov}});
         if(bh){const cands=(S[bh.h.p]||[]).map(x=>{let v=0;x.k.forEach(w=>{if(Q.has(w)||QS.has(w))v+=idf(w)});return{v,s:x.s}}).sort((a,b)=>b.v-a.v);
-          out[q.id]={p:bh.h.p,s:cands.length&&cands[0].v>0?cands[0].s:bh.h.t}}}
+          out[q.id]={p:bh.h.p,s:cands.length&&cands[0].v>0?cands[0].s:bh.h.t,c:"titulo"}}}
       /* assunto mesmo sem trecho exato: título da teoria com mais palavras em comum com a questão;
          com trecho, o assunto é o título vigente na página do trecho */
       q.as=""} /* assunto é classificado depois, pelo conteúdo, na taxonomia canônica */
-    Z.map={v:4,n:Z.L.length,q:out};touch("qz-"+p.id)}catch(e){QMAP_FAIL.add(p.id)}finally{QMAP_BUSY.delete(p.id)}
+    Z.map={v:5,n:Z.L.length,q:out};touch("qz-"+p.id)}catch(e){QMAP_FAIL.add(p.id)}finally{QMAP_BUSY.delete(p.id)}
   if(UI.openT)renderDrawer();else if(TAB==="resumos")render()}
-const qMapOk=(p,Z)=>Z&&Z.map&&Z.map.v===4&&Z.map.n===Z.L.length;
+const qMapOk=(p,Z)=>Z&&Z.map&&Z.map.v===5&&Z.map.n===Z.L.length;
 function pdfQsFor(t){const p=t.pdf?pdf(t.pdf):null;if(!p||t.ph!=="T"||!t.pa)return null;const Z=qzDoc(p.id);
   if(!Z){if(!QZ_BUSY.has(p.id)&&p.pages&&!p.raw)setTimeout(()=>buildQuiz(p),40);return{p,L:[],wait:1}}
   if(qMapOk(p,Z))return{p,L:Z.L.map((q,i)=>({q,i,m:Z.map.q[q.id]})).filter(x=>x.m&&x.m.p>=t.pa&&x.m.p<=t.pb)};
@@ -8981,7 +8981,7 @@ function tkSumHTML(t){const rc=t.aula?rsPagesMd(t.sid,t.aula,t.pa,t.pb):"",md=rc
 /* questão resolvida: acha o trecho da teoria que ela cobra e marca em laranja */
 const QDOC=new Map();
 async function qdocTxt(p){let o=QDOC.get(p.id);if(o)return o;const buf=await pdfBytes(p);if(!buf||!(await ensurePdfjs()))return null;
-  const doc=await pdfjsLib.getDocument({data:buf,isEvalSupported:false}).promise,a=stOk(p)?p.st.ts:(p.ts||1),b=teoEnd(p),pages={};
+  const doc=await pdfjsLib.getDocument({data:buf,isEvalSupported:false}).promise,a0=stOk(p)?p.st.ts:(p.ts||1),a=Math.max(1,a0-1),b=teoEnd(p),pages={};
   for(let i=a;i<=Math.min(b,doc.numPages);i++){const tc=await(await doc.getPage(i)).getTextContent();pages[i]=tc.items.map(x=>typeof x.str==="string"?x.str:"")}
   try{doc.destroy()}catch(e){}o={pages};QDOC.set(p.id,o);if(QDOC.size>4)QDOC.delete(QDOC.keys().next().value);return o}
 async function mapQ(p,q){try{if(!p||p.raw||!q)return;const L=HLS(p.id);if(L.some(h=>h.c==="q"&&h.qid===q.id))return;
@@ -15100,14 +15100,15 @@ function quizHTML(p,ctx,only){const Z=qzDoc(p.id),busy=QZ_BUSY.has(p.id);ctx=ctx
     return`<button class="qz-o ${cl} ${x?"x":""} ${sl?"sel":""}" aria-pressed="${sl}" data-a="qzPick" data-id="${p.id}" data-q="${q.id}" data-k="${k}" ${A?"disabled":""} title="${x?"Alternativa riscada · dois cliques para desfazer":"Um clique seleciona · dois cliques riscam a alternativa"}"><span class="qz-k">${q.ce?"":k}</span><span><span class="qz-t">${esc(pdfPara(txt).join(" "))}</span></span></button>`}).join("");
   const qm=!p.ai&&Z.map&&Z.map.q?Z.map.q[q.id]:null,qAss=q.as||(!p.ai?qAs(p,q):"");
   const qMeta=q.miss?`<p class="muted small" style="margin:0">Não consegui extrair o texto desta questão do PDF${q.p?" (p. "+q.p+")":""}. Abra no PDF, responda lá e marque aqui como foi — nada foi inventado.</p>`
-    :p.ai?"":qm?`<p class="muted small" style="margin:0">${qAss?"Assunto: <b>"+esc(qAss)+"</b> · ":""}Trecho cobrado (p. ${qm.p} da teoria): “${esc(qm.s)}” <button class="lnk" data-a="read" data-id="${p.id}" data-pa="${qm.p}" data-pb="${qm.p}">ver na teoria</button></p>`
+    :p.ai?"":qm?(A?`<p class="muted small" style="margin:0">${qAss?"Assunto: <b>"+esc(qAss)+"</b> · ":""}Teoria que justifica a resposta (p. ${qm.p}${qm.c==="titulo"?", pelo título do assunto":""}): “${esc(qm.s)}” <button class="lnk" data-a="read" data-id="${p.id}" data-pa="${qm.p}" data-pb="${qm.p}">ver na teoria</button></p>`
+      :`<p class="muted small" style="margin:0">${ic("book")} Teoria que justifica a resposta: <b>p. ${qm.p}</b>${qm.c==="titulo"?" (pelo título do assunto)":""} <button class="lnk" data-a="read" data-id="${p.id}" data-pa="${qm.p}" data-pb="${qm.p}">consultar a p. ${qm.p}</button></p>`)
     :QMAP_BUSY.has(p.id)?`<p class="muted small" style="margin:0"><span class="spin"></span> Ligando cada questão ao trecho da teoria que ela cobra…</p>`
-    :`<p class="muted small" style="margin:0">${qAss?"Assunto: <b>"+esc(qAss)+"</b> · ":""}Trecho exato da teoria não identificado para esta questão${q.p?" — ela está na p. "+q.p+" do PDF":""}.</p>`;
+    :`<p class="muted small" style="margin:0">${qAss?"Assunto: <b>"+esc(qAss)+"</b> · ":""}Não achei com segurança a página da teoria desta questão, então não indico uma página para não errar${q.p?". A questão está na p. "+q.p+" do PDF":""}.</p>`;
   return`<div class="qz"><div class="qz-h"><b>${only?"Questões do PDF sobre estas páginas":p.tec?"Questões do TEC desta aula":p.ai?"Questões criadas para você":"Questões do PDF — todas, enumeradas"}</b><span class="qz-sc">${S.f} de ${S.n} respondidas · <span class="okc">${S.ok} certas</span> · <span class="badc">${S.f-S.ok} erradas</span> · <b class="${S.f?S.pct>=75?"okc":S.pct>=50?"warnc":"badc":""}">${S.pct}% de acertos</b></span></div>
    ${only||p.ai?"":`<p class="muted small" style="margin:0">Quadro de números: acertou fica <b class="okc">verde</b>, errou fica <b class="badc">vermelho</b> e sobe para Erradas, revisão e resumo do assunto. Progresso salvo — pode parar e continuar depois.</p>`}
    ${fbar}${missBtn}<div class="qz-bar" aria-hidden="true"><i class="ok" style="width:${S.n?S.ok/S.n*100:0}%"></i><i class="bad" style="width:${S.n?(S.f-S.ok)/S.n*100:0}%"></i></div>
    <div class="qgrid qz-g">${dots}</div>
-   <div class="qz-q${fx?" fx "+(A.ok?"good":"bad"):""}${ent&&!fx?" enter":""}"><div class="qz-qh"><span class="code">${only?`Questão ${pos+1} de ${IX.length}`:`Questão ${q.n}${q.seq>1?" · lista "+q.seq:""}`}</span>${q.p?`<button class="btn sm ghost" data-a="read" data-id="${p.id}" data-pa="${q.p}" data-pb="${q.p}">${ic("book")} Ver no PDF (p. ${q.p})</button>`:""}</div>
+   <div class="qz-q${fx?" fx "+(A.ok?"good":"bad"):""}${ent&&!fx?" enter":""}"><div class="qz-qh"><span class="code">${only?`Questão ${pos+1} de ${IX.length}`:`Questão ${q.n}${q.seq>1?" · lista "+q.seq:""}`}</span>${q.p?`<button class="btn sm ghost" data-a="read" data-id="${p.id}" data-pa="${q.p}" data-pb="${q.p}">${ic("book")} Questão no PDF (p. ${q.p})</button>`:""}</div>
     ${qMeta}
     ${q.miss?`<div class="row">${q.p?`<button class="btn sm" data-a="read" data-id="${p.id}" data-pa="${q.p}" data-pb="${q.p}">${ic("book")} Abrir a questão no PDF (p. ${q.p})</button>`:""}${A?"":`<button class="btn sm" data-a="qzSelf" data-id="${p.id}" data-q="${q.id}" data-v="1">Acertei</button><button class="btn sm pri" data-a="qzSelf" data-id="${p.id}" data-q="${q.id}" data-v="0">Errei</button>`}</div>`
     :`<div class="qz-s">${pdfParaHTML(q.s)}</div><div class="qz-os">${ob}</div>`}${A||q.miss?"":`<div class="row qz-solve"><button class="btn pri" data-a="qzSolve" data-id="${p.id}" data-q="${q.id}" ${(UI.qzSel||{})[p.id+"|"+q.id]?"":"disabled"}>${ic("check")} Resolver questão</button><span class="muted small">Um clique seleciona a alternativa · dois cliques riscam (eliminam). A resposta só vale ao tocar em Resolver.</span></div>`}
