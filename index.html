@@ -6106,7 +6106,7 @@ document.addEventListener("change",async e=>{const i=e.target;if(!i||!i.dataset|
     const P=leiParse(r.txt);UI.lzUp="";if(P.arts.length<3){render();toast(r.txt.replace(/\s/g,"").length<200?"Este PDF parece ser só imagem. Envie um PDF com texto.":"Não achei os artigos neste PDF (procuro por “Art. 1º”, “Art. 2º”… ou “Súmula 1”, “Súmula 2”…).");return}
     const id=uid(),nome=nm0?nm0:P.sum?(/vinculante/i.test(r.txt.slice(0,4000))?"Súmulas Vinculantes":"Súmulas")+" · "+f.name.replace(/\.pdf$/i,"").slice(0,60):(P.intro.match(/(RESOLU[ÇC][ÃA]O|PORTARIA|REGIMENTO|INSTRU[ÇC][ÃA]O NORMATIVA|PROVIMENTO|DECRETO|LEI)[^.]{0,90}/i)||[f.name.replace(/\.pdf$/i,"")])[0].replace(/\s+/g," ").trim().slice(0,90);
     D["lei-"+id]={id,nome,url:"",pdf:1,sid:($("lzSid")||{}).value||"",at:Date.now(),intro:P.intro,arts:P.arts,biz:{},fetched:today()};touch("lei-"+id);UI.lei=id;render();
-    toast(P.arts.length+(P.sum?" súmulas lidas do PDF":" artigos lidos do PDF")+(SAMPLE?". A IA começou a bizurar.":""));if(SAMPLE)leiBizurar(id)}catch(err){UI.lzUp="";render();toast("Não consegui ler este PDF")}});
+    toast(P.arts.length+(P.sum?" súmulas lidas do PDF":" artigos lidos do PDF")+". Toque em Bizurar quando quiser os bizus.")}catch(err){UI.lzUp="";render();toast("Não consegui ler este PDF")}});
 document.addEventListener("change",e=>{const el=e.target;if(el&&el.dataset&&el.dataset.c==="pdCut")pdCutSet(+el.dataset.i,el.value)});
 document.addEventListener("change",e=>{const el=e.target;if(!el||!el.dataset||(el.dataset.c!=="qfAs"&&el.dataset.c!=="qfBn"))return;const f=UI[el.dataset.k];if(!f)return;f[el.dataset.c==="qfAs"?"as":"bn"]=el.value;UI[el.dataset.pk]=0;UI.qzKeep=null;rerenderQz()});
 document.addEventListener("change",e=>{const el=e.target;if(el&&el.dataset&&el.dataset.c==="corte"){core().corte=clamp(+el.value||0,0,100);touch("core");render()}});
@@ -10318,7 +10318,7 @@ PRECISÃO: copie exatamente do texto prazos, números, graus de parentesco, requ
 Responda só com um array JSON: [{"f":"pergunta de conteúdo","b":"resposta (Referência: lei, art. X)","inc":3},{"t":"ce","f":"afirmação","v":true,"b":"justificativa","inc":2}]`,{modelTier:IA_LEVE});
   let n=0;if(Array.isArray(arr))arr.slice().sort((a,b)=>(+b.inc||0)-(+a.inc||0)).slice(0,16).forEach(x=>{if(x&&x.f&&x.b&&gOk(x.f+" "+x.b,txt)&&gTemaOk(x.f+" "+x.b,txt,.4)){const ce=x.t==="ce";addCard({sid,tid:"",aula:c,inc:Math.max(1,Math.min(3,+x.inc||2)),f:(ce?"Certo ou errado? ":"")+String(x.f).slice(0,400),b:(ce?(x.v===false||x.v==="false"?"ERRADO. ":"CERTO. "):"")+String(x.b).slice(0,900),src:"ia",pdf:true,lesson:1});n++}});
   if(!n)throw{code:"formato"};return n}
-async function aiBgRun(extra){if(AIBG||AI_BG_STOP||!SAMPLE||AI_OFF||!resAIOn())return;AIBG=1;let made={r:0,c:0,m:0};
+async function aiBgRun(extra){return; /* 25/12 (presidente): nada de conteúdo gerado sozinho; cards só pelo botão */if(AIBG||AI_BG_STOP||!SAMPLE||AI_OFF||!resAIOn())return;AIBG=1;let made={r:0,c:0,m:0};
   try{const W=scanWanted();(Array.isArray(extra)?extra:[]).forEach(x=>x&&W.add(x.sid+"|"+x.aula));for(const L of aiLessons()){await jxWaitVisible();if(!SAMPLE||AI_OFF||AI_BG_STOP)break;const{sid,c}=L;if(!W.has(sid+"|"+c)||!rsTheoryClosed(sid,c))continue;const k=sid+"|"+c,lab=SUB(sid).n+" · "+auLabel(sid,c);
     try{qResSync(sid,c)}catch(e){}
     const X=qResData(sid,c);if(X.wait||(!X.groups.length&&!X.extra.length))continue;
@@ -12414,7 +12414,7 @@ async function leiAdd(nome,url,sid){if(typeof window.jxFn!=="function"){toast("A
   toast("Baixando a lei no site do Planalto…");
   try{const r=await window.jxFn({mode:"lei_texto",url});const P=leiParse(r.texto);if(P.arts.length<3){toast("Não achei os artigos nessa página. Confira o link do Planalto.");return null}
     const id=uid(),L={id,nome:nome||r.titulo||"Lei",url:r.url||url,sid:sid||"",at:Date.now(),intro:P.intro,arts:P.arts,biz:{},fetched:today()};D["lei-"+id]=L;touch("lei-"+id);
-    UI.lei=id;render();toast(P.arts.length+" artigos baixados do Planalto"+(SAMPLE?". A IA começou a bizurar.":""));if(SAMPLE)leiBizurar(id);return id}
+    UI.lei=id;render();toast(P.arts.length+" artigos baixados do Planalto. Toque em Bizurar quando quiser os bizus.");return id}
   catch(e){toast("Não consegui baixar a lei agora: "+((e&&e.message)||"tente de novo").slice(0,120));return null}}
 /* destaca no texto os grifos da IA e as palavras de pegadinha */
 function leiFmt(t,gr){let h=esc(t);(gr||[]).forEach(g=>{const e=esc(g);if(e&&h.includes(e))h=h.split(e).join(`<mark class="lz-g">${e}</mark>`)});
@@ -13810,7 +13810,7 @@ function refTopics0(t){
   return[];
 }
 function guide(t){
-  const MT=mentorOf(t);if(MT&&!MT.ai&&SAMPLE&&!t.done&&UI.openT===t.id)setTimeout(()=>mentorAI(t),50);
+  const MT=mentorOf(t);
   const s=SUB(t.sid),G={intro:[],dica:"",steps:[]},tp=MT?MT.att:refTopics(t),E=x=>esc(x),li=a=>a.map(E);
   const greet=["Olá, futuro aprovado! Tudo pronto para mais uma atividade?","Olá, futuro aprovado!",IS_TJ?"Olá, futuro Oficial de Justiça! Vamos para mais uma etapa?":"Olá, futuro aprovado! Vamos para mais uma etapa?"][(t.k||0)%3];
   const lei=LEI[t.sid];
@@ -15360,7 +15360,7 @@ function fixHTML(t){
       ${q.v===null?`<p class="muted small">${esc(q.e)}</p>`:a==null?`<div class="fxb"><button class="btn" data-a="fxAns" data-v="1">Certo</button><button class="btn" data-a="fxAns" data-v="0">Errado</button></div>`:`<div class="fxr ${a?"ok":"bad"}"><b>${a?"Acertou!":"Não foi desta vez."}</b> O item está <b>${q.v?"CERTO":"ERRADO"}</b>. ${esc(q.e)}</div>`}</div>
     <div class="row" style="justify-content:space-between"><button class="btn sm ghost" data-a="fxNav" data-d="-1" ${i?"":"disabled"}>← Anterior</button><button class="btn sm ${a!=null||q.v===null?"pri":"ghost"}" data-a="fxNav" data-d="1">${a!=null||q.v===null?"Próximo →":"Pular →"}</button></div></div>`;
 }
-function renderDrawer(){try{if(!UI.openT&&window.__jxOpenTask)UI.openT=window.__jxOpenTask.id;const r=renderDrawer0();brandDom($("layer"));try{$("layer").querySelectorAll(".av-main>details.sec[data-k]").forEach(d=>{d.open=true})}catch(x){}try{const L=$("layer");mergeSecs(L,["avPq","avG"],"Questões destas páginas","list",["Do PDF","Criadas para você"],"msQ");mergeSecs(L,["avF","avK"],"Fixação e cards","brain",["Fixação ativa","Cards de revisão"],"msF")}catch(x){}try{const f=findTask(UI.openT);if(f&&SAMPLE&&!f.t.ref){const t=f.t;if(!t.gx&&!GX_TRY.has(t.id)){GX_TRY.add(t.id);setTimeout(()=>genGuia(t),60)}if(!t.bizu&&(t.ph==="T"||t.ph==="Q")&&!AUX_BUSY.has("b"+t.id)&&!GX_TRY.has("b"+t.id)){GX_TRY.add("b"+t.id);setTimeout(()=>genBizu(t),400)}}}catch(x){}return r}catch(e){
+function renderDrawer(){try{if(!UI.openT&&window.__jxOpenTask)UI.openT=window.__jxOpenTask.id;const r=renderDrawer0();brandDom($("layer"));try{$("layer").querySelectorAll(".av-main>details.sec[data-k]").forEach(d=>{d.open=true})}catch(x){}try{const L=$("layer");mergeSecs(L,["avPq","avG"],"Questões destas páginas","list",["Do PDF","Criadas para você"],"msQ");mergeSecs(L,["avF","avK"],"Fixação e cards","brain",["Fixação ativa","Cards de revisão"],"msF")}catch(x){}return r}catch(e){
   const f=jxRecoverOpenTask();if(!f){if(document.querySelector("#layer .av"))return;if(window.__jxOpenTask&&Date.now()-(window.__jxOpenTask.at||0)<15000)return;jxForgetOpenTask();UI.openT=null;$("layer").innerHTML="";return}const t=f.t,I=readInfo(t);
   $("layer").innerHTML=`<div class="av-scrim" data-a="closeT"><section class="av" role="dialog" aria-modal="true" data-stop="1"><header class="av-h"><div class="crumb"><span class="ph ${t.ref?"F":t.ph}">${t.ref?"Reforço":(t.tst?"Teste":t.sum?"Resumo direcionado":PHN[t.ph])}</span><b>${esc(SUB(t.sid).n)}</b></div><button class="ibtn" data-a="closeT" data-x="1" aria-label="Fechar">${ic("close")}</button></header>
     <div class="av-main" style="padding:18px"><h3 style="margin:0 0 8px">${esc(I.lab)}${I.d?" · "+esc(I.d):""}</h3>${I.pg?`<p class="rdline"><b>${esc(I.pg)}</b></p>`:""}<p class="muted small">Não consegui montar a tela completa desta atividade (${esc(String(e&&e.message||e))}). Os dados dela estão salvos.</p></div>
@@ -15577,7 +15577,7 @@ function finishTask(t){
   if(t.done&&window.__jxFinId===t.id)return;window.__jxFinId=t.id;
   const _sy=window.scrollY,_sx=window.scrollX;
   grabMin(t.id);const tv=commitMin(t.id);UI.finAsk=null;
-  t.done=today();if(t.ph!=="Q"&&!t.skip&&!t.ref)setTimeout(()=>makeCards(t,false),60);if(t.ph==="T")markStudied(t);
+  t.done=today();if(t.ph==="T")markStudied(t);
   if(t.rv)rvDone(t);else if(!t.ref&&!core().gj){(aSet(t).length?aSet(t):[t.aula]).filter(Boolean).forEach(a=>{if(cycleDone(t.sid,a))rvSchedule(t.sid,a)})}
   const n=taskMeta(t);touch("m-"+n);touch("core");
   if(TM.tid===t.id&&elapsed()>0){const m=Math.round(elapsed()/60000);TM.run=false;TM.acc=0;TM.t0=0;saveTM();clearInterval(tickI);if(!tv)logMinutes(m,t.id,1)}
@@ -16605,7 +16605,7 @@ document.addEventListener("change",async e=>{const i=e.target;if(!i||!i.dataset|
   try{const r=await tecPdfText(f);if(r.txt.replace(/\s/g,"").length<300){if(st)st.textContent="Este PDF não tem texto legível. Cole o caderno no campo abaixo.";return}
     if(i.dataset.c==="tecPdfQ"){UI.tecPdf=UI.tecPdf||{};UI.tecPdf[i.dataset.id]=r.txt;if(st)st.textContent=f.name+": "+r.n+" páginas lidas. As questões entram no resumo quando você salvar."}
     else{if(st)st.textContent=f.name+": "+r.n+" páginas lidas. Separando as questões…";const sid=UI.rsSid||ED[0].id,c=UI.rsAula;const n=await tecIngest(sid,[c],r.txt);
-      if(st)st.textContent=n?n+" questões do caderno lidas. Elas entram no resumo quando você tocar em Atualizar o resumo.":"Não encontrei questões neste PDF.";if(n)await genResumo(sid,c,{tecDir:1},true)}}
+      if(st)st.textContent=n?n+" questões do caderno lidas. Elas entram no resumo quando você tocar em Atualizar o resumo.":"Não encontrei questões neste PDF."}}
   catch(x){if(st)st.textContent="Não consegui ler este PDF."}});
 /* ---------- Resumos em etapas ----------
    1) cada atividade concluída ganha o seu bizu (pontos mais importantes das páginas dela);
@@ -16635,7 +16635,6 @@ function rsPerf(sid,c){const L=aulaTasks(sid,c),Q=L.filter(t=>t.q&&t.q.f);let f=
   const miss=REV().filter(r=>r.sid===sid&&!r.done&&!r.tq&&/^(t:|ai-)/.test(String(r.key||""))).slice(-20).map(r=>"- "+r.label);if(miss.length)ln.push("Erros anotados nesta matéria:\n"+miss.join("\n"));
   return{f,a,txt:ln.join("\n")}}
 async function resFlow(t){if(!SAMPLE||!t||t.ref||t.rv||t.skip)return;
-  try{if(!t.bizu&&(t.ph==="T"||t.ph==="Q"))await genBizu(t)}catch(e){}
   for(const c of aSet(t).filter(c=>c&&!String(c).startsWith("x:"))){const R0=resDoc(t.sid,c),p=pdfOfAula(t.sid,c);if(!p&&t.ph!=="R")continue;
     try{if(t.ph==="Q"&&TEC_PEND.has(t.id)){const n=await TEC_PEND.get(t.id);TEC_PEND.delete(t.id);if(n)toast(n+" questões do TEC lidas para o resumo")}
       /* dez/2026: as etapas do resumo não saem mais sozinhas; o aluno aperta Gerar na tarefa ou em Resumos */}catch(e){console.warn("resFlow",e)}}}
@@ -18510,7 +18509,7 @@ async function kbTick(force){try{if(!SAMPLE||KB_BUSY||!READY||(DB&&!PULLED))retu
   let txt="";try{txt=await nx.get()}catch(e){}
   const r=await (nx.met?kbLearnMet(nx.sid,txt,nx.f,nx.k):kbLearn(nx.sid,txt,nx.f,nx.k)).catch(()=>null);c.kbDay.n++;touch("core");
   if(r&&r.n&&TAB==="esquemas")toast("A base aprendeu "+r.n+" ponto"+(r.n>1?"s":"")+" com "+nx.f)}catch(e){}finally{KB_BUSY="";if(TAB==="esquemas")render()}}
-setInterval(()=>kbTick(false),15000);
+/* 25/12: sem aprendizado em segundo plano */
 /* esquema: a IA identifica a matéria, a aula e os tópicos do edital */
 async function esqLink(x){try{await esqLink0(x)}finally{if(x.aula==="auto")x.aula=""}}
 async function esqLink0(x){if(!SAMPLE)return;const S=ED[EDI[x.sid]];if(!S)return;const A=AU(x.sid);
@@ -18580,7 +18579,7 @@ async function esqFromFiles(files){const sid=($("esqS")||{}).value||ED[0].id,aul
   for(const [x,bl] of NEW){await esqKeep(x,bl);if(x.aula==="auto")await esqLink(x);touch("core");render()}if(NEW.length)setTimeout(()=>kbTick(true),500)}
 /* ---------- Orientação da atividade no padrão das mentorias: assuntos abordados, mensagem, teoria, pontos-chave e fixação ---------- */
 const GX_BUSY=new Set(),GX_TRY=new Set();
-setInterval(()=>{try{if(!SAMPLE||GX_BUSY.size||document.visibilityState!=="visible"||typeof READY==="undefined"||!READY)return;const c=core();if(!c||c.cur==null)return;
+false&&setInterval(()=>{try{if(!SAMPLE||GX_BUSY.size||document.visibilityState!=="visible"||typeof READY==="undefined"||!READY)return;const c=core();if(!c||c.cur==null)return;
   const L=[...tasksOf(c.cur),...tasksOf(c.cur+1)].filter(t=>t&&!t.gx&&!t.ref&&!t.done&&!GX_TRY.has(t.id));const t=L[0];if(!t)return;GX_TRY.add(t.id);genGuia(t)}catch(e){}},9000);
 const GX_LAB={T:"Orientações de teoria",R:"Orientações da revisão",M:"Orientações do mapeamento",Q:"Orientações das questões"};
 async function genGuia(t,force){if(!SAMPLE||t.ref||GX_BUSY.has(t.id)||(t.gx&&!force))return;const p=t.pdf?pdf(t.pdf):(t.aula?pdfOfAula(t.sid,t.aula):null);
@@ -20452,7 +20451,7 @@ const A={
   tStep(el){UI.tStep=UI.tStep||{};UI.tStep[UI.openT]=clamp(+el.dataset.s,1,3);renderDrawer();const m=document.querySelector(".av-main");if(m)m.scrollTop=0},
   avMax(){UI.avMax=!UI.avMax;try{localStorage.setItem("jx-avmax",UI.avMax?"1":"")}catch(e){}renderDrawer()},
   avTab(el){UI.avTab=el.dataset.k;const f=findTask(UI.openT);renderDrawer();const m=document.querySelector(".av-main");if(m)m.scrollTop=0;
-    if(f&&SAMPLE){if(UI.avTab==="B"&&!(f.t.bizu&&f.t.bizu.txt))genBizu(f.t);if(UI.avTab==="F"&&!(f.t.fix&&f.t.fix.L&&f.t.fix.L.length))genFix(f.t)}},
+    if(f&&SAMPLE){}},
   bzGen(el){const f=findTask(el.dataset.id);if(f)genBizu(f.t)},
   fxGen(el){const f=findTask(el.dataset.id);if(f)genFix(f.t)},
   fxAns(el){const f=findTask(UI.openT);if(!f||!f.t.fix)return;const X=UI.fx,q=f.t.fix.L[X.i];if(!q)return;const ok=(el.dataset.v==="1")===q.v;X.ans[X.i]=ok;
@@ -20816,14 +20815,14 @@ const A={
     if(!toRes&&!toRev){toast("Questão acertada só entra no resumo: escolha a aula");return}
     if(toRev)addTecQ({n,as,q,gab,note:(gab?"Gabarito: "+gab+". ":"")+com.slice(0,300),k:kk,sid,tid:"",aula:c});
     const dst=[toRev?"revisão e Erradas":"",toRes?"resumo":""].filter(Boolean).join(" e ");
-    if(toRes){const R0=resGet(sid,c),it={id:uid(),n:(n.match(/\d{4,}/)||[n])[0]||"",link:tecQUrl(n),as,q:q.slice(0,4000),gab:gab.slice(0,300),com:com.slice(0,6000),d:today(),k:kk};(R0.tq=R0.tq||[]).push(it);touch(resKey(sid,c));toast("Questão enviada para "+dst);uqClear();genResumo(sid,c,it)}
+    if(toRes){const R0=resGet(sid,c),it={id:uid(),n:(n.match(/\d{4,}/)||[n])[0]||"",link:tecQUrl(n),as,q:q.slice(0,4000),gab:gab.slice(0,300),com:com.slice(0,6000),d:today(),k:kk};(R0.tq=R0.tq||[]).push(it);touch(resKey(sid,c));toast("Questão enviada para "+dst+". Ela entra no resumo quando você tocar em Atualizar o resumo.");uqClear();render()}
     else{toast("Questão enviada para "+dst);uqClear();render()}},
   rsAddQ(){const sid=UI.rsSid||ED[0].id,c=UI.rsAula,n=$("rqN").value.trim(),as=$("rqA").value.trim(),q=$("rqQ").value.trim(),gab=$("rqG").value.trim(),com=$("rqC").value.trim();
     if(!q&&!com){toast("Cole pelo menos o enunciado ou os comentários da questão");return}
     const kk=($("rqK")||{value:"err"}).value,R0=resGet(sid,c),it={id:uid(),n:(n.match(/\d{4,}/)||[n])[0]||"",link:tecQUrl(n),as,q:q.slice(0,4000),gab:gab.slice(0,300),com:com.slice(0,6000),d:today(),k:kk};
     (R0.tq=R0.tq||[]).push(it);touch(resKey(sid,c));
     if($("rqR").checked&&kk!=="ok")addTecQ({n,as,q,gab,note:(gab?"Gabarito: "+gab+". ":"")+com.slice(0,300),k:kk,sid,tid:"",aula:c});
-    toast("Questão adicionada");genResumo(sid,c,it)},
+    toast("Questão adicionada. Ela entra no resumo quando você tocar em Atualizar o resumo.");render()},
   rsDelQ(el){const sid=UI.rsSid||ED[0].id,R0=resGet(sid,UI.rsAula);R0.tq=(R0.tq||[]).filter(q=>q.id!==el.dataset.id);touch(resKey(sid,UI.rsAula));toast("Questão removida do resumo (o texto do resumo não muda; use Refazer se quiser)");render()},
   goRes(el){UI.rsSid=el.dataset.s;UI.rsAula=el.dataset.c;$("layer").innerHTML="";UI.openT=null;A.tab({dataset:{t:"resumos"}})},
   undoX(){hideUndo()},
@@ -20958,7 +20957,7 @@ const A={
   pvFill(){const X=UI.pv;if(!X)return;const n=X.qs.length,g=pvParseKey(($("pvGab")||{}).value,n),m=pvParseKey(($("pvMe")||{}).value,n);let k=0;X.qs.forEach(q=>{if(g[q.n]){q.ok=g[q.n];k++}if(m[q.n]&&m[q.n]!=="X"){q.me=m[q.n];k++}});pvModal();toast(k?"Pronto: confira na lista":"Não reconheci as letras. Use, por exemplo: C A B E D ou 1-C 2-A")},
   pvCorr(){(async()=>{const X=UI.pv;if(!X||X.busy)return;const id=await pvSave();if(!id){if(UI.pv){UI.pv.busy="";pvModal()}return}pvBoost(id);UI.pv=null;$("layer3").innerHTML="";TAB="provas";UI.pvOpen=id;try{history.replaceState(null,"","#provas")}catch(e){}render();window.scrollTo(0,0);
     const d=pvDoc(id),S=pvStats(d);toast(S.pct!=null?`Corrigida: ${S.ok} de ${S.k} certas (${S.pct}%). ${S.er} questões foram para Erradas e para a Trilha.`:"Prova guardada");
-    if(SAMPLE&&S.er&&!d.sum)await pvSumRun(id)})()},
+    })()},
   pvX(){if(UI.pv&&UI.pv.busy)return;UI.pv=null;$("layer3").innerHTML=""},
   pvOpen(el){UI.pvOpen=el.dataset.id;render();window.scrollTo(0,0)},
   pvBack(){UI.pvOpen=null;render();window.scrollTo(0,0)},
@@ -21018,7 +21017,7 @@ const A={
     if(!n&&!a){toast("Informe o número da questão ou o assunto");return}
     const ft=el.dataset.tid&&findTask(el.dataset.tid),au=ft?(ft.t.aula||aSet(ft.t)[0]||""):"";
     addTecQ({n,as:a,note:o,k,sid,tid:el.dataset.tid||"",aula:au});toast("Questão anotada: vai para a aba Erradas, com revisões em 1, 7, 14, 30 e 60 dias");if(UI.openT)renderDrawer();render();
-    if(au&&SAMPLE&&o){const R=resDoc(sid,au);if(R&&R.txt){const it={id:uid(),n:(n.match(/\d{4,}/)||[n])[0]||"",link:tecQUrl(n),as:a,q:"",gab:"",com:(TQK[k]||"")+": "+o,d:today(),k};(R.tq=R.tq||[]).push(it);touch(resKey(sid,au));genResumo(sid,au,it,true)}}},
+    if(au&&SAMPLE&&o){const R=resDoc(sid,au);if(R&&R.txt){const it={id:uid(),n:(n.match(/\d{4,}/)||[n])[0]||"",link:tecQUrl(n),as:a,q:"",gab:"",com:(TQK[k]||"")+": "+o,d:today(),k};(R.tq=R.tq||[]).push(it);touch(resKey(sid,au))}}},
   fin(el){const f=findTask(el.dataset.id);if(!f)return;finishTask(f.t);render()},
   avSave(el){grabMin(el.dataset.id);const v=commitMin(el.dataset.id);if(!v){toast("Informe as horas ou os minutos estudados");return}toast(fmtM(v)+" registrados nesta atividade");UI.finAsk=null;renderDrawer();render()},
   finQ(el){grabMin(el.dataset.id);UI.qform=el.dataset.id;renderDrawer();setTimeout(()=>{const a=$("qA");if(a){a.scrollIntoView({block:"center"});a.focus()}},30)},
@@ -21548,7 +21547,7 @@ Object.assign(A,{
   erRef(el){const r=makeErrRef(el.dataset.s);if(r){render();toast("Reforço de "+SUB(r.sid).c+" com "+r.nq+" questões, prazo de 30 dias. Aparece na Meta, na Rotina e aqui embaixo")}},
   rsBulk(){const sid=UI.rsSid||ED[0].id,c=UI.rsAula,t=($("rbT")||{value:""}).value.trim(),l=($("rbL")||{value:""}).value.trim();if(t.length<40){toast("Cole o conteúdo copiado do TEC ou do outro material");return}
     const R0=resGet(sid,c),it={id:uid(),n:"",link:l,as:"Material colado"+(l?" ("+l.replace(/^https?:\/\//,"").slice(0,40)+")":""),q:"",gab:"",com:t.slice(0,30000),d:today(),bulk:1};
-    (R0.tq=R0.tq||[]).push(it);touch(resKey(sid,c));toast("Completando o resumo com o material colado…");genResumo(sid,c,it,false,true).then(()=>tecIngest(sid,[c],t)).then(n=>{if(n){render();toast(n+" questões do material separadas (acertos e erros)")}}).catch(()=>{})}
+    (R0.tq=R0.tq||[]).push(it);touch(resKey(sid,c));toast("Material guardado. Ele entra no resumo quando você tocar em Atualizar o resumo.");tecIngest(sid,[c],t).then(n=>{if(n){render();toast(n+" questões do material separadas (acertos e erros)")}}).catch(()=>{})}
 });
 
 Object.assign(A,{
