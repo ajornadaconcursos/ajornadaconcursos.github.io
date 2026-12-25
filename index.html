@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612232000"></script>
-<script>const JX_BUILD="20261223200000";</script>
+<script>const JX_BUILD="20261224101700";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -4966,7 +4966,7 @@ function peOpen(tab){UI.pet=tab||UI.pet||"status";const M=ME(),t=UI.pet,ed=k=>`<
   if(t==="basic"){body=`<div class="pe-grid"><div class="field"><label for="peFull">Nome completo</label><input class="inp" id="peFull" maxlength="80" value="${esc(M.full||"")}"></div><div class="field"><label for="peNick">Como quer ser chamado(a)</label><input class="inp" id="peNick" maxlength="40" value="${esc(M.nick||"")}"></div>
     <div class="field"><label for="peTel">WhatsApp</label><input class="inp" id="peTel" type="tel" maxlength="16" value="${esc(M.tel||"")}" placeholder="(00) 00000-0000"></div><div class="field"><label>E-mail</label><input class="inp" value="${esc((window.JX_ACESSO&&window.JX_ACESSO.email)||M.email||"")}" readonly></div></div>
     <div class="row" style="justify-content:flex-end"><button class="btn pri" data-a="peBasicSave">Salvar</button></div>`}
-  $("layer3").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Meu perfil"><div class="box pe-box"><div class="pe-hd"><div><h3 style="margin:0">Meu perfil</h3><span class="muted small">Veja e edite o que você respondeu. Tudo aqui ajusta o seu plano.</span></div><button class="btn ghost sm" data-a="volClose" aria-label="Fechar">${ic("close")}</button></div>
+  $("layer3").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Meu perfil"><div class="box pe-box"><div class="pe-hd"><div><h3 style="margin:0">Meu perfil</h3><span class="muted small">Veja e edite o que você respondeu. Tudo aqui ajusta o seu plano.</span></div><button class="ibtn" data-a="volClose" aria-label="Fechar">${ic("close")}</button></div>
    <div class="pe-tabs" role="tablist">${PE_TABS.map(([k,l])=>`<button role="tab" aria-selected="${t===k}" class="${t===k?"on":""}" data-a="peTab" data-k="${k}">${l}</button>`).join("")}</div><div class="pe-body">${body}</div></div></div>`}
 /* editor de cada cartão do Status (mesmas escolhas da entrevista) */
 function peEdit(k){const KEEP=UI.pee===k&&document.querySelector('#layer3 .pe-box')?lyScrollGet():null;UI.pee=k;const M=ME();let h="",t="";
@@ -5053,7 +5053,7 @@ function anOpen(tab){UI.ant=tab||UI.ant||"cards";const H=anList().slice().sort((
   const card=t=>{const l=anLast(t[0]),ok=anCan(t[0]);return`<div class="an-c"><div class="an-ch"><span class="an-ic">${ic(t[3])}</span><div><small class="an-k">${esc(t[1])}</small><b>${esc(t[2])}</b></div></div><p>${esc(t[4])}</p>
     <small class="muted">${ic("clock")} ${ok?"Disponível para pedir.":"Renova em "+anFmtD(anNext(t[0]))+"."}</small><div class="row" style="gap:8px"><button class="btn ${ok?"pri":""}" data-a="anRun" data-k="${t[0]}" ${ok?"":"disabled"}>Pedir nova análise</button><button class="btn" data-a="anReadK" data-k="${t[0]}" ${l?"":"disabled"}>Ler atual</button></div></div>`};
   const hist=H.length?`<div class="an-h">${H.map(it=>{const T=AN_T.find(x=>x[0]===it.k)||AN_T[0];return`<button class="an-hr" data-a="anReadI" data-i="${anList().indexOf(it)}"><span class="an-ic">${ic(T[3])}</span><span><b>${esc(T[2])}</b><small class="muted">${anFmtD(it.at)} · ${esc(it.plano||"")} · ${it.fase==="pós"?"Pós-edital":"Pré-edital"}</small></span>${ic("right")}</button>`}).join("")}</div>`:`<p class="muted" style="margin:0">Não há análises anteriores.</p>`;
-  $("layer3").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Minhas análises"><div class="box pe-box"><div class="pe-hd"><div><h3 style="margin:0">Minhas análises</h3><span class="muted small">A leitura da Jornada sobre o seu planejamento: o que os seus dados mostram, o que explica os resultados e o que fazer a seguir. Cada análise olha o estudo por um ângulo.</span></div><button class="btn ghost sm" data-a="volClose" aria-label="Fechar">${ic("close")}</button></div>
+  $("layer3").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Minhas análises"><div class="box pe-box"><div class="pe-hd"><div><h3 style="margin:0">Minhas análises</h3><span class="muted small">A leitura da Jornada sobre o seu planejamento: o que os seus dados mostram, o que explica os resultados e o que fazer a seguir. Cada análise olha o estudo por um ângulo.</span></div><button class="ibtn" data-a="volClose" aria-label="Fechar">${ic("close")}</button></div>
    <div class="pe-tabs" role="tablist"><button role="tab" class="${UI.ant==="cards"?"on":""}" aria-selected="${UI.ant==="cards"}" data-a="anTab" data-k="cards">Minhas análises</button><button role="tab" class="${UI.ant==="hist"?"on":""}" aria-selected="${UI.ant==="hist"}" data-a="anTab" data-k="hist">Histórico <span class="an-n">${H.length}</span></button></div>
    ${UI.ant==="hist"?hist:`<div class="an-top"><div class="an-pl"><small class="an-k">Planejamento atual</small><b>${esc((()=>{try{return planTitulo()}catch(e){return""}})()||"Seu concurso")} · ${POS()?"Pós-edital":"Pré-edital"}</b></div>
     <div class="an-q"><span class="an-ring" style="--p:${dd?Math.round((1-dd/AN_DAYS)*100):100}"><b>${dd?dd+" d":"ok"}</b></span><div><small class="an-k">Cota de análises</small><b>${dd?"Renova em "+anFmtD(nxt):"Todas disponíveis"}</b><span class="muted small">Uma análise de cada tipo a cada ${AN_DAYS} dias.</span></div></div></div>
@@ -7465,7 +7465,8 @@ const tecStatsChip=(sid,topic)=>{const S=tecTopicStats(sid,topic);if(!S.done&&!S
    Lotes de 30 sem repetir (banco autoral do Analista-Tributário RFB/FGV, com cadernos por assunto de maior incidência cheios + semente inicial); erro -> Erradas + revisão + resumo (sem gerar flashcard). */
 /* banco da plataforma: o texto fica num bloco de dados e só vira lista quando alguma tela pede (a abertura do app ficou mais leve) */
 Object.defineProperty(window,"QB_SEED",{configurable:true,get(){let v=[];try{const e=document.getElementById("jx-qb-seed");v=JSON.parse(e.textContent);e.remove()}catch(x){console.warn("QB_SEED",x)}Object.defineProperty(window,"QB_SEED",{value:v,configurable:true});return v}});
-const qbNorm=x=>norm(String(x||""));
+/* mesma resposta de norm(), guardada: o banco de questões repete os mesmos textos milhares de vezes ao abrir o Edital */
+const QBN=new Map();const qbNorm=x=>{x=String(x||"");let v=QBN.get(x);if(v===undefined){if(QBN.size>20000)QBN.clear();v=norm(x);QBN.set(x,v)}return v};
 /* ===== Barema psicométrico das questões (IF, discriminação, matriz por banca, Bloom e TRI 2PL) =====
    IF = acertos/total (branco fora). Até 39 respostas vale a dificuldade estimada (cold start);
    com 40+ respostas o IF real classifica. D pelo método dos grupos extremos (27% melhores x 27%
@@ -11901,12 +11902,15 @@ function dKey(d){const sm=d.querySelector(":scope>summary");return TAB+"|"+(d.id
 function dCloseAll(root){if(!root)return;const O=UI.dOpen||(UI.dOpen={});root.querySelectorAll("details[open]").forEach(d=>{if(d.closest(".modal,#layer3,#drawer,#layer,.av"))return;if(d.hasAttribute("data-uopen"))return;if(UI.pmap&&d.querySelector("[data-pmap-panel]"))return;if(!O[dKey(d)])d.open=false})}
 document.addEventListener("click",e=>{const sm=e.target.closest&&e.target.closest("summary");if(!sm)return;const d=sm.parentElement;if(!d||d.tagName!=="DETAILS"||!d.closest("#view"))return;const k=dKey(d);(UI.dOpen||(UI.dOpen={}))[k]=!d.open;if(!d.open)setTimeout(()=>{const x=[...document.querySelectorAll("#view details[open]")].find(y=>dKey(y)===k);if(x)barAnim(x)},60)},true);
 /* barras crescem da esquerda quando a aba abre ou quando a seção é aberta */
-function barAnim(root){return;if(!root||matchMedia("(prefers-reduced-motion: reduce)").matches)return;let n=0;for(const el of root.querySelectorAll('[style*="width:"]')){if(n>=16)break;const w=el.style.width;if(!/%$/.test(w)||parseFloat(w)<=0)continue;const cd=el.closest("details:not([open])");if(cd){const sm=el.closest("summary");if(!sm||sm.parentElement!==cd)continue}if(/^(BUTTON|A|INPUT|SVG)$/i.test(el.tagName)||el.children.length>2)continue;n++;
-  try{el.animate([{transform:"scaleX(0)",transformOrigin:"left center"},{transform:"scaleX(1)",transformOrigin:"left center"}],{duration:150,easing:"cubic-bezier(.2,.8,.2,1)",delay:0})}catch(e){}}}
+function barAnim(root){if(!root||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  /* gráficos se desenham da esquerda para a direita, só ao entrar na aba */
+  [...root.querySelectorAll("svg.chart,svg.spark")].slice(0,6).forEach(e=>{try{e.animate([{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0 0 0)"}],{duration:650,easing:"cubic-bezier(.4,0,.2,1)"})}catch(x){}});
+  let n=0;for(const el of root.querySelectorAll('[style*="width:"]')){if(n>=16)break;const w=el.style.width;if(!/%$/.test(w)||parseFloat(w)<=0)continue;const cd=el.closest("details:not([open])");if(cd){const sm=el.closest("summary");if(!sm||sm.parentElement!==cd)continue}if(/^(BUTTON|A|INPUT|SVG)$/i.test(el.tagName)||el.children.length>2)continue;n++;
+  try{el.animate([{transform:"scaleX(0)",transformOrigin:"left center"},{transform:"scaleX(1)",transformOrigin:"left center"}],{duration:420,easing:"cubic-bezier(.22,1,.36,1)",delay:0})}catch(e){}}}
 /* concordância no singular quando o número é 1 */
 const SING=[[/cards de revisão criados/,"card de revisão criado"],[/assuntos marcados como estudados/,"assunto marcado como estudado"],[/revisões criadas/,"revisão criada"],[/aulas com link/,"aula com link"],[/aulas de /,"aula de "],[/atividades novas/,"atividade nova"],[/reforços lidos/,"reforço lido"],[/reforços\b/,"reforço"],[/matérias novas/,"matéria nova"],[/assuntos adicionados/,"assunto adicionado"],[/questões prontas/,"questão pronta"],[/questões montadas/,"questão montada"],[/atividades lidas/,"atividade lida"],[/aulas ligadas/,"aula ligada"],[/assuntos riscados/,"assunto riscado"],[/questões com gabarito/,"questão com gabarito"]];
 function sing(m){m=String(m);for(const [re,v] of SING)m=m.replace(new RegExp("(^|[^\\d.,])1 "+re.source,"g"),(x,pre)=>pre+"1 "+v);return m}
-function toast(m){m=sing(m);const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(toast.i);toast.i=setTimeout(()=>{t.hidden=true},4200)}
+function toast(m){m=sing(m);const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(toast.i);t.classList.remove("jx-some");toast.i=setTimeout(()=>{t.classList.add("jx-some");toast.i=setTimeout(()=>{t.hidden=true;t.classList.remove("jx-some")},170)},4200)}
 function spark(vals,color){
   if(vals.length<2||Math.max(...vals)===0)return"";
   const w=160,h=42,mx=Math.max(...vals),st=w/(vals.length-1);
@@ -13003,7 +13007,7 @@ function tecBatModal(){const B=UI.tb||(UI.tb={sid:ED[0].id,rows:[]}),S=SUB(B.sid
    <div class="row" style="gap:10px;flex-wrap:wrap"><div class="field" style="flex:1 1 220px"><label for="tbS">Matéria</label><select class="inp" id="tbS" data-c="tbS">${ED.map(s=>`<option value="${s.id}" ${s.id===B.sid?"selected":""}>${esc(s.n)}</option>`).join("")}</select></div>
     <div class="field" style="flex:1 1 220px"><label for="tbA">Aula (opcional, para entrar no resumo)</label><select class="inp" id="tbA"><option value="">Nenhuma</option>${aulas.map(a=>`<option value="${esc(a.c)}" ${B.aula===a.c?"selected":""}>${esc(auLabel(B.sid,a.c)+" – "+a.d).slice(0,90)}</option>`).join("")}</select></div>
     <div class="field" style="flex:1 1 220px"><label for="tbAs">Assunto (vale para todas)</label><input class="inp" id="tbAs" value="${esc(B.as||"")}" placeholder="ex.: Crase"></div></div>
-   <label class="small tbg"><input type="checkbox" data-c="tbG" ${B.ger?"checked":""}> São questões <b>gerais da matéria</b> (cobrem a matéria inteira): vão para o mapeamento e os resumos, <b>sem contar no seu desempenho</b> dos assuntos que você ainda não estudou.</label>
+   <label class="small tbg"><input type="checkbox" data-c="tbG" ${B.ger?"checked":""}> <span>São questões <b>gerais da matéria</b> (cobrem a matéria inteira): vão para o mapeamento e os resumos, <b>sem contar no seu desempenho</b> dos assuntos que você ainda não estudou.</span></label>
    ${B.rows.length?`<div class="tb-rows">${B.rows.map((r,i)=>`<div class="tb-r"><b>${esc(r.n)}</b><select class="inp sm" data-tbi="${i}" data-tbk="k">${Object.entries(BST).map(([k,l])=>`<option value="${k}" ${r.k===k?"selected":""}>${l}</option>`).join("")}</select><select class="inp sm" data-tbi="${i}" data-tbk="why" ${r.k==="ok"?"disabled":""}><option value="">Motivo (opcional)</option>${WHY.map(([k,l])=>`<option value="${k}" ${r.why===k?"selected":""}>${l}</option>`).join("")}</select></div>`).join("")}</div>
     <div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><span class="muted small">${B.rows.length} questões · ${B.rows.filter(r=>r.k!=="ok").length} vão para Erradas</span><span class="row" style="gap:8px"><button class="btn" data-a="tbReset">Recomeçar</button><button class="btn pri" data-a="tbSave">${ic("check")} Lançar</button></span></div>`
    :`<textarea class="inp" id="tbTx" rows="7" placeholder="Ex.:&#10;2345678&#10;2345690&#10;https://www.tecconcursos.com.br/questoes/2345701"></textarea><div class="row" style="justify-content:flex-end"><button class="btn pri" data-a="tbRead">Continuar</button></div>`}</div></div>`}
@@ -15311,7 +15315,9 @@ async function plRemove(){const R=UI.rm;if(!R||!R.ok||!R.info)return;const id=R.
       const had=!!this.firstElementChild&&!!v;
       const ae=document.activeElement,keepFocus=had&&ae&&this.contains(ae)&&ae.id?{id:ae.id,val:ae.value,checked:ae.checked,dirty:ae.value!==ae.defaultValue,ss:ae.selectionStart,se:ae.selectionEnd}:null;
       const sc=had?[...this.querySelectorAll(KEEP)].map(e=>e.scrollTop):[];const sig=had?(this.firstElementChild.getAttribute("aria-label")||this.firstElementChild.className):"";
-      const old=this.firstElementChild;if(!v&&old){this._ls=(old.getAttribute("aria-label")||old.className)+"|"+((old.querySelector(".box[data-step]")||{dataset:{}}).dataset.n||"");this._lt=Date.now()}if(!v&&old&&!matchMedia("(prefers-reduced-motion: reduce)").matches){D0.set.call(this,"");old.classList.add("lv");old.querySelectorAll("[id]").forEach(e=>e.removeAttribute("id"));document.body.appendChild(old);setTimeout(()=>old.remove(),240);return}
+      const old=this.firstElementChild;if(!v&&old){this._ls=(old.getAttribute("aria-label")||old.className)+"|"+((old.querySelector(".box[data-step]")||{dataset:{}}).dataset.n||"");this._lt=Date.now()}if(!v&&old&&!matchMedia("(prefers-reduced-motion: reduce)").matches){const rol=[old,...old.querySelectorAll("*")].filter(e=>e.scrollTop||e.scrollLeft).map(e=>[e,e.scrollTop,e.scrollLeft]);D0.set.call(this,"");old.classList.add("lv","jx-abre");old.querySelectorAll("[id]").forEach(e=>e.removeAttribute("id"));document.body.appendChild(old);rol.forEach(([e,t,l])=>{e.scrollTop=t;e.scrollLeft=l});setTimeout(()=>old.remove(),180);return}
+      /* outra janela abriu logo depois de fechar a anterior: o fundo da que sai não escurece por cima do fundo novo */
+      if(!old&&v)document.querySelectorAll("body>.lv").forEach(e=>{e.style.setProperty("background","transparent","important")});
       const pn=had?+((this.querySelector(".box[data-step]")||{dataset:{}}).dataset.n||0):0;D0.set.call(this,v);const f=this.firstElementChild;
       /* trocar de uma janela para outra: a nova entra deslizando (voltar desliza ao contrário) */
       if(f&&id==="layer3"){const nb=f.querySelector(".box[data-step]"),nn=nb?+(nb.dataset.n||0):0,lb=f.getAttribute("aria-label")||f.className;
@@ -18468,8 +18474,10 @@ function vMural(){const L=MUR(),f=UI.murF||"",c0=UI.murC||"am",s0=UI.murS||"";
   ${L.length?`<div class="tabs2 mur-f" role="group" aria-label="Filtrar"><button data-a="murF" data-v="" aria-pressed="${!f}">Todas (${L.length})</button>${sids.map(k=>{const S=k==="geral"?null:SUB(k);return`<button data-a="murF" data-v="${k}" aria-pressed="${f===k}">${S?esc(S.c):"Geral"} (${L.filter(x=>(x.sid||"geral")===k).length})</button>`}).join("")}</div>`:""}
   <div class="mural">${show.length?show.map((x,i)=>{const S=x.sid?SUB(x.sid):null;return`<div class="note" style="--c:${(MUR_C[x.c]||MUR_C.am)[1]};--r:${((i*37)%7-3)*.6}deg"><div class="note-h"><span>${S?esc(S.c)+" · "+esc(S.n):"Geral"}</span><button class="note-b" data-a="murPin" data-id="${x.id}" aria-label="${x.pin?"Desafixar":"Fixar no topo"}" title="${x.pin?"Desafixar":"Fixar no topo"}">${x.pin?"📌":"📍"}</button><button class="note-b" data-a="murDel" data-id="${x.id}" aria-label="Tirar do mural" title="Tirar do mural">✕</button></div><p>${esc(x.t)}</p><small>${dm(x.d)}</small></div>`}).join(""):`<p class="muted">${L.length?"Nenhum lembrete nesta matéria.":"O mural está vazio. Escreva o primeiro lembrete acima."}</p>`}</div>`}
 /* ---------- X de fechar em toda janela: se a janela não tem um, ganha um no canto ---------- */
-function mxAdd(root){root.querySelectorAll(".modal > .box").forEach(b=>{if(b.querySelector(".mx")||b.closest('[aria-label="Boas-vindas"]')||b.querySelector('[aria-label^="Fechar"],[data-a$="Close"],[data-a$="X"],[data-a="volClose"],[data-a="cmpX"]'))return;
-  const x=document.createElement("button");x.className="ibtn mx";x.type="button";x.setAttribute("aria-label","Fechar");x.dataset.a="mxClose";x.innerHTML=ic("close");b.prepend(x)})}
+function mxAdd(root){root.querySelectorAll(".modal > .box").forEach(b=>{if(b.querySelector(".mx")||b.closest('[aria-label="Boas-vindas"]')||b.querySelector('[aria-label^="Fechar"]'))return;
+  /* já existe um botão que fecha (Cancelar, Fechar): o X do canto faz exatamente a mesma coisa que ele */
+  const cj=b.querySelector('[data-a$="Close"],[data-a$="X"]');if(cj&&(cj.tagName!=="BUTTON"||!/^(cancelar|fechar|agora não|voltar)/i.test(cj.textContent.trim())))return;
+  const x=document.createElement("button");x.className="ibtn mx";x.type="button";x.setAttribute("aria-label","Fechar");x.dataset.a=cj?cj.dataset.a:"mxClose";x.innerHTML=ic("close");b.prepend(x)})}
 ["layer3","layer2"].forEach(id=>{const el=$(id);if(!el)return;let pend=0;
   new MutationObserver(ms=>{if(pend)return;
     const hit=ms.some(m=>[...m.addedNodes].some(n=>n.nodeType===1&&(n.classList.contains("modal")||(n.querySelector&&n.querySelector(".modal")))));
@@ -20461,7 +20469,7 @@ function vCompat(){
 /* ================= Confirmação ================= */
 function askConfirm(title,text,ok,fn,cls){
   UI.confirm=fn;UI.cfLabel=ok;
-  $("layer3").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="box"><h3>${esc(title)}</h3><p class="muted" style="margin:0">${esc(text)}</p><div class="row" style="justify-content:flex-end"><button class="btn" data-a="cfNo">Cancelar</button><button class="btn ${cls||"danger"}" data-a="cfYes">${esc(ok)}</button></div></div></div>`;
+  $("layer3").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="box jx-conf"><h3>${esc(title)}</h3><p class="muted" style="margin:0">${esc(text)}</p><div class="row" style="justify-content:flex-end"><button class="btn" data-a="cfNo">Cancelar</button><button class="btn ${cls||"danger"}" data-a="cfYes">${esc(ok)}</button></div></div></div>`;
   setTimeout(()=>{const b=document.querySelector('#layer3 [data-a="cfYes"]');if(b)b.focus()},20);
 }
 /* Dica flutuante */
@@ -23029,9 +23037,8 @@ html body .alist.ralist .r-due.bad{color:#c63d3d}
 </script>
 
 <style id="jx-sem-piscar">/* sem piscar ao abrir/fechar (18/12): abas, painéis, modais, drawer, toast e acordeões entram e saem parados, na hora */
-.modal:not(.jx-abre),.scrim,.av-scrim:not(.jx-abre),.modal:not(.jx-abre) .box,.modal:not(.jx-abre).sw .box,.modal:not(.jx-abre).sw.bk .box,:not(.jx-abre)>.av,.drawer,.toast,.toast:not([hidden]),.xq-m,.xq-m.out,.xq,.xq-m.out .xq{animation:none!important;transition:none!important;opacity:1!important}
+.modal:not(.jx-abre),.scrim,.av-scrim:not(.jx-abre),.modal:not(.jx-abre) .box,.modal:not(.jx-abre).sw .box,.modal:not(.jx-abre).sw.bk .box,:not(.jx-abre)>.av,.drawer,.xq-m,.xq-m.out,.xq,.xq-m.out .xq{animation:none!important;transition:none!important;opacity:1!important}
 .modal:not(.jx-abre) .box,:not(.jx-abre)>.av,.drawer,.xq{transform:none!important}
-.lv{display:none!important;animation:none!important}
 #view:not(.jx-entra),#view:not(.jx-entra)>*,#view:not(.jx-entra).tabin>*,#view:not(.jx-entra).vt>*,#view:not(.jx-entra).jx-sl>*,#view:not(.jx-entra).vw-r>*,#view:not(.jx-entra).vw-l>*,#view:not(.jx-entra).vw-sub>*,#view:not(.jx-entra):not(.noanim)>*,html[data-out] .app{animation:none!important;transition:none!important;opacity:1!important;transform:none!important;filter:none!important}
 ::view-transition-old(root),::view-transition-new(root){animation:none!important}
 #jx-splash{transition:none!important}
@@ -23543,7 +23550,7 @@ html body .arq-dot.qdot.ok::after{content:"✓";position:absolute;inset:0;displa
 @keyframes jxhFade{from{opacity:0}to{opacity:1}}
 @keyframes jxhJanela{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
 @keyframes jxhLado{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
-@keyframes jxhTela{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes jxhTela{from{opacity:.35;transform:translateY(10px)}to{opacity:1;transform:none}}
 html body .modal.jx-abre,html body .av-scrim.jx-abre{animation:jxhFade .2s ease-out both!important}
 html body .modal.jx-abre>.box,html body .av-scrim.jx-abre>.av{animation:jxhJanela .26s cubic-bezier(.2,.8,.2,1) both!important}
 html body .modal.jx-abre.qfin-wrap>.box{animation:jxhLado .26s cubic-bezier(.2,.8,.2,1) both!important}
@@ -23612,11 +23619,117 @@ html body .modal .qz-solve[class]{position:sticky;bottom:0;z-index:3;background:
     /* se o app trocar a camada por outra, o vigia passa para a nova */
     setInterval(function(){var N=document.getElementById(id);if(N&&N!==L){mo.disconnect();L=N;mo.observe(L,{childList:true});abertas=new Map();scan()}},1000)}
   function watchView(){var V=document.getElementById("view");if(!V)return;
-    var mv=new MutationObserver(function(){var k=key();if(first){first=false;lastKey=k;return}if(k!==lastKey){lastKey=k;clearTimeout(tView);V.classList.add("jx-entra");tView=setTimeout(function(){V.classList.remove("jx-entra")},380);requestAnimationFrame(function(){setTimeout(centraAba,0)})}});mv.observe(V,{childList:true});
+    var mv=new MutationObserver(function(){var k=key();if(first){first=false;lastKey=k;return}if(k!==lastKey){var g=function(x){x=String(x).split("|")[0];return typeof GP!=="undefined"&&GP[x]||x};V.classList.toggle("jx-grupo",g(k)===g(lastKey));lastKey=k;clearTimeout(tView);V.classList.add("jx-entra");tView=setTimeout(function(){V.classList.remove("jx-entra")},380);requestAnimationFrame(function(){setTimeout(centraAba,0)})}});mv.observe(V,{childList:true});
     setInterval(function(){var N=document.getElementById("view");if(N&&N!==V){mv.disconnect();V=N;mv.observe(V,{childList:true})}},1000)}
   /* celular: a aba ativa da barra de abas fica sempre à vista (antes podia ficar escondida à direita) */
   function centraAba(){try{var b=document.querySelector('.mtabs button[aria-current="page"]');if(!b||!b.offsetParent)return;var c=b.parentElement;while(c&&c!==document.body&&c.scrollWidth<=c.clientWidth+1)c=c.parentElement;if(!c||c===document.body)return;var r=b.getBoundingClientRect(),cr=c.getBoundingClientRect();if(r.left<cr.left+8||r.right>cr.right-8)c.scrollTo({left:c.scrollLeft+(r.left-cr.left)-(cr.width-r.width)/2,behavior:"smooth"})}catch(e){}}
   function go(){watchLayer("layer3");watchLayer("layer");watchView()}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();
+})();
+</script>
+<style id="jx-fluido">/* Fluidez (24/12): abrir, fechar e trocar com movimento curto e contínuo.
+   Regras: só opacity/transform (a placa de vídeo faz, sem recalcular a tela); nada anima em redesenho da mesma tela;
+   entrar 240 ms, sair 160 ms. */
+@keyframes jxfFim{to{opacity:0}}
+@keyframes jxfSaiJanela{to{opacity:0;transform:translateY(8px) scale(.985)}}
+@keyframes jxfSaiLado{to{opacity:0;transform:translateX(28px)}}
+@keyframes jxfTroca{from{opacity:.3;transform:translateX(18px)}to{opacity:1;transform:none}}
+@keyframes jxfVolta{from{opacity:.3;transform:translateX(-18px)}to{opacity:1;transform:none}}
+@keyframes jxfAbre{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+@keyframes jxfAviso{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes jxfAvisoSai{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,10px)}}
+/* fechar: a janela sai suave por cima da tela já pronta e não segura nenhum clique */
+html body>.lv.lv{pointer-events:none!important;animation:jxfFim .16s ease-out forwards!important}
+html body>.lv.lv>.box,html body>.lv.lv>.av{animation:jxfSaiJanela .16s cubic-bezier(.4,0,1,1) forwards!important}
+html body>.lv.lv.qfin-wrap>.box{animation:jxfSaiLado .16s cubic-bezier(.4,0,1,1) forwards!important}
+/* sem desfoque no fundo: ele ligava só durante a abertura e sumia num estalo logo depois, e é o efeito mais pesado para o computador */
+html body .modal,html body .av-scrim,html body>.lv.lv,html body .modal>.box,html body>.lv.lv>.av{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* trocar uma janela por outra: o fundo escuro fica parado, só o conteúdo desliza (antes o fundo clareava e escurecia de novo) */
+html body .modal.jx-abre.sw{animation:none!important}
+html body .modal.jx-abre.sw>.box{animation:jxfTroca .22s cubic-bezier(.22,1,.36,1) both!important}
+html body .modal.jx-abre.sw.bk>.box{animation-name:jxfVolta!important}
+/* enquadramento: mesmo título, mesmo X e mesmo respiro em todas as janelas */
+html body .modal>.box:not(.qfin):not(.qbm):not(.ob-box):not(.ar-in)>.vh h3,html body .modal>.box:not(.qfin):not(.qbm):not(.ob-box):not(.ar-in)>h3,html body .modal>.box>.pe-hd h3{font-size:22px;line-height:1.2}
+html body .modal>.box>.mx,html body .modal>.box.ar-in>.ar-x{top:20px;right:20px}
+html body .modal>.box:has(>.mx)>:nth-child(2){padding-right:50px}
+html body .modal>.box:has(>.mx)>h3:nth-child(2){min-height:38px;display:flex;align-items:center}
+html body .modal>.box>.vh,html body .modal>.box>.pe-hd{align-items:flex-start;flex-wrap:nowrap}
+html body .modal>.box>.vh>:first-child{min-width:0;align-self:center}
+html body .modal>.box>.vh>.ibtn,html body .modal>.box>.pe-hd>.ibtn{flex:none}
+.modal>.box .lkbm{display:inline-block}.modal>.box .tbg>span{min-width:0}.modal>.box .tbg>input{flex:none;margin-top:2px}
+@media (min-width:900px){html body .modal>.box.jx-conf{min-width:0;width:min(520px,100%)}}
+@media (max-width:640px){html body .modal>.box:not(.qfin):not(.qbm):not(.ob-box):not(.ar-in)>.vh h3,html body .modal>.box:not(.qfin):not(.qbm):not(.ob-box):not(.ar-in)>h3,html body .modal>.box>.pe-hd h3{font-size:20px}}
+/* leitor de PDF */
+html body #layer2>.reader.jx-abre{animation:jxhFade .2s ease-out both!important}
+/* barra de seções fica parada quando só a seção muda; quem anda é o marcador */
+html body #view.jx-entra.jx-grupo>.gnav,html body #view.jx-entra.jx-grupo>.gseg{animation:none!important}
+/* seções que abrem e fecham (Assuntos, Questões, etc.) */
+html body details.jx-solta>:not(summary){animation:jxfAbre .2s cubic-bezier(.22,1,.36,1) both!important}
+/* avisos */
+html body .toast:not([hidden]){animation:jxfAviso .24s cubic-bezier(.22,1,.36,1) both!important}
+html body .toast.jx-some{animation:jxfAvisoSai .16s ease-in both!important}
+.nav>button.jx-toque.jx-toque,.mtabs>button.jx-toque.jx-toque{background:rgba(160,107,255,.24)!important}
+.jx-marca{position:absolute;pointer-events:none;z-index:-1;margin:0!important;box-sizing:border-box}
+@media (prefers-reduced-motion:reduce){html body>.lv.lv{display:none!important}html body .modal.jx-abre>.box,html body #layer2>.reader.jx-abre,html body details.jx-solta>:not(summary),html body .toast{animation:none!important}}
+</style>
+<script id="jx-fluido-js">
+(function(){
+  var calmo=matchMedia("(prefers-reduced-motion: reduce)"),SAI="cubic-bezier(.22,1,.36,1)";
+  var ATIVO='[aria-current="page"],[aria-pressed="true"],[aria-selected="true"],[aria-current="true"]',GRUPO=".nav,.nav-sub,.gnav,.gseg,.tabs2,.mtabs,.seg,.ds-sub,.mst,.pe-tabs";
+  function anima(el,q,o){if(!el||!el.animate||calmo.matches)return null;try{return el.animate(q,o)}catch(e){return null}}
+
+  /* marcador da aba: desliza da aba antiga para a nova */
+  function chave(g){return g.id||g.className}
+  function ativo(g){return [].find.call(g.children,function(b){return b.tagName==="BUTTON"&&b.matches(ATIVO)})}
+  function desliza(g,b,de){
+    var gr=g.getBoundingClientRect(),r=b.getBoundingClientRect();if(!r.width||!gr.width)return;
+    var dx=de.left-r.left,dy=de.top-r.top;if(Math.abs(dx)<2&&Math.abs(dy)<2)return;
+    var c=getComputedStyle(b),vazio=/^rgba\(\d+, \d+, \d+, 0\)$/.test(c.backgroundColor)&&c.backgroundImage==="none",borda=parseFloat(c.borderBottomWidth)>0&&!/, 0\)$/.test(c.borderBottomColor);
+    if(vazio&&!borda)return;
+    var m=document.createElement("i"),st=m.style;m.className="jx-marca";m.setAttribute("aria-hidden","true");
+    ["backgroundColor","backgroundImage","borderRadius","boxShadow"].forEach(function(k){st[k]=c[k]});
+    ["Top","Right","Bottom","Left"].forEach(function(l){st["border"+l]=c["border"+l+"Width"]+" "+c["border"+l+"Style"]+" "+c["border"+l+"Color"]});
+    st.width=r.width+"px";st.height=r.height+"px";st.left=(r.left-gr.left+g.scrollLeft-g.clientLeft)+"px";st.top=(r.top-gr.top+g.scrollTop-g.clientTop)+"px";
+    var pos=getComputedStyle(g).position==="static";if(pos)g.style.position="relative";g.style.isolation="isolate";
+    ["transition","background","border-color","box-shadow"].forEach(function(k,i){b.style.setProperty(k,i===0?"none":i===3?"none":"transparent","important")});
+    g.appendChild(m);
+    var a=anima(m,[{transform:"translate("+dx+"px,"+dy+"px) scaleX("+(de.width/r.width)+")",transformOrigin:"0 0"},{transform:"none",transformOrigin:"0 0"}],{duration:240,easing:SAI});
+    function fim(){m.remove();["background","border-color","box-shadow"].forEach(function(k){b.style.removeProperty(k)});if(pos)g.style.position="";g.style.isolation="";requestAnimationFrame(function(){b.style.removeProperty("transition")})}
+    if(a){a.onfinish=a.oncancel=fim}else fim()}
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("button");if(!b||calmo.matches)return;var g=b.parentElement;if(!g||!g.matches(GRUPO))return;
+    if(b.closest("#nav")){var tinha=(document.querySelector("#nav .nav-sub")||{}).textContent;requestAnimationFrame(function(){var s=document.querySelector("#nav .nav-sub");if(s&&s.textContent!==tinha)anima(s,[{opacity:0,transform:"translateY(-6px)"},{opacity:1,transform:"none"}],{duration:240,easing:SAI})})}
+    var v=ativo(g);if(!v||v===b)return;var de=v.getBoundingClientRect(),gr=g.getBoundingClientRect(),k=chave(g),alvo=b.dataset.t||b.dataset.k||b.dataset.v||"";
+    requestAnimationFrame(function(){
+      var n=g.isConnected?g:[].find.call(document.querySelectorAll(GRUPO),function(x){var r=x.getBoundingClientRect();return chave(x)===k&&Math.abs(r.top-gr.top)<60&&Math.abs(r.left-gr.left)<60});
+      if(!n)return;var a=ativo(n);if(!a||(n===g&&a===v))return;desliza(n,a,de)})},true);
+
+  /* menu: o item acende no toque, antes de a tela nova ser montada */
+  document.addEventListener("pointerdown",function(e){
+    var b=e.target.closest&&e.target.closest('#nav>button[data-a="tab"],#mtabs>button[data-a="tab"]');if(!b||e.button>0||e.pointerType==="touch"||b.matches(ATIVO))return;
+    b.classList.add("jx-toque");addEventListener("pointerup",function(){setTimeout(function(){b.classList.remove("jx-toque")},400)},{once:true})},true);
+
+  /* recolher/abrir o menu lateral: a tela muda uma vez só e desliza até o lugar */
+  function menu(){if(typeof A==="undefined"||!A.navTg||A.navTg.jx)return;var f=A.navTg;
+    A.navTg=function(){var V=document.querySelector(".app>:not(.side)"),T=document.getElementById("navTg"),a=V&&V.getBoundingClientRect().left,t=T&&T.getBoundingClientRect().left,r=f.apply(this,arguments);
+      if(V&&!calmo.matches){var d=a-V.getBoundingClientRect().left,o={duration:260,easing:SAI};
+        if(Math.abs(d)>4){anima(V,[{transform:"translateX("+d+"px)"},{transform:"none"}],o);
+          document.querySelectorAll(".side>*").forEach(function(x){anima(x,[{opacity:0,transform:"translateX("+(d>0?10:-10)+"px)"},{opacity:1,transform:"none"}],o)});
+          if(T)anima(T,[{transform:"translateX("+(t-T.getBoundingClientRect().left)+"px)"},{transform:"none"}],o)}}
+      return r};A.navTg.jx=1}
+
+  /* tela cheia da atividade: cresce e encolhe em vez de trocar num corte */
+  function tela(){if(typeof A==="undefined"||!A.avMax||A.avMax.jx)return;var f=A.avMax;
+    A.avMax=function(){var r=f.apply(this,arguments),v=document.querySelector("#layer .av");anima(v,[{opacity:.55,transform:"scale("+(UI.avMax?".97":"1.02")+")"},{opacity:1,transform:"none"}],{duration:220,easing:SAI});return r};A.avMax.jx=1}
+
+  /* seções: anima só quando o aluno abriu com um toque */
+  document.addEventListener("click",function(e){var s=e.target.closest&&e.target.closest("summary"),d=s&&s.parentElement;if(!d||d.tagName!=="DETAILS"||d.open)return;
+    d.classList.add("jx-solta");setTimeout(function(){d.classList.remove("jx-solta")},320)},true);
+
+  /* leitor de PDF: entra uma vez */
+  function leitor(){var L=document.getElementById("layer2");if(!L)return;var tinha=!!L.firstElementChild;
+    new MutationObserver(function(){var r=L.firstElementChild;if(r&&!tinha&&r.classList.contains("reader")){r.classList.add("jx-abre");setTimeout(function(){r.classList.remove("jx-abre")},320)}tinha=!!r}).observe(L,{childList:true})}
+  function go(){menu();tela();leitor()}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();
 })();
 </script>
