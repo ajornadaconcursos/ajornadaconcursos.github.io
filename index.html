@@ -6504,9 +6504,8 @@ const ES_PH=[["Teoria","Comece pelo resumo preestabelecido (o que mais cai) e de
 const esStep=t=>t.ph==="T"?0:t.sum?5:t.ph==="R"?1:t.ph==="M"?2:t.tst?4:t.ph==="Q"?3:-1;
 function esteiraHTML(t){try{if(t.ref||t.fu||t.gen||t.acc||!t.aula||String(t.aula).startsWith("x:"))return"";const k=esStep(t);if(k<0)return"";const c=t.tst?aSet(t)[aSet(t).length-1]:t.aula;
   const all=allTasks().filter(x=>x.sid===t.sid&&!x.ref&&!x.fu&&!x.gen&&!x.acc&&(x.tst?aSet(x)[aSet(x).length-1]===c:x.aula===c)),st=ES_PH.map((_,i)=>{const L=all.filter(x=>esStep(x)===i);return!L.length?"":L.every(x=>x.done)?"ok":"todo"});
-  let blk=null;try{if(!t.tst){const B=cyBlk(t.sid,c);if(!B.end&&B.ate!=null)blk=B.ate}}catch(e){}
   const nx=st.findIndex((v,i)=>v==="todo"&&i>k);
-  return`<div class="esteira" aria-label="Passos da ${esc(auLabel(t.sid,c))}"><div class="es-h"><b>${esc(auLabel(t.sid,c))} · linha de produção</b><span>Passo ${k+1} de 6</span></div><ol>${ES_PH.map(([n],i)=>`<li class="${i===k?"now":st[i]}">${st[i]==="ok"&&i!==k?ic("check"):`<i>${i+1}</i>`}<span>${n}${i===4&&blk!=null&&!st[i]?`<small style="display:block;opacity:.75">no fim do bloco, ${esc(auLabel(t.sid,blk))}</small>`:""}</span></li>`).join("")}</ol><p>${ES_PH[k][1]}${nx>=0?` <b>Depois:</b> ${ES_PH[nx][0]}.`:""}</p></div>`}catch(e){return""}}
+  return`<div class="esteira" aria-label="Passos da ${esc(auLabel(t.sid,c))}"><div class="es-h"><b>${esc(auLabel(t.sid,c))} · linha de produção</b><span>Passo ${k+1} de 6</span></div><ol>${ES_PH.map(([n],i)=>`<li class="${i===k?"now":st[i]}">${st[i]==="ok"&&i!==k?ic("check"):`<i>${i+1}</i>`}<span>${n}</span></li>`).join("")}</ol><p>${ES_PH[k][1]}${nx>=0?` <b>Depois:</b> ${ES_PH[nx][0]}.`:""}</p></div>`}catch(e){return""}}
 /* erros que chegam ao resumo: o aluno escolhe (padrão) ou entram sozinhos (core().errRes==="auto") */
 function resErrAdd(R0,ent){R0.err=R0.err||[];R0.errPend=R0.errPend||[];if(R0.err.some(e=>e.qk===ent.qk)||R0.errPend.some(e=>e.qk===ent.qk)||(R0.errNo||[]).includes(ent.qk))return;
   if(core().errRes==="auto")R0.err.push(ent);else R0.errPend.push(ent)}
