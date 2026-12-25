@@ -4704,6 +4704,10 @@ function mergeKey(k,r,I,idxOk){
     if(l===undefined){if(dirty.has(k)&&LASTS[k]!==undefined)return 0;D[k]=r;r._u=ru;LASTS[k]=rs;return 1}
     const ls=strip(l),lu=docU(l,false,k);
     if(ls===rs){LASTS[k]=rs;l._u=ru;dirty.delete(k);return 0}
+    /* o aparelho tem mudança ainda não enviada e a conta tem uma versão mais nova: junta as duas (antes a do aparelho sumia) */
+    /* vale também quando o relógio do aparelho ficou na frente (envio que falhou sem internet atualiza a hora local) */
+    if(dirty.has(k)&&LASTS[k]!==undefined&&LASTS[k]!==rs){let b;try{b=JSON.parse(LASTS[k])}catch(e){}
+      if(b!==undefined){const m=merge3(b,l,r);if(m&&typeof m==="object"){m._u=Math.max(ru,lu);D[k]=m;LASTS[k]=rs;dirty.add(k);return 1}}}
     if(ru>lu){D[k]=r;r._u=ru;LASTS[k]=rs;dirty.delete(k);return 1}
     if(k.startsWith("pdf-")&&!inCloud(l)&&inCloud(r)){if(r.asset)l.asset=r.asset;if(r.parts)l.parts=r.parts;if(r.pp)l.pp=r.pp;delete l.noCloud;delete l.upErr}
     LASTS[k]=rs;dirty.add(k);return 0}
@@ -4726,7 +4730,7 @@ async function pull(first){
     }else{
       const ch=Object.keys(I).filter(k=>I[k]!==IDXC[k]&&!SKIPK.has(k));
       for(const k of ch){if(I[k]<0){got+=mergeKey(k,null,I,true);continue}
-        const l=D[k];if(l&&(l._u||0)>=I[k])continue;
+        const l=D[k];if(l&&!dirty.has(k)&&(l._u||0)>=I[k])continue;/* com mudança não enviada, busca sempre: a hora local sobe a cada envio que falha */
         try{let r=await dbGet(k);if(r&&(r._big||r._items)){r=await dbJoin(k,r,dbGet);if(r===undefined)continue}got+=mergeKey(k,r,I,true)}catch(e){}}
     }
     IDXC=Object.assign({},I);const fst=!PULLED;PULLED=true;if(got&&UND&&!UND.cur)snapAll();
