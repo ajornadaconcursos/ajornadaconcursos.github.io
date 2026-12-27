@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612232000"></script>
-<script>const JX_BUILD="20261224101700";</script>
+<script>const JX_BUILD="20261227140000";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -21898,6 +21898,19 @@ Object.assign(A,{
 let JX_AC=null;function jxChime(){try{if((PLANS.ui||{}).som===false)return;JX_AC=JX_AC||new (window.AudioContext||window.webkitAudioContext)();const a=JX_AC,t=a.currentTime;[[659.25,0],[987.77,.11]].forEach(([f,d])=>{const o=a.createOscillator(),g=a.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.06,t+d+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d+.45);o.connect(g).connect(a.destination);o.start(t+d);o.stop(t+d+.5)})}catch(e){}}
 try{const _ft=finishTask;finishTask=function(){const r=_ft.apply(this,arguments);jxChime();return r}}catch(e){}
 try{const _rd=render;render=function(){const ch=TAB!==window.__jxLT;window.__jxLT=TAB;const r=_rd.apply(this,arguments);if(ch){const v=document.getElementById("view");if(v){v.classList.remove("vt");v.classList.add("vt")}}return r}}catch(e){}
+</script><script id="jx-diag">/* Diagnóstico de lentidão: só liga com ?diag na URL (ou localStorage jx-diag=1). Mede o tempo de cada função
+   do app e as tarefas longas, e guarda um resumo pequeno em localStorage "__jxdiag" a cada segundo. Não muda nada no app. */
+(function(){let on=false;try{on=/[?&]diag\b/.test(location.search)||localStorage.getItem("jx-diag")==="1"}catch(e){}if(!on)return;
+  const T0=performance.now(),F={},LT=[],MK=[];let stack=0;
+  window.__jxMark=(n)=>MK.push([n,Math.round(performance.now()-T0)]);
+  Object.getOwnPropertyNames(window).forEach(n=>{let f;try{f=window[n]}catch(e){return}if(typeof f!=="function"||n==="__jxMark"||/^[A-Z]/.test(n)&&f.prototype&&Object.getOwnPropertyNames(f.prototype).length>1)return;
+    let src;try{src=Function.prototype.toString.call(f)}catch(e){return}if(src.indexOf("[native code]")>=0)return;
+    const w=function(){const t=performance.now();stack++;try{return f.apply(this,arguments)}finally{stack--;const d=performance.now()-t;const o=F[n]||(F[n]={c:0,t:0,m:0,top:0});o.c++;o.t+=d;if(d>o.m)o.m=d;if(stack===0)o.top+=d}};
+    try{Object.defineProperty(w,"name",{value:n});window[n]=w}catch(e){}});
+  try{new PerformanceObserver(l=>l.getEntries().forEach(x=>LT.push([Math.round(x.startTime),Math.round(x.duration)]))).observe({type:"longtask",buffered:true})}catch(e){}
+  const dump=()=>{try{const top=Object.entries(F).sort((a,b)=>b[1].top-a[1].top).slice(0,40).map(([k,o])=>k+" "+o.c+"x top"+Math.round(o.top)+" tot"+Math.round(o.t)+" max"+Math.round(o.m));
+    localStorage.setItem("__jxdiag",JSON.stringify({t:Math.round(performance.now()-T0),lt:LT.slice(-80),ltSum:LT.reduce((a,b)=>a+b[1],0),mk:MK.slice(-40),top,pulled:typeof PULLED!=="undefined"?PULLED:null,dk:typeof D!=="undefined"?Object.keys(D).length:null}))}catch(e){}};
+  setInterval(dump,1000);addEventListener("pagehide",dump)})();
 </script>
 
 <script>/* pinturas sem piscar (17/12): marca as carregadas (ld) antes do script antigo logo abaixo; reserva de 1,2 s se o evento falhar.
