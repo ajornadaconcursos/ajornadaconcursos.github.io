@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612272040"></script>
-<script>const JX_BUILD="20261227210000";</script>
+<script>const JX_BUILD="20261227223000";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -12888,7 +12888,7 @@ function vLeiseca(){const L=LEIS(),cur=UI.lei&&D["lei-"+UI.lei]?D["lei-"+UI.lei]
      <span class="lz-act"><button class="btn sm ghost" data-a="lzAn" data-i="${a.i}" title="Visão geral, termos-chave e foco para a prova">${ic("target")} Análise</button><button class="btn sm ghost" data-a="lzNote" data-i="${a.i}">${ic("plus")} Anotar</button><button class="btn sm lz-ck" data-a="lzLido" data-i="${a.i}" aria-pressed="${!!LI[a.i]}">${ic("check")} ${LI[a.i]?"Lido":"Marcar lido"}</button></span></div>
      <div class="lz-t">${leiFmt(a.t,b.g)}</div>${ERR[leiArtBase(a.n)]?`<div class="lz-errw"><b>Onde você errou:</b> ${ERR[leiArtBase(a.n)].slice(0,3).map(e=>esc(e.src)+" · "+esc(e.txt)).join("<br>")}</div>`:""}${b.b?`<div class="lz-b"><span>${ic("bulb")}</span><p><b>Bizu:</b> ${esc(b.b)}</p></div>`:""}${NT[a.i]||DR[a.i]?`<div class="lz-nt">${NT[a.i]?`<p>${esc(NT[a.i])}</p>`:""}${DR[a.i]?`<img src="${DR[a.i]}" alt="Seu desenho neste artigo">`:""}<button class="ibtn" data-a="lzNote" data-i="${a.i}" aria-label="Editar anotação">${ic("plus")}</button></div>`:""}
      <div class="lz-q">${SAMPLE?`<button class="btn sm" data-a="lqArt" data-i="${a.i}">🎯 Treinar este artigo</button>`:""}${(RQ[lqArtN(a)]||[]).length?`<button class="btn sm ghost" data-a="lqJa" data-i="${a.i}">📌 Já caiu (${RQ[lqArtN(a)].length})</button>`:""}${(()=>{const s=QS[a.i];if(!s)return"";return lqDom(cur,a.i)?`<span class="chip ok">✓ dominado</span>`:`<span class="muted small">${s.ok} de ${s.ok+s.er} certas</span>`})()}</div></article>`};
-  return hello+`<section class="card lz-top"><div class="card-h"><button class="btn sm ghost" data-a="lzBack">← Leis</button><h2>${esc(cur.nome)}</h2><span class="r row" style="gap:6px">${cur.url?`<a class="btn sm ghost" href="${esc(cur.url)}" target="_blank" rel="noopener">${ic("ext")} Planalto</a>`:""}<button class="btn sm" data-a="lzDis" aria-pressed="${!!UI.lzDis}">🔎 Dissecar a lei</button><button class="btn sm pri" data-a="lqBat">🎯 Bateria da lei</button><button class="btn sm" data-a="lzPdf">${ic("dl")} PDF</button><button class="btn sm ghost" data-a="lzDel">${ic("trash")}</button></span></div>
+  return hello+`<section class="card lz-top"><div class="card-h"><button class="btn sm ghost" data-a="lzBack">← Leis</button><h2>${esc(cur.nome)}</h2><span class="r row" style="gap:6px">${cur.url?`<a class="btn sm ghost" href="${esc(cur.url)}" target="_blank" rel="noopener">${ic("ext")} Planalto</a>`:""}<button class="btn sm" data-a="lztOpen" data-v="rx" data-l="${esc(cur.id)}">🩻 Raio-X</button><button class="btn sm" data-a="lzDis" aria-pressed="${!!UI.lzDis}">🔎 Dissecar a lei</button><button class="btn sm pri" data-a="lqBat">🎯 Bateria da lei</button><button class="btn sm" data-a="lzPdf">${ic("dl")} PDF</button><button class="btn sm ghost" data-a="lzDel">${ic("trash")}</button></span></div>
    <div class="card-b" style="display:grid;gap:10px">${!cur.done?`<div class="edprev small row" style="gap:10px;align-items:center"><span style="flex:1 1 260px">${busy?`<span class="spin"></span> Bizurando: parte ${cur.cur||0} de ${cur.tot||"?"}. Pode continuar usando a plataforma.`:`Bizus em ${Math.round(Object.keys(B).length/cur.arts.length*100)}% dos artigos.`}</span>${busy||!SAMPLE?"":`<button class="btn sm pri" data-a="lzGo">${ic("bulb")} ${Object.keys(B).length?"Continuar":"Bizurar com a IA"}</button>`}</div>`:""}
     <div class="row" style="gap:8px;flex-wrap:wrap"><div class="tabs2" role="group" aria-label="Mostrar">${[["blk","Blocos de estudo ("+lzProg(cur)+"% lido)"],["biz","Bizurados ("+nb+")"],["alta","Cai muito ("+na+")"],["caiu","Caiu nas suas questões ("+nc+")"],["err","Você errou ("+Object.keys(ERR).filter(n=>cur.arts.some(a=>leiArtBase(a.n)===n)).length+")"],["all","Lei inteira ("+cur.arts.length+")"]].map(([k,l])=>`<button data-a="lzF" data-v="${k}" aria-pressed="${f===k}">${l}</button>`).join("")}</div>
      <input class="inp" id="lzS" style="flex:1 1 200px" value="${esc(UI.lzQ||"")}" placeholder="Buscar: número do artigo (ex. 175) ou palavra" data-c="lzS"></div>
@@ -12955,7 +12955,7 @@ function lqFx(id){const [lid,qid]=String(id).split(":"),Q=D["lq-"+lid];if(!Q)ret
 function lqModal(){const X=UI.lq;if(!X){$("layer3").innerHTML="";return}const L=D["lei-"+X.lid];if(!L){UI.lq=null;$("layer3").innerHTML="";return}let body="";
   if(X.step==="cfg"){const ce=lqCE();body=`<p class="cs-k">Lei seca</p><h3>Bateria da lei</h3><p class="muted">${esc(L.nome)}. Escolha como quer treinar:</p>
     <div class="lq-cfg"><div><b>Quantas questões</b><div class="lq-ch" role="group">${[5,10,15,20].map(n=>`<button data-a="lqSet" data-k="n" data-v="${n}" aria-pressed="${X.n===n}">${n}</button>`).join("")}</div></div>
-     <div><b>Quais artigos</b><div class="lq-ch" role="group">${[["alta","Os que mais caem"],["caiu","Os que já caíram nas suas questões"],["erro","Os que você errou"],["todos","Todos os bizurados"],...(((lqDoc(L.id).dis||{}).items||[]).length?[["dis","Prazos, competências e sanções"]]:[])].map(([k,l])=>`<button data-a="lqSet" data-k="foco" data-v="${k}" aria-pressed="${X.foco===k}">${l}</button>`).join("")}</div></div>
+     <div><b>Quais artigos</b><div class="lq-ch" role="group">${[["alta","Os que mais caem"],["caiu","Os que já caíram nas suas questões"],["erro","Os que você errou"],["todos","Todos os bizurados"],...(((lqDoc(L.id).dis||{}).items||[]).length?[["dis","Prazos, competências e sanções"]]:[]),...((X.rxi||[]).length?[["rx","Os do Raio-X ("+X.rxi.length+")"]]:[])].map(([k,l])=>`<button data-a="lqSet" data-k="foco" data-v="${k}" aria-pressed="${X.foco===k}">${l}</button>`).join("")}</div></div>
      <div><b>Tipo de questão</b><div class="lq-ch" role="group">${[["auto","Como a sua banca ("+(ce?"Certo ou Errado":"múltipla escolha")+")"],["ce","Certo ou Errado"],["me","Múltipla escolha"]].map(([k,l])=>`<button data-a="lqSet" data-k="kind" data-v="${k}" aria-pressed="${X.kind===k}">${l}</button>`).join("")}</div></div>
      <div><b>De onde vêm</b><div class="lq-ch" role="group">${[["mix","As que já caíram + novas da IA"],["ia","Só novas da IA"],["real","Só as que já caíram"]].map(([k,l])=>`<button data-a="lqSet" data-k="fonte" data-v="${k}" aria-pressed="${X.fonte===k}">${l}</button>`).join("")}</div></div></div>
     ${X.err?`<p class="pwarn small" style="margin:0">${esc(X.err)}</p>`:""}${X.busy?`<div class="npe busy"><b>${ic("bulb")} ${esc(X.busy)}</b><div class="npe-bar"><i style="width:60%"></i></div></div>`:""}
@@ -12986,9 +12986,9 @@ function lqModal(){const X=UI.lq;if(!X){$("layer3").innerHTML="";return}const L=
 async function lqStart(){const X=UI.lq,L=D["lei-"+X.lid];if(!L)return;const B=L.biz||{},Q=lqDoc(L.id),R=lqReal(L),caiuN=new Set(Object.keys(R));
   let arts;if(X.art!=null)arts=L.arts.filter(a=>a.i===X.art);
   else{const all=L.arts.filter(a=>(B[a.i]||{}).v>=1||caiuN.has(lqArtN(a)));
-    arts=X.foco==="dis"?(()=>{const ds=new Set(((Q.dis||{}).items||[]).map(z=>z.i));return L.arts.filter(a=>ds.has(a.i))})():X.foco==="alta"?all.filter(a=>(B[a.i]||{}).v>=3||caiuN.has(lqArtN(a))):X.foco==="caiu"?all.filter(a=>caiuN.has(lqArtN(a))):X.foco==="erro"?L.arts.filter(a=>(Q.st[a.i]||{}).er>0):all;
+    arts=X.foco==="rx"?(()=>{const rs=new Set(X.rxi||[]);return L.arts.filter(a=>rs.has(a.i))})():X.foco==="dis"?(()=>{const ds=new Set(((Q.dis||{}).items||[]).map(z=>z.i));return L.arts.filter(a=>ds.has(a.i))})():X.foco==="alta"?all.filter(a=>(B[a.i]||{}).v>=3||caiuN.has(lqArtN(a))):X.foco==="caiu"?all.filter(a=>caiuN.has(lqArtN(a))):X.foco==="erro"?L.arts.filter(a=>(Q.st[a.i]||{}).er>0):all;
     if(!arts.length)arts=all.length?all:L.arts.slice(0,30);
-    arts=arts.slice().sort((a,b)=>((B[b.i]||{}).v||0)-((B[a.i]||{}).v||0)+(caiuN.has(lqArtN(b))?1:0)-(caiuN.has(lqArtN(a))?1:0)+(Math.random()-.5)*.8)}
+    if(X.foco!=="rx")arts=arts.slice().sort((a,b)=>((B[b.i]||{}).v||0)-((B[a.i]||{}).v||0)+(caiuN.has(lqArtN(b))?1:0)-(caiuN.has(lqArtN(a))?1:0)+(Math.random()-.5)*.8)}
   const n=X.art!=null?3:X.n,ce=X.kind==="ce"||(X.kind!=="me"&&lqCE());let real=[],ia=[];
   if(X.fonte!=="ia"){arts.forEach(a=>(R[lqArtN(a)]||[]).forEach(q=>real.push(Object.assign({i:a.i,n:a.n},q))));const seen=new Set();real=real.filter(q=>!seen.has(q.id)&&seen.add(q.id));real=real.sort(()=>Math.random()-.5).slice(0,X.fonte==="real"?n:Math.ceil(n/2))}
   if(X.fonte!=="real"){const need=n-real.length;if(need>0){const bad=new Set(Q.bad||[]);const have=[],sn=Q.seen||{};if(!X.force)arts.forEach(a=>(Q.ia[a.i]||[]).forEach(q=>{if(!bad.has(q.id)&&!!q.ce===ce&&sn[q.id]!==1)have.push(q)}));
@@ -15573,9 +15573,10 @@ async function plRemove(){const R=UI.rm;if(!R||!R.ok||!R.info)return;const id=R.
     const scrim=t.classList&&(t.classList.contains("av-scrim")||t.classList.contains("modal"));
     /* qualquer botão DENTRO da janela também é ação do aluno: antes, botões com nome fora da lista (ex.: "Pelo edital") não conseguiam fechar a janela */
     const inWin=!!(act&&act.closest&&act.closest("#layer,#layer3"));
-    if(x||scrim||(name&&WIN_ACT.test(name))||inWin){
+    const xName=/[a-z]X$/.test(name);/* lqX, duvX, ldX…: botões de fechar/cancelar das janelas */
+    if(x||scrim||xName||(name&&WIN_ACT.test(name))||inWin){
       window.__jxWinIntentAt=Date.now();
-      const until=Date.now()+(/close|fechar|fin|fim|conclu|save|salvar|done|skip|del|cfyes/i.test(name)||x?20000:2500);
+      const until=Date.now()+(/close|fechar|fin|fim|conclu|save|salvar|done|skip|del|cfyes/i.test(name)||x||xName?20000:2500);
       ["layer","layer3"].forEach(id=>{const el=document.getElementById(id);if(el)el._jxIntentUntil=until});
     }
   };
@@ -23800,6 +23801,359 @@ html body .arq-dot.qdot.ok::after{content:"✓";position:absolute;inset:0;displa
 })();
 </script>
 
+<style id="jx-lei-ferramentas-css">
+.lzt-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:820px){.lzt-grid{grid-template-columns:1fr}}
+.lzt-c{display:grid;gap:6px;text-align:left;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--sunk);color:inherit;font:inherit;cursor:pointer;transition:border-color .2s,transform .2s}
+.lzt-c:hover{border-color:#a06bff;transform:translateY(-1px)}
+.lzt-c b{font-size:1.02em;display:flex;gap:8px;align-items:center}
+.lzt-c small{color:var(--fg2);line-height:1.45}
+.lzt-k{font-size:1.25em;line-height:1}
+.lzt-f{display:grid;grid-template-columns:2fr 1.3fr 1.1fr auto;gap:8px;align-items:end}
+@media (max-width:820px){.lzt-f{grid-template-columns:1fr 1fr}.lzt-f>.lzt-go{grid-column:1/-1}}
+.lzt-f label{display:grid;gap:4px;font-size:.86em;color:var(--fg2)}
+.rxl-sum{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rxl-l{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rxl-i{border:1px solid var(--line);border-radius:12px;background:var(--sunk);padding:10px 12px;display:grid;gap:6px}
+.rxl-h{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center}
+.rxl-n{font-weight:800;font-variant-numeric:tabular-nums;color:var(--fg2);text-align:center}
+.rxl-t{display:grid;gap:3px;min-width:0}
+.rxl-t small{color:var(--fg2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rxl-heat{display:block;height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.rxl-heat i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#7c4dff,#ff5f8f)}
+.rxl-why{margin:0;font-size:.92em;line-height:1.5}
+.rxl-qs{display:grid;gap:6px;margin:4px 0 0;padding:0;list-style:none}
+.rxl-qs li{border-left:3px solid #a06bff;padding:4px 10px;font-size:.92em;line-height:1.5}
+.rxl-qs small{display:block;color:var(--fg2)}
+.rxl-a{display:flex;gap:6px;flex-wrap:wrap}
+.rxl-n{border-radius:99px;padding:4px 0;color:#fff;background:var(--line)}
+.rxl-n.b1{background:hsl(130 60% 42%)}.rxl-n.b2{background:hsl(48 85% 48%);color:#1a1530}.rxl-n.b3{background:hsl(18 80% 52%)}.rxl-n.b0{background:#6b6880}
+.rxl-band{font-size:.76em;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.rxl-band.b1{color:hsl(130 55% 55%)}.rxl-band.b2{color:hsl(48 85% 55%)}.rxl-band.b3{color:hsl(18 80% 62%)}.rxl-band.b0{color:var(--fg2)}
+.rxl-con{margin:0 0 10px;font-size:1.02em}
+.rxl-src{margin:10px 0 0;font-size:.82em;color:var(--fg2)}
+.tb-t{width:100%;border-collapse:separate;border-spacing:0 6px}
+.tb-t th{font-size:.8em;text-transform:uppercase;letter-spacing:.04em;color:var(--fg2);text-align:left;padding:0 10px}
+.tb-t td{background:var(--sunk);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:9px 10px;vertical-align:top;line-height:1.45}
+.tb-t td:first-child{border-left:1px solid var(--line);border-radius:10px 0 0 10px}
+.tb-t td:last-child{border-right:1px solid var(--line);border-radius:0 10px 10px 0;white-space:nowrap}
+.tb-v{font-weight:800;min-width:110px}
+.tb-v button{font:inherit;font-weight:800;color:inherit;background:none;border:1px dashed #a06bff;border-radius:8px;padding:2px 10px;cursor:pointer}
+.tb-v button[aria-pressed="false"]{color:transparent;text-shadow:0 0 9px rgba(160,107,255,.9)}
+.tb-k{display:inline-block;font-size:.72em;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:1px 7px;border-radius:99px;margin-bottom:3px;background:rgba(160,107,255,.16)}
+.tb-k.num{background:rgba(242,180,65,.2)}
+.tb-tr{display:block;color:var(--fg2);font-size:.88em;margin-top:3px}
+.tb-q mark{background:rgba(198,240,77,.28);color:inherit;border-radius:3px;padding:0 2px}
+@media (max-width:720px){.tb-t thead{display:none}.tb-t,.tb-t tbody,.tb-t tr,.tb-t td{display:block}.tb-t tr{border:1px solid var(--line);border-radius:12px;background:var(--sunk);padding:8px 10px;margin-bottom:8px}.tb-t td,.tb-t td:first-child,.tb-t td:last-child{border:0;border-radius:0;padding:3px 0;background:none;white-space:normal}}
+.tb-st{display:grid;gap:6px}
+.tb-sl{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 12px;border:1px solid var(--line);border-radius:10px}
+.dt-i{border:1px solid var(--line);border-radius:12px;background:var(--sunk);padding:10px 12px;display:grid;gap:6px}
+.dt-i.sei{opacity:.62}
+.dt-i.rev{border-color:#f2b441}
+.dt-t{margin:0;line-height:1.6}
+.dt-t mark{background:rgba(198,240,77,.28);color:inherit;border-radius:3px;padding:0 2px}
+.dt-q{margin:0;font-size:.88em;color:var(--fg2);line-height:1.45}
+.dt-f{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.dt-temas{display:flex;flex-wrap:wrap;gap:6px}
+.dt-temas button{font:inherit;font-size:.86em;border:1px solid var(--line);background:transparent;color:inherit;border-radius:99px;padding:4px 11px;cursor:pointer;max-width:100%;text-align:left}
+.dt-temas button[aria-pressed="true"]{background:#7c4dff;border-color:#7c4dff;color:#fff}
+.dt-temas small{opacity:.75;margin-left:4px}
+</style>
+<script id="jx-lei-ferramentas">/* ================= Lei seca: Raio-X da lei, Tabela de prazos e números e Doutrina das bancas =================
+   Versão própria da A Jornada. Nada aqui vem de material de terceiros:
+   - Raio-X: conta os artigos citados nas questões que o próprio aluno resolveu (PDFs das aulas, TEC e questões importadas),
+     filtrando por banca e ano, e soma a estimativa da IA para a banca escolhida (sempre marcada como estimativa).
+   - Tabela de prazos e números: a IA lê o texto oficial de cada lei do aluno e separa prazos, quóruns, idades, percentuais e valores;
+     cada linha só entra se o trecho existir na lei.
+   - Doutrina das bancas: frases que a banca deu como certas nas questões do aluno (e no banco da Jornada), por matéria e tema do edital,
+     completadas pela IA quando o aluno pede (marcadas como síntese da IA). */
+(function(){
+"use strict";
+if(typeof A==="undefined"||typeof vLeiseca!=="function")return;
+const BANCAS=[["CEBRASPE",/cebraspe|\bcespe\b/i],["FGV",/\bfgv\b|getulio vargas/i],["FCC",/\bfcc\b|carlos chagas/i],["VUNESP",/vunesp/i],["CESGRANRIO",/cesgranrio/i],["FUNDATEC",/fundatec/i],["IBFC",/\bibfc\b/i],["QUADRIX",/quadrix/i],["CONSULPLAN",/consulplan/i],["AOCP",/\baocp\b/i],["IDECAN",/idecan/i],["IADES",/\biades\b/i],["SELECON",/selecon/i],["FUMARC",/fumarc/i],["FEPESE",/fepese/i],["IDIB",/\bidib\b/i],["Instituto AOCP",/instituto aocp/i]];
+const bNorm=s=>{s=String(s||"");if(!s||/autoral/i.test(s))return"";for(const [n,re] of BANCAS)if(re.test(s))return n;return""};
+const bEdital=()=>bNorm(typeof dsBanca==="function"?dsBanca():"")||"";
+const anoDe=s=>{const m=String(s||"").slice(0,400).match(/\b(199\d|20[0-3]\d)\b/);return m?+m[1]:0};
+const hash=s=>{let h=5381;s=String(s);for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return(h>>>0).toString(36)};
+const ART_RE=/\bart(?:igo|s?\.)\s*(\d{1,4}(?:\.\d{3})*)/gi;
+const curto=n=>String(n||"").replace(/\s*\(.*$/,"").replace(/^Lei (Complementar )?n?º?\s*/i,m=>m).slice(0,46);
+const lawName=L=>L?String(L.nome||""):"";
+
+/* ---------- questões do aluno, com banca e ano quando dá para saber ---------- */
+function minhasQs(sid){const out=[],seen=new Set();const add=q=>{if(!q.s||seen.has(q.id))return;seen.add(q.id);
+    const head=(q.banca||"")+" "+(q.from||"")+" "+String(q.s).slice(0,300);q.b=bNorm(q.banca)||bNorm(head);q.ano=q.ano||anoDe(head);out.push(q)};
+  try{PDFS().forEach(p=>{if(sid&&p.sid&&p.sid!==sid)return;const Z=typeof qzDoc==="function"?qzDoc(p.id):null;if(!Z||!Z.L)return;
+    Z.L.forEach(q=>{if(!q||!q.s)return;add({id:"p:"+p.id+":"+(q.id||q.n),src:"pdf",s:String(q.s),j:String(q.c||""),o:q.o||null,k:q.k||"",ce:!!q.ce,banca:q.banca||p.banca||"",ano:+q.ano||0,sid:p.sid||"",
+      from:(p.aula&&typeof auLabel==="function"?auLabel(p.sid,p.aula):(typeof pdfName==="function"?pdfName(p.id):"PDF"))+(q.n?" · questão "+q.n:"")})})})}catch(e){}
+  try{Object.keys(D).filter(k=>k.startsWith("res-")&&D[k]&&(!sid||!D[k].sid||D[k].sid===sid)).forEach(k=>{const R=D[k];
+    (R.tecQs||[]).forEach((q,x)=>add({id:"t:"+k+":"+x,src:"tec",s:String(q.pq||q.cob||""),j:String(q.cob||""),banca:q.banca||"",ano:+q.ano||0,sid:R.sid||"",from:"TEC"}));
+    (R.tq||[]).forEach((q,x)=>add({id:"q:"+k+":"+x,src:"tec",s:String(q.q||""),j:String(q.com||""),banca:q.banca||"",ano:+q.ano||0,sid:R.sid||"",from:"TEC"}))})}catch(e){}
+  try{(qbStore().imp||[]).forEach(q=>{if(sid&&q.sid&&q.sid!==sid)return;const alts=q.alts||[];add({id:"i:"+q.id,src:"imp",s:String(q.q||""),j:[q.com,q.base,q.fonte].filter(Boolean).join(" "),o:alts.length?alts.map((t,i)=>["ABCDE"[i],t]):null,k:q.k||"",ce:false,banca:q.banca||"",ano:+q.ano||0,sid:q.sid||"",materia:q.materia||"",from:"Questões importadas"+(q.caderno?" · "+q.caderno:"")})})}catch(e){}
+  return out}
+function artsCitados(txt,ns){const r=new Set();for(const m of String(txt||"").matchAll(ART_RE)){const n=m[1].replace(/\./g,"");if(ns.has(n))r.add(n)}return r}
+
+/* ---------- banco de provas oficiais da Jornada (dados/banco-provas.json) ---------- */
+let BANCO=null,BANCO_ST="";
+function bancoLoad(){if(BANCO||BANCO_ST)return;BANCO_ST="busy";fetch("dados/banco-provas.json?v=5",{cache:"force-cache"}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.questoes){BANCO_ST="err";return}
+  const P={};(j.provas||[]).forEach(p=>P[p.id]=p);j.questoes.forEach(q=>{const p=P[q.p]||{};q.b=bNorm(p.banca)||String(p.banca||"");q.ano=+p.ano||0;q.conc=p.concurso||"";q.cargo=p.cargo||"";q.refs=laRefs(q.la)});
+  BANCO=j;BANCO_ST="ok";if(TAB==="leiseca"&&(UI.lzTool||UI.lq))render()}).catch(()=>{BANCO_ST="err"})}
+/* "CTN art. 150", "CF/88, art. 155, §2º", "Lei 8.112/1990, arts. 13 e 15" → [{law,n}] */
+const UFS="AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO";
+function lawKey(s){s=String(s||"");const n=norm(s);
+  if(/constitui[cç][aã]o federal|^cf\b|\bcf\/88|\bcrfb/.test(n))return"cf";if(/tributario nacional|\bctn\b|5\.172/.test(n))return"ctn";
+  if(/codigo civil|\bcc\b|10\.406/.test(n)&&!/processo/.test(n))return"cc";if(/codigo penal|\bcp\b|2\.848/.test(n)&&!/processo/.test(n))return"cp";
+  if(/processo civil|13\.105|^cpc,/.test(n))return"cpc";if(/processo penal|3\.689|\bcpp\b/.test(n))return"cpp";if(/\blindb\b|4\.657/.test(n))return"lindb";
+  if(/consolidacao das leis do trabalho|\bclt\b|5\.452/.test(n))return"clt";
+  const uf=(s.match(new RegExp("\\b("+UFS+")\\b"))||[])[1]||"",num=(s.match(/\b(\d{1,3}(?:\.\d{3})+|\d{2,5})(?=\s*[\/,]|\s*$|\s+de\s)/)||[])[1];return num?(uf?uf+"-":"")+num.replace(/\./g,""):""}
+function laRefs(la){const out=[];String(la||"").split(/;|\s+e\s+(?=(?:CF|CTN|Lei|LC|Decreto|C[óo]digo))/).forEach(part=>{const m=part.match(/^(.*?)(?:,\s*|\s+)arts?\.?\s*(.*)$/i);if(!m)return;const law=lawKey(m[1].trim()+(/^cpc$/i.test(m[1].trim())?",":""));if(!law)return;
+  const tail=m[2].split(/§|,\s*(?:inc|al|par)|\bdo\b|\bda\b/i)[0];(tail.match(/\d{1,4}(?:\.\d{3})?(?:-[A-Z])?/g)||[]).slice(0,4).forEach(x=>out.push({law,n:x.replace(/\./g,"").split("-")[0]}))});return out}
+function lawKeyL(L){const k=lawKey(L.nome);if(k&&!/^\w\w-/.test(k)){const uf=(String(L.nome).match(new RegExp("\\b("+UFS+")\\b"))||[])[1];if(uf&&/^\d/.test(k))return uf+"-"+k}return k||lawKey(L.url||"")}
+const bancoCE=q=>{const o=q.o||{};return!!(o.C&&o.E&&!o.A)};
+const bancoItem=q=>{const m=String(q.s||"").split(/\n\s*Item:\s*/);return m.length>1?m[m.length-1].trim():String(q.s||"")};
+const bancoFrom=q=>q.b+" · "+q.conc+(q.n?" · questão "+q.n:"");
+function bancoQsLei(L){if(!BANCO)return[];const k=lawKeyL(L);if(!k)return[];const ns=new Set(L.arts.map(lqArtN));const out=[];
+  BANCO.questoes.forEach(q=>{const hit=new Set(q.refs.filter(r=>r.law===k&&ns.has(r.n)).map(r=>r.n));if(hit.size)out.push({q,hit})});return out}
+/* as questões do banco entram como "Já caiu" na Bateria da lei e no treino do Raio-X */
+try{const lqRealOrig=lqReal;lqReal=function(L){const by=lqRealOrig(L);bancoLoad();try{bancoQsLei(L).forEach(({q,hit})=>hit.forEach(n=>{(by[n]=by[n]||[]).push({src:"banco",id:"b:"+q.id,ce:bancoCE(q),s:q.s,o:bancoCE(q)?null:Object.entries(q.o||{}),k:q.k,j:q.la?"Fundamento: "+q.la:"",from:bancoFrom(q)})}))}catch(e){}return by}}catch(e){}
+/* ============================== 1) RAIO-X DA LEI ============================== */
+const RX=()=>UI.rx||(UI.rx={lid:"",banca:"__ed",ano:"all",open:{}});
+const rxBk=b=>b==="__ed"?(bEdital()||"todas"):b==="__all"?"todas":b;
+function rxCalc(L,banca,ano){const bk=rxBk(banca),ns=new Set(L.arts.map(lqArtN)),by={},anos=new Set(),bancas={};let nq=0,nAll=0;const yNow=new Date().getFullYear();
+  minhasQs(L.sid).forEach(q=>{const hit=artsCitados(q.s+" "+q.j,ns);if(!hit.size)return;nAll++;if(q.b)bancas[q.b]=(bancas[q.b]||0)+1;if(q.ano)anos.add(q.ano);
+    if(bk!=="todas"&&q.b!==bk)return;
+    if(ano!=="all"){if(!q.ano)return;if(ano==="3"&&q.ano<yNow-2)return;if(ano==="5"&&q.ano<yNow-4)return;if(/^\d{4}$/.test(ano)&&q.ano!==+ano)return}
+    nq++;hit.forEach(n=>(by[n]=by[n]||[]).push(q))});
+  let nb=0;bancoQsLei(L).forEach(({q,hit})=>{nAll++;if(q.b)bancas[q.b]=(bancas[q.b]||0)+1;if(q.ano)anos.add(q.ano);if(bk!=="todas"&&q.b!==bk)return;
+    if(ano!=="all"){if(!q.ano)return;if(ano==="3"&&q.ano<yNow-2)return;if(ano==="5"&&q.ano<yNow-4)return;if(/^\d{4}$/.test(ano)&&q.ano!==+ano)return}
+    nq++;nb++;const o={id:"b:"+q.id,src:"banco",s:bancoCE(q)?"Certo ou errado: "+bancoItem(q)+" (gabarito: "+(q.k==="C"?"certo":"errado")+")":q.s,b:q.b,ano:q.ano,from:bancoFrom(q)};hit.forEach(n=>(by[n]=by[n]||[]).push(o))});
+  const Q=lqDoc(L.id),IA=((Q.rx||{})[bk]||{}).it||{},B=L.biz||{},first={};L.arts.forEach(a=>{const n=lqArtN(a);if(!first[n])first[n]=a});
+  const rows=Object.keys(first).map(n=>{const a=first[n],r=(by[n]||[]).length,ia=IA[a.i]||null,bz=(B[a.i]||{}).v||0;
+      const sc=r*2+(ia?ia.v:0)+(bz>=3?.5:0);return{a,n,r,ia,bz,sc,qs:by[n]||[]}}).filter(x=>x.sc>=1.5||x.r).sort((x,y)=>y.sc-x.sc||x.a.i-y.a.i);
+  const useR=nq>0,val=r=>useR?r.r:r.sc,tot=rows.reduce((s,r)=>s+val(r),0);{let cum=0;rows.forEach(r=>{const v=val(r);if(!v){r.band=0;return}const pre=tot?cum/tot:0;cum+=v;r.band=pre<.5?1:pre<.8?2:3})}
+  const con={n:rows.filter(r=>r.band===1).length,m:L.arts.length,pct:tot?Math.round(rows.filter(r=>r.band===1).reduce((s,r)=>s+val(r),0)/tot*100):0,useR};
+  return{rows,nq,nb,nAll,anos:[...anos].sort((a,b)=>b-a),bancas,bk,iaDone:!!((Q.rx||{})[bk]||{}).done,con,iaPart:((Q.rx||{})[bk]||{}).seen}}
+async function rxIA(lid,bk){const L=D["lei-"+lid];if(!L||!SAMPLE||LEI_BUSY.has("rx"+lid))return;LEI_BUSY.add("rx"+lid);const Q=lqDoc(lid);Q.rx=Q.rx||{};
+  const X=Q.rx[bk]&&!Q.rx[bk].done?Q.rx[bk]:(Q.rx[bk]={it:{},seen:[],done:false,cur:0,tot:0});const seen=new Set(X.seen);render();
+  try{const todo=L.arts.filter(a=>!seen.has(a.i)),groups=[];let g=[],len=0;
+    for(const a of todo){const tx=leiAnn(a.t).slice(0,260);if(len+tx.length>13000&&g.length){groups.push(g);g=[];len=0}g.push(a);len+=tx.length+24}if(g.length)groups.push(g);
+    X.tot=X.cur+groups.length;
+    for(const G of groups){if(!SAMPLE||AI_OFF)break;X.cur++;if(TAB==="leiseca")render();
+      const mat=G.map(a=>`[${a.i}] ${lzLab(a)}${a.h?" ("+a.h+")":""}. ${leiAnn(a.t).slice(0,260)}`).join("\n");
+      const banca=bk==="todas"?"das principais bancas":"da banca "+bk;
+      const prompt=`Você é especialista em provas de concurso ${banca}, cargo ${dsCargo()}. Lei: "${L.nome}".
+Abaixo está uma parte da lei (cada artigo com o número entre colchetes e o começo do texto).
+Marque SOMENTE os artigos desta parte que mais aparecem em questões ${banca}: "v" = 3 (cai muito) ou 2 (cai com frequência). Ignore o resto.
+Para cada um: "i" (número entre colchetes), "v" (2 ou 3) e "w" (como a banca costuma cobrar este artigo, em até 18 palavras, sem inventar número que não esteja no artigo).
+No máximo 14 artigos. Responda só com um array JSON.
+<artigos>
+${mat}
+</artigos>`;
+      let arr=null;for(let t=0;t<2&&arr==null;t++){try{arr=await SAMPLE.json(prompt,{modelTier:IA_LEVE,maxTokens:4000})}catch(e){if(e&&e.code==="rate_limited")await new Promise(r=>setTimeout(r,20000));else if(t)console.warn("rx",e)}}
+      lqArr(arr).forEach(x=>{if(!x||typeof x!=="object")return;const ii=parseInt(String(x.i??"").replace(/\D/g,""),10),a=G.find(z=>z.i===ii);if(!a)return;const v=Math.max(2,Math.min(3,+x.v||2)),w=String(x.w||"").trim().slice(0,200);
+        if(w&&typeof gOk==="function"&&!gOk(w,leiAnn(a.t)))X.it[a.i]={v,w:""};else X.it[a.i]={v,w}});
+      G.forEach(a=>X.seen.push(a.i));touch("lq-"+lid);await new Promise(r=>setTimeout(r,400))}
+    X.done=L.arts.every(a=>X.seen.includes(a.i));touch("lq-"+lid);if(X.done)toast("Estimativa da IA pronta para "+(bk==="todas"?"todas as bancas":bk))}
+  catch(e){toast("A IA parou no meio. Toque em Continuar para seguir de onde parou.")}finally{LEI_BUSY.delete("rx"+lid);render()}}
+function rxHTML(){bancoLoad();const R=RX(),Ls=LEIS();if(!R.lid||!D["lei-"+R.lid])R.lid=(UI.lei&&D["lei-"+UI.lei]?UI.lei:(Ls[0]||{}).id)||"";const L=R.lid?D["lei-"+R.lid]:null;
+  const be=bEdital(),head=`<div class="hello"><h1>Raio-X da lei</h1><p>Os artigos que mais caem, por banca e por ano. A conta usa as questões de provas oficiais do banco da Jornada, as que você já resolveu na plataforma (PDFs das aulas, TEC e importadas) e, se você pedir, a estimativa da IA para a banca escolhida.</p></div>`;
+  const back=`<div class="row" style="gap:8px"><button class="btn sm ghost" data-a="lztX">← Lei seca</button></div>`;
+  if(!L)return head+`<section class="card"><div class="card-b" style="display:grid;gap:10px">${back}<p class="muted" style="margin:0">Adicione uma lei na aba Lei seca para gerar o Raio-X.</p></div></section>`;
+  let C=rxCalc(L,R.banca,R.ano);if(R.banca==="__ed"&&!R.autoAll&&BANCO&&!C.nq&&C.nAll){R.autoAll=1;R.banca="__all";C=rxCalc(L,R.banca,R.ano)}const busy=LEI_BUSY.has("rx"+L.id),bk=C.bk,X=((lqDoc(L.id).rx||{})[bk])||null;
+  const bOpts=[["__ed","Banca do edital"+(be?" ("+be+")":"")],["__all","Todas as bancas"]].concat([...new Set(Object.keys(C.bancas).concat(BANCAS.slice(0,8).map(b=>b[0])))].filter(b=>b!==be).map(b=>[b,b+(C.bancas[b]?" · "+C.bancas[b]+" quest.":"")]));
+  const aOpts=[["all","Todos os anos"],["3","Últimos 3 anos"],["5","Últimos 5 anos"]].concat(C.anos.map(y=>[String(y),String(y)]));
+  const max=Math.max(1,...C.rows.map(r=>r.sc)),lim=R.lim||25,rows=C.rows.slice(0,lim);
+  const row=(r,k)=>{const op=!!R.open[r.a.i];return`<li class="rxl-i"><div class="rxl-h"><span class="rxl-n b${r.band}">${k+1}º</span><span class="rxl-t"><span class="rxl-band b${r.band}">${["Não caiu na amostra","Comece por aqui","Depois","Revisão rápida"][r.band]}</span><b>${esc(lzLab(r.a))}</b><small>${esc(r.a.h||leiAnn(r.a.t).slice(0,120))}</small><span class="rxl-heat" aria-hidden="true"><i style="width:${Math.round(r.sc/max*100)}%"></i></span></span>
+     <span class="rxl-a"><button class="btn sm ghost" data-a="rxLer" data-l="${esc(L.id)}" data-i="${r.a.i}">Ler</button>${r.r?`<button class="btn sm" data-a="rxQs" data-i="${r.a.i}" aria-expanded="${op}">${r.r} quest${r.r>1?"ões":"ão"}</button>`:""}</span></div>
+     <div class="row" style="gap:6px;flex-wrap:wrap">${r.r?`<span class="chip warn">caiu ${r.r}× nas questões${(()=>{const ys=[...new Set(r.qs.map(q=>(q.b||"")+(q.ano?" "+q.ano:"")).filter(s=>s.trim()))].slice(0,3);return ys.length?" ("+esc(ys.join(", "))+")":""})()}</span>`:""}${r.ia?`<span class="chip">estimativa da IA: ${r.ia.v>=3?"cai muito":"cai com frequência"}${bk!=="todas"?" na "+esc(bk):""}</span>`:""}${r.bz>=3&&!r.ia?`<span class="chip">bizu: cai muito</span>`:""}</div>
+     ${r.ia&&r.ia.w?`<p class="rxl-why">${esc(r.ia.w)}</p>`:""}
+     ${op&&r.qs.length?`<ul class="rxl-qs">${r.qs.slice(0,6).map(q=>`<li>${esc(String(q.s).slice(0,320))}${String(q.s).length>320?"…":""}<small>${esc(q.from||"")}${q.src==="banco"?"":(q.b?" · "+esc(q.b):"")+(q.ano?" "+q.ano:"")}</small></li>`).join("")}</ul>`:""}</li>`};
+  const iaBox=!SAMPLE?"":busy?`<div class="edprev small"><span class="spin"></span> A IA está estimando os artigos que mais caem${bk!=="todas"?" na "+esc(bk):""}: parte ${X?X.cur:0} de ${X&&X.tot||"?"}. Pode continuar usando a plataforma.</div>`
+    :!C.iaDone?`<div class="edprev small row" style="gap:10px;align-items:center"><span style="flex:1 1 260px">${X&&X.cur?"Estimativa da IA feita em parte.":"Quer completar com a estimativa da IA"+(bk!=="todas"?" para a "+esc(bk):"")+"? Ela marca os artigos que mais aparecem em provas e diz como a banca cobra. É estimativa, não estatística oficial."}</span><button class="btn sm pri" data-a="rxIA">${ic("bulb")} ${X&&X.cur?"Continuar":"Completar com a IA"}</button></div>`:"";
+  return head+`<section class="card"><div class="card-b" style="display:grid;gap:12px">${back}
+    <div class="lzt-f"><label>Lei<select class="inp" data-rx="lid">${Ls.map(x=>`<option value="${esc(x.id)}" ${x.id===L.id?"selected":""}>${esc(x.nome)}</option>`).join("")}</select></label>
+     <label>Banca<select class="inp" data-rx="banca">${bOpts.map(([v,l])=>`<option value="${esc(v)}" ${R.banca===v?"selected":""}>${esc(l)}</option>`).join("")}</select></label>
+     <label>Ano<select class="inp" data-rx="ano">${aOpts.map(([v,l])=>`<option value="${esc(v)}" ${R.ano===v?"selected":""}>${esc(l)}</option>`).join("")}</select></label>
+     <span class="lzt-go row" style="gap:6px"><button class="btn sm pri" data-a="rxTreino" ${C.rows.length?"":"disabled"}>🎯 Treinar o Raio-X</button><button class="btn sm" data-a="rxPdf" ${C.rows.length?"":"disabled"}>${ic("dl")} PDF</button></span></div>
+    <div class="rxl-sum small"><span class="chip ${C.nq?"ok":""}">${C.nq} quest${C.nq===1?"ão":"ões"} ${bk!=="todas"?"da "+esc(bk)+" ":""}citam esta lei${C.nb?" ("+C.nb+" de provas oficiais)":""}</span><span class="chip">${C.rows.length} artigos no Raio-X</span>${C.nAll>C.nq?`<span class="muted">${C.nAll} no total, sem o filtro</span>`:""}${BANCO_ST==="busy"?`<span class="muted"><span class="spin"></span> carregando o banco de provas…</span>`:""}</div>
+    ${iaBox}</div></section>
+   <section class="card"><div class="card-h"><h2>${ic("target")} Artigos que mais caem</h2><span class="r muted small">${esc(L.nome)}</span></div><div class="card-b">
+    ${rows.length&&C.con.n?`<p class="rxl-con"><b>${C.con.n} de ${C.con.m} artigos</b> somam <b>${C.con.pct}%</b> desta lei${C.con.useR?" nas questões analisadas":" na estimativa da IA"}. Comece por eles.</p>`:""}${rows.length?`<ol class="rxl-l">${rows.map(row).join("")}</ol>${C.rows.length>lim?`<div class="row" style="justify-content:center;margin-top:10px"><button class="btn" data-a="rxMais">Mostrar mais (${C.rows.length-lim})</button></div>`:""}`
+     :`<p class="muted" style="margin:0">${C.nAll?"Nenhuma questão com este filtro. Troque a banca ou o ano.":"Ainda não há questões de prova citando artigos desta lei no banco da Jornada nem nas suas questões."}${SAMPLE&&!C.iaDone?" Use “Completar com a IA” para ver a estimativa da banca.":""}</p>`}<p class="rxl-src">fonte: ${BANCO?"banco de provas oficiais da Jornada ("+BANCO.questoes.length.toLocaleString("pt-BR")+" questões de "+(b=>b.length>1?b.slice(0,-1).join(", ")+" e "+b[b.length-1]:b[0])([...new Set(BANCO.provas.map(p=>p.banca))])+", prévia sem revisão humana) + ":""}suas questões na plataforma (PDFs das aulas, TEC e importadas)${Object.keys(((lqDoc(L.id).rx||{})[bk]||{}).it||{}).length?" + estimativa da IA":""} · ${C.nq} quest${C.nq===1?"ão analisada":"ões analisadas"}${L.url?` · <a href="${esc(L.url)}" target="_blank" rel="noopener">texto oficial</a>`:""}</p></div></section>`}
+
+/* ============================== 2) TABELA DE PRAZOS E NÚMEROS ============================== */
+const TB=()=>UI.tb||(UI.tb={lid:"all",k:"all",q:"",hide:false,show:{}});
+const tbDoc=id=>{const Q=lqDoc(id);return Q.tab||null};
+async function tbExtrair(id){const L=D["lei-"+id];if(!L||!SAMPLE||LEI_BUSY.has("tb"+id))return;LEI_BUSY.add("tb"+id);const Q=lqDoc(id);
+  Q.tab=Q.tab&&!Q.tab.done?Q.tab:{items:[],seen:[],cur:0,tot:0,done:false};const T=Q.tab,seen=new Set(T.seen);render();
+  try{const todo=L.arts.filter(a=>!seen.has(a.i)),groups=[];let g=[],len=0;
+    for(const a of todo){const tx=leiAnn(a.t);if(len+tx.length>14000&&g.length){groups.push(g);g=[];len=0}g.push(a);len+=tx.length+30}if(g.length)groups.push(g);
+    T.tot=T.cur+groups.length;
+    for(const G of groups){if(!SAMPLE||AI_OFF)break;T.cur++;if(TAB==="leiseca")render();
+      const mat=G.map(a=>`[${a.i}] ${lzLab(a)}. ${leiAnn(a.t)}`).join("\n\n");
+      const prompt=`Você monta a tabela de prazos e números de "${L.nome}" para um candidato a ${dsCargo()} (banca ${dsBanca()}).
+Nos artigos abaixo, extraia TODOS os prazos e números que a banca cobra:
+- "prazo": dias, meses, anos, horas, "imediatamente", "até o dia", "antes de", "no prazo de".
+- "num": quórum e frações (dois terços, maioria absoluta), percentuais e alíquotas, idades, quantidade de membros, de mandatos ou de reconduções, valores, limites e faixas.
+Para cada item: "k" (prazo ou num), "i" (o número entre colchetes do artigo), "v" (o prazo ou número, curto e copiado EXATAMENTE como está no texto, ex.: "30 (trinta) dias", "dois terços", "setenta anos"), "d" (o que é, em até 18 palavras, do jeito que a banca cobra, sem repetir o número) e "tr" (o trecho do artigo que contém o item, copiado EXATAMENTE do texto, até 220 caracteres).
+Não liste número de artigo, inciso ou parágrafo como se fosse número cobrado. Use só o texto dos artigos. Responda só com um array JSON.
+<artigos>
+${mat}
+</artigos>`;
+      let arr=null;for(let t=0;t<2&&arr==null;t++){try{arr=await SAMPLE.json(prompt,{modelTier:IA_LEVE,maxTokens:9000})}catch(e){if(e&&e.code==="rate_limited")await new Promise(r=>setTimeout(r,20000));else if(t)console.warn("tb",e)}}
+      lqArr(arr).forEach(x=>{if(!x||typeof x!=="object")return;const k=String(x.k||"").toLowerCase().startsWith("pra")?"prazo":String(x.k||"").toLowerCase().startsWith("num")?"num":"";
+        const ii=parseInt(String(x.i??"").replace(/\D/g,""),10),a=G.find(z=>z.i===ii)||(G.length===1?G[0]:null);if(!k||!a)return;
+        const tx=leiAnn(a.t),tr=String(x.tr||"").trim(),v=String(x.v||"").trim(),d=String(x.d||"").trim();
+        if(tr.length<6||!v||!d||!tx.includes(tr)||!norm(tr).includes(norm(v)))return;
+        if(T.items.some(z=>z.i===a.i&&norm(z.v)===norm(v)&&z.tr===tr))return;
+        T.items.push({k,i:a.i,n:a.n,v:v.slice(0,60),d:d.slice(0,220),tr:tr.slice(0,240)})});
+      G.forEach(a=>T.seen.push(a.i));T.upd=Date.now();touch("lq-"+id);await new Promise(r=>setTimeout(r,500))}
+    T.done=L.arts.every(a=>T.seen.includes(a.i));touch("lq-"+id);if(T.done)toast("Tabela pronta: "+T.items.length+" prazos e números de "+L.nome)}
+  catch(e){toast("A IA parou no meio. Toque em Continuar para seguir de onde parou.")}finally{LEI_BUSY.delete("tb"+id);render()}}
+/* leitura automática do texto (sem IA, na hora): prazos, frações, percentuais e idades */
+const NW="(?:um|uma|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|treze|quatorze|catorze|quinze|dezesseis|dezessete|dezoito|dezenove|vinte|trinta|quarenta|cinquenta|sessenta|setenta|oitenta|noventa|cem|cento|duzentos|trezentos|quatrocentos|quinhentos|mil)(?:\\s+e\\s+(?:um|uma|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove|dez|vinte|trinta|quarenta|cinquenta|sessenta|setenta|oitenta|noventa|cinco))*";
+const NUM="(?:\\d{1,4}(?:[.,]\\d+)?(?:\\s*\\([^)]{2,40}\\))?|"+NW+")";
+const TB_RE=[["prazo",new RegExp("\\b"+NUM+"\\s+(?:dias?|meses|m[êe]s|anos?|horas?|semanas?)(?:\\s+(?:[úu]teis|corridos))?(?!\\s+de\\s+idade)\\b","gi")],
+  ["num",new RegExp("\\b"+NUM+"\\s+anos\\s+de\\s+idade\\b","gi")],
+  ["num",/\b(?:dois|tr[êe]s|quatro)\s+(?:ter[çc]os|quintos|quartos)\b|\bum\s+(?:ter[çc]o|quinto|quarto|d[ée]cimo)\b|\bmaioria\s+(?:absoluta|simples|relativa)\b|\bmetade\b/gi],
+  ["num",new RegExp("\\b"+NUM+"\\s*(?:%|por\\s+cento)","gi")],
+  ["num",new RegExp("\\b"+NUM+"\\s+(?:Ministros|membros|Deputados|Senadores|Ju[íi]zes|Desembargadores|Conselheiros|representantes|turnos|vagas|cargos)\\b","gi")]];
+const TB_AUTO=new Map();
+function tbAutoItens(L){const key=L.id+":"+L.arts.length;if(TB_AUTO.has(key))return TB_AUTO.get(key);const out=[];
+  L.arts.forEach(a=>{const tx=leiAnn(a.t),seen=new Set();TB_RE.forEach(([k,re])=>{re.lastIndex=0;let m;while((m=re.exec(tx))){const v=m[0].trim();if(v.length<3||/^\d{1,4}\s+(?:anos?)$/.test(v)&&/\b(lei|art)/i.test(tx.slice(Math.max(0,m.index-12),m.index)))continue;
+      const nk=norm(v);if(seen.has(nk))continue;seen.add(nk);
+      let s0=Math.max(tx.lastIndexOf(". ",m.index),tx.lastIndexOf("; ",m.index),tx.lastIndexOf(": ",m.index));s0=s0<0?0:s0+2;let e0=tx.slice(m.index).search(/[.;:](\s|$)/);e0=e0<0?tx.length:m.index+e0+1;
+      let tr=tx.slice(s0,e0).trim();if(/^([a-z]\)|[IVXLC]{1,6}\s*[-–])/.test(tr)){const c=tx.lastIndexOf(":",s0);if(c>0){let b0=Math.max(tx.lastIndexOf(". ",c-1),tx.lastIndexOf("; ",c-1),tx.lastIndexOf(": ",c-1));b0=b0<0?0:b0+2;const lead=tx.slice(b0,c+1).trim();if(lead&&lead.length<=140)tr=lead+" … "+tr}}if(tr.length>240){const c=m.index-s0;tr=(c>110?"…":"")+tr.slice(Math.max(0,c-110),c+130).trim()+"…"}
+      const kk=k==="prazo"&&/idade/i.test(tx.slice(Math.max(0,m.index-300),m.index+v.length+20))&&!/prazo|dentro de|ap[óo]s|contad/i.test(tx.slice(Math.max(0,m.index-40),m.index))?"num":k;out.push({k:kk,i:a.i,n:a.n,v:v.slice(0,60),d:"",tr,auto:1})}})});
+  TB_AUTO.set(key,out);return out}
+function tbItensLei(L){const T=tbDoc(L.id),seen=new Set(T?T.seen:[]),ia=T?T.items:[];return ia.concat(tbAutoItens(L).filter(z=>!seen.has(z.i))).sort((a,b)=>a.i-b.i)}
+function tbLinhas(){const S=TB(),q=norm(S.q||"");const out=[];LEIS().forEach(L=>{if(S.lid!=="all"&&S.lid!==L.id)return;
+  tbItensLei(L).forEach((z,x)=>{if(S.k!=="all"&&z.k!==S.k)return;if(q&&!norm(z.v+" "+z.d+" "+z.tr+" art "+z.n+" "+L.nome).includes(q))return;out.push(Object.assign({L,key:L.id+":"+z.i+":"+norm(z.v)},z))})});return out}
+const tbPed=L=>{let n=0,len=0;L.arts.forEach(a=>{const t=leiAnn(a.t).length;if(len+t>14000&&len){n++;len=0}len+=t+30});return n+(len?1:0)};
+function tbHTML(){const S=TB(),Ls=LEIS(),back=`<div class="row" style="gap:8px"><button class="btn sm ghost" data-a="lztX">← Lei seca</button></div>`;
+  const head=`<div class="hello"><h1>Tabela de prazos e números</h1><p>Todos os prazos, quóruns, idades e percentuais das suas leis numa tabela só, tirados do texto oficial, cada um levando ao artigo. Ligue “Esconder os números” para testar a memória.</p></div>`;
+  if(!Ls.length)return head+`<section class="card"><div class="card-b" style="display:grid;gap:10px">${back}<p class="muted" style="margin:0">Adicione uma lei na aba Lei seca para montar a tabela.</p></div></section>`;
+  const rows=tbLinhas(),cnt=L=>tbItensLei(L).length,tot=Ls.reduce((s,L)=>s+cnt(L),0),lim=S.lim||80;
+  const cur=S.lid!=="all"?D["lei-"+S.lid]:null,T=cur?tbDoc(cur.id):null,busy=cur&&LEI_BUSY.has("tb"+cur.id),anyBusy=Ls.find(L=>LEI_BUSY.has("tb"+L.id));
+  const iaBox=!SAMPLE?"":anyBusy?`<div class="edprev small"><span class="spin"></span> A IA está explicando os itens de ${esc(anyBusy.nome)}: parte ${(tbDoc(anyBusy.id)||{}).cur||0} de ${(tbDoc(anyBusy.id)||{}).tot||"?"}. A tabela já está aqui embaixo; as linhas explicadas vão aparecendo.</div>`
+    :cur&&!(T&&T.done)?`<div class="edprev small row" style="gap:10px;align-items:center"><span style="flex:1 1 260px">A tabela abaixo saiu direto do texto da lei. Se quiser, a IA escreve em cada linha “o que é” e acha números escritos de outro jeito. Usa cerca de ${tbPed(cur)} pedido${tbPed(cur)>1?"s":""} de IA do seu dia.</span><button class="btn sm" data-a="tbGo" data-id="${esc(cur.id)}">${ic("bulb")} ${T?"Continuar com a IA":"Explicar com a IA"}</button></div>`:"";
+  const tr=z=>{const sh=!S.hide||!!S.show[z.key];const trH=esc(z.tr).replace(esc(z.v),"<mark>"+esc(z.v)+"</mark>");return`<tr><td class="tb-v"><span class="tb-k ${z.k}">${z.k==="prazo"?"prazo":"número"}</span><br>${S.hide?`<button data-a="tbVer" data-k="${esc(z.key)}" aria-pressed="${sh}" aria-label="${sh?"Esconder":"Mostrar"} o ${z.k==="prazo"?"prazo":"número"}">${esc(z.v)}</button>`:esc(z.v)}</td>
+    <td>${z.d?esc(z.d)+(!S.hide||sh?`<span class="tb-tr">“${esc(z.tr)}”</span>`:""):(!S.hide||sh?`<span class="tb-q">${trH}</span>`:`<span class="tb-q">${esc(z.tr).replace(esc(z.v),"<b>_____</b>")}</span>`)}</td><td><button class="lnk" data-a="rxLer" data-l="${esc(z.L.id)}" data-i="${z.i}">${esc(curto(z.L.nome))} · Art. ${esc(z.n)}</button></td></tr>`};
+  return head+`<section class="card"><div class="card-b" style="display:grid;gap:12px">${back}
+    <div class="lzt-f"><label>Lei<select class="inp" data-tb="lid"><option value="all">Todas as leis (${tot})</option>${Ls.map(L=>`<option value="${esc(L.id)}" ${S.lid===L.id?"selected":""}>${esc(L.nome)} (${cnt(L)})</option>`).join("")}</select></label>
+     <label>Tipo<select class="inp" data-tb="k">${[["all","Prazos e números"],["prazo","Só prazos"],["num","Só números"]].map(([v,l])=>`<option value="${v}" ${S.k===v?"selected":""}>${l}</option>`).join("")}</select></label>
+     <label>Buscar<input class="inp" data-tb="q" value="${esc(S.q||"")}" placeholder="ex. recurso, 2/3, posse" autocomplete="off"></label>
+     <span class="lzt-go row" style="gap:6px"><button class="btn sm ${S.hide?"pri":""}" data-a="tbHide" aria-pressed="${!!S.hide}">${S.hide?"Mostrar tudo":"Esconder os números"}</button><button class="btn sm" data-a="tbPdf" ${rows.length?"":"disabled"}>${ic("dl")} PDF</button></span></div>
+    ${iaBox}</div></section>
+   <section class="card"><div class="card-h"><h2>${ic("list")} ${rows.length} ${rows.length===1?"item":"itens"}</h2>${S.hide?`<span class="r muted small">toque no número para conferir</span>`:""}</div><div class="card-b">
+    ${rows.length?`<table class="tb-t"><thead><tr><th>Prazo ou número</th><th>O que é</th><th>Onde está</th></tr></thead><tbody>${rows.slice(0,lim).map(tr).join("")}</tbody></table>${rows.length>lim?`<div class="row" style="justify-content:center"><button class="btn" data-a="tbMais">Mostrar mais (${rows.length-lim})</button></div>`:""}`
+     :`<p class="muted" style="margin:0">${tot?"Nada com esse filtro.":"Não achei prazos nem números no texto destas leis."}</p>`}</div></section>`}
+
+/* ============================== 3) DOUTRINA DAS BANCAS ============================== */
+const DT=()=>UI.dt||(UI.dt={sid:"",tema:"all",f:"all",lim:40});
+const dtDoc=sid=>D["dout-"+sid]||(D["dout-"+sid]={sid,ia:{},st:{}});
+const NEG=/incorret|errad|exceto|n[ãa]o\s+(é|est[áa]|se\s+aplica|corresponde)|falsa|inadequad|indevid/i;
+const limpa=s=>String(s||"").replace(/^\s*\(?\s*(?:ano:\s*\d{4}\s*)?(?:banca:\s*)?[A-ZÀ-Ú][A-Za-zÀ-ú./\- ]{1,40}\s*[-–\/]\s*\d{4}[^)\n]{0,120}\)?\s*/,"").replace(/^\s*(julgue\s+o\s+(item|próximo item)[^.:\n]*[.:]\s*)/i,"").replace(/\s+/g," ").trim();
+function dtTemaDe(S,txt){const t=norm(txt);let best=-1,bs=0;(S.t||[]).forEach((tp,j)=>{let s=0;const ws=[tp[0]].concat(tp[1]||[]);ws.forEach(w=>{w=norm(w);if(w.length>=5&&t.includes(w))s+=w.length>12?2:1});if(s>bs){bs=s;best=j}});return best}
+function dtReais(S){const out=[],seen=new Set();const push=(t,q,meta)=>{t=String(t||"").trim();if(t.length<25)return;const id="r"+hash(norm(t));if(seen.has(id))return;seen.add(id);out.push(Object.assign({id,t:t.slice(0,700),q:q?String(q).slice(0,260):"",tema:dtTemaDe(S,t+" "+(q||""))},meta))};
+  minhasQs(S.id).forEach(q=>{if(q.sid&&q.sid!==S.id)return;if(!q.sid&&q.materia&&norm(q.materia)!==norm(S.n))return;if(!q.sid&&!q.materia&&q.src!=="pdf")return;
+    const meta={src:"sua",b:q.b,ano:q.ano,from:q.from};
+    if(q.ce&&String(q.k).toUpperCase()==="C"){push(limpa(q.s),"",meta);return}
+    if(q.o&&q.k&&!NEG.test(q.s)){const o=(Array.isArray(q.o)?q.o:Object.entries(q.o)).find(x=>String(x[0]).toUpperCase()===String(q.k).toUpperCase());if(o)push(o[1],limpa(q.s),meta)}});
+  try{(typeof QB_SEED!=="undefined"?QB_SEED:[]).forEach(q=>{if(norm(q.materia)!==norm(S.n)||NEG.test(q.q))return;const i="ABCDE".indexOf(String(q.k).toUpperCase());if(i<0||!q.alts||!q.alts[i])return;
+    push(q.alts[i],q.q,{src:"jornada",b:bNorm(q.banca)||String(q.banca||"").replace(/^Autoral\s*·\s*/i,""),from:"Banco da Jornada"+(q.fonte?" · "+q.fonte:"")})})}catch(e){}
+  try{const sn=norm(S.n);(BANCO?BANCO.questoes:[]).forEach(q=>{const m=norm(q.m);if(!m||!(m===sn||m.includes(sn)||sn.includes(m)))return;let t,qq;if(bancoCE(q)){if(q.k!=="C")return;t=bancoItem(q);const base=String(q.s).split(/\n\s*Item:/)[0];qq=base.length>260?"":limpa(base)}else{if(NEG.test(q.s))return;t=(q.o||{})[q.k];qq=limpa(q.s)}if(!t)return;
+    const before=out.length;push(t,qq,{src:"prova",b:q.b,ano:q.ano,from:"prova oficial · "+q.b+" · "+q.conc});if(out.length>before&&q.a){const x=out[out.length-1];if(x.tema<0)x.tema=dtTemaDe(S,q.a+" "+t)}})}catch(e){}
+  return out}
+async function dtIA(sid,tj){const S=SUB(sid);if(!S||!SAMPLE||LEI_BUSY.has("dt"+sid))return;const tp=(S.t||[])[tj];if(!tp)return;LEI_BUSY.add("dt"+sid);UI.dt.iaT=tj;render();
+  const Dd=dtDoc(sid),ja=(Dd.ia[tj]||[]).map(x=>"- "+x.t).join("\n").slice(0,3000);
+  const prompt=`Você prepara a revisão "Doutrina das bancas" para um candidato a ${dsCargo()} (banca ${dsBanca()}).
+Matéria: ${S.n}. Tema do edital: "${tp[0]}".
+Escreva 12 assertivas CORRETAS sobre conceitos, classificações e entendimentos doutrinários deste tema, do jeito que as bancas costumam afirmar em itens dados como certos.
+Regras: frases completas e autossuficientes (até 45 palavras cada); nada de opinião minoritária; não invente número de lei, artigo, súmula ou prazo (se não tiver certeza, não cite); varie os subtemas; ordem do conceito para os casos práticos.
+Para cada uma: "t" (a assertiva) e "g" (o termo-chave da assertiva, copiado exatamente de "t", até 6 palavras).
+${ja?"Não repita estas:\n"+ja+"\n":""}Responda só com um array JSON.`;
+  try{let arr=null;for(let t=0;t<2&&arr==null;t++){try{arr=await SAMPLE.json(prompt,{modelTier:IA_LEVE,maxTokens:5000})}catch(e){if(e&&(e.code==="rate_limited"||e.code==="not_granted"))throw e;if(t)throw e}}
+    const L=Dd.ia[tj]=Dd.ia[tj]||[];let n=0;lqArr(arr).forEach(x=>{const t=String((x&&x.t)||"").trim();if(t.length<25)return;const id="i"+hash(norm(t));if(L.some(z=>z.id===id))return;const g=String(x.g||"").trim();L.push({id,t:t.slice(0,600),g:g&&t.includes(g)?g.slice(0,80):""});n++});
+    touch("dout-"+sid);toast(n?n+" assertivas novas da IA em “"+tShort(tp[0])+"”":"A IA não trouxe nada novo desta vez")}
+  catch(e){toast(e&&e.code==="rate_limited"?"A IA está ocupada ou o limite de hoje acabou. Tente mais tarde.":"A IA não conseguiu agora. Tente de novo.")}
+  finally{LEI_BUSY.delete("dt"+sid);UI.dt.iaT=null;render()}}
+const tShort=s=>{s=String(s||"");return s.length>60?s.slice(0,58)+"…":s};
+function dtItens(S){const Dd=dtDoc(S.id),R=dtReais(S),I=[];Object.keys(Dd.ia||{}).forEach(tj=>(Dd.ia[tj]||[]).forEach(x=>I.push(Object.assign({src:"ia",tema:+tj},x))));return R.concat(I)}
+function dtHTML(){bancoLoad();const X=DT(),back=`<div class="row" style="gap:8px"><button class="btn sm ghost" data-a="lztX">← Lei seca</button></div>`;
+  const mats=ED.filter(s=>(s.t||[]).length);if(!X.sid||!mats.some(s=>s.id===X.sid)||(X.autoSid===1&&BANCO)){let pref=mats.find(s=>/direito/i.test(s.n))||mats[0];
+    if(BANCO){const nb=S=>{const sn=norm(S.n);return BANCO.questoes.filter(q=>{const m=norm(q.m);return m&&(m===sn||m.includes(sn)||sn.includes(m))}).length};let best=0;mats.forEach(S=>{const c=nb(S);if(c>best){best=c;pref=S}})}
+    X.sid=pref?pref.id:"";X.autoSid=BANCO?2:1}
+  const head=`<div class="hello"><h1>Doutrina das bancas</h1><p>As frases que a banca considerou certas, por matéria e tema do edital, para ler em sequência e fixar. Vêm das provas oficiais do banco da Jornada (alternativas corretas, prévia sem revisão humana), das questões que você resolveu e do banco autoral; a IA completa um tema quando você pede.</p></div>`;
+  const S=SUB(X.sid);if(!S||S.id!==X.sid)return head+`<section class="card"><div class="card-b">${back}<p class="muted">Seu edital ainda não tem matérias.</p></div></section>`;
+  const Dd=dtDoc(S.id),all=dtItens(S),st=Dd.st||{},cnt={};all.forEach(x=>{cnt[x.tema]=(cnt[x.tema]||0)+1});
+  let it=all.filter(x=>X.tema==="all"||String(x.tema)===String(X.tema));if(X.f==="rev")it=it.filter(x=>st[x.id]==="rev");else if(X.f==="nova")it=it.filter(x=>!st[x.id]);
+  it.sort((a,b)=>(a.tema<0?999:a.tema)-(b.tema<0?999:b.tema)||(a.src!=="prova")-(b.src!=="prova")||(a.src==="ia")-(b.src==="ia"));
+  const sei=all.filter(x=>st[x.id]==="sei").length,rev=all.filter(x=>st[x.id]==="rev").length,lim=X.lim||40;
+  const temas=(S.t||[]).map((tp,j)=>[j,tp[0]]);
+  const mk=x=>{let t=esc(x.t);if(x.g){const g=esc(x.g);t=t.replace(g,"<mark>"+g+"</mark>")}return t};
+  const card=x=>`<article class="dt-i ${st[x.id]||""}">${x.q?`<p class="dt-q">${esc(x.q)}${x.q.length>=260?"…":""}</p>`:""}<p class="dt-t">${mk(x)}</p>
+    <div class="dt-f"><span class="row" style="gap:6px;flex-wrap:wrap">${x.src==="ia"?`<span class="chip">síntese da IA · confira no material</span>`:x.src==="sua"?`<span class="chip warn">sua questão${x.b?" · "+esc(x.b):""}${x.ano?" "+x.ano:""}</span>`:x.src==="prova"?`<span class="chip ok">${esc(x.from)}</span>`:`<span class="chip">${esc(x.from||"Banco da Jornada")}</span>`}${x.tema>=0&&X.tema==="all"?`<small class="muted">${esc(tShort((S.t[x.tema]||[])[0]))}</small>`:""}</span>
+    <span class="row" style="gap:6px"><button class="btn sm ${st[x.id]==="rev"?"pri":"ghost"}" data-a="dtMark" data-id="${esc(x.id)}" data-v="rev" aria-pressed="${st[x.id]==="rev"}">Revisar</button><button class="btn sm ${st[x.id]==="sei"?"pri":"ghost"}" data-a="dtMark" data-id="${esc(x.id)}" data-v="sei" aria-pressed="${st[x.id]==="sei"}">${ic("check")} Já sei</button></span></div></article>`;
+  const tj=X.tema==="all"?null:+X.tema,busy=LEI_BUSY.has("dt"+S.id);
+  return head+`<section class="card"><div class="card-b" style="display:grid;gap:12px">${back}
+    <div class="lzt-f" style="grid-template-columns:2fr 1.3fr auto"><label>Matéria<select class="inp" data-dt="sid">${mats.map(s=>`<option value="${esc(s.id)}" ${s.id===S.id?"selected":""}>${esc(s.n)}</option>`).join("")}</select></label>
+     <label>Mostrar<select class="inp" data-dt="f">${[["all","Todas"],["nova","Ainda não marcadas"],["rev","Para revisar ("+rev+")"]].map(([v,l])=>`<option value="${v}" ${X.f===v?"selected":""}>${l}</option>`).join("")}</select></label>
+     <span class="lzt-go row" style="gap:6px"><button class="btn sm" data-a="dtPdf" ${it.length?"":"disabled"}>${ic("dl")} PDF</button></span></div>
+    <div class="rxl-sum small"><span class="chip">${all.length} assertivas</span><span class="chip ok">${sei} já sei</span><span class="chip warn">${rev} para revisar</span><span class="rxl-heat" style="flex:1 1 140px" aria-hidden="true"><i style="width:${all.length?Math.round(sei/all.length*100):0}%"></i></span></div>
+    <div class="dt-temas" role="group" aria-label="Tema"><button data-a="dtTema" data-v="all" aria-pressed="${X.tema==="all"}">Todos os temas<small>${all.length}</small></button>${temas.map(([j,n])=>`<button data-a="dtTema" data-v="${j}" aria-pressed="${String(X.tema)===String(j)}" title="${esc(n)}">${esc(tShort(n))}<small>${cnt[j]||0}</small></button>`).join("")}${cnt[-1]?`<button data-a="dtTema" data-v="-1" aria-pressed="${String(X.tema)==="-1"}">Outros<small>${cnt[-1]}</small></button>`:""}</div>
+    ${SAMPLE&&tj!=null&&tj>=0?`<div class="edprev small row" style="gap:10px;align-items:center"><span style="flex:1 1 260px">${busy?`<span class="spin"></span> A IA está escrevendo assertivas deste tema…`:`Quer mais deste tema? A IA escreve 12 assertivas no padrão das bancas, marcadas como síntese da IA.`}</span>${busy?"":`<button class="btn sm pri" data-a="dtIA">${ic("bulb")} Completar com a IA</button>`}</div>`:""}
+    </div></section>
+   <section class="card"><div class="card-b" style="display:grid;gap:8px">${it.length?it.slice(0,lim).map(card).join("")+(it.length>lim?`<div class="row" style="justify-content:center"><button class="btn" data-a="dtMais">Mostrar mais (${it.length-lim})</button></div>`:"")
+     :`<p class="muted" style="margin:0">${all.length?"Nada com esse filtro.":"Ainda não há assertivas desta matéria. Escolha um tema acima e toque em “Completar com a IA”, ou resolva questões desta matéria na plataforma."}</p>`}</div></section>`}
+
+/* ============================== entrada na aba Lei seca ============================== */
+const toolsHTML=()=>`<section class="card"><div class="card-h"><h2>${ic("bulb")} Ferramentas de revisão</h2><span class="r muted small">para a reta final</span></div><div class="card-b lzt-grid">
+   <button class="lzt-c" data-a="lztOpen" data-v="rx"><b><span class="lzt-k" aria-hidden="true">🩻</span> Raio-X da lei</b><small>Os artigos que mais caem, por banca e ano, com as questões que já caíram e um treino só deles.</small></button>
+   <button class="lzt-c" data-a="lztOpen" data-v="tb"><b><span class="lzt-k" aria-hidden="true">⏱</span> Prazos e números</b><small>Todos os prazos, quóruns, idades e percentuais das suas leis numa tabela, com modo de esconder para testar.</small></button>
+   <button class="lzt-c" data-a="lztOpen" data-v="dt"><b><span class="lzt-k" aria-hidden="true">📚</span> Doutrina das bancas</b><small>As frases que a banca deu como certas, por matéria e tema do edital, para ler em sequência e fixar.</small></button></div></section>`;
+try{if(typeof jxBandTab2==="function"){const bandOrig=jxBandTab2;jxBandTab2=function(){if(TAB==="leiseca"&&UI.lzTool&&!UI.lei)return"";return bandOrig.apply(this,arguments)}}}catch(e){}
+const homeOrig=lzHomeHTML;
+lzHomeHTML=function(hello){const t=UI.lzTool;if(t==="rx")return rxHTML();if(t==="tb")return tbHTML();if(t==="dt")return dtHTML();
+  const h=homeOrig(hello),i=h.indexOf("</div>");return i>0&&h.startsWith('<div class="hello">')?h.slice(0,i+6)+toolsHTML()+h.slice(i+6):toolsHTML()+h};
+
+/* ---------- ações ---------- */
+const pdfName2=s=>String(s).replace(/[\\/:*?"<>|]/g,"").slice(0,70);
+Object.assign(A,{
+  lztOpen(el){bancoLoad();UI.lzTool=el.dataset.v;UI.lei=null;if(el.dataset.l&&UI.lzTool==="rx")RX().lid=el.dataset.l;render();scrollTo(0,0)},
+  lztX(){UI.lzTool=null;render();scrollTo(0,0)},
+  rxLer(el){const id=el.dataset.l,i=+el.dataset.i;if(!D["lei-"+id])return;UI.lzTool=null;UI.lei=id;UI.lzBlk=null;UI.lzBlim=40;render();A.lzArt({dataset:{i}})},
+  rxQs(el){const R=RX(),i=+el.dataset.i;R.open[i]=!R.open[i];render()},
+  rxMais(){RX().lim=(RX().lim||25)+25;render()},
+  rxIA(){const R=RX();if(!R.lid)return;if(!SAMPLE){toast("A IA não está disponível agora");return}rxIA(R.lid,rxBk(R.banca))},
+  rxTreino(){const R=RX(),L=D["lei-"+R.lid];if(!L)return;const C=rxCalc(L,R.banca,R.ano);UI.lq={lid:L.id,art:null,step:"cfg",n:10,foco:"rx",rxi:C.rows.slice(0,25).map(r=>r.a.i),kind:"auto",fonte:SAMPLE?"mix":"real"};lqModal()},
+  async rxPdf(){const R=RX(),L=D["lei-"+R.lid];if(!L)return;const C=rxCalc(L,R.banca,R.ano);
+    const md=C.rows.slice(0,60).map((r,k)=>"### "+(k+1)+"º "+lzLab(r.a)+(r.a.h?" · "+r.a.h:"")+"\n"+(r.r?"- Caiu "+r.r+" vez(es) nas suas questões\n":"")+(r.ia?"- Estimativa da IA: "+(r.ia.v>=3?"cai muito":"cai com frequência")+(r.ia.w?". "+r.ia.w:"")+"\n":"")+leiAnn(r.a.t).split("\n").map(x=>x).join("\n")).join("\n\n");
+    try{toast("Montando o PDF…");const b=await mdToPdf("Raio-X · "+L.nome,(C.bk==="todas"?"Todas as bancas":"Banca "+C.bk)+" · "+(R.ano==="all"?"todos os anos":/^\d{4}$/.test(R.ano)?R.ano:"últimos "+R.ano+" anos")+" · "+C.nq+" questões suas",md,"A JORNADA · Raio-X da lei");await saveFile("Raio-X - "+pdfName2(L.nome)+".pdf",b)}catch(e){toast("Não consegui montar o PDF agora")}},
+  tbGo(el){if(!SAMPLE){toast("A IA não está disponível agora");return}tbExtrair(el.dataset.id)},
+  tbHide(){const S=TB();S.hide=!S.hide;S.show={};render()},
+  tbVer(el){const S=TB(),k=el.dataset.k;S.show[k]=!S.show[k];render()},
+  tbMais(){TB().lim=(TB().lim||80)+80;render()},
+  async tbPdf(){const rows=tbLinhas();if(!rows.length)return;const by={};rows.forEach(z=>{(by[z.L.nome]=by[z.L.nome]||[]).push(z)});
+    const md=Object.entries(by).map(([n,L2])=>"## "+n+"\n"+L2.map(z=>"- **"+z.v+"** ("+(z.k==="prazo"?"prazo":"número")+"): "+(z.d||z.tr)+" · Art. "+z.n).join("\n")).join("\n\n");
+    try{toast("Montando o PDF…");const b=await mdToPdf("Tabela de prazos e números","Tirada do texto oficial das suas leis",md,"A JORNADA · lei seca");await saveFile("Tabela de prazos e numeros.pdf",b)}catch(e){toast("Não consegui montar o PDF agora")}},
+  dtTema(el){const X=DT();X.tema=el.dataset.v==="all"?"all":el.dataset.v;X.lim=40;render()},
+  dtMark(el){const X=DT(),Dd=dtDoc(X.sid),id=el.dataset.id,v=el.dataset.v;Dd.st=Dd.st||{};if(Dd.st[id]===v)delete Dd.st[id];else Dd.st[id]=v;touch("dout-"+X.sid);render()},
+  dtMais(){DT().lim=(DT().lim||40)+40;render()},
+  dtIA(){const X=DT();if(!SAMPLE){toast("A IA não está disponível agora");return}if(X.tema==="all"||+X.tema<0)return;dtIA(X.sid,+X.tema)},
+  async dtPdf(){const X=DT(),S=SUB(X.sid);if(!S)return;const st=dtDoc(S.id).st||{};const it=dtItens(S).filter(x=>(X.tema==="all"||String(x.tema)===String(X.tema))&&(X.f!=="rev"||st[x.id]==="rev")&&(X.f!=="nova"||!st[x.id]));const by={};
+    it.forEach(x=>{const n=x.tema>=0?(S.t[x.tema]||[])[0]:"Outros";(by[n]=by[n]||[]).push(x)});
+    const md=Object.entries(by).map(([n,L2])=>"## "+n+"\n"+L2.map(x=>"- "+x.t+(x.src==="ia"?" _(síntese da IA)_":x.b?" _("+x.b+(x.ano?" "+x.ano:"")+")_":"")).join("\n")).join("\n\n");
+    try{toast("Montando o PDF…");const b=await mdToPdf("Doutrina das bancas · "+S.n,"Assertivas dadas como certas, por tema do edital",md,"A JORNADA · lei seca");await saveFile("Doutrina das bancas - "+pdfName2(S.n)+".pdf",b)}catch(e){toast("Não consegui montar o PDF agora")}}
+});
+/* filtros (selects e busca) */
+document.addEventListener("change",e=>{const t=e.target;if(!t||!t.dataset)return;
+  if(t.dataset.rx){const R=RX();R[t.dataset.rx]=t.value;R.open={};R.lim=25;render()}
+  else if(t.dataset.tb&&t.dataset.tb!=="q"){TB()[t.dataset.tb]=t.value;TB().lim=80;render()}
+  else if(t.dataset.dt){const X=DT();X[t.dataset.dt]=t.value;if(t.dataset.dt==="sid"){X.tema="all";X.autoSid=0}X.lim=40;render()}});
+let tbT=0;document.addEventListener("input",e=>{const t=e.target;if(!t||!t.dataset||t.dataset.tb!=="q")return;clearTimeout(tbT);tbT=setTimeout(()=>{TB().q=t.value;const pos=t.selectionStart;render();const n=document.querySelector('[data-tb="q"]');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}}},250)});
+window.jxLeiFerramentas={banco:()=>({st:BANCO_ST,n:BANCO?BANCO.questoes.length:0}),bancoQsLei,minhasQs,rxCalc,tbLinhas,dtItens,bNorm,tbAutoItens};
+})();
+</script>
 <script id="jx-render-guard">/* Guarda global: erro de render nunca deixa a plataforma branca.
    Sem sanitização agressiva: não muta core/UI/dados do aluno; só normaliza rota inválida,
    tenta recuperar para Hoje uma vez e, se não der, mostra diagnóstico redigido. */
