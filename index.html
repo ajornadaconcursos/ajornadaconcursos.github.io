@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612271930"></script>
-<script>const JX_BUILD="20261227193000";</script>
+<script>const JX_BUILD="20261227200000";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -4459,6 +4459,9 @@ if(ACTIVE==="tjsp"&&PLANS.tjOff){const f=PLANS.list.find(p=>p.ed&&p.ed.length);i
 const IS_TJ=ACTIVE==="tjsp";
 const TJ_INFO={id:"tjsp",name:"Oficial de Justiça TJSP",cargo:"Oficial de Justiça",orgao:"TJSP",banca:"VUNESP",prova:"2027-03-14",ed:ED_TJ};
 if(!IS_TJ){ED.length=0;PLAN.ed.forEach(s=>ED.push(s))}
+/* impressão digital do edital com que esta janela abriu (antes dos ajustes automáticos): base para saber se a conta trocou o edital */
+function edFp(ed){let h=5381;const s=(ed||[]).map(x=>x.id+"|"+(x.t||[]).map(t=>Array.isArray(t)?String(t[0]):JSON.stringify(t)).join("\u0001")).join("\u0002");for(let i=0;i<s.length;i++)h=(h*33+s.charCodeAt(i))|0;return (ed||[]).length+"."+(h>>>0).toString(36)}
+let EDFP_BASE=IS_TJ?"":edFp(PLAN.ed);
 setTimeout(()=>{try{estAutoPac()}catch(e){}},2600);
 /* Administração Geral e Administração Pública separadas, como no Estratégia: quando a matéria "Administração Geral e Pública"
    tem como curso principal o de Administração Geral e outra matéria tem o de Administração Pública, cada uma fica com o nome do seu curso.
@@ -4682,9 +4685,26 @@ async function flushMerge(keys){let RI;try{const sn=await DB.doc(BASE+"idx").get
       const u=D[k]._u,up=D[k].upd,m=merge3(b,D[k],r);if(m&&typeof m==="object"){m._u=Math.max(u||0,RI[k]);if(up||r.upd)m.upd=Math.max(up||0,r.upd||0);D[k]=m}
       IDXC[k]=RI[k];n++}catch(e){}}
   return n}
+/* ---------- edital trocado em outro lugar (27/12) ----------
+   Esta janela monta os números dos assuntos (core.ed, PDFs, aulas) pelo edital que tinha ao abrir. Se o edital do plano
+   mudou na conta (outra janela, outro aparelho ou correção feita por nós), gravar daqui devolveria à conta os números
+   do edital velho misturados com os novos. Antes de gravar, confere; se mudou, recarrega com o novo e a conta vence. */
+function edFpDiff(ed){return !IS_TJ&&Array.isArray(ed)&&ed.length>0&&edFp(ed)!==EDFP_BASE&&edFp(ed)!==edFp(ED)}
+function edReload(ed){const f=edFp(ed);let n=0;try{const o=JSON.parse(sessionStorage.getItem("jx-edfp-rl")||"{}");n=o.f===f?o.n||0:0;if(n>=2)return false;sessionStorage.setItem("jx-edfp-rl",JSON.stringify({f,n:n+1}))}catch(e){}
+  try{localStorage.setItem("jx-remote-wins-"+LSK,"1")}catch(e){}EDSTALE=true;dirty.clear();clearTimeout(saveT);
+  toast("O edital deste concurso foi atualizado em outro lugar. Abrindo a versão nova…");setTimeout(()=>location.reload(),900);return true}
+let EDSTALE=false,EDCHK={t:0,v:false};
+async function edStale(){if(EDSTALE)return true;if(!DB||IS_TJ)return false;const now=Date.now();if(now-EDCHK.t<3000)return EDCHK.v;EDCHK.t=now;EDCHK.v=false;
+  try{const sn=await DB.doc(PDOC()).get();const r=sn.exists?sn.data():null;const np=r&&Array.isArray(r.list)?r.list.find(p=>p.id===ACTIVE):null;
+    if(np&&(r.upd||0)>(PLANS.upd||0)&&edFpDiff(np.ed)){PLANS=Object.assign({},r,{upd:r.upd,list:r.list});try{localStorage.setItem(PLK,JSON.stringify(PLANS))}catch(e){}
+      if(edReload(np.ed)){EDCHK.v=true;return true}
+      EDSTALE=true;EDCHK.v=true;toast("O edital mudou em outro lugar. Feche e abra a plataforma de novo para continuar salvando.");return true}}catch(e){}
+  return false}
 async function flush(){
+  if(EDSTALE)return;
   const okL=saveLocal();
   if(!DB||!PULLED){setSync(okL?"local":"err",okL?(DB?"Conectando à sua conta…":"Salvo neste navegador"):"Não foi possível salvar neste navegador");return}
+  if(dirty.size&&await edStale())return;
   const keys=[...dirty];dirty.clear();if(!keys.length)return;
   setSync("busy","Salvando…");
   let bad=false,big=false;const ix={};
@@ -4741,6 +4761,13 @@ async function pull(first){
       const skipJ=new Set();
       for(const k of Object.keys(R)){if(k.includes("~"))continue;if(R[k]&&(R[k]._big||R[k]._items)){const o=await dbJoin(k,R[k],id=>R[id]||null);if(o===undefined)skipJ.add(k);else R[k]=o}}
       Object.keys(R).forEach(k=>{if(k.includes("~"))delete R[k]});
+      /* cópia do aparelho (abertura rápida) mais velha que o índice da conta: a parte foi gravada sem mudar a data
+         (ex.: correção por script). Busca de novo direto da conta, para a cópia velha não voltar para a nuvem. */
+      if(is.exists)for(const k of Object.keys(R)){if(!(I[k]>0)||!R[k]||typeof R[k]!=="object"||!R[k]._u||R[k]._u>=I[k])continue;
+        try{let r=await dbGet(k);if(r&&(r._big||r._items)){r=await dbJoin(k,r,dbGet);if(r===undefined)continue}if(r)R[k]=r}catch(e){}}
+      /* aberta de novo porque o edital mudou em outro lugar: o que a conta tem vale mais que a cópia deste aparelho */
+      let rw=false;try{rw=localStorage.getItem("jx-remote-wins-"+LSK)==="1"}catch(e){}
+      if(rw){Object.keys(R).forEach(k=>{if(D[k]&&typeof D[k]==="object")D[k]._u=0;dirty.delete(k)});try{localStorage.removeItem("jx-remote-wins-"+LSK)}catch(e){}}
       for(const k of new Set([...Object.keys(R),...Object.keys(D)])){if(!skipJ.has(k))got+=mergeKey(k,R[k],I,is.exists);await brk()}
       if(!is.exists){const ix={};Object.keys(D).forEach(k=>{if(!SKIPK.has(k)&&D[k]&&R[k]){D[k]._u=D[k]._u||1;ix[k]=D[k]._u}});try{await DB.doc(BASE+"idx").set(ix);Object.assign(I,ix)}catch(e){}}
     }else{
@@ -5458,12 +5485,12 @@ async function syncPlans(){if(!DB)return false;try{const sn=await DB.doc(PDOC())
     if(!want&&!PLANS.act&&IS_TJ){const f=PLANS.list.filter(p=>p.ed&&p.ed.length).slice(-1)[0];if(f){try{localStorage.setItem("jornada-active",f.id)}catch(e){}location.reload();return true}}
     if(IS_TJ&&want&&want!=="tjsp"&&PLANS.list.some(p=>p.id===want&&p.ed&&p.ed.length)){location.reload();return}
     if(IS_TJ&&PLANS.tjOff){const f=PLANS.list.find(p=>p.ed&&p.ed.length);if(f){try{localStorage.setItem("jornada-active",f.id)}catch(e){}location.reload();return}}
-    if(!IS_TJ){const np=PLANS.list.find(p=>p.id===ACTIVE);if(np){Object.assign(PLAN,np,{ed:PLAN.ed})}else{try{localStorage.setItem("jornada-active",PLANS.tjOff&&PLANS.list[0]?PLANS.list[0].id:"tjsp")}catch(e){}location.reload();return}}}
+    if(!IS_TJ){const np=PLANS.list.find(p=>p.id===ACTIVE);if(np&&edFpDiff(np.ed)&&edReload(np.ed))return true;if(np){Object.assign(PLAN,np,{ed:PLAN.ed})}else{try{localStorage.setItem("jornada-active",PLANS.tjOff&&PLANS.list[0]?PLANS.list[0].id:"tjsp")}catch(e){}location.reload();return}}}
   else if((!r&&PLANS.list.length)||(r&&(PLANS.upd||0)>(r.upd||0)))await DB.doc(PDOC()).set(JSON.parse(JSON.stringify(PLANS)));
   /* lembra na conta qual concurso está aberto, para o próximo aparelho abrir direto nele */
   try{if(PLANS.act!==ACTIVE&&localStorage.getItem("jornada-active")){PLANS.act=ACTIVE;savePlans()}}catch(e){}
   return true}catch(e){return false}}
-async function savePlans(){PLANS.upd=Date.now();try{localStorage.setItem(PLK,JSON.stringify(PLANS))}catch(e){}if(DB){try{await DB.doc(PDOC()).set(JSON.parse(JSON.stringify(PLANS)))}catch(e){toast("Não consegui salvar a lista de concursos na conta agora")}}}
+async function savePlans(){PLANS.upd=Date.now();try{const ap=!IS_TJ&&PLANS.list.find(p=>p.id===ACTIVE);if(ap&&ap.ed)EDFP_BASE=edFp(ap.ed)}catch(e){}try{localStorage.setItem(PLK,JSON.stringify(PLANS))}catch(e){}if(DB){try{await DB.doc(PDOC()).set(JSON.parse(JSON.stringify(PLANS)))}catch(e){toast("Não consegui salvar a lista de concursos na conta agora")}}}
 async function switchPlan(id,keep){if(id===ACTIVE){$("layer3").innerHTML="";return}
   toast("Abrindo "+(planInfo(id)?pName(planInfo(id)):"concurso")+"…");
   try{clearTimeout(saveT);await flush()}catch(e){}
@@ -12428,6 +12455,7 @@ async function jxUpdCheck(){try{if(document.getElementById("jxUpd")||!/^https?:/
   else t=(await r.text()).slice(0,8192);
   const m=t.match(/JX_BUILD="(\d{8,})"/);
   if(m&&/^\d+$/.test(JX_BUILD)&&m[1]>JX_BUILD){const b=document.createElement("div");b.id="jxUpd";b.innerHTML=`<span>Há uma versão nova da plataforma.</span><button class="btn sm pri">Atualizar</button>`;b.querySelector("button").onclick=()=>{try{flush()}catch(e){}try{localStorage.setItem("jx-last-tab","meta")}catch(e){}setTimeout(()=>{try{const u=new URL(location.href);u.searchParams.set("v",Date.now());u.hash="meta";location.replace(u.toString())}catch(e){location.reload()}},500)};document.body.appendChild(b)}}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&document.getElementById("jxUpd"))setTimeout(()=>{try{if(document.hidden&&!dirty.size&&!UP_BUSY)location.reload()}catch(e){}},2500)});
 setTimeout(()=>jxIdle(jxUpdCheck,20000),30000);setInterval(jxUpdCheck,30*60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)jxUpdCheck()});
 /* ================= Lei seca =================
    O texto vem do site oficial do Planalto (só planalto.gov.br, sem os trechos revogados). A IA marca o que mais cai
