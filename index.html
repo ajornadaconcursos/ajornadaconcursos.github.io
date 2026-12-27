@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612272040"></script>
-<script>const JX_BUILD="20261227223000";</script>
+<script>const JX_BUILD="20261227224500";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -23894,7 +23894,8 @@ function artsCitados(txt,ns){const r=new Set();for(const m of String(txt||"").ma
 
 /* ---------- banco de provas oficiais da Jornada (dados/banco-provas.json) ---------- */
 let BANCO=null,BANCO_ST="";
-function bancoLoad(){if(BANCO||BANCO_ST)return;BANCO_ST="busy";fetch("dados/banco-provas.json?v=5",{cache:"force-cache"}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.questoes){BANCO_ST="err";return}
+const bancoVis=()=>typeof PO_VIS!=="function"||PO_VIS();
+function bancoLoad(){if(!bancoVis())return;if(BANCO||BANCO_ST)return;BANCO_ST="busy";fetch("dados/banco-provas.json?v=5",{cache:"force-cache"}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.questoes){BANCO_ST="err";return}
   const P={};(j.provas||[]).forEach(p=>P[p.id]=p);j.questoes.forEach(q=>{const p=P[q.p]||{};q.b=bNorm(p.banca)||String(p.banca||"");q.ano=+p.ano||0;q.conc=p.concurso||"";q.cargo=p.cargo||"";q.refs=laRefs(q.la)});
   BANCO=j;BANCO_ST="ok";if(TAB==="leiseca"&&(UI.lzTool||UI.lq))render()}).catch(()=>{BANCO_ST="err"})}
 /* "CTN art. 150", "CF/88, art. 155, §2º", "Lei 8.112/1990, arts. 13 e 15" → [{law,n}] */
@@ -23955,7 +23956,7 @@ ${mat}
     X.done=L.arts.every(a=>X.seen.includes(a.i));touch("lq-"+lid);if(X.done)toast("Estimativa da IA pronta para "+(bk==="todas"?"todas as bancas":bk))}
   catch(e){toast("A IA parou no meio. Toque em Continuar para seguir de onde parou.")}finally{LEI_BUSY.delete("rx"+lid);render()}}
 function rxHTML(){bancoLoad();const R=RX(),Ls=LEIS();if(!R.lid||!D["lei-"+R.lid])R.lid=(UI.lei&&D["lei-"+UI.lei]?UI.lei:(Ls[0]||{}).id)||"";const L=R.lid?D["lei-"+R.lid]:null;
-  const be=bEdital(),head=`<div class="hello"><h1>Raio-X da lei</h1><p>Os artigos que mais caem, por banca e por ano. A conta usa as questões de provas oficiais do banco da Jornada, as que você já resolveu na plataforma (PDFs das aulas, TEC e importadas) e, se você pedir, a estimativa da IA para a banca escolhida.</p></div>`;
+  const be=bEdital(),head=`<div class="hello"><h1>Raio-X da lei</h1><p>Os artigos que mais caem, por banca e por ano. A conta usa ${bancoVis()?"as questões de provas oficiais do banco da Jornada, ":""}as que você já resolveu na plataforma (PDFs das aulas, TEC e importadas) e, se você pedir, a estimativa da IA para a banca escolhida.</p></div>`;
   const back=`<div class="row" style="gap:8px"><button class="btn sm ghost" data-a="lztX">← Lei seca</button></div>`;
   if(!L)return head+`<section class="card"><div class="card-b" style="display:grid;gap:10px">${back}<p class="muted" style="margin:0">Adicione uma lei na aba Lei seca para gerar o Raio-X.</p></div></section>`;
   let C=rxCalc(L,R.banca,R.ano);if(R.banca==="__ed"&&!R.autoAll&&BANCO&&!C.nq&&C.nAll){R.autoAll=1;R.banca="__all";C=rxCalc(L,R.banca,R.ano)}const busy=LEI_BUSY.has("rx"+L.id),bk=C.bk,X=((lqDoc(L.id).rx||{})[bk])||null;
@@ -23978,7 +23979,7 @@ function rxHTML(){bancoLoad();const R=RX(),Ls=LEIS();if(!R.lid||!D["lei-"+R.lid]
     ${iaBox}</div></section>
    <section class="card"><div class="card-h"><h2>${ic("target")} Artigos que mais caem</h2><span class="r muted small">${esc(L.nome)}</span></div><div class="card-b">
     ${rows.length&&C.con.n?`<p class="rxl-con"><b>${C.con.n} de ${C.con.m} artigos</b> somam <b>${C.con.pct}%</b> desta lei${C.con.useR?" nas questões analisadas":" na estimativa da IA"}. Comece por eles.</p>`:""}${rows.length?`<ol class="rxl-l">${rows.map(row).join("")}</ol>${C.rows.length>lim?`<div class="row" style="justify-content:center;margin-top:10px"><button class="btn" data-a="rxMais">Mostrar mais (${C.rows.length-lim})</button></div>`:""}`
-     :`<p class="muted" style="margin:0">${C.nAll?"Nenhuma questão com este filtro. Troque a banca ou o ano.":"Ainda não há questões de prova citando artigos desta lei no banco da Jornada nem nas suas questões."}${SAMPLE&&!C.iaDone?" Use “Completar com a IA” para ver a estimativa da banca.":""}</p>`}<p class="rxl-src">fonte: ${BANCO?"banco de provas oficiais da Jornada ("+BANCO.questoes.length.toLocaleString("pt-BR")+" questões de "+(b=>b.length>1?b.slice(0,-1).join(", ")+" e "+b[b.length-1]:b[0])([...new Set(BANCO.provas.map(p=>p.banca))])+", prévia sem revisão humana) + ":""}suas questões na plataforma (PDFs das aulas, TEC e importadas)${Object.keys(((lqDoc(L.id).rx||{})[bk]||{}).it||{}).length?" + estimativa da IA":""} · ${C.nq} quest${C.nq===1?"ão analisada":"ões analisadas"}${L.url?` · <a href="${esc(L.url)}" target="_blank" rel="noopener">texto oficial</a>`:""}</p></div></section>`}
+     :`<p class="muted" style="margin:0">${C.nAll?"Nenhuma questão com este filtro. Troque a banca ou o ano.":(bancoVis()?"Ainda não há questões de prova citando artigos desta lei no banco da Jornada nem nas suas questões.":"Ainda não há questões suas citando artigos desta lei.")}${SAMPLE&&!C.iaDone?" Use “Completar com a IA” para ver a estimativa da banca.":""}</p>`}<p class="rxl-src">fonte: ${BANCO?"banco de provas oficiais da Jornada ("+BANCO.questoes.length.toLocaleString("pt-BR")+" questões de "+(b=>b.length>1?b.slice(0,-1).join(", ")+" e "+b[b.length-1]:b[0])([...new Set(BANCO.provas.map(p=>p.banca))])+", prévia sem revisão humana) + ":""}suas questões na plataforma (PDFs das aulas, TEC e importadas)${Object.keys(((lqDoc(L.id).rx||{})[bk]||{}).it||{}).length?" + estimativa da IA":""} · ${C.nq} quest${C.nq===1?"ão analisada":"ões analisadas"}${L.url?` · <a href="${esc(L.url)}" target="_blank" rel="noopener">texto oficial</a>`:""}</p></div></section>`}
 
 /* ============================== 2) TABELA DE PRAZOS E NÚMEROS ============================== */
 const TB=()=>UI.tb||(UI.tb={lid:"all",k:"all",q:"",hide:false,show:{}});
@@ -24083,7 +24084,7 @@ function dtHTML(){bancoLoad();const X=DT(),back=`<div class="row" style="gap:8px
   const mats=ED.filter(s=>(s.t||[]).length);if(!X.sid||!mats.some(s=>s.id===X.sid)||(X.autoSid===1&&BANCO)){let pref=mats.find(s=>/direito/i.test(s.n))||mats[0];
     if(BANCO){const nb=S=>{const sn=norm(S.n);return BANCO.questoes.filter(q=>{const m=norm(q.m);return m&&(m===sn||m.includes(sn)||sn.includes(m))}).length};let best=0;mats.forEach(S=>{const c=nb(S);if(c>best){best=c;pref=S}})}
     X.sid=pref?pref.id:"";X.autoSid=BANCO?2:1}
-  const head=`<div class="hello"><h1>Doutrina das bancas</h1><p>As frases que a banca considerou certas, por matéria e tema do edital, para ler em sequência e fixar. Vêm das provas oficiais do banco da Jornada (alternativas corretas, prévia sem revisão humana), das questões que você resolveu e do banco autoral; a IA completa um tema quando você pede.</p></div>`;
+  const head=`<div class="hello"><h1>Doutrina das bancas</h1><p>As frases que a banca considerou certas, por matéria e tema do edital, para ler em sequência e fixar. Vêm ${bancoVis()?"das provas oficiais do banco da Jornada (alternativas corretas, prévia sem revisão humana), ":""}das questões que você resolveu e do banco autoral; a IA completa um tema quando você pede.</p></div>`;
   const S=SUB(X.sid);if(!S||S.id!==X.sid)return head+`<section class="card"><div class="card-b">${back}<p class="muted">Seu edital ainda não tem matérias.</p></div></section>`;
   const Dd=dtDoc(S.id),all=dtItens(S),st=Dd.st||{},cnt={};all.forEach(x=>{cnt[x.tema]=(cnt[x.tema]||0)+1});
   let it=all.filter(x=>X.tema==="all"||String(x.tema)===String(X.tema));if(X.f==="rev")it=it.filter(x=>st[x.id]==="rev");else if(X.f==="nova")it=it.filter(x=>!st[x.id]);
