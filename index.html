@@ -10532,8 +10532,7 @@ function ajPerf(x){if(!x||x.acc==null||x.f<10)return{d:0,r:""};const a=Math.roun
   if(x.acc<60)return{d:.3,r:"seu acerto está em "+a+"%, bem abaixo de "+AJ_REGUA+"%"};
   if(x.acc<70)return{d:.2,r:"seu acerto está em "+a+"%, abaixo de "+AJ_REGUA+"%"};
   if(x.acc<AJ_REGUA)return{d:.1,r:"seu acerto está em "+a+"%, perto de "+AJ_REGUA+"% mas ainda abaixo"};
-  if(x.acc>=90&&x.f>=20)return{d:-.15,r:"seu acerto está em "+a+"%: dá para reduzir o ritmo"};
-  if(x.acc>=85&&x.f>=20)return{d:-.1,r:"seu acerto está em "+a+"%, acima de "+AJ_REGUA+"%"};
+  /* acerto alto não tira tempo da matéria (pedido do presidente, 27/12): mesmo com 90% o aluno precisa relembrar o conteúdo */
   return{d:0,r:""}}
 const ajOn=()=>core().ajAuto!==0;
 function ajP0(M){M=M||mentorStats();const o={};M.L.forEach(x=>{o[x.sid]=ajPerf(x).d});return o}
@@ -10558,7 +10557,7 @@ function ajRegistra(aj,tasks){if(!aj)return null;const dep={};(tasks||[]).forEac
   const baixa=ids.some(s=>(dep[s]||0)>(aj.antes[s]||0)&&aj.acc[s]!=null&&aj.acc[s]<AJ_REGUA);
   const it=ids.map(s=>{const a=aj.antes[s]||0,b=dep[s]||0,r=aj.porq[s]||"",ac=aj.acc[s];
     const motivo=b>a?(r&&ac!=null&&ac<AJ_REGUA?r:wy(s)||"ganhou espaço pelo peso na prova e pelo que ainda falta do edital")
-      :(r&&ac!=null&&ac>=85?r:/perde espaço|pesa pouco|reduzir/.test(wy(s))?wy(s):baixa?"cedeu espaço para a matéria com acerto abaixo de "+AJ_REGUA+"%":"cedeu espaço para matérias que pesam mais na prova");
+      :(/perde espaço|pesa pouco|reduzir/.test(wy(s))?wy(s):baixa?"cedeu espaço para a matéria com acerto abaixo de "+AJ_REGUA+"%":"cedeu espaço para matérias que pesam mais na prova");
     return{sid:s,a,b,acc:ac,r:motivo}}).sort((x,y)=>(y.b-y.a)-(x.b-x.a));
   return{at:today(),it,prev:aj.prev}}
 function ajNoticeHTML(r){try{const md=metaDoc(r.n),aj=md&&md.aj;if(!aj||aj.ok||r.done)return"";
