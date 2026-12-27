@@ -27,9 +27,18 @@
   const snap = (id, d) => ({ id, exists: d !== undefined && d !== null, data: () => clone(d) });
   async function put(path, obj) {
     if (IMPORTING) return;
-    const { error } = await T().upsert({ user_id: UID, path, parent: parentOf(path), data: clone(obj), updated_at: new Date().toISOString() }, { onConflict: "user_id,path" });
+    const ts = new Date().toISOString(), body = clone(obj);
+    const { error } = await T().upsert({ user_id: UID, path, parent: parentOf(path), data: body, updated_at: ts }, { onConflict: "user_id,path" });
     if (error) throw pgErr(error);
+    dcPut(parentOf(path), [{ path, v: ts, data: body }]);
   }
+  /* cópia local dos documentos da conta (IndexedDB "jx-doccache"): caminho → {versão (updated_at), conteúdo} */
+  const DC_DB = "jx-doccache";
+  function dcOpen() { return new Promise(ok => { try { const r = indexedDB.open(DC_DB, 1); r.onupgradeneeded = () => { const d = r.result; if (!d.objectStoreNames.contains("d")) { const st = d.createObjectStore("d", { keyPath: "path" }); st.createIndex("parent", "parent"); } }; r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); r.onblocked = () => ok(null); } catch (e) { ok(null); } }); }
+  async function dcGetAll(parent) { const m = new Map(); try { const d = await dcOpen(); if (!d) return m; await new Promise(ok => { const q = d.transaction("d", "readonly").objectStore("d").index("parent").getAll(parent); q.onsuccess = () => { (q.result || []).forEach(x => m.set(x.path, x)); ok(); }; q.onerror = () => ok(); }); d.close(); } catch (e) { } return m; }
+  async function dcPut(parent, L, gone) { try { if (!L.length && !(gone && gone.length)) return; const d = await dcOpen(); if (!d) return; const tx = d.transaction("d", "readwrite"), st = tx.objectStore("d");
+      L.forEach(x => { if (x.v) st.put({ path: x.path, parent, v: x.v, data: x.data }); }); (gone || []).forEach(k => st.delete(k)); tx.oncomplete = () => d.close(); tx.onerror = () => d.close(); } catch (e) { } }
+  window.__jxDcClear = () => { try { indexedDB.deleteDatabase(DC_DB); } catch (e) { } };
   const db = {
     doc(path) {
       path = String(path).replace(/\/+$/, "");
@@ -39,7 +48,27 @@
         async get() { const { data, error } = await T().select("data").eq("path", path).maybeSingle(); if (error) throw pgErr(error); return snap(id, data ? data.data : undefined); },
         async set(obj) { await put(path, obj); },
         async update(obj) { const cur = await ref.get(); await put(path, Object.assign(cur.exists ? cur.data() : {}, obj)); },
-        async delete() { if (IMPORTING) return; const { error } = await T().delete().eq("path", path); if (error) throw pgErr(error); }
+        /* junta números num documento de índice sem apagar o que outra janela ou aparelho gravou no mesmo instante:
+           lê com a data, grava só se a data não mudou (senão relê e tenta de novo); por chave fica o maior valor absoluto
+           (_u positivo = gravada, negativo = apagada). Antes, update() lia e regravava o índice inteiro: duas gravações
+           juntas faziam uma sumir, e o outro aparelho deixava de baixar aquela parte. */
+        async merge(obj) {
+          if (IMPORTING) return;
+          for (let i = 0; i < 10; i++) {
+            const { data, error } = await T().select("data,updated_at").eq("path", path).maybeSingle(); if (error) throw pgErr(error);
+            const cur = (data && data.data) || {}, out = Object.assign({}, cur); let ch = false;
+            Object.keys(obj).forEach(k => { const v = obj[k], c = cur[k]; if (typeof v !== "number") return; if (typeof c !== "number" || Math.abs(v) > Math.abs(c)) { out[k] = v; ch = true; } });
+            if (!ch) return;
+            if (!data) { await put(path, out); continue; }
+            const ts = new Date().toISOString();
+            const r = await T().update({ data: out, updated_at: ts }).eq("path", path).eq("updated_at", data.updated_at).select("path");
+            if (r.error) throw pgErr(r.error);
+            if (r.data && r.data.length) { dcPut(parentOf(path), [{ path, v: ts, data: out }]); return; }
+            await new Promise(ok => setTimeout(ok, 60 + Math.random() * 150 * (i + 1)));
+          }
+          throw mkErr("conflict", "O índice da conta estava ocupado");
+        },
+        async delete() { if (IMPORTING) return; const { error } = await T().delete().eq("path", path); if (error) throw pgErr(error); dcPut(parentOf(path), [], [path]); }
       };
       return ref;
     },
@@ -47,15 +76,39 @@
       path = String(path).replace(/\/+$/, "");
       return {
         doc: id => db.doc(path + "/" + id),
-        async get() {
-          const rows = []; const N = 500;
+        async get(opt) {
+          const skip = opt && opt.skip;
+          /* Contas grandes: primeiro só os nomes e a data de cada documento; o conteúdo que não mudou vem da cópia
+             guardada neste aparelho (IndexedDB), e só o que mudou é baixado, em lotes pequenos (4 ao mesmo tempo).
+             Antes, toda abertura baixava a conta inteira (dezenas de MB) e passava do tempo limite do banco. */
+          const meta = []; const N = 1000;
           for (let from = 0; ; from += N) {
-            const { data, error } = await T().select("path,data").eq("parent", path).order("path").range(from, from + N - 1);
+            /* banco ocupado (muitos alunos abrindo juntos): tenta a mesma página de novo antes de desistir da abertura inteira */
+            let data, error;
+            for (let t = 0; t < 3; t++) { ({ data, error } = await T().select("path,updated_at").eq("parent", path).order("path").range(from, from + N - 1)); if (!error) break; if (t < 2) await new Promise(r => setTimeout(r, 1500 * (t + 1))); }
             if (error) throw pgErr(error);
-            rows.push(...(data || []));
+            meta.push(...(data || []).filter(r => !(skip && skip.test(lastSeg(r.path)))));
             if (!data || data.length < N) break;
           }
-          const docs = rows.map(r => snap(lastSeg(r.path), r.data));
+          const cached = await dcGetAll(path);
+          const rows = [], need = [], ver = {};
+          meta.forEach(r => { const v = String(r.updated_at || ""); ver[r.path] = v; const c = cached.get(r.path); if (c && v && c.v === v) rows.push({ path: r.path, data: c.data }); else need.push(r.path); });
+          const fresh = [];
+          const one = async L => {
+            const { data, error } = await T().select("path,data,updated_at").in("path", L);
+            if (!error) { (data || []).forEach(r => { rows.push(r); fresh.push(r); }); return; }
+            if (L.length > 1) { const h = L.length >> 1; await one(L.slice(0, h)); await one(L.slice(h)); return; }
+            throw pgErr(error);
+          };
+          const Q = []; for (let i = 0; i < need.length; i += 30) Q.push(need.slice(i, i + 30));
+          await Promise.all([0, 1, 2, 3].map(async () => { while (Q.length) await one(Q.shift()); }));
+          rows.sort((x, y) => x.path < y.path ? -1 : x.path > y.path ? 1 : 0);
+          const gone = [...cached.keys()].filter(k => !(k in ver));
+          /* a cópia local recebe um retrato tirado agora (antes de o app mexer nos objetos); o app recebe os objetos
+             sem uma segunda cópia (cada documento já é novo: veio da rede ou do IndexedDB) — ~1,5 s a menos na abertura */
+          const keep = fresh.map(r => ({ path: r.path, v: String(r.updated_at || ver[r.path] || ""), data: structuredClone(r.data) }));
+          setTimeout(() => dcPut(path, keep, gone), 0);
+          const docs = rows.map(r => ({ id: lastSeg(r.path), exists: r.data !== undefined && r.data !== null, data: () => r.data }));
           return { docs, size: docs.length, empty: !docs.length, forEach: f => docs.forEach(f) };
         }
       };
@@ -113,7 +166,10 @@
     throw mkErr("bad_json", "A IA não devolveu JSON válido");
   }
   async function callAI(input, opts, json) {
-    opts = opts || {}; await READY;
+    opts = opts || {};
+    /* nunca espera para sempre: sem login pronto em 20 s, desiste com erro claro */
+    { let to = 0; const ok = await Promise.race([READY.then(() => true), new Promise(r => (to = setTimeout(() => r(false), 20000)))]); clearTimeout(to);
+      if (!ok) throw mkErr("timeout", "A IA não ficou pronta a tempo (entre na sua conta e tente de novo)"); }
     let messages = typeof input === "string" ? [{ role: "user", content: input }]
       : Array.isArray(input) ? input.map(m => ({ role: m && m.role === "assistant" ? "assistant" : "user", content: m && m.content != null ? m.content : "" }))
         : [{ role: "user", content: String(input) }];
@@ -125,8 +181,10 @@
     /* opts.stream: a resposta em JSON também chega aos poucos (leituras longas, como a do edital, não ficam paradas esperando) */
     const stream = (typeof opts.onText === "function" && !json) || (json && !!opts.stream);
     /* opts.timeoutMs: desiste depois desse tempo, em vez de ficar esperando para sempre */
-    const ac = opts.timeoutMs && typeof AbortController === "function" ? new AbortController() : null;
-    const tm = ac ? setTimeout(() => ac.abort(), opts.timeoutMs) : 0;
+    /* sem tempo informado, vale um padrão (antes ficava esperando para sempre se a IA não respondesse) */
+    const tmo = opts.timeoutMs || (stream ? 300000 : 120000);
+    const ac = typeof AbortController === "function" ? new AbortController() : null;
+    const tm = ac ? setTimeout(() => ac.abort(), tmo) : 0;
     try {
     let r;
     try {
@@ -823,7 +881,7 @@
         const ts = Date.now(); try { await sb.auth.updateUser({ data: { jx_reset: ts } }); } catch (e) { }
         Object.keys(localStorage).forEach(k => { if (!/^sb-.*-auth-token$/.test(k) && k !== "jx-owner") localStorage.removeItem(k); });
         try { localStorage.setItem("jx-reset-seen", String(ts)); } catch (e) { }
-        try { indexedDB.deleteDatabase("jornada-tjsp-pdfs"); } catch (e) { }
+        try { indexedDB.deleteDatabase("jornada-tjsp-pdfs"); indexedDB.deleteDatabase("jx-doccache"); } catch (e) { }
         say("Pronto! Dados apagados. Entre de novo para escolher o seu concurso…"); try { window.jxSplash(true, "Dados apagados. Preparando a sua Jornada…"); } catch (e) { }
         try { sessionStorage.setItem("jx-msg", "Dados apagados. Entre de novo para começar do zero e escolher o seu concurso."); } catch (e) { }
         try { await sb.auth.signOut(); } catch (e) { }
@@ -1030,7 +1088,7 @@
       if (boot && !appKeys.length) { localStorage.setItem("jx-reset-seen", String(rs)); return false; }
       IMPORTING = true;
       appKeys.forEach(k => localStorage.removeItem(k));
-      try { indexedDB.deleteDatabase("jornada-tjsp-pdfs"); } catch (e) { }
+      try { indexedDB.deleteDatabase("jornada-tjsp-pdfs"); indexedDB.deleteDatabase("jx-doccache"); } catch (e) { }
       localStorage.setItem("jx-reset-seen", String(rs));
       try { sessionStorage.setItem("jx-msg", "Os dados desta conta foram apagados. Começando do zero."); } catch (e) { }
       try { window.jxSplash(true, "Dados apagados. Começando do zero…"); } catch (e) { }
@@ -1057,13 +1115,14 @@
         const own = localStorage.getItem("jx-owner"), appKeys = Object.keys(localStorage).filter(k => !/^sb-.*-auth-token$/.test(k) && k !== "jx-owner");
         if (own !== UID && (own || appKeys.length)) {
           appKeys.forEach(k => localStorage.removeItem(k));
-          try { indexedDB.deleteDatabase("jornada-tjsp-pdfs"); } catch (e) { }
+          try { indexedDB.deleteDatabase("jornada-tjsp-pdfs"); indexedDB.deleteDatabase("jx-doccache"); } catch (e) { }
           localStorage.setItem("jx-owner", UID); location.reload(); return;
         }
         localStorage.setItem("jx-owner", UID);
       } catch (e) { }
       if (await resetCheck(s.user, true)) return;
-      setInterval(() => { resetCheck(null, false); }, 45000);
+      /* a cada 5 min (antes 45 s): cada conferência é uma chamada ao servidor de login; ao voltar para a aba continua conferindo na hora */
+      setInterval(() => { resetCheck(null, false); }, 300000);
       document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") resetCheck(null, false); });
       const g = $("#jx-gate"); if (g) {
         /* a abertura aparece já inteira por baixo da tela de entrada e só então a entrada sai (antes ela surgia aos poucos e a tela ficava vazia por um instante) */
