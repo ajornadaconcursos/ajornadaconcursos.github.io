@@ -1233,6 +1233,14 @@ textarea.inp{min-height:84px;resize:vertical}
 .notice.bad{background:var(--bad-soft);border-color:transparent}
 .notice .tx{flex:1 1 240px}
 .notice b{display:block}
+.notice.aj{background:color-mix(in srgb,var(--lime) 10%,var(--panel));border-color:color-mix(in srgb,var(--lime) 35%,var(--line));align-items:flex-start}
+.notice.aj .tx b{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.aj-l{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}
+.aj-l li{display:grid;grid-template-columns:auto auto 1fr;gap:4px 10px;align-items:baseline}
+.aj-m{font-weight:700}.aj-n{font-variant-numeric:tabular-nums;white-space:nowrap}.aj-n{color:var(--fg2)}.aj-n.up b,.aj-n.up{color:var(--fg)}
+.aj-r{color:var(--fg2);font-size:13px}
+.aj-b{display:flex;gap:8px;flex-wrap:wrap}
+@media (max-width:640px){.aj-l li{grid-template-columns:1fr auto}.aj-r{grid-column:1/-1}}
 
 /* Próxima meta */
 .next{display:grid;gap:14px;padding:20px;text-align:center;justify-items:center;border:1.5px solid var(--lime);box-shadow:0 0 0 4px var(--lime-soft),var(--shadow)}
@@ -6883,15 +6891,19 @@ function interleave(ts){
 function createMeta(){
   if(core().gj)return false;
   posWantGo();/* a primeira meta já nasce no pós-edital se o aluno escolheu assim */
-  const c=core(),ctx=makeCtx(c.cur),snap=snapOf(ctx),dr=c.nextDraft&&c.nextDraft.basis===c.cur&&(c.nextDraft.rows||[]).length?c.nextDraft.rows:null;
+  const c=core(),dr=c.nextDraft&&c.nextDraft.basis===c.cur&&(c.nextDraft.rows||[]).length?c.nextDraft.rows:null;
+  /* ajuste automático pelo desempenho: só quando a meta vem do plano (o rascunho do aluno é dele) */
+  let aj=null;if(!dr){try{aj=autoAjuste()}catch(e){console.error(e);aj=null}}
+  const ctx=makeCtx(c.cur),snap=snapOf(ctx);
   let tasks;if(dr){ED.forEach(x=>skipKnown(x.id,ctx.prog[x.id]));tasks=dr.map((t,i)=>Object.assign(asClone(t),{id:uid(),k:i+1,done:null,skip:undefined,tm:undefined}));tasks.forEach(t=>asReplay(ctx,t));ctx.day=addDays(ctx.day||today(),Math.max(1,c.cfg.dias))}else tasks=planMeta(ctx,false);
   delete c.nextDraft;
-  if(!tasks)return false;
+  if(!tasks){if(aj&&aj.prev!==undefined)c.mw=aj.prev||undefined;return false}
+  const ajR=aj?ajRegistra(aj,tasks):null;
   const n=(c.metas.length?Math.max(...c.metas.map(m=>m.n)):0)+1;
   commitCtx(ctx);
   let carry=null;if(c.carry&&c.carry.length){carry=c.carry.splice(0);tasks.unshift(...JSON.parse(JSON.stringify(carry)));tasks.forEach((x,i)=>{x.k=i+1})}
   tasks.push(...followUps(n,addDays(today(),c.cfg.dias),tasks.length));
-  D["m-"+n]={n,tasks,snap};if(carry)D["m-"+n].carry=carry;touch("m-"+n);
+  D["m-"+n]={n,tasks,snap};if(carry)D["m-"+n].carry=carry;if(ajR)D["m-"+n].aj=ajR;touch("m-"+n);
   const prev=curMeta();if(prev){prev.next=n}
   c.metas.push({n,start:today(),end:addDays(today(),c.cfg.dias),done:null,next:0,adi:0});
   distribute(n);
@@ -10502,13 +10514,60 @@ function mentorStats(){const B=perfAll(),c=core(),T=qTot()||1,dl=daysToExam(),ne
   return{L,dl,need,avail,ratio:need?Math.min(1,avail/need):1,hrs:c.cfg.hrs,dias:c.cfg.dias}}
 function mentorAuto(M){const avg=100/Math.max(1,M.L.length),w={},why={};
   M.L.forEach(x=>{let v=1;const R=[];
-    if(x.acc!=null&&x.f>=10){if(x.acc<60){v+=.3;R.push("acerto baixo ("+Math.round(x.acc)+"%)")}else if(x.acc<70){v+=.15;R.push("acerto abaixo de 70%")}else if(x.acc>=85&&x.f>=20){v-=.15;R.push("acerto alto, pode reduzir o ritmo")}}
+    const pf=ajPerf(x);if(pf.d){v+=pf.d;R.push(pf.r)}
     if(x.share>avg*1.2&&x.cov<35){v+=.2;R.push("pesa muito na prova e ainda falta bastante do edital")}
     else if(x.share<avg*.6&&x.cov>60){v-=.15;R.push("pesa pouco e já está bem adiantada")}
     if(M.ratio<1&&x.share<avg*.5){v-=.1;R.push("o tempo não cobre tudo: matéria de pouco peso perde espaço")}
     w[x.sid]=Math.round(clamp(v,.6,1.6)*100)/100;why[x.sid]=R.join("; ")||"ritmo mantido"});
   if(POS()&&mentorArea()==="fiscal")mpFiscalW(w,"fiscal");/* pós-edital fiscal: legislação tributária específica com tempo de sobra */
   return{w,why,resumo:M.ratio<1?`No ritmo atual faltam ${M.need} metas e até a prova cabem cerca de ${M.avail}. A Jornada concentrou o tempo nas matérias que mais pesam e nas que você mais erra.`:`O planejamento cabe até a prova (${M.need} metas para ${M.avail} disponíveis). A Jornada ajustou a prioridade pelo seu acerto e pelo peso de cada matéria.`,src:"auto"}}
+/* ================= Ajuste automático a cada meta (pedido do presidente, 27/12) =================
+   Quando uma meta nova abre, a Jornada recalcula sozinha a prioridade de cada matéria pelo desempenho do aluno
+   (régua de 80% de acerto, com pelo menos 10 questões na matéria) e mostra, na própria meta, o que mudou e por quê.
+   O aluno continua livre: o que ele fixar à mão (Ajustar o plano) vale mais que o automático, ele pode desfazer o ajuste
+   da meta e pode desligar o ajuste automático. Com plano do Mentor (IA), a base dele é mantida e só a variação do
+   acerto desde aquele plano mexe na prioridade. Próxima meta montada pelo aluno (rascunho) não é ajustada. */
+const AJ_REGUA=80;
+function ajPerf(x){if(!x||x.acc==null||x.f<10)return{d:0,r:""};const a=Math.round(x.acc);
+  if(x.acc<60)return{d:.3,r:"seu acerto está em "+a+"%, bem abaixo de "+AJ_REGUA+"%"};
+  if(x.acc<70)return{d:.2,r:"seu acerto está em "+a+"%, abaixo de "+AJ_REGUA+"%"};
+  if(x.acc<AJ_REGUA)return{d:.1,r:"seu acerto está em "+a+"%, perto de "+AJ_REGUA+"% mas ainda abaixo"};
+  if(x.acc>=90&&x.f>=20)return{d:-.15,r:"seu acerto está em "+a+"%: dá para reduzir o ritmo"};
+  if(x.acc>=85&&x.f>=20)return{d:-.1,r:"seu acerto está em "+a+"%, acima de "+AJ_REGUA+"%"};
+  return{d:0,r:""}}
+const ajOn=()=>core().ajAuto!==0;
+function ajP0(M){M=M||mentorStats();const o={};M.L.forEach(x=>{o[x.sid]=ajPerf(x).d});return o}
+/* quantas atividades cada matéria teria na próxima meta, com as prioridades de agora (não grava nada) */
+function ajConta(){const c=core(),keep={rq:c.rq,prog:c.prog,pend:c.pend,tcnt:c.tcnt,xq:c.xq},n={};
+  try{(planMeta(makeCtx(c.cur),false)||[]).forEach(t=>{n[t.sid]=(n[t.sid]||0)+1})}finally{Object.assign(c,keep);simCache.key=""}return n}
+function autoAjuste(){const c=core();if(c.gj||!ajOn()||!c.metas.length)return null;
+  const M=mentorStats(),prev=c.mw?JSON.parse(JSON.stringify(c.mw)):null,ia=!!(prev&&prev.src==="ia"&&prev.w),w={},why={},porq={};
+  if(ia){const base=prev.base||prev.w,p0=prev.p0||ajP0(M);
+    M.L.forEach(x=>{const pf=ajPerf(x),d=pf.d-(p0[x.sid]||0),b=base[x.sid]>0?+base[x.sid]:1;w[x.sid]=Math.round(clamp(b+d,.6,1.6)*100)/100;
+      why[x.sid]=Math.abs(d)>=.05?pf.r||"seu acerto melhorou desde o plano do Mentor":(prev.why||{})[x.sid]||"ritmo mantido";porq[x.sid]=pf.r});
+    c.mw=Object.assign({},prev,{w,why,base,p0,at:today(),auto:1})}
+  else{const P=mentorAuto(M);Object.assign(w,P.w);Object.assign(why,P.why);M.L.forEach(x=>{porq[x.sid]=ajPerf(x).r});
+    c.mw={w,why,resumo:P.resumo,src:"meta",at:today()}}
+  /* compara a próxima meta sem e com o ajuste */
+  const now=c.mw;let antes={};c.mw=prev;try{antes=ajConta()}catch(e){console.error(e)}c.mw=now;simCache.key="";
+  return{prev,antes,porq,acc:Object.fromEntries(M.L.map(x=>[x.sid,x.f>=10&&x.acc!=null?Math.round(x.acc):null]))}}
+/* depois de montar a meta: guarda só as matérias que mudaram de número de atividades, com o motivo */
+function ajRegistra(aj,tasks){if(!aj)return null;const dep={};(tasks||[]).forEach(t=>{dep[t.sid]=(dep[t.sid]||0)+1});
+  const ids=[...new Set([...Object.keys(aj.antes),...Object.keys(dep)])].filter(s=>EDI[s]!=null&&(aj.antes[s]||0)!==(dep[s]||0));
+  const wy=s=>{const v=((core().mw||{}).why||{})[s]||"";return v&&v!=="ritmo mantido"?v:""};
+  const baixa=ids.some(s=>(dep[s]||0)>(aj.antes[s]||0)&&aj.acc[s]!=null&&aj.acc[s]<AJ_REGUA);
+  const it=ids.map(s=>{const a=aj.antes[s]||0,b=dep[s]||0,r=aj.porq[s]||"",ac=aj.acc[s];
+    const motivo=b>a?(r&&ac!=null&&ac<AJ_REGUA?r:wy(s)||"ganhou espaço pelo peso na prova e pelo que ainda falta do edital")
+      :(r&&ac!=null&&ac>=85?r:/perde espaço|pesa pouco|reduzir/.test(wy(s))?wy(s):baixa?"cedeu espaço para a matéria com acerto abaixo de "+AJ_REGUA+"%":"cedeu espaço para matérias que pesam mais na prova");
+    return{sid:s,a,b,acc:ac,r:motivo}}).sort((x,y)=>(y.b-y.a)-(x.b-x.a));
+  return{at:today(),it,prev:aj.prev}}
+function ajNoticeHTML(r){try{const md=metaDoc(r.n),aj=md&&md.aj;if(!aj||aj.ok||r.done)return"";
+  if(aj.undo)return`<div class="notice aj"><div class="tx"><b>Você desfez o ajuste automático desta meta.</b>As atividades voltaram ao plano anterior. Na próxima meta a Jornada confere de novo.</div><button class="btn ghost" data-a="ajOk">Fechar</button></div>`;
+  if(!aj.it||!aj.it.length)return"";const at=n=>n+(n===1?" atividade":" atividades");
+  return`<div class="notice aj"><div class="tx"><b>${ic("target")} A Jornada ajustou esta meta pelo seu desempenho</b>
+    <ul class="aj-l">${aj.it.slice(0,6).map(x=>{const s=SUB(x.sid);return`<li><span class="aj-m">${esc(s.n||s.c)}</span> <span class="aj-n ${x.b>x.a?"up":"dn"}">${x.a} → ${at(x.b)}</span><span class="aj-r">${esc(x.r)}</span></li>`}).join("")}</ul>
+    <span class="small muted">A régua é ${AJ_REGUA}% de acerto. O que você fixar do seu jeito vale mais que este ajuste.</span></div>
+    <div class="aj-b"><button class="btn" data-a="ajMeu">${ic("rotina")} Ajustar do meu jeito</button>${started(r.n)?"":`<button class="btn ghost" data-a="ajUndo">Desfazer</button>`}<button class="btn ghost" data-a="ajOk">Entendi</button></div></div>`}catch(e){console.error(e);return""}}
 async function mentorAIPlan(M){const rows=M.L.map(x=>`${x.sid} | ${x.n} | ${x.q} questões (${pv1(x.share)}% da prova) | edital estudado ${Math.round(x.cov)}% | aulas restantes ${x.left}/${x.aulas} | acerto ${x.acc==null?"sem dados":Math.round(x.acc)+"% em "+x.f+" questões"} | nível ${x.lv}`).join("\n");
   const prompt=`Você é um mentor especialista em aprovação em concursos públicos (${IS_TJ?"Oficial de Justiça do TJSP, banca VUNESP":[PLAN.cargo||PLAN.name,PLAN.banca?"banca "+PLAN.banca:""].filter(Boolean).join(", ")}).
 Faltam ${M.dl} dias para a prova. O aluno estuda ${M.hrs} h por dia, em metas de ${M.dias} dias. No ritmo atual faltam ${M.need} metas para concluir todas as aulas e até a prova cabem cerca de ${M.avail} metas (deixando a última semana para revisão).
@@ -10619,7 +10678,7 @@ function mpViewModal(){const mp=core().mentorPos;$("layer3").innerHTML=`<div cla
   <div class="row" style="justify-content:flex-end;gap:8px"><button class="btn ghost" data-a="mtClose">Fechar</button>${SAMPLE?`<button class="btn pri" data-a="mpRedo">${ic("bulb")} ${mp?"Refazer com os dados de hoje":"Gerar o plano do Mentor"}</button>`:""}</div></div></div>`}
 /* quem entra no pós-edital pelo cadastro: o plano do Mentor é feito e aplicado sozinho, sem tela */
 async function mentorPosAuto(){try{if(!SAMPLE||!POS()||core().gj||core().mentorPos)return;const M=mentorStats();const P=await mentorPosPlan(M);const c=core();
-  c.mw={w:P.w,why:P.why,resumo:P.resumo,src:"ia",at:today()};c.mentorPos=P.mp;delete c.nextDraft;touch("core");simCache.key="";try{replanCurrent()}catch(e){}render();toast("🔥 Plano do Mentor pronto: prioridades, ciclo semanal e reta final ajustados ao seu concurso")}catch(e){}}
+  c.mw={w:P.w,why:P.why,resumo:P.resumo,src:"ia",at:today(),p0:ajP0(M)};c.mentorPos=P.mp;delete c.nextDraft;touch("core");simCache.key="";try{replanCurrent()}catch(e){}render();toast("🔥 Plano do Mentor pronto: prioridades, ciclo semanal e reta final ajustados ao seu concurso")}catch(e){}}
 function mentorModal(){const X=UI.mt;if(!X){$("layer3").innerHTML="";return}const M=X.M,P=X.P;
   const rows=M.L.map(x=>{const nw=P?P.w[x.sid]:x.w0,d=nw-x.w0,ar=Math.abs(d)<.05?"=":d>0?"▲":"▼";return`<tr><td><span class="code" style="margin-right:6px">${esc(x.c)}</span>${esc(x.n)}</td><td>${x.q}</td><td>${Math.round(x.cov)}%</td><td>${x.acc==null?"–":Math.round(x.acc)+"%"}</td><td>${x.left}/${x.aulas}</td><td><b class="${d>.04?"badc":d<-.04?"okc":""}">${ar} ${nw.toFixed(2).replace(".",",")}</b></td><td class="small muted">${esc(P?P.why[x.sid]||"":"")}</td></tr>`}).join("");
   $("layer3").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Recalcular plano"><div class="box" style="width:min(900px,100%);max-height:92vh;overflow:auto;display:grid;gap:12px">
@@ -13763,6 +13822,7 @@ function apModal(){const c=core(),r=curMeta();if(c.gj){toast("Com o planejamento
     ${cur?`<button class="ap-o" data-a="apGo" data-v="cur"><b>${ic("list")} Mudar as atividades desta meta</b><small>Trocar, tirar, reordenar ou mudar o tempo das atividades da Meta ${pad(r.n)}.</small></button>`:""}
     <button class="ap-o" data-a="apGo" data-v="next"><b>${ic("plus")} Montar a próxima meta</b><small>Deixe pronta a próxima meta, no padrão da plataforma ou do seu jeito.</small></button>
     <button class="ap-o" data-a="apGo" data-v="rot"><b>${ic("rotina")} Mudar os horários da semana</b><small>Abre a Rotina para mexer nos dias e horas de estudo.</small></button>
+    <button class="ap-o" data-a="ajLiga" aria-pressed="${ajOn()}"><b>${ic("target")} Ajuste automático a cada meta: ${ajOn()?"ligado":"desligado"}</b><small>${ajOn()?"Quando uma meta nova abre, a Jornada dá mais atividades às matérias com acerto abaixo de "+AJ_REGUA+"% e mostra o porquê. Toque para desligar.":"O plano só muda quando você pedir. Toque para ligar de novo."}</small></button>
    </div></div></div>`;setTimeout(()=>{const i=$("apAsk");if(i)i.focus()},40)}
 /* ---------- Falar com a IA: o mesmo botão para desempenho, conteúdo e plano ---------- */
 function iaModal(){$("layer3").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Falar com a IA"><div class="box cs ap-box" style="max-width:600px"><div class="vh"><h3>${ic("bulb")} Falar com a IA</h3><button class="ibtn" data-a="volClose" aria-label="Fechar">${ic("close")}</button></div>
@@ -13854,7 +13914,7 @@ function vMeta(){try{ensureCodes()}catch(e){console.error(e)}
       <div class="segbar" role="img" aria-label="${dn} de ${ts.length} atividades cumpridas">${ts.map(t=>`<i class="${t.ph} ${t.done?"":"p"}"></i>`).join("")}</div>`}
       <div class="m-stats"><span>${ic("check")}<b>${dn}</b> de ${ts.length} atividades</span><span><b>${nsub}</b> disciplinas</span><span><b>${fmtM(sum(ts.map(t=>t.min)))}</b> previstos</span><span>Iniciada <b>${dm(r.start)}</b></span><span>Prazo <b>${dm(mLast(r))}</b>${r.adi?" · adiada "+r.adi+"x":""}</span><span class="chip ${st.c}"><span class="d"></span>${st.t}</span></div>
       ${VIS()?metaNow(ts,locks,r):`<div class="phases">${phases}</div>`}
-      ${notice}
+      ${notice}${ajNoticeHTML(r)}
     ${VIS()?"</div>":""}</div>${VIS()?metaParty(r):""}</div></section>
     ${VIS()?`<div class="hj-side">${nextCardJx(r,rem)}${revMini()}</div>`:nextCard(r,rem)}</div>`;
   const mv=UI.mview||"lista";
@@ -20987,8 +21047,13 @@ const A={
   mpRedo(){A.mtOpen();if(UI.mt)A.mtAI()},
   mtOpen(){if(core().gj){toast("Com o planejamento do Guruja, as metas vêm de lá");return}const M=mentorStats();UI.mt={M,P:mentorAuto(M),busy:0};mentorModal()},
   mtClose(){UI.mt=null;$("layer3").innerHTML=""},
+  ajOk(){const md=metaDoc(core().cur);if(md&&md.aj){md.aj.ok=1;touch("m-"+md.n)}render()},
+  ajMeu(){if(mtdOn())A.mtdOpen();else apModal()},
+  ajUndo(){const c=core(),r=curMeta(),md=r&&metaDoc(r.n);if(!md||!md.aj||started(r.n))return;c.mw=md.aj.prev||undefined;if(!c.mw)delete c.mw;md.aj.undo=1;touch("m-"+r.n);touch("core");simCache.key="";
+    try{replanCurrent()}catch(e){console.error(e)}render();toast("Ajuste desfeito: a meta voltou ao plano anterior")},
+  ajLiga(){const c=core();c.ajAuto=ajOn()?0:1;touch("core");apModal();toast(ajOn()?"Ajuste automático ligado: a cada meta nova a Jornada confere o seu acerto":"Ajuste automático desligado: o plano só muda quando você pedir")},
   async mtAI(){const X=UI.mt;if(!X||!SAMPLE)return;X.busy=1;mentorModal();try{X.P=await (POS()?mentorPosPlan:mentorAIPlan)(X.M)}catch(e){toast("A IA não respondeu agora; ficou a análise automática")}X.busy=0;mentorModal()},
-  mtApply(){const X=UI.mt;if(!X||!X.P)return;const c=core();c.mw={w:X.P.w,why:X.P.why,resumo:X.P.resumo,src:X.P.src,at:today()};if(X.P.mp)c.mentorPos=X.P.mp;delete c.nextDraft;touch("core");simCache.key="";
+  mtApply(){const X=UI.mt;if(!X||!X.P)return;const c=core();c.mw={w:X.P.w,why:X.P.why,resumo:X.P.resumo,src:X.P.src,at:today()};if(X.P.src==="ia")c.mw.p0=ajP0(X.M);if(X.P.mp)c.mentorPos=X.P.mp;delete c.nextDraft;touch("core");simCache.key="";
     const re=replanCurrent();UI.mt=null;$("layer3").innerHTML="";render();toast(re?"Meta atual e próximas metas recalculadas":"Próximas metas recalculadas (a meta atual já começou e fica como está)")},
   qfSt(el){const f=UI[el.dataset.k];if(!f)return;f.st=el.dataset.v;UI[el.dataset.pk]=0;UI.qzKeep=null;rerenderQz()},
   rsAIv(el){UI.rsAIv=+el.dataset.v;render()},
