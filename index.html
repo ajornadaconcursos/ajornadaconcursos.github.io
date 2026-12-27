@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612271500"></script>
-<script>const JX_BUILD="20261227150000";</script>
+<script>const JX_BUILD="20261227163000";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -5869,8 +5869,12 @@ function psSeg(S,A,E,man){
   /* corte no meio do assunto (fim de página) só na sessão cheia de 16: nunca estender nem encurtar
      cortando no meio — estender é para incluir assunto pequeno inteiro, encurtar é até a fronteira anterior */
   const peOk=(a,o)=>!o.pe||Math.abs(o.x-a-pgTgt(a))<=.6;
+  /* só os pontos a até PG_STRETCH+.6 páginas podem fechar uma sessão em P[j] (os mais longe eram pulados no laço):
+     começa direto no primeiro deles, na mesma ordem de antes — mesmo resultado, sem o custo quadrático em PDF longo */
+  let lo=0;
   for(let j=0;j<N;j++){best[j]=peOk(A,P[j])?segCost(A,P[j]):Infinity;
-    for(let i=0;i<j;i++){if(!isFinite(best[i])||!peOk(P[i].x,P[j]))continue;const L=P[j].x-P[i].x;if(L<3||L>PG_STRETCH+.6)continue;const c=best[i]+segCost(P[i].x,P[j])+.2;if(c<best[j]){best[j]=c;prev[j]=i}}}
+    while(lo<j&&P[j].x-P[lo].x>PG_STRETCH+.6)lo++;
+    for(let i=lo;i<j;i++){if(!isFinite(best[i])||!peOk(P[i].x,P[j]))continue;const L=P[j].x-P[i].x;if(L<3||L>PG_STRETCH+.6)continue;const c=best[i]+segCost(P[i].x,P[j])+.2;if(c<best[j]){best[j]=c;prev[j]=i}}}
   const seq=[];let j=N-1;while(j>=0){seq.unshift(j);j=prev[j]}
   const out=[];let a=A;seq.forEach(k=>{const o=P[k];out.push(psPart(S,a,o.x,o));a=o.x});return out}
 function psHeadAt(S,x){return(S.hd||[]).find(h=>Math.abs(psPos(h.p,h.y)-x)<.02)||null}
@@ -6044,6 +6048,7 @@ function fixStalePdfs(){let ch=false;
   if(ch){simCache.key="";alignKey="";const r=curMeta();if(r&&!r.done&&!core().gj){const md=metaDoc(r.n);if(md)md.std=0;replanCurrent()}}
   return ch}
 const PLC=new Map();
+function plcDrop(id){const pre=id+"|";for(const k of [...PLC.keys()])if(k.startsWith(pre))PLC.delete(k)}
 function stPlan(p,from){const S=p.st,aiC=validSplit(p.aiCuts,p)?p.aiCuts:[],cuts=[...(p.cuts||[]),...aiC];
   const k=p.id+"|"+(from==null?"":(+from).toFixed(3))+"|"+JSON.stringify(cuts)+"|"+S.hd.length+"|"+S.te+"|"+S.ts;
   let v=PLC.get(k);if(!v){v=partPlan(S,from,cuts);if(PLC.size>400)PLC.clear();PLC.set(k,v)}return v}
@@ -6114,7 +6119,7 @@ async function stScan(p){const buf=await pdfBytes(p);if(!buf||!(await ensurePdfj
   for(let i=1;i<=doc.numPages;i++){if(i%8===0)await yieldUI();const pg=await doc.getPage(i);RP.push({p:i,L:richLines(await pg.getTextContent(),pg.getViewport({scale:1}).height)});try{pg.cleanup()}catch(e){}}
   try{doc.destroy()}catch(e){}const S=pdfStruct(RP,ol,p.qc);if(!S)throw new Error("st");stSave(p,S)}
 function stTrim(S){if(!S)return S;S.hd=(S.hd||[]).slice(0,400).map(h=>({p:h.p,y:h.y,t:String(h.t).slice(0,70),l:h.l}));S.hl=(S.hl||[]).slice(0,300).map(h=>({p:h.p,y:h.y,t:String(h.t).slice(0,200),s:h.s}));return S}
-function stSave(p,S){p.st=stTrim(S);p.ts=S.ts;p.qc=S.qc||0;if(!pdfStructSuspect(p))delete p.stUnc;else{p.stUnc=1;p.st.chk=1}PLC.clear();touch("pdf-"+p.id);alignKey="";simCache.key="";
+function stSave(p,S){p.st=stTrim(S);p.ts=S.ts;p.qc=S.qc||0;if(!pdfStructSuspect(p))delete p.stUnc;else{p.stUnc=1;p.st.chk=1}plcDrop(p.id);touch("pdf-"+p.id);alignKey="";simCache.key="";
   {const r1=curMeta(),md1=r1&&metaDoc(r1.n);if(md1&&md1.std)md1.std=0}
   const r=curMeta();if(r&&!r.done&&!core().gj&&tasksOf(r.n).some(t=>t.pdf===p.id||(t.sid===p.sid&&aSet(t).includes(p.aula))))replanCurrent();if(UI.pdMap===p.id)pdMapModal();if(TAB==="meta"||TAB==="materiais"||UI.openT)render()}
 /* Divisão da aula: as partes automáticas e, se o aluno quiser, outro ponto de corte */
@@ -6877,9 +6882,17 @@ function simKey(){try{const c=core(),cfg=c.cfg||{};
    depois, fora do clique. Numa conta com ~160 metas pela frente o recálculo leva 1–2 s e travava cada tela. */
 let RM_LAST=null,RM_T=0;
 function remainingMetasView(){const key=simKey();if(simCache.key===key)return simCache.n;if(RM_LAST==null)return remainingMetas();
-  if(!RM_T)RM_T=setTimeout(()=>{RM_T=0;const run=()=>{const b=RM_LAST;const n=remainingMetas();if(n!==b)try{render()}catch(e){}};
-    if(window.requestIdleCallback)requestIdleCallback(run,{timeout:2500});else run()},400);
+  if(!RM_T)RM_T=setTimeout(()=>{RM_T=0;remainingMetasBg()},400);
   return RM_LAST}
+/* recálculo em pedaços de ~25 ms, devolvendo a vez à tela entre eles; recomeça se a conta mudar no meio */
+let RM_RUN=0;
+function remainingMetasBg(){const id=++RM_RUN,key=simKey();if(simCache.key===key)return;let ctx,n=0;try{ctx=makeCtx(core().cur)}catch(e){return}
+  const step=()=>{if(id!==RM_RUN)return;if(simKey()!==key){setTimeout(remainingMetasBg,200);return}
+    const t0=performance.now();let more=true;
+    try{while(n<400&&performance.now()-t0<25){if(!planMeta(ctx,true)){more=false;break}n++}}catch(e){console.error(e);return}
+    if(more&&n<400){setTimeout(step,0);return}
+    const b=RM_LAST;simCache={key,n};RM_LAST=n;if(n!==b)try{render()}catch(e){}};
+  setTimeout(step,0)}
 function remainingMetas(){
    const key=simKey();
    if(simCache.key===key)return simCache.n;
