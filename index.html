@@ -10514,7 +10514,7 @@ function mentorStats(){const B=perfAll(),c=core(),T=qTot()||1,dl=daysToExam(),ne
   return{L,dl,need,avail,ratio:need?Math.min(1,avail/need):1,hrs:c.cfg.hrs,dias:c.cfg.dias}}
 function mentorAuto(M){const avg=100/Math.max(1,M.L.length),w={},why={};
   M.L.forEach(x=>{let v=1;const R=[];
-    const pf=ajPerf(x);if(pf.d){v+=pf.d;R.push(pf.r)}
+    const pf=ajPerf(x,M);if(pf.d){v+=pf.d;R.push(pf.r)}
     if(x.share>avg*1.2&&x.cov<35){v+=.2;R.push("pesa muito na prova e ainda falta bastante do edital")}
     else if(x.share<avg*.6&&x.cov>60){v-=.15;R.push("pesa pouco e já está bem adiantada")}
     if(M.ratio<1&&x.share<avg*.5){v-=.1;R.push("o tempo não cobre tudo: matéria de pouco peso perde espaço")}
@@ -10528,24 +10528,30 @@ function mentorAuto(M){const avg=100/Math.max(1,M.L.length),w={},why={};
    da meta e pode desligar o ajuste automático. Com plano do Mentor (IA), a base dele é mantida e só a variação do
    acerto desde aquele plano mexe na prioridade. Próxima meta montada pelo aluno (rascunho) não é ajustada. */
 const AJ_REGUA=80;
-function ajPerf(x){if(!x||x.acc==null||x.f<10)return{d:0,r:""};const a=Math.round(x.acc);
+/* soma a régua de acerto com os pontos a ganhar na prova (peso da matéria x o quanto o aluno ainda erra) */
+function ajPerf(x,M){const a0=ajAcc(x),p=M?ajPts(x,M):{d:0,r:""};if(!p.d)return a0;return{d:a0.d+p.d,r:[a0.r,p.r].filter(Boolean).join("; ")}}
+/* pontos a ganhar: matéria que pesa muito e onde o aluno ainda erra rende mais pontos novos. Só soma, nunca tira tempo. */
+function ajPts(x,M){if(!x||x.acc==null||x.f<10)return{d:0,r:""};const L=M.L.filter(y=>y.acc!=null&&y.f>=10);if(L.length<2)return{d:0,r:""};
+  const g=y=>y.share*(1-y.acc/100),avg=sum(L.map(g))/L.length;if(!(avg>0))return{d:0,r:""};const d=Math.round(clamp(.25*(g(x)/avg-1),0,.3)*100)/100;
+  return d>=.05?{d,r:"é onde você ganha mais pontos: vale "+pv1(x.share)+"% da prova e você ainda erra "+Math.round(100-x.acc)+"%"}:{d:0,r:""}}
+function ajAcc(x){if(!x||x.acc==null||x.f<10)return{d:0,r:""};const a=Math.round(x.acc);
   if(x.acc<60)return{d:.3,r:"seu acerto está em "+a+"%, bem abaixo de "+AJ_REGUA+"%"};
   if(x.acc<70)return{d:.2,r:"seu acerto está em "+a+"%, abaixo de "+AJ_REGUA+"%"};
   if(x.acc<AJ_REGUA)return{d:.1,r:"seu acerto está em "+a+"%, perto de "+AJ_REGUA+"% mas ainda abaixo"};
   /* acerto alto não tira tempo da matéria (pedido do presidente, 27/12): mesmo com 90% o aluno precisa relembrar o conteúdo */
   return{d:0,r:""}}
 const ajOn=()=>core().ajAuto!==0;
-function ajP0(M){M=M||mentorStats();const o={};M.L.forEach(x=>{o[x.sid]=ajPerf(x).d});return o}
+function ajP0(M){M=M||mentorStats();const o={};M.L.forEach(x=>{o[x.sid]=ajPerf(x,M).d});return o}
 /* quantas atividades cada matéria teria na próxima meta, com as prioridades de agora (não grava nada) */
 function ajConta(){const c=core(),keep={rq:c.rq,prog:c.prog,pend:c.pend,tcnt:c.tcnt,xq:c.xq},n={};
   try{(planMeta(makeCtx(c.cur),false)||[]).forEach(t=>{n[t.sid]=(n[t.sid]||0)+1})}finally{Object.assign(c,keep);simCache.key=""}return n}
 function autoAjuste(){const c=core();if(c.gj||!ajOn()||!c.metas.length)return null;
   const M=mentorStats(),prev=c.mw?JSON.parse(JSON.stringify(c.mw)):null,ia=!!(prev&&prev.src==="ia"&&prev.w),w={},why={},porq={};
   if(ia){const base=prev.base||prev.w,p0=prev.p0||ajP0(M);
-    M.L.forEach(x=>{const pf=ajPerf(x),d=pf.d-(p0[x.sid]||0),b=base[x.sid]>0?+base[x.sid]:1;w[x.sid]=Math.round(clamp(b+d,.6,1.6)*100)/100;
+    M.L.forEach(x=>{const pf=ajPerf(x,M),d=pf.d-(p0[x.sid]||0),b=base[x.sid]>0?+base[x.sid]:1;w[x.sid]=Math.round(clamp(b+d,.6,1.6)*100)/100;
       why[x.sid]=Math.abs(d)>=.05?pf.r||"seu acerto melhorou desde o plano do Mentor":(prev.why||{})[x.sid]||"ritmo mantido";porq[x.sid]=pf.r});
     c.mw=Object.assign({},prev,{w,why,base,p0,at:today(),auto:1})}
-  else{const P=mentorAuto(M);Object.assign(w,P.w);Object.assign(why,P.why);M.L.forEach(x=>{porq[x.sid]=ajPerf(x).r});
+  else{const P=mentorAuto(M);Object.assign(w,P.w);Object.assign(why,P.why);M.L.forEach(x=>{porq[x.sid]=ajPerf(x,M).r});
     c.mw={w,why,resumo:P.resumo,src:"meta",at:today()}}
   /* compara a próxima meta sem e com o ajuste */
   const now=c.mw;let antes={};c.mw=prev;try{antes=ajConta()}catch(e){console.error(e)}c.mw=now;simCache.key="";
