@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612271500"></script>
-<script>const JX_BUILD="20261227163000";</script>
+<script>const JX_BUILD="20261227171500";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -7752,10 +7752,11 @@ function qbAll(){return QB_SEED.concat(qbStore().imp||[])}
 function qbKey(sid,topic){return sid+"|"+qbNorm(tShort(topic)).slice(0,60)}
 function qbReg(sid,topic,create){const st=qbStore(),k=qbKey(sid,topic);if(create&&!st.done[k])st.done[k]={ids:[],ok:[],err:[],lotes:0};return st.done[k]||{ids:[],ok:[],err:[],lotes:0}}
 function qbUnion(sid){const st=qbStore(),ids=new Set(),ok=new Set(),err=new Set();Object.keys(st.done||{}).forEach(k=>{if(k.indexOf(sid+"|")!==0)return;const R=st.done[k]||{};(R.ids||[]).forEach(id=>ids.add(id));(R.ok||[]).forEach(id=>ok.add(id));(R.err||[]).forEach(id=>err.add(id))});ok.forEach(id=>err.delete(id));return{ids,ok,err}}
-function qbMatch(sid,topic){const S=SUB(sid)||{},b=qbNorm(bancaAtual()),tp=qbNorm(tShort(topic)),words=tp.split(/[^a-z0-9]+/).filter(w=>w.length>3);
- const scored=qbAll().filter(q=>{const mat=qbNorm(q.materia),sameMat=q.sid===sid||mat===qbNorm(S.n)||mat.includes(qbNorm(S.n))||qbNorm(S.n).includes(mat);if(!sameMat)return false;
-  const qb=qbNorm(q.banca);if(b&&qb&&!qb.includes(b)&&!qb.includes("autoral"))return false;return true})
- .map(q=>{const as=qbNorm(q.assunto);let sc=as===tp?100:(tp&&(as.startsWith(tp)||tp.startsWith(as))&&Math.min(as.length,tp.length)>=12)?80:0;return{q,sc}}).sort((a,b)=>b.sc-a.sc);if(tp)return scored.filter(x=>x.sc>=80).map(x=>x.q);return scored.map(x=>x.q)}
+function qbMatch(sid,topic){const S=SUB(sid)||{},b=qbNorm(bancaAtual()),tp=qbNorm(tShort(topic));
+ /* o filtro por matéria e banca é o mesmo para todos os assuntos da matéria: no Edital (centenas de assuntos) roda uma vez por tela */
+ const base=jxMemo("qbm|"+sid+"|"+b,()=>qbAll().filter(q=>{const mat=qbNorm(q.materia),sameMat=q.sid===sid||mat===qbNorm(S.n)||mat.includes(qbNorm(S.n))||qbNorm(S.n).includes(mat);if(!sameMat)return false;
+  const qb=qbNorm(q.banca);if(b&&qb&&!qb.includes(b)&&!qb.includes("autoral"))return false;return true}).map(q=>({q,as:qbNorm(q.assunto)})));
+ const scored=base.map(({q,as})=>{let sc=as===tp?100:(tp&&(as.startsWith(tp)||tp.startsWith(as))&&Math.min(as.length,tp.length)>=12)?80:0;return{q,sc}}).sort((a,b)=>b.sc-a.sc);if(tp)return scored.filter(x=>x.sc>=80).map(x=>x.q);return scored.map(x=>x.q)}
 function qbStats(sid,topic){const R=qbReg(sid,topic),pool=qbMatch(sid,topic),U=qbUnion(sid),inPool=pool.map(q=>q.id);
  return{total:pool.length,feitas:inPool.filter(id=>U.ids.has(id)).length,ok:inPool.filter(id=>U.ok.has(id)).length,err:inPool.filter(id=>U.err.has(id)).length,faltam:pool.filter(q=>!U.ids.has(q.id)).length,lote:(R.lotes||0)+1}}
 function qbCtl(st,extra){return `${st.feitas} ${st.feitas===1?"feita":"feitas"} · ${st.ok} ${st.ok===1?"acerto":"acertos"} · ${st.err} ${st.err===1?"erro":"erros"} · faltam ${st.faltam} de ${st.total}${extra||""}`}
