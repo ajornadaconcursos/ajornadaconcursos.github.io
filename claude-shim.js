@@ -27,9 +27,18 @@
   const snap = (id, d) => ({ id, exists: d !== undefined && d !== null, data: () => clone(d) });
   async function put(path, obj) {
     if (IMPORTING) return;
-    const { error } = await T().upsert({ user_id: UID, path, parent: parentOf(path), data: clone(obj), updated_at: new Date().toISOString() }, { onConflict: "user_id,path" });
+    const ts = new Date().toISOString(), body = clone(obj);
+    const { error } = await T().upsert({ user_id: UID, path, parent: parentOf(path), data: body, updated_at: ts }, { onConflict: "user_id,path" });
     if (error) throw pgErr(error);
+    dcPut(parentOf(path), [{ path, v: ts, data: body }]);
   }
+  /* cópia local dos documentos da conta (IndexedDB "jx-doccache"): caminho → {versão (updated_at), conteúdo} */
+  const DC_DB = "jx-doccache";
+  function dcOpen() { return new Promise(ok => { try { const r = indexedDB.open(DC_DB, 1); r.onupgradeneeded = () => { const d = r.result; if (!d.objectStoreNames.contains("d")) { const st = d.createObjectStore("d", { keyPath: "path" }); st.createIndex("parent", "parent"); } }; r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); r.onblocked = () => ok(null); } catch (e) { ok(null); } }); }
+  async function dcGetAll(parent) { const m = new Map(); try { const d = await dcOpen(); if (!d) return m; await new Promise(ok => { const q = d.transaction("d", "readonly").objectStore("d").index("parent").getAll(parent); q.onsuccess = () => { (q.result || []).forEach(x => m.set(x.path, x)); ok(); }; q.onerror = () => ok(); }); d.close(); } catch (e) { } return m; }
+  async function dcPut(parent, L, gone) { try { if (!L.length && !(gone && gone.length)) return; const d = await dcOpen(); if (!d) return; const tx = d.transaction("d", "readwrite"), st = tx.objectStore("d");
+      L.forEach(x => { if (x.v) st.put({ path: x.path, parent, v: x.v, data: x.data }); }); (gone || []).forEach(k => st.delete(k)); tx.oncomplete = () => d.close(); tx.onerror = () => d.close(); } catch (e) { } }
+  window.__jxDcClear = () => { try { indexedDB.deleteDatabase(DC_DB); } catch (e) { } };
   const db = {
     doc(path) {
       path = String(path).replace(/\/+$/, "");
@@ -39,7 +48,7 @@
         async get() { const { data, error } = await T().select("data").eq("path", path).maybeSingle(); if (error) throw pgErr(error); return snap(id, data ? data.data : undefined); },
         async set(obj) { await put(path, obj); },
         async update(obj) { const cur = await ref.get(); await put(path, Object.assign(cur.exists ? cur.data() : {}, obj)); },
-        async delete() { if (IMPORTING) return; const { error } = await T().delete().eq("path", path); if (error) throw pgErr(error); }
+        async delete() { if (IMPORTING) return; const { error } = await T().delete().eq("path", path); if (error) throw pgErr(error); dcPut(parentOf(path), [], [path]); }
       };
       return ref;
     },
@@ -49,26 +58,31 @@
         doc: id => db.doc(path + "/" + id),
         async get(opt) {
           const skip = opt && opt.skip;
-          /* Contas grandes (centenas de PDFs, resumos e leis) passavam do tempo limite do banco ao pedir 500 documentos
-             com o conteúdo de uma vez, e a conta não abria. Agora: primeiro só os nomes, depois o conteúdo em lotes
-             pequenos (4 ao mesmo tempo); lote que ainda estoura é dividido ao meio. */
-          const paths = []; const N = 1000;
+          /* Contas grandes: primeiro só os nomes e a data de cada documento; o conteúdo que não mudou vem da cópia
+             guardada neste aparelho (IndexedDB), e só o que mudou é baixado, em lotes pequenos (4 ao mesmo tempo).
+             Antes, toda abertura baixava a conta inteira (dezenas de MB) e passava do tempo limite do banco. */
+          const meta = []; const N = 1000;
           for (let from = 0; ; from += N) {
-            const { data, error } = await T().select("path").eq("parent", path).order("path").range(from, from + N - 1);
+            const { data, error } = await T().select("path,updated_at").eq("parent", path).order("path").range(from, from + N - 1);
             if (error) throw pgErr(error);
-            paths.push(...(data || []).map(r => r.path).filter(p => !(skip && skip.test(lastSeg(p)))));
+            meta.push(...(data || []).filter(r => !(skip && skip.test(lastSeg(r.path)))));
             if (!data || data.length < N) break;
           }
-          const rows = [];
+          const cached = await dcGetAll(path);
+          const rows = [], need = [], ver = {};
+          meta.forEach(r => { const v = String(r.updated_at || ""); ver[r.path] = v; const c = cached.get(r.path); if (c && v && c.v === v) rows.push({ path: r.path, data: c.data }); else need.push(r.path); });
+          const fresh = [];
           const one = async L => {
-            const { data, error } = await T().select("path,data").in("path", L);
-            if (!error) { rows.push(...(data || [])); return; }
+            const { data, error } = await T().select("path,data,updated_at").in("path", L);
+            if (!error) { (data || []).forEach(r => { rows.push(r); fresh.push(r); }); return; }
             if (L.length > 1) { const h = L.length >> 1; await one(L.slice(0, h)); await one(L.slice(h)); return; }
             throw pgErr(error);
           };
-          const Q = []; for (let i = 0; i < paths.length; i += 30) Q.push(paths.slice(i, i + 30));
+          const Q = []; for (let i = 0; i < need.length; i += 30) Q.push(need.slice(i, i + 30));
           await Promise.all([0, 1, 2, 3].map(async () => { while (Q.length) await one(Q.shift()); }));
           rows.sort((x, y) => x.path < y.path ? -1 : x.path > y.path ? 1 : 0);
+          const gone = [...cached.keys()].filter(k => !(k in ver));
+          setTimeout(() => dcPut(path, fresh.map(r => ({ path: r.path, v: String(r.updated_at || ver[r.path] || ""), data: r.data })), gone), 0);
           const docs = rows.map(r => snap(lastSeg(r.path), r.data));
           return { docs, size: docs.length, empty: !docs.length, forEach: f => docs.forEach(f) };
         }
@@ -842,7 +856,7 @@
         const ts = Date.now(); try { await sb.auth.updateUser({ data: { jx_reset: ts } }); } catch (e) { }
         Object.keys(localStorage).forEach(k => { if (!/^sb-.*-auth-token$/.test(k) && k !== "jx-owner") localStorage.removeItem(k); });
         try { localStorage.setItem("jx-reset-seen", String(ts)); } catch (e) { }
-        try { indexedDB.deleteDatabase("jornada-tjsp-pdfs"); } catch (e) { }
+        try { indexedDB.deleteDatabase("jornada-tjsp-pdfs"); indexedDB.deleteDatabase("jx-doccache"); } catch (e) { }
         say("Pronto! Dados apagados. Entre de novo para escolher o seu concurso…"); try { window.jxSplash(true, "Dados apagados. Preparando a sua Jornada…"); } catch (e) { }
         try { sessionStorage.setItem("jx-msg", "Dados apagados. Entre de novo para começar do zero e escolher o seu concurso."); } catch (e) { }
         try { await sb.auth.signOut(); } catch (e) { }
@@ -1049,7 +1063,7 @@
       if (boot && !appKeys.length) { localStorage.setItem("jx-reset-seen", String(rs)); return false; }
       IMPORTING = true;
       appKeys.forEach(k => localStorage.removeItem(k));
-      try { indexedDB.deleteDatabase("jornada-tjsp-pdfs"); } catch (e) { }
+      try { indexedDB.deleteDatabase("jornada-tjsp-pdfs"); indexedDB.deleteDatabase("jx-doccache"); } catch (e) { }
       localStorage.setItem("jx-reset-seen", String(rs));
       try { sessionStorage.setItem("jx-msg", "Os dados desta conta foram apagados. Começando do zero."); } catch (e) { }
       try { window.jxSplash(true, "Dados apagados. Começando do zero…"); } catch (e) { }
@@ -1076,7 +1090,7 @@
         const own = localStorage.getItem("jx-owner"), appKeys = Object.keys(localStorage).filter(k => !/^sb-.*-auth-token$/.test(k) && k !== "jx-owner");
         if (own !== UID && (own || appKeys.length)) {
           appKeys.forEach(k => localStorage.removeItem(k));
-          try { indexedDB.deleteDatabase("jornada-tjsp-pdfs"); } catch (e) { }
+          try { indexedDB.deleteDatabase("jornada-tjsp-pdfs"); indexedDB.deleteDatabase("jx-doccache"); } catch (e) { }
           localStorage.setItem("jx-owner", UID); location.reload(); return;
         }
         localStorage.setItem("jx-owner", UID);
