@@ -2138,7 +2138,10 @@ header.top{display:flex;flex-direction:column}.fmrow2{display:contents}header.to
 /* celular: a atividade ocupa a tela toda; o fundo é sólido (no Pós-edital o painel é translúcido e o Hoje aparecia por trás) e os botões flutuantes saem da frente de Ignorar/Finalizar */
 body:has(#layer .av-scrim) #jx-fab,body:has(#layer .av-scrim) #lavFab{display:none!important}
 /* celular: os botões do topo da atividade quebram linha (o Fechar ficava fora da tela) e os passos da aula rolam para o lado */
-.av-h .tools{flex-wrap:wrap;row-gap:6px}.esteira ol{grid-template-columns:repeat(7,minmax(92px,1fr));overflow-x:auto;padding-bottom:4px}.av-body{grid-template-columns:1fr}.av-rail{display:none}.av-main{padding:14px 16px 24px}.av-h .crumb{flex-basis:100%}.av-h .tools{width:100%;justify-content:space-between}.tline{grid-template-columns:1fr 1fr}.wkc{grid-template-columns:repeat(4,minmax(0,1fr))}.stop .open{margin-left:0}}
+.av-h .tools{flex-wrap:wrap;row-gap:6px}
+/* celular: passos da aula e faixa de leitura recolhidos (o conteúdo começava no meio da tela); um toque abre */
+#layer:not(.es-open) .av .esteira>:not(.es-h){display:none}.av .esteira .es-h{cursor:pointer}.av .esteira .es-h span::after{content:" ▾";opacity:.8}#layer.es-open .av .esteira .es-h span::after{content:" ▴"}
+#layer:not(.es-open) .av .rdbar{cursor:pointer}#layer:not(.es-open) .av .rdbar>b{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}#layer:not(.es-open) .av .rdbar>span{display:none}.esteira ol{grid-template-columns:repeat(7,minmax(92px,1fr));overflow-x:auto;padding-bottom:4px}.av-body{grid-template-columns:1fr}.av-rail{display:none}.av-main{padding:14px 16px 24px}.av-h .crumb{flex-basis:100%}.av-h .tools{width:100%;justify-content:space-between}.tline{grid-template-columns:1fr 1fr}.wkc{grid-template-columns:repeat(4,minmax(0,1fr))}.stop .open{margin-left:0}}
 
 /* Responsivo */
 @media (max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}}
@@ -11985,6 +11988,8 @@ function barAnim(root){if(!root||matchMedia("(prefers-reduced-motion: reduce)").
 const SING=[[/cards de revisão criados/,"card de revisão criado"],[/assuntos marcados como estudados/,"assunto marcado como estudado"],[/revisões criadas/,"revisão criada"],[/aulas com link/,"aula com link"],[/aulas de /,"aula de "],[/atividades novas/,"atividade nova"],[/reforços lidos/,"reforço lido"],[/reforços\b/,"reforço"],[/matérias novas/,"matéria nova"],[/assuntos adicionados/,"assunto adicionado"],[/questões prontas/,"questão pronta"],[/questões montadas/,"questão montada"],[/atividades lidas/,"atividade lida"],[/aulas ligadas/,"aula ligada"],[/assuntos riscados/,"assunto riscado"],[/questões com gabarito/,"questão com gabarito"]];
 function sing(m){m=String(m);for(const [re,v] of SING)m=m.replace(new RegExp("(^|[^\\d.,])1 "+re.source,"g"),(x,pre)=>pre+"1 "+v);return m}
 /* aviso e barra de Desfazer na mesma coluna: a barra sobe acima do aviso, qualquer que seja a altura dele */
+/* celular: toque nos passos da aula ou na faixa de leitura abre/recolhe a parte de cima da atividade */
+document.addEventListener("click",e=>{const h=e.target&&e.target.closest&&e.target.closest(".av .esteira .es-h,.av .rdbar");if(!h||innerWidth>760)return;const L=$("layer");if(L)L.classList.toggle("es-open")});
 function jxStack(){try{const t=$("toast"),b=$("undoBar");if(!b)return;const h=t&&!t.hidden?t.offsetHeight:0;b.style.bottom=h?Math.round((parseFloat(getComputedStyle(t).bottom)||20)+h+10)+"px":""}/* offsetHeight: a animação de entrada do aviso não engana a medida */catch(e){}}
 function toast(m){m=sing(m);const t=$("toast");t.textContent=m;t.hidden=false;jxStack();clearTimeout(toast.i);t.classList.remove("jx-some");toast.i=setTimeout(()=>{t.classList.add("jx-some");toast.i=setTimeout(()=>{t.hidden=true;t.classList.remove("jx-some");jxStack()},170)},4200)}
 function spark(vals,color){
