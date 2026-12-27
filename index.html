@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612271800"></script>
-<script>const JX_BUILD="20261227180000";</script>
+<script>const JX_BUILD="20261227190000";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -4734,11 +4734,14 @@ async function pull(first){
     const is=await DB.doc(BASE+"idx").get();const I=is.exists?is.data():{};let got=0;
     if(!PULLED||!is.exists){
       const q=await DB.collection(BASE.slice(0,-1)).get({skip:SKIP_RE});const R={};
-      q.docs.forEach(d=>{if(!SKIPK.has(d.id))R[d.id]=JSON.parse(JSON.stringify(d.data()))});
+      /* conta grande: cópia e junção em pedaços de ~30 ms, devolvendo a vez à tela (antes era um bloco de ~2 s ao abrir).
+         d.data() já devolve uma cópia; não precisa copiar de novo */
+      let t0=performance.now();const brk=async()=>{if(performance.now()-t0>30){await new Promise(r=>setTimeout(r,0));t0=performance.now()}};
+      for(const d of q.docs){if(!SKIPK.has(d.id))R[d.id]=d.data();await brk()}
       const skipJ=new Set();
       for(const k of Object.keys(R)){if(k.includes("~"))continue;if(R[k]&&(R[k]._big||R[k]._items)){const o=await dbJoin(k,R[k],id=>R[id]||null);if(o===undefined)skipJ.add(k);else R[k]=o}}
       Object.keys(R).forEach(k=>{if(k.includes("~"))delete R[k]});
-      for(const k of new Set([...Object.keys(R),...Object.keys(D)]))if(!skipJ.has(k))got+=mergeKey(k,R[k],I,is.exists);
+      for(const k of new Set([...Object.keys(R),...Object.keys(D)])){if(!skipJ.has(k))got+=mergeKey(k,R[k],I,is.exists);await brk()}
       if(!is.exists){const ix={};Object.keys(D).forEach(k=>{if(!SKIPK.has(k)&&D[k]&&R[k]){D[k]._u=D[k]._u||1;ix[k]=D[k]._u}});try{await DB.doc(BASE+"idx").set(ix);Object.assign(I,ix)}catch(e){}}
     }else{
       const ch=Object.keys(I).filter(k=>I[k]!==IDXC[k]&&!SKIPK.has(k));
