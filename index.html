@@ -7812,7 +7812,7 @@ function qbStore(){const c=core();c.qbank=c.qbank||{imp:[],done:{},cad:{}};c.qba
    então não pesam na abertura nem na conta do aluno: na conta só ficam os ids feitos, acertos e erros. */
 let QB_OFI=[],QB_OFI_P=[],QB_OFI_PI={},QB_OFI_ST=0,QB_OFI_PR=null;
 function qbOfiLoad(){if(QB_OFI_ST)return QB_OFI_PR||Promise.resolve();QB_OFI_ST=1;
- QB_OFI_PR=fetch("provas/oficiais.json?v=20261227").then(r=>r.ok?r.json():Promise.reject(new Error("HTTP "+r.status))).then(d=>{
+ QB_OFI_PR=fetch("provas/oficiais.json?v=20261227b").then(r=>r.ok?r.json():Promise.reject(new Error("HTTP "+r.status))).then(d=>{
   QB_OFI_P=d.provas||[];QB_OFI_PI={};QB_OFI_P.forEach(p=>QB_OFI_PI[p.id]=p);
   QB_OFI=(d.q||[]).map(x=>{const p=QB_OFI_PI[x.p]||{};return{id:x.id,materia:x.m,assunto:x.a||"",banca:(p.b||"")+" · prova oficial",fonte:x.l||"",q:x.q,alts:x.o,k:x.k,com:"",oficial:1,prova:x.p,num:x.n}});
   QB_OFI_ST=2;try{render()}catch(e){}}).catch(e=>{QB_OFI_ST=0;QB_OFI_PR=null;console.warn("provas oficiais",e)});return QB_OFI_PR}

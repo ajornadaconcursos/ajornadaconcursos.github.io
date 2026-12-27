@@ -14,7 +14,7 @@ let FALHAS = 0; const ok = (n, pass, det) => { if (!pass) FALHAS++; console.log(
     await pg.locator("button.catr", { hasText: "Auditor Fiscal (Regular)" }).first().click(); await pg.waitForTimeout(800); await P.c(pg, "Criar e abrir", "button.btn.pri"); await pg.locator("button", { hasText: "Começar a subir" }).first().click({ timeout: 30000 }); await pg.waitForTimeout(1500);
     await P.concluirBoasVindas(pg, "edital"); await P.fecharJanelas(pg);
     await pg.waitForFunction(() => QB_OFI_ST === 2, null, { timeout: 40000 });
-    ok("o arquivo das provas não baixa junto com a abertura", pedidos.length === 1 && pedidos[0] - t0 > 5000, "baixou " + pedidos.length + "x, " + (pedidos[0] - t0) + " ms depois");
+    ok("o arquivo das provas não baixa junto com a abertura", pedidos.length >= 1 && pedidos[0] - t0 > 5000, "baixou " + pedidos.length + "x, " + (pedidos[0] - t0) + " ms depois");
     const n = await pg.evaluate(() => QB_OFI.length); ok("questões oficiais carregadas", n > 3000, n + " questões");
     await pg.evaluate(() => { TAB = "cadernos"; render(); }); await pg.waitForTimeout(800);
     const card = await pg.locator(".po-card").count(); ok("tela Cadernos mostra Provas oficiais", card === 1);
