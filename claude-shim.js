@@ -47,7 +47,8 @@
       path = String(path).replace(/\/+$/, "");
       return {
         doc: id => db.doc(path + "/" + id),
-        async get() {
+        async get(opt) {
+          const skip = opt && opt.skip;
           /* Contas grandes (centenas de PDFs, resumos e leis) passavam do tempo limite do banco ao pedir 500 documentos
              com o conteúdo de uma vez, e a conta não abria. Agora: primeiro só os nomes, depois o conteúdo em lotes
              pequenos (4 ao mesmo tempo); lote que ainda estoura é dividido ao meio. */
@@ -55,7 +56,7 @@
           for (let from = 0; ; from += N) {
             const { data, error } = await T().select("path").eq("parent", path).order("path").range(from, from + N - 1);
             if (error) throw pgErr(error);
-            paths.push(...(data || []).map(r => r.path));
+            paths.push(...(data || []).map(r => r.path).filter(p => !(skip && skip.test(lastSeg(p)))));
             if (!data || data.length < N) break;
           }
           const rows = [];

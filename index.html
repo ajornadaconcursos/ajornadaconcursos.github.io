@@ -4,8 +4,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="A Jornada">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script defer src="/claude-shim.js?v=202612232000"></script>
-<script>const JX_BUILD="20261227140000";</script>
+<script defer src="/claude-shim.js?v=202612271500"></script>
+<script>const JX_BUILD="20261227150000";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -4615,17 +4615,30 @@ let IDBC_FLAG=null;
 /* serializa só as partes grandes que mudaram (dirty); o resto reaproveita a string anterior.
    Partes pequenas são sempre reserializadas, então mutação sem touch não se perde. */
 const SL_C={};
-function slString(excl){const parts=[];for(const k of Object.keys(D)){if(k===excl||D[k]===undefined)continue;const c=SL_C[k];
+function slString(excl,keep){const parts=[];for(const k of Object.keys(D)){if(k===excl||D[k]===undefined||keep&&!keep(k))continue;const c=SL_C[k];
   if(c&&c.o===D[k]&&c.s.length>=100000&&!dirty.has(k)){parts.push(c.j);continue}
   const s=JSON.stringify(D[k]);if(s===undefined)continue;const j=JSON.stringify(k)+":"+s;SL_C[k]={o:D[k],s,j};parts.push(j)}
   return "{"+parts.join(",")+"}"}
-function saveLocal(){try{if(IDBC_FLAG===null)IDBC_FLAG=localStorage.getItem("jornada-idbc-"+LSK)==="1";if(!IDBC_FLAG){localStorage.setItem(LSK,slString());return true}}catch(e){}
-  try{localStorage.setItem(LSK,slString("cards"));localStorage.setItem("jornada-idbc-"+LSK,"1");IDBC_FLAG=true;if(!IDBW&&D.cards)idbPut(IDBC,JSON.parse(JSON.stringify(D.cards)));return true}catch(e){return false}}
+/* Conta grande (centenas de resumos e cadernos de questões, dezenas de MB) não cabe no localStorage (~5 MB): antes, cada
+   salvamento montava a conta inteira em texto duas vezes e o navegador recusava, travando a tela ~1 s a cada mudança.
+   Agora, ao passar do limite uma vez, o aparelho guarda só o essencial (meta, plano, PDFs e o que ainda não subiu para a
+   nuvem); resumos, questões e leis já salvos na conta vêm da nuvem ao abrir. */
+const SL_HEAVY=/^(qz|res|lei|kb|lx|bak|backup)-/;let SL_LITE=null;
+function slLiteKeep(k){return k!=="cards"&&(!SL_HEAVY.test(k)||dirty.has(k)||writing.has(k))}
+function saveLocal(){if(SL_LITE===null)try{SL_LITE=localStorage.getItem("jornada-lite-"+LSK)==="1"}catch(e){SL_LITE=false}
+  if(SL_LITE)return saveLocalLite();
+  try{if(IDBC_FLAG===null)IDBC_FLAG=localStorage.getItem("jornada-idbc-"+LSK)==="1";if(!IDBC_FLAG){localStorage.setItem(LSK,slString());return true}}catch(e){}
+  try{localStorage.setItem(LSK,slString("cards"));localStorage.setItem("jornada-idbc-"+LSK,"1");IDBC_FLAG=true;if(!IDBW&&D.cards)idbPut(IDBC,JSON.parse(JSON.stringify(D.cards)));return true}catch(e){}
+  SL_LITE=true;try{localStorage.setItem("jornada-lite-"+LSK,"1")}catch(e){}if(!IDBW&&D.cards)try{idbPut(IDBC,JSON.parse(JSON.stringify(D.cards)))}catch(e){}return saveLocalLite()}
+function saveLocalLite(){try{localStorage.setItem(LSK,slString(null,slLiteKeep));if(IDBC_FLAG!==true){IDBC_FLAG=true;localStorage.setItem("jornada-idbc-"+LSK,"1")}
+    if(!IDBW&&D.cards&&dirty.has("cards"))idbPut(IDBC,JSON.parse(JSON.stringify(D.cards)));return true}catch(e){return false}}
 /* Sincronização entre aparelhos (computador, celular, tablet): cada parte dos dados (meta, PDF, revisões…) tem sua
    própria data de alteração (_u) e um índice na conta (doc "idx") diz qual versão é a mais nova de cada parte.
    Ao abrir em outro aparelho, o painel baixa só o que mudou e nunca sobrescreve o que é mais novo na conta com
    uma cópia antiga guardada no aparelho. Partes apagadas ficam marcadas no índice para não voltarem. */
-const SKIPK=new Set(["plans","rotina","imp","idx"]),LASTS={};let IDXC={},PULLING=false,PULLED=false;
+const SKIPK=new Set(["plans","rotina","imp","idx"]),LASTS={};
+/* cópias de segurança gravadas na conta (bak-…, backup-…) não são usadas pelo app: não baixa nem sincroniza (≈19 MB a menos a cada abertura) */
+const SKIP_RE=/^(bak|backup)-/;SKIPK.has=k=>Set.prototype.has.call(SKIPK,k)||SKIP_RE.test(k);let IDXC={},PULLING=false,PULLED=false;
 const strip=o=>{if(!o||typeof o!=="object")return JSON.stringify(o);const c=Object.assign({},o);delete c._u;delete c.upd;return JSON.stringify(c)};
 const docU=(o,remote,k)=>o?(o._u||(remote?(k==="core"?o.upd:0)||1:0)):0;
 /* partes grandes (ex.: o caderno de questões de um PDF longo) vão para a nuvem divididas em pedaços "k~0", "k~1"…;
@@ -4720,7 +4733,7 @@ async function pull(first){
   try{
     const is=await DB.doc(BASE+"idx").get();const I=is.exists?is.data():{};let got=0;
     if(!PULLED||!is.exists){
-      const q=await DB.collection(BASE.slice(0,-1)).get();const R={};
+      const q=await DB.collection(BASE.slice(0,-1)).get({skip:SKIP_RE});const R={};
       q.docs.forEach(d=>{if(!SKIPK.has(d.id))R[d.id]=JSON.parse(JSON.stringify(d.data()))});
       const skipJ=new Set();
       for(const k of Object.keys(R)){if(k.includes("~"))continue;if(R[k]&&(R[k]._big||R[k]._items)){const o=await dbJoin(k,R[k],id=>R[id]||null);if(o===undefined)skipJ.add(k);else R[k]=o}}
@@ -6860,12 +6873,19 @@ function simKey(){try{const c=core(),cfg=c.cfg||{};
    PDFS().map(x=>x.id+"|"+(x.aula||"")+"|"+(x.pages||0)+"|"+(x.qc||0)+"|"+(x.raw?1:0)).join(";"),
    Object.keys(c.courses||{}).map(k=>k+":"+(((c.courses[k]||{}).list||[]).length)).join(","),
    tasksOf(c.cur).map(t=>t.id+(t.done?1:0)).join(",")].join("#")}catch(e){return ""+Date.now()}}
+/* Para mostrar na tela (barra do menu, Hoje, Jornada): se a conta mudou, usa o último total conhecido e recalcula logo
+   depois, fora do clique. Numa conta com ~160 metas pela frente o recálculo leva 1–2 s e travava cada tela. */
+let RM_LAST=null,RM_T=0;
+function remainingMetasView(){const key=simKey();if(simCache.key===key)return simCache.n;if(RM_LAST==null)return remainingMetas();
+  if(!RM_T)RM_T=setTimeout(()=>{RM_T=0;const run=()=>{const b=RM_LAST;const n=remainingMetas();if(n!==b)try{render()}catch(e){}};
+    if(window.requestIdleCallback)requestIdleCallback(run,{timeout:2500});else run()},400);
+  return RM_LAST}
 function remainingMetas(){
    const key=simKey();
    if(simCache.key===key)return simCache.n;
   const ctx=makeCtx(core().cur);let n=0;
   while(n<400&&planMeta(ctx,true))n++;
-  simCache={key,n};return n;
+  simCache={key,n};RM_LAST=n;return n;
 }
 /* Conclusão de aula: marca o edital e libera revisão, mapeamento e questões */
 function aulaDone(sid,c){
@@ -13684,7 +13704,7 @@ function vMeta(){try{ensureCodes()}catch(e){console.error(e)}
   h+=pdfLembHTML()+semMetaHTML(!!r)+hjOpcHTML();
   if(!r){
     h+=topo();h+=`<div class="arq-tools"><button class="btn pri" data-a="arqGo" data-n="1">${ic("meta")} Ver a Meta 01 toda</button><button class="btn" data-a="gtab" data-t="arquivo">${ic("concurso")} Arquivo de metas</button></div>`;
-    const pv=previewMeta(),tot=remainingMetas();
+    const pv=previewMeta(),tot=remainingMetasView();
     if(!pv.length&&(retaSemTeo()||semMetaFora().length))return h;
     if(!pv.length&&pdfFalta().some(x=>!x.ok))return h+`<section class="card"><div class="card-b"><p class="muted" style="margin:0;max-width:70ch">A Meta 01 abre assim que a primeira aula de uma matéria tiver o PDF. As matérias entram na meta conforme os PDFs chegam, sempre na ordem das aulas do seu curso.</p></div></section>`;
     h+=`<section class="card mandado"><div class="m-head"><div class="m-num"><small>Prévia</small><b>Meta 01</b></div><div class="m-meta"><span class="code">OJ-TJSP · 01/${pad(tot)}</span><span class="muted small">${tot} metas previstas para cobrir o edital</span></div></div>
@@ -13695,7 +13715,7 @@ function vMeta(){try{ensureCodes()}catch(e){console.error(e)}
     h+=`<section class="card"><div class="card-h"><h2>Atividades previstas na Meta 01</h2><span class="r chip">${pv.length} atividades · ${fmtM(sum(pv.map(t=>t.min)))}</span></div>${rowsHTML(pv,phaseLocks(pv),{},true)}</section>`;
     return h;
   }
-  const ts=tasksOf(r.n),dn=ts.filter(t=>t.done).length,st=metaStatus(r),locks=phaseLocks(ts),rem=remainingMetas(),tot=c.metas.length+rem,mbt=minutesByTask();
+  const ts=tasksOf(r.n),dn=ts.filter(t=>t.done).length,st=metaStatus(r),locks=phaseLocks(ts),rem=remainingMetasView(),tot=c.metas.length+rem,mbt=minutesByTask();
   h+=topo();h+=`<div class="arq-tools"><button class="btn pri" data-a="arqGo" data-n="1">${ic("meta")} Ver a Meta 01 toda</button><button class="btn" data-a="gtab" data-t="arquivo">${ic("concurso")} Arquivo de metas</button></div>`;
   try{h+=xtrHTML()+((core().planB||{})[today()]?planBHTML(r,ts):"")}catch(e){console.error(e)}
   const nowPh=null;
@@ -13801,7 +13821,7 @@ function navFoot(){try{const sf=document.querySelector(".side-foot");if(!sf)retu
   const mc=document.querySelector(".mini-count");if(mc){let x=$("miniX");if(!x){x=document.createElement("span");x.id="miniX";x.className="mc-x";const bd=$("miniDays");if(bd)bd.after(x)}let pv="";try{pv=provaTBD()?"":"dias · "+dm(prova())}catch(e){}jxSetText(x,pv)}}catch(e){}}
 function navSub(k){const cur=TAB.split(":")[0];return`<div class="nav-sub" role="group" aria-label="Seções">${GROUPS[k].map(([t,l])=>`<button data-a="gtab" data-t="${t}" ${cur===t.split(":")[0]?'aria-current="true"':""}>${l}</button>`).join("")}</div>`}
 function navAlt(){try{if(!VIS())return;const mc=document.querySelector(".mini-count");if(!mc)return;let el=$("miniAlt");if(!el){el=document.createElement("div");el.id="miniAlt";el.className="mc-alt";mc.appendChild(el)}
-  const c=core(),r=curMeta(),dn=c.metas.filter(m=>m.done).length,tot=Math.max(1,c.metas.length+remainingMetas()),f=Math.min(1,dn/tot),P=[[0,44],[40,30],[70,36],[110,18],[140,24],[180,8],[220,2]];
+  const c=core(),r=curMeta(),dn=c.metas.filter(m=>m.done).length,tot=Math.max(1,c.metas.length+remainingMetasView()),f=Math.min(1,dn/tot),P=[[0,44],[40,30],[70,36],[110,18],[140,24],[180,8],[220,2]];
   const x=f*220;let i=0;while(i<P.length-2&&P[i+1][0]<x)i++;const [x1,y1]=P[i],[x2,y2]=P[i+1],y=y1+(y2-y1)*((x-x1)/(x2-x1||1));
   const done=P.filter(p=>p[0]<x).map(p=>p.join(" ")).concat([x.toFixed(1)+" "+y.toFixed(1)]).join(" L ");
   jxSetHTML(el,`<svg viewBox="-4 -4 228 52" aria-hidden="true"><path d="M ${P.map(p=>p.join(" ")).join(" L ")}" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="2"/><path d="M ${done}" fill="none" stroke="#ff5f8f" stroke-width="3" stroke-linecap="round"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="#fff"/><path d="M220 2 v-10 l9 3 -9 3" fill="#ffd166" stroke="#ffd166" stroke-width="1"/></svg><small>${r?"Meta "+pad(r.n)+" de "+tot:dn+" de "+tot+" metas"} · ${Math.round(f*100)}% do caminho</small>`)}catch(e){}}
@@ -15654,7 +15674,7 @@ const ACOL={ant:"#1f8a3c",dia:"#7cc142",adi:"#f2cf45",atr:["#f29a3a","#e5652a","
 const PCOL=[[90,"#2f9e45","#fff"],[87,"#5fae2a","#fff"],[84,"#9cc21f","#142003"],[80,"#d6c21c","#142003"],[76,"#ecb52a","#2a1b00"],[70,"#f0952f","#2a1b00"],[60,"#e8712b","#fff"],[-1,"#d24a2a","#fff"]];
 const pcol=v=>PCOL.find(x=>v>x[0]);
 function vJornada(){
-  const c=core(),tot=c.metas.length+remainingMetas(),dn=c.metas.filter(m=>m.done).length,jt=UI.jtab||"ritmo";
+  const c=core(),tot=c.metas.length+remainingMetasView(),dn=c.metas.filter(m=>m.done).length,jt=UI.jtab||"ritmo";
   let h=`<div class="hello"><h1>Caminho até a prova</h1><p>Confira os registros do seu ritmo de estudos e a estrutura do seu planejamento.</p></div>
   <div class="jsel"><div class="jpl"><span class="muted small">Concurso</span><div class="tabs2 jpt" role="group" aria-label="Trocar o concurso do planejamento">${allPlans().map(p=>`<button data-a="plHere" data-id="${p.id}" aria-pressed="${p.id===ACTIVE}" title="${esc(planLabel(p))}"><span class="mk">${esc(planMark(p))}</span>${esc(pName(p))}</button>`).join("")}<button data-a="npOpen" aria-label="Adicionar outro concurso">${ic("plus")}</button></div></div><span class="muted small" style="padding-bottom:10px">${c.gj?"Metas iguais às do Guruja · Meta "+pad(c.cur)+" em andamento":dn+" de "+tot+" metas cumpridas"}</span></div>
   <section class="card"><div class="tabs2" role="group" aria-label="Visão da jornada"><button data-a="jtab" data-v="ritmo" aria-pressed="${jt==="ritmo"}">Ritmo de estudo</button><button data-a="jtab" data-v="estr" aria-pressed="${jt==="estr"}">Estrutura do planejamento</button></div>`;
@@ -15755,7 +15775,7 @@ function jxRev(){let cd=0,due=0,ep=0,rf=0;try{cd=arNowN();due=dueRevs().length;e
   return`<div class="jx-rg"><section class="jx-camp${isDia()&&DIA("img/cena-camp.webp")!=="img/cena-camp.webp"?" dia":""}" aria-label="Acampamento de revisão"><div class="jx-sc" aria-hidden="true">${rfx("img/cena-camp.webp?v=3","stars fire",{w:1200,h:900,pos:"45% 78%",org:"45% 70%",kb:32,shade:"linear-gradient(180deg,rgba(11,8,32,.72),rgba(11,8,32,0) 30%,rgba(11,8,32,0) 66%,rgba(11,8,32,.82))",p:{sky:.4,n:50,fire:[536,650],fr:250,sparks:14,sh:170}})}</div>
    <div class="jx-ct"><small>Acampamento de revisão</small><b>${tot?tot+" "+(tot===1?"item":"itens")+(isDia()?" no acampamento":" ao redor da fogueira"):"Tudo revisado por hoje"}</b><span>${tot?"Revise antes que a memória esfrie: o que volta hoje é o que você está prestes a esquecer.":(isDia()?"O acampamento fica montado. Amanhã voltam os próximos cards e revisões.":"A fogueira continua acesa. Amanhã voltam os próximos cards e revisões.")}</span>
     <div class="jx-cn"><span><b>${cd}</b>cards</span><span><b>${due}</b>revisões</span><span><b>${ep}</b>erradas</span><span><b>${rf}</b>reforços no prazo</span></div>${go}</div></section>${(()=>{try{return`<div class="jx-rq">${rvQueueHTML()}</div>`}catch(e){return""}})()}</div>`}
-function jxCam(){try{const c=core(),ms=c.metas,rem=remainingMetas(),tot=ms.length+rem;if(!tot)return"";const r=curMeta(),cur=r?r.n:0,pv=(()=>{try{return provaTBD()?"":dm(prova())}catch(e){return""}})();
+function jxCam(){try{const c=core(),ms=c.metas,rem=remainingMetasView(),tot=ms.length+rem;if(!tot)return"";const r=curMeta(),cur=r?r.n:0,pv=(()=>{try{return provaTBD()?"":dm(prova())}catch(e){return""}})();
   /* trilha em zigue-zague subindo a montanha pintada (pontos na imagem 1600x800): cume S, pés das encostas L e R */
   const mob=matchMedia("(max-width:700px)").matches,S=[970,62],L=[240,600],Rt=[1530,600],vx=mob?520:0,vw=mob?900:1600,VH=800,x0=vx+(mob?70:150),x1=vx+vw-(mob?70:110);
   /* caminho de verdade: começa no pé da montanha, no meio, e sobe em ziguezague (cada perna subindo na diagonal), estreitando até o cume */
