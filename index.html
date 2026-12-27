@@ -4,8 +4,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="A Jornada">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script defer src="/claude-shim.js?v=202612272000"></script>
-<script>const JX_BUILD="20261227200000";</script>
+<script defer src="/claude-shim.js?v=202612272040"></script>
+<script>const JX_BUILD="20261227204000";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -4709,6 +4709,21 @@ async function edStale(){if(EDSTALE)return true;if(!DB||IS_TJ)return false;const
       if(edReload(np.ed)){EDCHK.v=true;return true}
       EDSTALE=true;EDCHK.v=true;toast("O edital mudou em outro lugar. Feche e abra a plataforma de novo para continuar salvando.");return true}}catch(e){}
   return false}
+/* ---------- índice da conta (doc "idx") ----------
+   O que foi gravado e ainda não está confirmado no índice fica em IDXP (guardado no aparelho): sem o índice, o outro
+   aparelho não baixa a parte. A confirmação é uma por vez nesta janela e usa a junção sem perda do claude-shim
+   (merge); se falhar, avisa e tenta de novo na próxima gravação ou abertura, em vez de passar em silêncio (27/12). */
+let IDXP={};try{IDXP=JSON.parse(localStorage.getItem("jx-idxp-"+LSK)||"{}")||{}}catch(e){IDXP={}}
+const idxKeep=()=>{try{Object.keys(IDXP).length?localStorage.setItem("jx-idxp-"+LSK,JSON.stringify(IDXP)):localStorage.removeItem("jx-idxp-"+LSK)}catch(e){}};
+function idxAdd(o){Object.keys(o).forEach(k=>{const v=o[k],c=IDXP[k];if(typeof v==="number"&&(typeof c!=="number"||Math.abs(v)>=Math.abs(c)))IDXP[k]=v});idxKeep()}
+let IDX_Q=Promise.resolve(true),IDX_ERR=0;
+function idxCommit(){IDX_Q=IDX_Q.then(async()=>{const o=Object.assign({},IDXP);if(!Object.keys(o).length||!DB)return true;
+    try{const ref=DB.doc(BASE+"idx");if(typeof ref.merge==="function")await ref.merge(o);else await ref.update(o);
+      Object.keys(o).forEach(k=>{if(IDXP[k]===o[k])delete IDXP[k]});idxKeep();IDX_ERR=0;return true}
+    catch(e){IDX_ERR++;try{console.warn("índice da conta não confirmado",e&&e.message)}catch(x){}
+      if(IDX_ERR>=3)toast("Não consegui confirmar o salvamento na sua conta. Seus dados estão guardados neste aparelho e vou tentar de novo.");
+      clearTimeout(idxCommit.t);idxCommit.t=setTimeout(()=>{idxCommit().then(ok=>{if(ok&&!dirty.size)setSync("ok","Salvo na sua conta")})},Math.min(60000,5000*IDX_ERR));return false}});
+  return IDX_Q}
 async function flush(){
   if(EDSTALE)return;
   const okL=saveLocal();
@@ -4730,7 +4745,7 @@ async function flush(){
     catch(e){bad=true;if(!(e&&e.code==="too_big"))dirty.add(k);if(e&&e.code==="quota_exceeded")toast("O espaço de dados na nuvem acabou. Remova PDFs que não usa mais.")}
     finally{writing.delete(k)}
   }
-  if(Object.keys(ix).length){Object.assign(IDXC,ix);try{await DB.doc(BASE+"idx").update(ix)}catch(e){try{const sn=await DB.doc(BASE+"idx").get();await DB.doc(BASE+"idx").set(Object.assign(sn.exists?sn.data():{},ix))}catch(e2){}}}
+  if(Object.keys(ix).length){Object.assign(IDXC,ix);idxAdd(ix);if(!await idxCommit())bad=true}
   /* sem segundo saveLocal: só os _u mudaram aqui dentro e eles já estão na nuvem;
      serializar D inteiro de novo travava a tela logo depois do clique */
   if(big)toast("Uma parte dos dados está grande demais para a nuvem. Ela continua salva neste aparelho.");
@@ -4785,7 +4800,10 @@ async function pull(first){
         const l=D[k];if(l&&!dirty.has(k)&&(l._u||0)>=I[k])continue;/* com mudança não enviada, busca sempre: a hora local sobe a cada envio que falha */
         try{let r=await dbGet(k);if(r&&(r._big||r._items)){r=await dbJoin(k,r,dbGet);if(r===undefined)continue}got+=mergeKey(k,r,I,true)}catch(e){}}
     }
-    IDXC=Object.assign({},I);const fst=!PULLED;PULLED=true;if(got&&UND&&!UND.cur)snapAll();
+    /* índice atrás do que a conta tem (gravação antiga cujo índice se perdeu): conserta, para os outros aparelhos baixarem */
+    if(!PULLED&&is.exists){const fx={};Object.keys(D).forEach(k=>{const l=D[k];if(SKIPK.has(k)||k.includes("~")||!l||typeof l!=="object"||dirty.has(k)||LASTS[k]===undefined)return;
+      const u=l._u||0,x=I[k];if(u>0&&!(typeof x==="number"&&Math.abs(x)>=u))fx[k]=u});if(Object.keys(fx).length){idxAdd(fx);Object.assign(I,fx)}}
+    IDXC=Object.assign({},I);const fst=!PULLED;PULLED=true;if(Object.keys(IDXP).length)idxCommit();if(got&&UND&&!UND.cur)snapAll();
     if(got){saveLocal();simCache.key="";try{gjLinkKey="";alignKey=""}catch(e){}render();if(UI.openT)try{renderDrawer()}catch(e){}if(!first&&!fst)toast("Dados atualizados com o outro aparelho")}
     /* partes que antes ficaram fora da nuvem por tamanho: envia de novo, agora em pedaços */
     Object.keys(D).forEach(k=>{if(!SKIPK.has(k)&&D[k]&&typeof D[k]==="object"&&!(IDXC[k]>=(D[k]._u||0))&&JSON.stringify(D[k]).length>240000)dirty.add(k)});

@@ -48,6 +48,26 @@
         async get() { const { data, error } = await T().select("data").eq("path", path).maybeSingle(); if (error) throw pgErr(error); return snap(id, data ? data.data : undefined); },
         async set(obj) { await put(path, obj); },
         async update(obj) { const cur = await ref.get(); await put(path, Object.assign(cur.exists ? cur.data() : {}, obj)); },
+        /* junta números num documento de índice sem apagar o que outra janela ou aparelho gravou no mesmo instante:
+           lê com a data, grava só se a data não mudou (senão relê e tenta de novo); por chave fica o maior valor absoluto
+           (_u positivo = gravada, negativo = apagada). Antes, update() lia e regravava o índice inteiro: duas gravações
+           juntas faziam uma sumir, e o outro aparelho deixava de baixar aquela parte. */
+        async merge(obj) {
+          if (IMPORTING) return;
+          for (let i = 0; i < 10; i++) {
+            const { data, error } = await T().select("data,updated_at").eq("path", path).maybeSingle(); if (error) throw pgErr(error);
+            const cur = (data && data.data) || {}, out = Object.assign({}, cur); let ch = false;
+            Object.keys(obj).forEach(k => { const v = obj[k], c = cur[k]; if (typeof v !== "number") return; if (typeof c !== "number" || Math.abs(v) > Math.abs(c)) { out[k] = v; ch = true; } });
+            if (!ch) return;
+            if (!data) { await put(path, out); continue; }
+            const ts = new Date().toISOString();
+            const r = await T().update({ data: out, updated_at: ts }).eq("path", path).eq("updated_at", data.updated_at).select("path");
+            if (r.error) throw pgErr(r.error);
+            if (r.data && r.data.length) { dcPut(parentOf(path), [{ path, v: ts, data: out }]); return; }
+            await new Promise(ok => setTimeout(ok, 60 + Math.random() * 150 * (i + 1)));
+          }
+          throw mkErr("conflict", "O índice da conta estava ocupado");
+        },
         async delete() { if (IMPORTING) return; const { error } = await T().delete().eq("path", path); if (error) throw pgErr(error); dcPut(parentOf(path), [], [path]); }
       };
       return ref;

@@ -53,7 +53,7 @@ function banco() {
           const i = a.op === "upsert" ? T.findIndex(x => keys.every(k => x[k] === r[k])) : -1; if (i >= 0) T[i] = { ...T[i], ...r }; else T.push(r); }
         B.log.push(["grava", a.table, a.rows.length]); return { data: null, error: null }; }
       if (a.op === "delete") { const n = T.length; B.tables[a.table] = T.filter(r => !hit(r)); return { data: null, error: null, count: n - B.tables[a.table].length }; }
-      if (a.op === "update") { T.filter(hit).forEach(r => Object.assign(r, a.patch)); return { data: null, error: null }; }
+      if (a.op === "update") { const L = T.filter(hit); L.forEach(r => Object.assign(r, a.patch)); return { data: a.ret ? L.map(r => pick(r, a.ret)) : null, error: null }; }
       let rs = T.filter(hit); if (a.ord) rs.sort((x, y) => (x[a.ord[0]] < y[a.ord[0]] ? -1 : x[a.ord[0]] > y[a.ord[0]] ? 1 : 0) * (a.ord[1] ? 1 : -1));
       if (a.rng) rs = rs.slice(a.rng[0], a.rng[1] + 1);
       rs = rs.map(r => pick(r, a.cols));
