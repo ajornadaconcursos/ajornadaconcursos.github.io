@@ -23844,7 +23844,7 @@ function artsCitados(txt,ns){const r=new Set();for(const m of String(txt||"").ma
 
 /* ---------- banco de provas oficiais da Jornada (dados/banco-provas.json) ---------- */
 let BANCO=null,BANCO_ST="";
-function bancoLoad(){if(BANCO||BANCO_ST)return;BANCO_ST="busy";fetch("dados/banco-provas.json?v=4",{cache:"force-cache"}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.questoes){BANCO_ST="err";return}
+function bancoLoad(){if(BANCO||BANCO_ST)return;BANCO_ST="busy";fetch("dados/banco-provas.json?v=5",{cache:"force-cache"}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.questoes){BANCO_ST="err";return}
   const P={};(j.provas||[]).forEach(p=>P[p.id]=p);j.questoes.forEach(q=>{const p=P[q.p]||{};q.b=bNorm(p.banca)||String(p.banca||"");q.ano=+p.ano||0;q.conc=p.concurso||"";q.cargo=p.cargo||"";q.refs=laRefs(q.la)});
   BANCO=j;BANCO_ST="ok";if(TAB==="leiseca"&&(UI.lzTool||UI.lq))render()}).catch(()=>{BANCO_ST="err"})}
 /* "CTN art. 150", "CF/88, art. 155, §2º", "Lei 8.112/1990, arts. 13 e 15" → [{law,n}] */
