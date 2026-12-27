@@ -5798,7 +5798,17 @@ function psMerge(H,ol,toc){const key=s=>PS_NORM(s).replace(/[^a-z0-9]/g,"").slic
     if(m){m.l=Math.min(m.l,lv);m.src=1}else H.push({p:e.p,y:0,t:psClean(e.t),l:lv,src:1})};
   (ol||[]).forEach(o=>add(o,o.d?2:1));(toc||[]).forEach(o=>add(o,1));
   H.sort((a,b)=>a.p-b.p||a.y-b.y);return H.filter((h,i)=>!(i&&H[i-1].p===h.p&&Math.abs(H[i-1].y-h.y)<.01))}
-function psToc(pages,n){const out=[];pages.slice(0,8).forEach(pg=>{const L=pg.L.map(l=>l.t),isT=/indice|sumario/.test(PS_NORM(L.slice(0,6).join(" ")))||L.filter(l=>/\.{5,}\s*\d{1,3}$/.test(l)).length>=4;if(!isT)return;
+/* página de sumário: a maioria das linhas é "título ..... nº da página", com números em ordem.
+   Pega também o sumário sem a palavra "Sumário" e com pontilhado desenhado (sem pontos no texto).
+   Página com conteúdo de verdade não entra: precisa ser quase toda feita dessas linhas. */
+function psTocLike(L){const T=L.map(l=>String(l||"").trim()).filter(l=>/[A-Za-zÀ-ú]{3}/.test(l));if(T.length<3)return false;
+  const E=T.filter(l=>/(\.{3,}|…{2,}|\s)\s*\d{1,3}$/.test(l)&&!/\b(art|arts|inc|lei|§|n[ºo°])\.?\s*\d{1,3}$/i.test(l));
+  if(E.filter(l=>/(\.{3,}|…{2,})\s*\d{1,3}$/.test(l)).length>=3)return true;
+  if(E.length<4||E.length<T.length*.55)return false;
+  const num=E.filter(l=>/^(\d{1,2}(\.\d{1,2})*\.?|[IVX]{1,4}[.-])\s+\S/.test(l)).length;
+  const P=E.map(l=>+l.match(/(\d{1,3})$/)[1]);let up=0;for(let i=1;i<P.length;i++)if(P[i]>=P[i-1])up++;
+  return num>=3&&up>=(P.length-1)*.8}
+function psToc(pages,n){const out=[];pages.slice(0,8).forEach(pg=>{const L=pg.L.map(l=>l.t),isT=/indice|sumario/.test(PS_NORM(L.slice(0,6).join(" ")))||L.filter(l=>/\.{5,}\s*\d{1,3}$/.test(l)).length>=4||psTocLike(L);if(!isT)return;
   for(let i=0;i<L.length;i++){const raw=L[i],dotted=/\.{3,}/.test(raw),l=raw.replace(/\.{3,}/g," ").replace(/\s+/g," ").trim();if(!l)continue;let m=dotted?l.match(/^(.{4,140}?)\s+(\d{1,3})$/):null;let t=m?m[1]:"",pn=m?+m[2]:0;
     if(!m&&/[A-Za-zÀ-ú]{3}/.test(l)){for(let j=i+1;j<=i+3&&j<L.length;j++){const x=L[j].replace(/^\.+\s*/,"");if(/^\d{1,3}$/.test(x)){t=l;pn=+x;break}if(/[A-Za-zÀ-ú]{3}/.test(L[j]))break}}
     t=t.replace(/^\s*(\d{1,2}(\.\d+)*\s*[).-]|[IVX]{1,4}\s*[-.)])\s*/,"").trim();if(t&&pn>pg.p&&pn<=n&&!/indice|sumario/.test(PS_NORM(t)))out.push({p:pn,t:t.slice(0,90)})}});return out}
@@ -5865,7 +5875,7 @@ function psQEvidence(pages,heads){
 /* estrutura completa */
 function pdfStruct(pages,ol,oq){const n=pages.length;if(!n)return null;const st=psStats(pages),junk=psJunk(pages),toc=psToc(pages,n);
   let H=psMerge(psHeads(pages,st,junk),ol,toc);
-  const isTocPg=pg=>{const L=pg.L.map(l=>l.t);const dots=L.filter(l=>/\.{3,}\s*\d{1,3}$/.test(l)).length;return pg.p<=12&&(dots>=3||(/indice|sumario/.test(PS_NORM(L.slice(0,6).join(" ")))&&L.filter(l=>/\.{3,}\s*\d{1,3}$|\s\d{1,3}$/.test(l)).length>=3))};
+  const isTocPg=pg=>{const L=pg.L.map(l=>l.t);const dots=L.filter(l=>/\.{3,}\s*\d{1,3}$/.test(l)).length;return pg.p<=12&&(dots>=3||psTocLike(L)||(/indice|sumario/.test(PS_NORM(L.slice(0,6).join(" ")))&&L.filter(l=>/\.{3,}\s*\d{1,3}$|\s\d{1,3}$/.test(l)).length>=3))};
   const txtLen=pg=>pg.L.filter(l=>!junk(l)).reduce((a,l)=>a+l.t.length,0);
   /* fim da teoria: só onde as questões realmente começam (evidência forte).
      O candidato antigo (oq) entra como título fraco e só vale se a evidência confirmar. */
@@ -5874,7 +5884,10 @@ function pdfStruct(pages,ol,oq){const n=pages.length;if(!n)return null;const st=
   /* começo da teoria: pula capa, índice e apresentação (do curso, do professor) */
   /* capa, sumário/índice e apresentação podem vir em qualquer ordem nas primeiras páginas: pula todas, nunca assume pág. 2 */
   const isPresPg=pg=>pg.p<=12&&txtLen(pg)<3000&&pg.L.slice(0,8).some(l=>PS_PRES.test(l.t));
-  let p0=1;for(const pg of pages){if(pg.p>12)break;if((pg.p===1&&txtLen(pg)<900)||isTocPg(pg)||isPresPg(pg)){p0=pg.p+1;continue}if(pg.p>=p0)break}
+  /* página de apresentação que já traz matéria mais abaixo (ex.: "Cronograma" e depois "Contabilidade: Aspectos Introdutórios") não é pulada:
+     a teoria começa no título da matéria, no meio da página */
+  const realHead=pg=>H.some(h=>h.p===pg.p&&!PS_PRES.test(PS_NORM(h.t))&&!/^(\d+[.)-]?\s*)?(sum[aá]rio|[ií]ndice)\b/.test(PS_NORM(h.t))&&!/denuncie a pirataria/.test(PS_NORM(h.t))&&h.y>.08);
+  let p0=1;for(const pg of pages){if(pg.p>12)break;if((pg.p===1&&txtLen(pg)<900)||isTocPg(pg)||(isPresPg(pg)&&!realHead(pg))){p0=pg.p+1;continue}if(pg.p>=p0)break}
   let start=null,presLv=0,presH=0,presP=0;
   for(const h of H){if(h.p<p0)continue;if(q&&(h.p>q.p||h.p===q.p&&h.y>=q.y))break;const nt=PS_NORM(h.t);
     if(/^(\d+[.)-]?\s*)?(sum[aá]rio|[ií]ndice)\b/.test(nt))continue;
@@ -5896,7 +5909,11 @@ function pdfStruct(pages,ol,oq){const n=pages.length;if(!n)return null;const st=
     else if(p0>start.p&&psPos(end.p,end.y)-p0>=10)start={p:p0,y:0,t:""}}
   const hd=H.filter(h=>(h.p>start.p||h.p===start.p&&h.y>=start.y-.001)&&(h.p<end.p||h.p===end.p&&h.y<end.y-.001)&&!PS_PRES.test(PS_NORM(h.t))&&!PS_END.test(PS_NORM(h.t))).map(h=>({p:h.p,y:+h.y.toFixed(3),t:h.t,l:h.l}));
   let hl=[];try{hl=psHigh(pages,st,junk,psPos(start.p,start.y||0),psPos(end.p,end.y))}catch(e){}
-  return{v:6,qconf:q?2:0,hl,ts:start.p,tsy:+(start.y||0).toFixed(3),te:end.y<=.18?end.p-1:end.p,tey:end.y<=.18?1:+end.y.toFixed(3),qc:q?q.p:0,hd:hd.slice(0,500),bh:st.bh}}
+  /* PDF sem matéria (só capa, sumário, apresentação do curso e aviso de pirataria): não vira tarefa de teoria */
+  const isPir=pg=>/denuncie a pirataria|direitos autorais \(copyright\)|lei 9\.?610/.test(PS_NORM(pg.L.map(l=>l.t).join(" ")))&&txtLen(pg)<2500;
+  const real=pages.filter(pg=>pg.p>=start.p&&pg.p<=end.p&&!isPir(pg)&&!isTocPg(pg)&&!isPresPg(pg)).reduce((a,pg)=>a+txtLen(pg),0);
+  const vazio=real<1200&&end.p-start.p<=6?1:0;
+  return{v:7,vazio,qconf:q?2:0,hl,ts:start.p,tsy:+(start.y||0).toFixed(3),te:end.y<=.18?end.p-1:end.p,tey:end.y<=.18?1:+end.y.toFixed(3),qc:q?q.p:0,hd:hd.slice(0,500),bh:st.bh}}
 /* ===== Divisão em sessões cheias de 16 páginas de conteúdo, em sequência a partir do início do conteúdo
    (ex.: conteúdo na p. 3 → 3 a 18, 19 a 34, e assim vai; sem buraco e sem repetir página).
    Corte na fronteira de assunto preferindo ESTENDER: assunto seguinte pequeno que termina logo
@@ -6084,7 +6101,9 @@ const tNextPos=t=>t.yb!=null&&t.yb>0?t.pb+t.yb:t.pb+1;
 const stOk=p=>!!(p&&p.st&&p.st.v>=3&&p.st.hd);
 const pdfStructSuspect=p=>{if(!p||!(p.pages>=40)||!p.st)return false;const ts=p.st.ts||p.ts||1,qc=pdfQc0(p);return ts<=2||(qc>0&&p.st.te>qc)||(qc>0&&p.st.te===qc&&(p.st.tey||0)>=1)};
 const pdfQc0=p=>+((p&&p.qc)||(p&&p.st&&p.st.qc)||0);
-const stNeeds=p=>!(p&&p.st&&p.st.v>=6)||pdfStructSuspect(p)&&!p.st.chk; /* v6: relê PDFs com qc errado; estrutura suspeita (teoria na capa/sumário) relê mesmo já estando na v6 */
+const stNeeds=p=>!(p&&p.st&&p.st.v>=6)||pdfStructSuspect(p)&&!p.st.chk||stTocOld(p);
+/* v7 (27/12): relê uma vez os PDFs cuja teoria começa nas 3 primeiras páginas, para tirar o sumário que não tinha a palavra "Sumário" */
+const stTocOld=p=>!!(p&&p.st&&p.st.v<7&&((p.st.ts||p.ts||1)<=3||p.pages<=12)); /* v6: relê PDFs com qc errado; estrutura suspeita (teoria na capa/sumário) relê mesmo já estando na v6 */
 /* estrutura antiga inválida: teoria de poucas páginas (só capa/sumário) num PDF grande com questões bem depois.
    Ex. ao vivo: 244 págs, teoria p. 2–3, questões p. 49 — buraco de 45 páginas. */
 const pdfQc=p=>+((p&&p.qc)||(p&&p.st&&p.st.qc)||0);
@@ -6484,7 +6503,8 @@ function auRel(sid,au){if(!au||!au.tp||!au.tp.length||!incHas(sid))return 1;cons
    quiser. Matéria terminada abre vaga para a próxima. O nível é de cada matéria: Aprendiz enquanto houver teoria
    ou ciclo pendente; Expert quando tudo foi estudado (ou quando o aluno diz que já terminou), e aí ela volta só em testes.
    As regras abaixo garantem o edital; o aluno pode fixar quantas vezes a matéria entra e o nível dela. */
-const mtdOn=()=>{const m=core().mtd;return!!(m&&m.on&&!core().gj)};
+/* 27/12, decisão do presidente: o padrão Gurujá (âncora + rodízio pelo peso) vale para todo aluno, sem botão para ligar ou desligar */
+const mtdOn=()=>{const c=core();if(c.gj)return false;if(!c.mtd||typeof c.mtd!=="object")c.mtd={pin:{},lv:{},adv:0};c.mtd.on=1;return true};
 /* ritmos: [atividades por meta, matérias abertas ao mesmo tempo]. core().mtd.adv guarda o ritmo escolhido */
 const MTD_RITMO=[[16,8],[18,9],[20,10],[22,11],[25,12]];
 const MTD_TST=3,MTD_BLOCO=6,MTD_NQ=30,MTD_MIN=45,MTD_MAXV=4;
@@ -6537,6 +6557,12 @@ function mtdVezes(ctx,ids,nt,W0,live){const falta=s=>Math.max(1,AU(s).length-((c
   const cnt=ctx.cnt,v={},O=ids.slice().sort((a,b)=>(cnt[a]||0)/W(a)-(cnt[b]||0)/W(b));let n=0;
   const exp=O.filter(s=>mtdFim(ctx,s)),apr=O.filter(s=>!mtdFim(ctx,s)),teto=apr.length?Math.min(exp.length,Math.max(1,Math.round(nt*.3))):nt;
   O.forEach(s=>{const p=mtdPin(s);if(p&&n+p<=nt){v[s]=p;n+=p}});
+  /* padrão Gurujá (Meta 24, decisão de 27/12): a matéria-âncora fica com 1/3 da meta (até 6 atividades) antes das outras;
+     as demais entram uma vez cada, das menos vistas para o peso delas, e quem não couber vem na meta seguinte (rodízio) */
+  {const sp=new Set(apr.filter(s=>mtdSemPdf(ctx,s,live))),a0=apr.filter(s=>!sp.has(s)&&!mtdPin(s)).sort((a,b)=>W(b)-W(a))[0];
+   if(a0&&apr.length>2){const k=Math.min(MTD_MAXA,Math.max(2,Math.round(nt/3)),nt-n);if(k>0){v[a0]=k;n+=k}}
+   /* as outras de peso alto na prova (25% acima da média) ficam com 2 antes de as leves entrarem */
+   apr.filter(s=>s!==a0&&!sp.has(s)&&!mtdPin(s)&&v[s]==null&&mtdPesada(s)).forEach(s=>{if(n+2<=nt-2){v[s]=2;n+=2}})}
   apr.forEach(s=>{if(v[s]==null&&n<nt){v[s]=1;n++}});
   exp.slice(0,teto).forEach(s=>{if(v[s]==null&&n<nt){v[s]=1;n++}});
   /* parada sem PDF: no máximo 2 vagas (peso alto) ou 1, preenchidas com questões e revisões do que já foi estudado nela.
@@ -6589,7 +6615,7 @@ function mtdModal(){const X=UI.mtd;if(!X){$("layer3").innerHTML="";return}const 
        <select class="inp" data-c="mtdPin" data-s="${id}" aria-label="Vezes por meta em ${esc(s.n)}"><option value="0">Automático</option>${[1,2,3,4].map(v=>`<option value="${v}" ${p===v?"selected":""}>Fixar ${v} por meta</option>`).join("")}</select>
        <select class="inp" data-c="mtdLv" data-s="${id}" aria-label="Nível em ${esc(s.n)}"><option value="">Nível: auto</option><option value="A" ${lv==="A"?"selected":""}>Aprendiz</option><option value="E" ${lv==="E"?"selected":""}>Expert (só testes)</option></select></div>`}).join("")}</div>
      ${soma>nt?`<p class="small warnt" style="margin:0">Você fixou ${soma} atividades e a meta tem ${nt}. As últimas ficam de fora.</p>`:fora.length?`<p class="small warnt" style="margin:0">Fora da próxima meta: ${fora.map(s=>esc(SUB(s).n)).join(", ")}.</p>`:""}
-     <div class="row" style="justify-content:flex-end;gap:8px"><button class="btn ghost" data-a="mtdLiga">Refazer a pergunta</button><button class="btn ghost" data-a="mtdDesl">Desligar o método</button><button class="btn ghost" data-a="mtdZera">Voltar ao plano da Jornada</button><button class="btn pri" data-a="mtdSalva">${ic("check")} Salvar</button></div></div></div>`}finally{c.mtd=keep}
+     <div class="row" style="justify-content:flex-end;gap:8px"><button class="btn ghost" data-a="mtdLiga">Refazer a pergunta</button><button class="btn ghost" data-a="mtdZera">Voltar ao plano da Jornada</button><button class="btn pri" data-a="mtdSalva">${ic("check")} Salvar</button></div></div></div>`}finally{c.mtd=keep}
   const b=document.querySelector(".mtdr")&&document.querySelector("#layer3 .actl"),y=b?b.scrollTop:0;$("layer3").innerHTML=html;const z=document.querySelector("#layer3 .actl");if(z)z.scrollTop=y}
 document.addEventListener("change",e=>{const el=e.target,k=el&&el.dataset&&el.dataset.c;if(!UI.mtd||!["mtdPin","mtdLv","mtdAdv"].includes(k))return;
   if(k==="mtdAdv")UI.mtd.adv=+el.value;else{const o=k==="mtdPin"?"pin":"lv";UI.mtd[o]=UI.mtd[o]||{};const v=o==="pin"?+el.value:el.value;if(v)UI.mtd[o][el.dataset.s]=v;else delete UI.mtd[o][el.dataset.s]}mtdModal()});
@@ -6703,6 +6729,8 @@ function planMeta(ctx,sim){
       if(p){
         const V=vParts(sid,au.c),loc=vAt(V,pr.pg);
         if(!loc){done();continue}
+        /* aula cujo PDF só tem apresentação/sumário/aviso, sem matéria: não entra no planejamento */
+        if(V.length&&V.every(x=>x.p&&x.p.st&&x.p.st.vazio)){pr.i++;pr.pg=1;continue}
         const r=chunk15(loc.p,loc.a,tgt),fast=m85Fast(sid,au.c);
         mk(Object.assign({ph:"T",sid,aula:au.c,pdf:loc.p.id,pa:r.a,pb:r.b,min:r5(r.n*MINPG*(fast?.5:1))},r.ya?{ya:r.ya}:{},r.yb!=null?{yb:r.yb}:{},fast?{fast:1}:{}));
         pr.pg=loc.off+r.next;if(!vAt(V,pr.pg))done();
@@ -15061,7 +15089,7 @@ function scanWanted(){const c=core(),W=new Set();const r=curMeta();if(r)tasksOf(
 const SCAN_NO=new Set(),ST_DONE=new Set();
 async function rescanPdfs(){if(SCAN_BUSY||!PULLED&&DB||document.hidden)return;const W=scanWanted();
   PDFS().filter(x=>x.pages>0&&!x.pend&&(W.has("id:"+x.id)||W.has(x.sid+"|"+x.aula))).slice(0,3).forEach(x=>{try{aiSplitPlan(x)}catch(e){}});
-  {const wq=x=>W.has("id:"+x.id)||W.has(x.sid+"|"+x.aula),q=PDFS().find(x=>!x.raw&&x.pages>0&&(stNeeds(x)&&(!(x.st&&x.st.v>=6)||wq(x))||pdfStructBad(x))&&!ST_NO.has(x.id)&&!ST_DONE.has(x.id)&&!SCAN_NO.has(x.id));
+  {const wq=x=>W.has("id:"+x.id)||W.has(x.sid+"|"+x.aula),q=PDFS().find(x=>!x.raw&&x.pages>0&&(stNeeds(x)&&(!(x.st&&x.st.v>=6)||wq(x)||stTocOld(x))||pdfStructBad(x))&&!ST_NO.has(x.id)&&!ST_DONE.has(x.id)&&!SCAN_NO.has(x.id));
    if(q){SCAN_BUSY=true;try{ST_DONE.add(q.id);await stScan(q)}catch(e){ST_NO.add(q.id);if(!q.stUnc){q.stUnc=1;touch("pdf-"+q.id);if(TAB==="materiais")render()}}finally{SCAN_BUSY=false;setTimeout(()=>rescanPdfs(),1500)}return}}const p=PDFS().find(x=>!x.raw&&x.pages>0&&(x.scan||0)<2&&!SCAN_NO.has(x.id)&&(W.has("id:"+x.id)||W.has(x.sid+"|"+x.aula)));if(!p)return;SCAN_BUSY=true;
   try{const R=await pdfLinesAll(p,1,p.pages);const T0=tocFromPages(R.pages,p.pages);
     const tq=T0.filter(x=>x.p>(p.ts||1)+2&&/^(questoes|lista de questoes|exercicios|bateria|simulado)/.test(norm(x.t))).map(x=>x.p);
