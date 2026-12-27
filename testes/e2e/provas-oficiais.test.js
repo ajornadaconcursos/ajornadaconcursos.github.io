@@ -13,8 +13,12 @@ let FALHAS = 0; const ok = (n, pass, det) => { if (!pass) FALHAS++; console.log(
     await P.cadastrar(pg, BASE, "provas@exemplo.test"); await P.entrevista(pg, { nome: "Teste" });
     await pg.locator("button.catr", { hasText: "Auditor Fiscal (Regular)" }).first().click(); await pg.waitForTimeout(800); await P.c(pg, "Criar e abrir", "button.btn.pri"); await pg.locator("button", { hasText: "Começar a subir" }).first().click({ timeout: 30000 }); await pg.waitForTimeout(1500);
     await P.concluirBoasVindas(pg, "edital"); await P.fecharJanelas(pg);
+    await pg.waitForTimeout(12000);
+    const vis0 = await pg.evaluate(() => ({ st: (window.JX_ACESSO || {}).st, carregou: QB_OFI_ST, card: (TAB = "cadernos", render(), !!document.querySelector(".po-card")) }));
+    ok("aluno comum não baixa nem vê as provas oficiais", vis0.st === "dono" || (!pedidos.length && !vis0.card && vis0.carregou === 0), JSON.stringify(vis0) + " pedidos " + pedidos.length);
+    await pg.evaluate(() => { window.JX_ACESSO = Object.assign({}, window.JX_ACESSO || {}, { st: "dono" }); qbOfiLoad(); });
     await pg.waitForFunction(() => QB_OFI_ST === 2, null, { timeout: 40000 });
-    ok("o arquivo das provas não baixa junto com a abertura", pedidos.length >= 1 && pedidos[0] - t0 > 5000, "baixou " + pedidos.length + "x, " + (pedidos[0] - t0) + " ms depois");
+    ok("conta de administrador baixa as provas depois que o app abriu", pedidos.length >= 1 && pedidos[0] - t0 > 5000, "baixou " + pedidos.length + "x, " + (pedidos[0] - t0) + " ms depois");
     const n = await pg.evaluate(() => QB_OFI.length); ok("questões oficiais carregadas", n > 3000, n + " questões");
     await pg.evaluate(() => { TAB = "cadernos"; render(); }); await pg.waitForTimeout(800);
     const card = await pg.locator(".po-card").count(); ok("tela Cadernos mostra Provas oficiais", card === 1);
