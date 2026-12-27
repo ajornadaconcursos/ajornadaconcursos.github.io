@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script src="/config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="/claude-shim.js?v=202612272040"></script>
-<script>const JX_BUILD="20261227204000";</script>
+<script>const JX_BUILD="20261227210000";</script>
 <script>try{var _r=document.documentElement,_th=localStorage.getItem("jornada-tjsp-theme");_r.dataset.theme=_th||"light";if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){_r.dataset.lav="1";_r.style.colorScheme="light"}_r.dataset.skin="arena";_r.dataset.vis="jornada"}catch(e){}</script><meta name="author" content="Raphael Romano"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* barra de rolagem (18/12): espaço dela sempre reservado (a tela não pula quando ela aparece) e escondida enquanto a abertura, o login ou a passagem para o painel estão na frente */
 html{scrollbar-gutter:stable;background:#0b0820}html[data-lav="1"]{background:#f6f2ff}
@@ -1233,6 +1233,14 @@ textarea.inp{min-height:84px;resize:vertical}
 .notice.bad{background:var(--bad-soft);border-color:transparent}
 .notice .tx{flex:1 1 240px}
 .notice b{display:block}
+.notice.aj{background:color-mix(in srgb,var(--lime) 10%,var(--panel));border-color:color-mix(in srgb,var(--lime) 35%,var(--line));align-items:flex-start}
+.notice.aj .tx b{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.aj-l{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}
+.aj-l li{display:grid;grid-template-columns:auto auto 1fr;gap:4px 10px;align-items:baseline}
+.aj-m{font-weight:700}.aj-n{font-variant-numeric:tabular-nums;white-space:nowrap}.aj-n{color:var(--fg2)}.aj-n.up b,.aj-n.up{color:var(--fg)}
+.aj-r{color:var(--fg2);font-size:13px}
+.aj-b{display:flex;gap:8px;flex-wrap:wrap}
+@media (max-width:640px){.aj-l li{grid-template-columns:1fr auto}.aj-r{grid-column:1/-1}}
 
 /* Próxima meta */
 .next{display:grid;gap:14px;padding:20px;text-align:center;justify-items:center;border:1.5px solid var(--lime);box-shadow:0 0 0 4px var(--lime-soft),var(--shadow)}
@@ -6885,15 +6893,19 @@ function interleave(ts){
 function createMeta(){
   if(core().gj)return false;
   posWantGo();/* a primeira meta já nasce no pós-edital se o aluno escolheu assim */
-  const c=core(),ctx=makeCtx(c.cur),snap=snapOf(ctx),dr=c.nextDraft&&c.nextDraft.basis===c.cur&&(c.nextDraft.rows||[]).length?c.nextDraft.rows:null;
+  const c=core(),dr=c.nextDraft&&c.nextDraft.basis===c.cur&&(c.nextDraft.rows||[]).length?c.nextDraft.rows:null;
+  /* ajuste automático pelo desempenho: só quando a meta vem do plano (o rascunho do aluno é dele) */
+  let aj=null;if(!dr){try{aj=autoAjuste()}catch(e){console.error(e);aj=null}}
+  const ctx=makeCtx(c.cur),snap=snapOf(ctx);
   let tasks;if(dr){ED.forEach(x=>skipKnown(x.id,ctx.prog[x.id]));tasks=dr.map((t,i)=>Object.assign(asClone(t),{id:uid(),k:i+1,done:null,skip:undefined,tm:undefined}));tasks.forEach(t=>asReplay(ctx,t));ctx.day=addDays(ctx.day||today(),Math.max(1,c.cfg.dias))}else tasks=planMeta(ctx,false);
   delete c.nextDraft;
-  if(!tasks)return false;
+  if(!tasks){if(aj&&aj.prev!==undefined)c.mw=aj.prev||undefined;return false}
+  const ajR=aj?ajRegistra(aj,tasks):null;
   const n=(c.metas.length?Math.max(...c.metas.map(m=>m.n)):0)+1;
   commitCtx(ctx);
   let carry=null;if(c.carry&&c.carry.length){carry=c.carry.splice(0);tasks.unshift(...JSON.parse(JSON.stringify(carry)));tasks.forEach((x,i)=>{x.k=i+1})}
   tasks.push(...followUps(n,addDays(today(),c.cfg.dias),tasks.length));
-  D["m-"+n]={n,tasks,snap};if(carry)D["m-"+n].carry=carry;touch("m-"+n);
+  D["m-"+n]={n,tasks,snap};if(carry)D["m-"+n].carry=carry;if(ajR)D["m-"+n].aj=ajR;touch("m-"+n);
   const prev=curMeta();if(prev){prev.next=n}
   c.metas.push({n,start:today(),end:addDays(today(),c.cfg.dias),done:null,next:0,adi:0});
   distribute(n);
@@ -10505,13 +10517,65 @@ function mentorStats(){const B=perfAll(),c=core(),T=qTot()||1,dl=daysToExam(),ne
   return{L,dl,need,avail,ratio:need?Math.min(1,avail/need):1,hrs:c.cfg.hrs,dias:c.cfg.dias}}
 function mentorAuto(M){const avg=100/Math.max(1,M.L.length),w={},why={};
   M.L.forEach(x=>{let v=1;const R=[];
-    if(x.acc!=null&&x.f>=10){if(x.acc<60){v+=.3;R.push("acerto baixo ("+Math.round(x.acc)+"%)")}else if(x.acc<70){v+=.15;R.push("acerto abaixo de 70%")}else if(x.acc>=85&&x.f>=20){v-=.15;R.push("acerto alto, pode reduzir o ritmo")}}
+    const pf=ajPerf(x,M);if(pf.d){v+=pf.d;R.push(pf.r)}
     if(x.share>avg*1.2&&x.cov<35){v+=.2;R.push("pesa muito na prova e ainda falta bastante do edital")}
     else if(x.share<avg*.6&&x.cov>60){v-=.15;R.push("pesa pouco e já está bem adiantada")}
     if(M.ratio<1&&x.share<avg*.5){v-=.1;R.push("o tempo não cobre tudo: matéria de pouco peso perde espaço")}
     w[x.sid]=Math.round(clamp(v,.6,1.6)*100)/100;why[x.sid]=R.join("; ")||"ritmo mantido"});
   if(POS()&&mentorArea()==="fiscal")mpFiscalW(w,"fiscal");/* pós-edital fiscal: legislação tributária específica com tempo de sobra */
   return{w,why,resumo:M.ratio<1?`No ritmo atual faltam ${M.need} metas e até a prova cabem cerca de ${M.avail}. A Jornada concentrou o tempo nas matérias que mais pesam e nas que você mais erra.`:`O planejamento cabe até a prova (${M.need} metas para ${M.avail} disponíveis). A Jornada ajustou a prioridade pelo seu acerto e pelo peso de cada matéria.`,src:"auto"}}
+/* ================= Ajuste automático a cada meta (pedido do presidente, 27/12) =================
+   Quando uma meta nova abre, a Jornada recalcula sozinha a prioridade de cada matéria pelo desempenho do aluno
+   (régua de 80% de acerto, com pelo menos 10 questões na matéria) e mostra, na própria meta, o que mudou e por quê.
+   O aluno continua livre: o que ele fixar à mão (Ajustar o plano) vale mais que o automático, ele pode desfazer o ajuste
+   da meta e pode desligar o ajuste automático. Com plano do Mentor (IA), a base dele é mantida e só a variação do
+   acerto desde aquele plano mexe na prioridade. Próxima meta montada pelo aluno (rascunho) não é ajustada. */
+const AJ_REGUA=80;
+/* soma a régua de acerto com os pontos a ganhar na prova (peso da matéria x o quanto o aluno ainda erra) */
+function ajPerf(x,M){const a0=ajAcc(x),p=M?ajPts(x,M):{d:0,r:""};if(!p.d)return a0;return{d:a0.d+p.d,r:[a0.r,p.r].filter(Boolean).join("; ")}}
+/* pontos a ganhar: matéria que pesa muito e onde o aluno ainda erra rende mais pontos novos. Só soma, nunca tira tempo. */
+function ajPts(x,M){if(!x||x.acc==null||x.f<10)return{d:0,r:""};const L=M.L.filter(y=>y.acc!=null&&y.f>=10);if(L.length<2)return{d:0,r:""};
+  const g=y=>y.share*(1-y.acc/100),avg=sum(L.map(g))/L.length;if(!(avg>0))return{d:0,r:""};const d=Math.round(clamp(.25*(g(x)/avg-1),0,.3)*100)/100;
+  return d>=.05?{d,r:"é onde você ganha mais pontos: vale "+pv1(x.share)+"% da prova e você ainda erra "+Math.round(100-x.acc)+"%"}:{d:0,r:""}}
+function ajAcc(x){if(!x||x.acc==null||x.f<10)return{d:0,r:""};const a=Math.round(x.acc);
+  if(x.acc<60)return{d:.3,r:"seu acerto está em "+a+"%, bem abaixo de "+AJ_REGUA+"%"};
+  if(x.acc<70)return{d:.2,r:"seu acerto está em "+a+"%, abaixo de "+AJ_REGUA+"%"};
+  if(x.acc<AJ_REGUA)return{d:.1,r:"seu acerto está em "+a+"%, perto de "+AJ_REGUA+"% mas ainda abaixo"};
+  /* acerto alto não tira tempo da matéria (pedido do presidente, 27/12): mesmo com 90% o aluno precisa relembrar o conteúdo */
+  return{d:0,r:""}}
+const ajOn=()=>core().ajAuto!==0;
+function ajP0(M){M=M||mentorStats();const o={};M.L.forEach(x=>{o[x.sid]=ajPerf(x,M).d});return o}
+/* quantas atividades cada matéria teria na próxima meta, com as prioridades de agora (não grava nada) */
+function ajConta(){const c=core(),keep={rq:c.rq,prog:c.prog,pend:c.pend,tcnt:c.tcnt,xq:c.xq},n={};
+  try{(planMeta(makeCtx(c.cur),false)||[]).forEach(t=>{n[t.sid]=(n[t.sid]||0)+1})}finally{Object.assign(c,keep);simCache.key=""}return n}
+function autoAjuste(){const c=core();if(c.gj||!ajOn()||!c.metas.length)return null;
+  const M=mentorStats(),prev=c.mw?JSON.parse(JSON.stringify(c.mw)):null,ia=!!(prev&&prev.src==="ia"&&prev.w),w={},why={},porq={};
+  if(ia){const base=prev.base||prev.w,p0=prev.p0||ajP0(M);
+    M.L.forEach(x=>{const pf=ajPerf(x,M),d=pf.d-(p0[x.sid]||0),b=base[x.sid]>0?+base[x.sid]:1;w[x.sid]=Math.round(clamp(b+d,.6,1.6)*100)/100;
+      why[x.sid]=Math.abs(d)>=.05?pf.r||"seu acerto melhorou desde o plano do Mentor":(prev.why||{})[x.sid]||"ritmo mantido";porq[x.sid]=pf.r});
+    c.mw=Object.assign({},prev,{w,why,base,p0,at:today(),auto:1})}
+  else{const P=mentorAuto(M);Object.assign(w,P.w);Object.assign(why,P.why);M.L.forEach(x=>{porq[x.sid]=ajPerf(x,M).r});
+    c.mw={w,why,resumo:P.resumo,src:"meta",at:today()}}
+  /* compara a próxima meta sem e com o ajuste */
+  const now=c.mw;let antes={};c.mw=prev;try{antes=ajConta()}catch(e){console.error(e)}c.mw=now;simCache.key="";
+  return{prev,antes,porq,acc:Object.fromEntries(M.L.map(x=>[x.sid,x.f>=10&&x.acc!=null?Math.round(x.acc):null]))}}
+/* depois de montar a meta: guarda só as matérias que mudaram de número de atividades, com o motivo */
+function ajRegistra(aj,tasks){if(!aj)return null;const dep={};(tasks||[]).forEach(t=>{dep[t.sid]=(dep[t.sid]||0)+1});
+  const ids=[...new Set([...Object.keys(aj.antes),...Object.keys(dep)])].filter(s=>EDI[s]!=null&&(aj.antes[s]||0)!==(dep[s]||0));
+  const wy=s=>{const v=((core().mw||{}).why||{})[s]||"";return v&&v!=="ritmo mantido"?v:""};
+  const baixa=ids.some(s=>(dep[s]||0)>(aj.antes[s]||0)&&aj.acc[s]!=null&&aj.acc[s]<AJ_REGUA);
+  const it=ids.map(s=>{const a=aj.antes[s]||0,b=dep[s]||0,r=aj.porq[s]||"",ac=aj.acc[s];
+    const motivo=b>a?(r&&ac!=null&&ac<AJ_REGUA?r:wy(s)||"ganhou espaço pelo peso na prova e pelo que ainda falta do edital")
+      :(/perde espaço|pesa pouco|reduzir/.test(wy(s))?wy(s):baixa?"cedeu espaço para a matéria com acerto abaixo de "+AJ_REGUA+"%":"cedeu espaço para matérias que pesam mais na prova");
+    return{sid:s,a,b,acc:ac,r:motivo}}).sort((x,y)=>(y.b-y.a)-(x.b-x.a));
+  return{at:today(),it,prev:aj.prev}}
+function ajNoticeHTML(r){try{const md=metaDoc(r.n),aj=md&&md.aj;if(!aj||aj.ok||r.done)return"";
+  if(aj.undo)return`<div class="notice aj"><div class="tx"><b>Você desfez o ajuste automático desta meta.</b>As atividades voltaram ao plano anterior. Na próxima meta a Jornada confere de novo.</div><button class="btn ghost" data-a="ajOk">Fechar</button></div>`;
+  if(!aj.it||!aj.it.length)return"";const at=n=>n+(n===1?" atividade":" atividades");
+  return`<div class="notice aj"><div class="tx"><b>${ic("target")} A Jornada ajustou esta meta pelo seu desempenho</b>
+    <ul class="aj-l">${aj.it.slice(0,6).map(x=>{const s=SUB(x.sid);return`<li><span class="aj-m">${esc(s.n||s.c)}</span> <span class="aj-n ${x.b>x.a?"up":"dn"}">${x.a} → ${at(x.b)}</span><span class="aj-r">${esc(x.r)}</span></li>`}).join("")}</ul>
+    <span class="small muted">A régua é ${AJ_REGUA}% de acerto. O que você fixar do seu jeito vale mais que este ajuste.</span></div>
+    <div class="aj-b"><button class="btn" data-a="ajMeu">${ic("rotina")} Ajustar do meu jeito</button>${started(r.n)?"":`<button class="btn ghost" data-a="ajUndo">Desfazer</button>`}<button class="btn ghost" data-a="ajOk">Entendi</button></div></div>`}catch(e){console.error(e);return""}}
 async function mentorAIPlan(M){const rows=M.L.map(x=>`${x.sid} | ${x.n} | ${x.q} questões (${pv1(x.share)}% da prova) | edital estudado ${Math.round(x.cov)}% | aulas restantes ${x.left}/${x.aulas} | acerto ${x.acc==null?"sem dados":Math.round(x.acc)+"% em "+x.f+" questões"} | nível ${x.lv}`).join("\n");
   const prompt=`Você é um mentor especialista em aprovação em concursos públicos (${IS_TJ?"Oficial de Justiça do TJSP, banca VUNESP":[PLAN.cargo||PLAN.name,PLAN.banca?"banca "+PLAN.banca:""].filter(Boolean).join(", ")}).
 Faltam ${M.dl} dias para a prova. O aluno estuda ${M.hrs} h por dia, em metas de ${M.dias} dias. No ritmo atual faltam ${M.need} metas para concluir todas as aulas e até a prova cabem cerca de ${M.avail} metas (deixando a última semana para revisão).
@@ -10622,7 +10686,7 @@ function mpViewModal(){const mp=core().mentorPos;$("layer3").innerHTML=`<div cla
   <div class="row" style="justify-content:flex-end;gap:8px"><button class="btn ghost" data-a="mtClose">Fechar</button>${SAMPLE?`<button class="btn pri" data-a="mpRedo">${ic("bulb")} ${mp?"Refazer com os dados de hoje":"Gerar o plano do Mentor"}</button>`:""}</div></div></div>`}
 /* quem entra no pós-edital pelo cadastro: o plano do Mentor é feito e aplicado sozinho, sem tela */
 async function mentorPosAuto(){try{if(!SAMPLE||!POS()||core().gj||core().mentorPos)return;const M=mentorStats();const P=await mentorPosPlan(M);const c=core();
-  c.mw={w:P.w,why:P.why,resumo:P.resumo,src:"ia",at:today()};c.mentorPos=P.mp;delete c.nextDraft;touch("core");simCache.key="";try{replanCurrent()}catch(e){}render();toast("🔥 Plano do Mentor pronto: prioridades, ciclo semanal e reta final ajustados ao seu concurso")}catch(e){}}
+  c.mw={w:P.w,why:P.why,resumo:P.resumo,src:"ia",at:today(),p0:ajP0(M)};c.mentorPos=P.mp;delete c.nextDraft;touch("core");simCache.key="";try{replanCurrent()}catch(e){}render();toast("🔥 Plano do Mentor pronto: prioridades, ciclo semanal e reta final ajustados ao seu concurso")}catch(e){}}
 function mentorModal(){const X=UI.mt;if(!X){$("layer3").innerHTML="";return}const M=X.M,P=X.P;
   const rows=M.L.map(x=>{const nw=P?P.w[x.sid]:x.w0,d=nw-x.w0,ar=Math.abs(d)<.05?"=":d>0?"▲":"▼";return`<tr><td><span class="code" style="margin-right:6px">${esc(x.c)}</span>${esc(x.n)}</td><td>${x.q}</td><td>${Math.round(x.cov)}%</td><td>${x.acc==null?"–":Math.round(x.acc)+"%"}</td><td>${x.left}/${x.aulas}</td><td><b class="${d>.04?"badc":d<-.04?"okc":""}">${ar} ${nw.toFixed(2).replace(".",",")}</b></td><td class="small muted">${esc(P?P.why[x.sid]||"":"")}</td></tr>`}).join("");
   $("layer3").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Recalcular plano"><div class="box" style="width:min(900px,100%);max-height:92vh;overflow:auto;display:grid;gap:12px">
@@ -12511,7 +12575,49 @@ const LEI_CAT=[
  ["LC 101/2000 (Responsabilidade Fiscal)","https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp101.htm","adm"],
  ["Lei 4.320/1964 (direito financeiro)","https://www.planalto.gov.br/ccivil_03/leis/l4320.htm","adm"],
  ["Lei 6.404/1976 (sociedades por ações)","https://www.planalto.gov.br/ccivil_03/leis/l6404consol.htm","cont"],
- ["CLT (Decreto-Lei 5.452/1943)","https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm","dtrab"]];
+ ["CLT (Decreto-Lei 5.452/1943)","https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm","dtrab"],
+ ["Lei 11.107/2005 (consórcios públicos)","https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2005/lei/l11107.htm","da"],
+ ["Lei 13.709/2018 (LGPD · proteção de dados pessoais)","https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm","da"],
+ ["Lei 12.527/2011 (Lei de Acesso à Informação)","https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2011/lei/l12527.htm","da"],
+ ["LC 225/2026 (Código de Defesa do Contribuinte)","https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp225.htm","dt"],
+ ["Decreto 70.235/1972 (processo administrativo fiscal · PAF)","https://www.planalto.gov.br/ccivil_03/decreto/d70235cons.htm","dt"],
+ ["Lei 8.137/1990 (crimes contra a ordem tributária)","https://www.planalto.gov.br/ccivil_03/leis/l8137.htm","dt"],
+ ["Lei 4.729/1965 (crime de sonegação fiscal)","https://www.planalto.gov.br/ccivil_03/leis/1950-1969/l4729.htm","dt"],
+ ["Lei 8.397/1992 (medida cautelar fiscal)","https://www.planalto.gov.br/ccivil_03/leis/l8397.htm","dt"],
+ ["Lei 11.101/2005 (falência · regime falimentar)","https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2005/lei/l11101.htm","dt"],
+ ["Lei 8.212/1991 (seguridade social e plano de custeio)","https://www.planalto.gov.br/ccivil_03/leis/l8212cons.htm","dprev"],
+ ["Lei 8.213/1991 (planos de benefícios da previdência)","https://www.planalto.gov.br/ccivil_03/leis/l8213cons.htm","dprev"],
+ ["Decreto 3.048/1999 (Regulamento da Previdência Social)","https://www.planalto.gov.br/ccivil_03/decreto/d3048.htm","dprev"],
+ ["Decreto 9.580/2018 (Regulamento do Imposto de Renda · RIR)","https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/decreto/d9580.htm","lt"],
+ ["Lei 7.713/1988 (Imposto de Renda · pessoa física)","https://www.planalto.gov.br/ccivil_03/leis/l7713.htm","lt"],
+ ["Lei 9.250/1995 (Imposto de Renda · pessoa física)","https://www.planalto.gov.br/ccivil_03/leis/l9250.htm","lt"],
+ ["Decreto-Lei 1.598/1977 (Imposto de Renda · pessoa jurídica)","https://www.planalto.gov.br/ccivil_03/decreto-lei/del1598.htm","lt"],
+ ["Lei 9.249/1995 (IRPJ e CSLL)","https://www.planalto.gov.br/ccivil_03/leis/l9249.htm","lt"],
+ ["Lei 9.430/1996 (IRPJ, CSLL e processo de consulta)","https://www.planalto.gov.br/ccivil_03/leis/l9430.htm","lt"],
+ ["Lei 12.973/2014 (IRPJ e CSLL · contabilidade nova)","https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2014/lei/l12973.htm","lt"],
+ ["Lei 14.596/2023 (preços de transferência)","https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14596.htm","lt"],
+ ["Lei 7.689/1988 (CSLL)","https://www.planalto.gov.br/ccivil_03/leis/l7689.htm","lt"],
+ ["Lei 9.718/1998 (PIS e Cofins cumulativos)","https://www.planalto.gov.br/ccivil_03/leis/l9718.htm","lt"],
+ ["Lei 10.637/2002 (PIS não cumulativo)","https://www.planalto.gov.br/ccivil_03/leis/2002/l10637.htm","lt"],
+ ["Lei 10.833/2003 (Cofins não cumulativa)","https://www.planalto.gov.br/ccivil_03/leis/2003/l10.833.htm","lt"],
+ ["Decreto 7.212/2010 (Regulamento do IPI · RIPI)","https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2010/decreto/d7212.htm","lt"],
+ ["Decreto 6.306/2007 (Regulamento do IOF)","https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2007/decreto/d6306.htm","lt"],
+ ["Lei 9.393/1996 (ITR)","https://www.planalto.gov.br/ccivil_03/leis/l9393.htm","lt"],
+ ["Lei 10.336/2001 (CIDE-Combustíveis)","https://www.planalto.gov.br/ccivil_03/leis/leis_2001/l10336.htm","lt"],
+ ["LC 214/2025 (IBS, CBS e Imposto Seletivo)","https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm","lt"],
+ ["Decreto 12.955/2026 (Regulamento da CBS)","https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/decreto/d12955.htm","lt"],
+ ["LC 123/2006 (Simples Nacional)","https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm","lt"],
+ ["Decreto 6.759/2009 (Regulamento Aduaneiro)","https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2009/decreto/d6759.htm","la"],
+ ["Decreto-Lei 37/1966 (Imposto de Importação e controle aduaneiro)","https://www.planalto.gov.br/ccivil_03/decreto-lei/del0037.htm","la"],
+ ["Decreto-Lei 1.455/1976 (bagagem, perdimento e entreposto)","https://www.planalto.gov.br/ccivil_03/decreto-lei/del1455.htm","la"],
+ ["Lei 9.019/1995 (direitos antidumping e compensatórios)","https://www.planalto.gov.br/ccivil_03/leis/l9019.htm","la"],
+ ["Lei 10.893/2004 (AFRMM · Marinha Mercante)","https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l10.893.htm","la"],
+ ["Lei 11.508/2007 (Zonas de Processamento de Exportação)","https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2007/lei/l11508.htm","la"],
+ ["Decreto-Lei 288/1967 (Zona Franca de Manaus)","https://www.planalto.gov.br/ccivil_03/decreto-lei/del0288.htm","la"],
+ ["LC 105/2001 (sigilo bancário)","https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp105.htm","aud"],
+ ["Portaria RFB 647/2026 (Política de Inteligência Artificial da Receita)","https://normas.receita.fazenda.gov.br/sijut2consulta/consulta.action","dados"]];
+/* normas que não estão no Planalto: o catálogo leva ao site oficial e o aluno envia o PDF */
+const lzPlan=u=>/^https:\/\/(www\.)?planalto\.gov\.br\//.test(String(u||""));
 const LEIS=()=>Object.keys(D).filter(k=>k.startsWith("lei-")&&D[k]&&D[k].arts).map(k=>D[k]).sort((a,b)=>(b.at||0)-(a.at||0));
 /* texto do Planalto → artigos: junta as linhas quebradas e separa artigo, parágrafo, inciso e alínea */
 function leiParse(raw){let t=String(raw||"").replace(/\r/g,"").replace(/[ \t ]+/g," ").replace(/\s*\n\s*/g," ").replace(/\s{2,}/g," ").trim();
@@ -12571,9 +12677,9 @@ function leiFmt(t,gr){let h=esc(t);(gr||[]).forEach(g=>{const e=esc(g);if(e&&h.i
 /* ================= Lei Seca 2: biblioteca, blocos de estudo, camadas, grifos, anotações, modos, ouvir, análise, lei do dia e radar ================= */
 const LZ_UF=[["AC","Constituição do Estado do Acre"],["AL","Constituição do Estado de Alagoas"],["AP","Constituição do Estado do Amapá"],["AM","Constituição do Estado do Amazonas"],["BA","Constituição do Estado da Bahia"],["CE","Constituição do Estado do Ceará"],["DF","Lei Orgânica do Distrito Federal"],["ES","Constituição do Estado do Espírito Santo"],["GO","Constituição do Estado de Goiás"],["MA","Constituição do Estado do Maranhão"],["MT","Constituição do Estado de Mato Grosso"],["MS","Constituição do Estado de Mato Grosso do Sul"],["MG","Constituição do Estado de Minas Gerais"],["PA","Constituição do Estado do Pará"],["PB","Constituição do Estado da Paraíba"],["PR","Constituição do Estado do Paraná"],["PE","Constituição do Estado de Pernambuco"],["PI","Constituição do Estado do Piauí"],["RJ","Constituição do Estado do Rio de Janeiro"],["RN","Constituição do Estado do Rio Grande do Norte"],["RS","Constituição do Estado do Rio Grande do Sul"],["RO","Constituição do Estado de Rondônia"],["RR","Constituição do Estado de Roraima"],["SC","Constituição do Estado de Santa Catarina"],["SP","Constituição do Estado de São Paulo"],["SE","Constituição do Estado de Sergipe"],["TO","Constituição do Estado do Tocantins"]];
 function lzUfHTML(q){const Ls=LEIS(),byN={};Ls.forEach(x=>{byN[norm(x.nome)]=x.id});const L=LZ_UF.filter(([u,n])=>lzMatch(n+" "+u+" constituição estadual lei orgânica",q));if(!L.length)return"";
-  return`<details ${q?"open":""}><summary>Constituições Estaduais e Lei Orgânica do DF <small class="muted">${L.length}</small></summary><p class="muted small" style="margin:6px 0 8px">O texto oficial fica no site de cada Assembleia Legislativa (e da Câmara Legislativa do DF). Abra o texto atualizado, baixe o PDF e envie aqui: a lei entra na sua estante com os artigos separados.</p>${L.map(([u,n])=>{const id=byN[norm(n)];return`<div class="lz-ci"><span><b class="lz-uf">${u}</b> ${esc(n)}</span>${id?`<button class="btn sm" data-a="lzOpen" data-id="${id}">Abrir</button>`:`<span class="lz-ub"><a class="btn sm ghost" href="https://www.google.com/search?q=${encodeURIComponent(n+" texto atualizado "+(u==="DF"?"Câmara Legislativa":"Assembleia Legislativa")+" pdf")}" target="_blank" rel="noopener">Texto oficial ↗</a><label class="btn sm" style="cursor:pointer">${ic("materiais")} Enviar PDF<input type="file" accept="application/pdf,.pdf" data-c="lzPdfUp" data-n="${esc(n)}" hidden></label></span>`}</div>`}).join("")}</details>`}
-const LZ_CATN={dc:"Direito Constitucional",dt:"Direito Tributário",dciv:"Direito Civil",dpc:"Direito Processual Civil",dp:"Direito Penal",dpp:"Direito Processual Penal",da:"Direito Administrativo",lt:"Legislação Tributária",adm:"Direito Financeiro e AFO",cont:"Contabilidade e Empresarial",dtrab:"Direito do Trabalho"};
-function lzGuessSid(cat){const KW={dc:/constitucional/,dt:/tribut[aá]rio/,dciv:/civil/,dpc:/processual civil|processo civil/,dp:/penal/,dpp:/processual penal|processo penal/,da:/administrativo/,lt:/legisla[cç][aã]o tribut/,adm:/financeira|or[cç]ament/,cont:/contabilidade/,dtrab:/trabalho/};const re=KW[cat];const S=re&&ED.find(s=>re.test(norm(s.n))&&!(cat==="dciv"&&/processual/.test(norm(s.n))));return S?S.id:""}
+  return`<details ${q?"open data-uopen":""}><summary>Constituições Estaduais e Lei Orgânica do DF <small class="muted">${L.length}</small></summary><p class="muted small" style="margin:6px 0 8px">O texto oficial fica no site de cada Assembleia Legislativa (e da Câmara Legislativa do DF). Abra o texto atualizado, baixe o PDF e envie aqui: a lei entra na sua estante com os artigos separados.</p>${L.map(([u,n])=>{const id=byN[norm(n)];return`<div class="lz-ci"><span><b class="lz-uf">${u}</b> ${esc(n)}</span>${id?`<button class="btn sm" data-a="lzOpen" data-id="${id}">Abrir</button>`:`<span class="lz-ub"><a class="btn sm ghost" href="https://www.google.com/search?q=${encodeURIComponent(n+" texto atualizado "+(u==="DF"?"Câmara Legislativa":"Assembleia Legislativa")+" pdf")}" target="_blank" rel="noopener">Texto oficial ↗</a><label class="btn sm" style="cursor:pointer">${ic("materiais")} Enviar PDF<input type="file" accept="application/pdf,.pdf" data-c="lzPdfUp" data-n="${esc(n)}" hidden></label></span>`}</div>`}).join("")}</details>`}
+const LZ_CATN={dc:"Direito Constitucional",dt:"Direito Tributário",dciv:"Direito Civil",dpc:"Direito Processual Civil",dp:"Direito Penal",dpp:"Direito Processual Penal",da:"Direito Administrativo",lt:"Legislação Tributária",adm:"Direito Financeiro e AFO",cont:"Contabilidade e Empresarial",dtrab:"Direito do Trabalho",dprev:"Direito Previdenciário",la:"Legislação Aduaneira",aud:"Auditoria",dados:"Fluência em Dados"};
+function lzGuessSid(cat){const KW={dc:/constitucional/,dt:/tribut[aá]rio/,dciv:/civil/,dpc:/processual civil|processo civil/,dp:/penal/,dpp:/processual penal|processo penal/,da:/administrativo/,lt:/legisla[cç][aã]o tribut/,adm:/financeira|or[cç]ament/,cont:/contabilidade/,dtrab:/trabalho/,dprev:/previdenci/,la:/aduaneir/,aud:/auditoria/,dados:/dados|intelig[eê]ncia artificial/};const re=KW[cat];const S=re&&ED.find(s=>re.test(norm(s.n))&&!(cat==="dciv"&&/processual/.test(norm(s.n))));return S?S.id:""}
 const lzNum=s=>norm(String(s||"")).replace(/(\d)\.(?=\d)/g,"$1");
 const lzMatch=(txt,q)=>{if(!q)return true;const a=lzNum(txt);return lzNum(q).split(/\s+/).filter(Boolean).every(w=>a.includes(w))};
 const lzLab=a=>a.k==="sum"?(a.vin?"Súmula Vinculante ":"Súmula ")+a.n:"Art. "+a.n;
@@ -12675,15 +12781,15 @@ function lzRadarHTML(){const R=UI.lzRad,mine=LEIS().map(L=>(L.nome.match(/\d{1,2
    `${R.L.slice(0,UI.lzRadLim||12).map(x=>{const hit=mine.find(n=>x.em.includes(n));return`<div class="lz-rad ${hit?"hit":""}"><div><b>Lei nº ${esc(x.n)}</b> <small class="muted">de ${esc(x.d)}</small>${hit?` <span class="chip warn">mexe na Lei ${esc(hit)} que você estuda</span>`:""}<p class="small" style="margin:2px 0 0">${esc(x.em||"Sem ementa na lista.")}</p></div><span class="row" style="gap:6px"><a class="btn sm ghost" href="${esc(x.url)}" target="_blank" rel="noopener">${ic("ext")} Planalto</a><button class="btn sm" data-a="lzRadAdd" data-u="${esc(x.url)}" data-n="Lei ${esc(x.n)}/${esc(x.d.slice(-4))}">Estudar</button></span></div>`}).join("")}
     ${R.L.length>(UI.lzRadLim||12)?`<div><button class="btn sm ghost" data-a="lzRadMore">Mostrar mais</button></div>`:""}`}</div></section>`}
 /* biblioteca: busca rápida, suas leis com progresso e favoritas, catálogo por matéria */
-function lzHomeHTML(hello){const Ls=LEIS(),q=UI.lzHq||"",fav=!!UI.lzFav,opts=LEI_CAT.map((x,i)=>`<option value="${i}">${esc(x[0])}</option>`).join("");
-  const mine=Ls.filter(x=>lzMatch(x.nome,q)&&(!fav||x.fav)).sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)||(b.at||0)-(a.at||0)),byUrl={};Ls.forEach(x=>{if(x.url)byUrl[x.url]=x.id});
+function lzHomeHTML(hello){const Ls=LEIS(),q=UI.lzHq||"",fav=!!UI.lzFav,opts=LEI_CAT.map((x,i)=>lzPlan(x[1])?`<option value="${i}">${esc(x[0])}</option>`:"").join("");
+  const mine=Ls.filter(x=>lzMatch(x.nome,q)&&(!fav||x.fav)).sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)||(b.at||0)-(a.at||0)),byUrl={},byNm={};Ls.forEach(x=>{if(x.url)byUrl[x.url]=x.id;byNm[norm(x.nome)]=x.id});
   const cat={};LEI_CAT.forEach((x,i)=>{if(!lzMatch(x[0]+" "+(LZ_CATN[x[2]]||""),q))return;(cat[x[2]]=cat[x[2]]||[]).push([x,i])});
   const it=x=>{const n=x.arts.length,b=Object.keys(x.biz||{}).length,busy=LEI_BUSY.has(x.id),p=lzProg(x);return`<div class="lz-it2"><button class="lz-fav ${x.fav?"on":""}" data-a="lzFavT" data-id="${x.id}" aria-label="${x.fav?"Tirar das favoritas":"Marcar como favorita"}" aria-pressed="${!!x.fav}">★</button>
     <button class="lz-it" data-a="lzOpen" data-id="${x.id}"><b>${esc(x.nome)}</b><small>${n} ${n>1?"itens":"item"} · ${x.done?"bizurada":busy?"bizurando "+(x.cur||0)+" de "+(x.tot||"?"):b?"bizurada em parte ("+Math.round(b/n*100)+"%)":"sem bizus ainda"}${x.sid&&SUB(x.sid)?" · "+esc(SUB(x.sid).n):""}</small><span class="lz-bp" aria-hidden="true"><i style="width:${p}%"></i></span></button><small class="lz-bpn">${p}%</small></div>`};
   return hello+lzDiaHTML()+`<section class="card"><div class="card-b" style="display:grid;gap:10px"><label class="lz-hs">${ic("list")}<input class="inp" id="lzHq" value="${esc(q)}" placeholder="Busca rápida: nome, número ou tema (ex. 8.112, improbidade, ICMS)" autocomplete="off"></label>
    <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm ${fav?"pri":"ghost"}" data-a="lzFavF" aria-pressed="${fav}">★ Minhas favoritas (${Ls.filter(x=>x.fav).length})</button></div></div></section>
    ${Ls.length?`<section class="card"><div class="card-h"><h2>Suas leis</h2><span class="r muted small">o percentual é o quanto você já leu</span></div><div class="card-b lz-list">${mine.map(it).join("")||`<p class="muted" style="margin:0">Nenhuma lei sua com essa busca.</p>`}</div></section>`:""}
-   <section class="card"><div class="card-h"><h2>Legislações disponíveis</h2><span class="r muted small">texto oficial do Planalto, das Assembleias e da CLDF</span></div><div class="card-b lz-cat">${lzUfHTML(q)}${Object.keys(cat).map(k=>`<details ${q?"open":""}><summary>${esc(LZ_CATN[k]||k)} <small class="muted">${cat[k].length}</small></summary>${cat[k].map(([x,i])=>{const id=byUrl[x[1]];return`<div class="lz-ci"><span>${esc(x[0])}</span>${id?`<button class="btn sm" data-a="lzOpen" data-id="${id}">Abrir</button>`:`<button class="btn sm pri" data-a="lzCatI" data-i="${i}">${ic("dl")} Adicionar</button>`}</div>`}).join("")}</details>`).join("")||`<p class="muted" style="margin:0">Nada no catálogo com essa busca. Procure no Planalto abaixo.</p>`}</div></section>
+   <section class="card"><div class="card-h"><h2>Legislações disponíveis</h2><span class="r muted small">texto oficial do Planalto, da Receita, das Assembleias e da CLDF</span></div><div class="card-b lz-cat">${lzUfHTML(q)}${Object.keys(cat).map(k=>`<details ${q?"open data-uopen":""}><summary>${esc(LZ_CATN[k]||k)} <small class="muted">${cat[k].length}</small></summary>${cat[k].map(([x,i])=>{const pl=lzPlan(x[1]),id=pl?byUrl[x[1]]:byNm[norm(x[0])];return`<div class="lz-ci"><span>${esc(x[0])}</span>${id?`<button class="btn sm" data-a="lzOpen" data-id="${id}">Abrir</button>`:pl?`<button class="btn sm pri" data-a="lzCatI" data-i="${i}">${ic("dl")} Adicionar</button>`:`<span class="lz-ub"><a class="btn sm ghost" href="${esc(x[1])}" target="_blank" rel="noopener">Texto oficial ↗</a><label class="btn sm" style="cursor:pointer">${ic("materiais")} Enviar PDF<input type="file" accept="application/pdf,.pdf" data-c="lzPdfUp" data-n="${esc(x[0])}" hidden></label></span>`}</div>`}).join("")}</details>`).join("")||`<p class="muted" style="margin:0">Nada no catálogo com essa busca. Procure no Planalto abaixo.</p>`}</div></section>
    <section class="card"><div class="card-h"><h2>Adicionar outra norma</h2></div><div class="card-b" style="display:grid;gap:10px">
      <div class="row" style="gap:8px;flex-wrap:wrap"><input class="inp" id="lzQ" style="flex:1 1 280px" value="${esc(q.length>2?q:"")}" placeholder="Qual lei? ex. Lei 8.137/1990, crimes contra a ordem tributária"><button class="btn" data-a="lzFind">${ic("bulb")} Procurar no Planalto</button></div>
      <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><label class="btn" style="cursor:pointer">${ic("materiais")} ${UI.lzUp?esc(UI.lzUp):"Enviar o PDF de uma norma ou de súmulas"}<input type="file" accept="application/pdf,.pdf" data-c="lzPdfUp" hidden></label><span class="muted small" style="flex:1 1 240px">Resolução, regimento, portaria ou súmulas (STF e STJ). O PDF precisa ter texto. Súmulas oficiais: <a href="https://portal.stf.jus.br/jurisprudencia/sumariosumulas.asp?base=26" target="_blank" rel="noopener">STF</a> · <a href="https://scon.stj.jus.br/SCON/sumstj/" target="_blank" rel="noopener">STJ</a>.</span></div>
@@ -13724,6 +13830,7 @@ function apModal(){const c=core(),r=curMeta();if(c.gj){toast("Com o planejamento
     ${cur?`<button class="ap-o" data-a="apGo" data-v="cur"><b>${ic("list")} Mudar as atividades desta meta</b><small>Trocar, tirar, reordenar ou mudar o tempo das atividades da Meta ${pad(r.n)}.</small></button>`:""}
     <button class="ap-o" data-a="apGo" data-v="next"><b>${ic("plus")} Montar a próxima meta</b><small>Deixe pronta a próxima meta, no padrão da plataforma ou do seu jeito.</small></button>
     <button class="ap-o" data-a="apGo" data-v="rot"><b>${ic("rotina")} Mudar os horários da semana</b><small>Abre a Rotina para mexer nos dias e horas de estudo.</small></button>
+    <button class="ap-o" data-a="ajLiga" aria-pressed="${ajOn()}"><b>${ic("target")} Ajuste automático a cada meta: ${ajOn()?"ligado":"desligado"}</b><small>${ajOn()?"Quando uma meta nova abre, a Jornada dá mais atividades às matérias com acerto abaixo de "+AJ_REGUA+"% e mostra o porquê. Toque para desligar.":"O plano só muda quando você pedir. Toque para ligar de novo."}</small></button>
    </div></div></div>`;setTimeout(()=>{const i=$("apAsk");if(i)i.focus()},40)}
 /* ---------- Falar com a IA: o mesmo botão para desempenho, conteúdo e plano ---------- */
 function iaModal(){$("layer3").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Falar com a IA"><div class="box cs ap-box" style="max-width:600px"><div class="vh"><h3>${ic("bulb")} Falar com a IA</h3><button class="ibtn" data-a="volClose" aria-label="Fechar">${ic("close")}</button></div>
@@ -13815,7 +13922,7 @@ function vMeta(){try{ensureCodes()}catch(e){console.error(e)}
       <div class="segbar" role="img" aria-label="${dn} de ${ts.length} atividades cumpridas">${ts.map(t=>`<i class="${t.ph} ${t.done?"":"p"}"></i>`).join("")}</div>`}
       <div class="m-stats"><span>${ic("check")}<b>${dn}</b> de ${ts.length} atividades</span><span><b>${nsub}</b> disciplinas</span><span><b>${fmtM(sum(ts.map(t=>t.min)))}</b> previstos</span><span>Iniciada <b>${dm(r.start)}</b></span><span>Prazo <b>${dm(mLast(r))}</b>${r.adi?" · adiada "+r.adi+"x":""}</span><span class="chip ${st.c}"><span class="d"></span>${st.t}</span></div>
       ${VIS()?metaNow(ts,locks,r):`<div class="phases">${phases}</div>`}
-      ${notice}
+      ${notice}${ajNoticeHTML(r)}
     ${VIS()?"</div>":""}</div>${VIS()?metaParty(r):""}</div></section>
     ${VIS()?`<div class="hj-side">${nextCardJx(r,rem)}${revMini()}</div>`:nextCard(r,rem)}</div>`;
   const mv=UI.mview||"lista";
@@ -14089,7 +14196,7 @@ const concQ=()=>{try{const p=planInfo(ACTIVE)||{};if(IS_TJ)return"TJ-SP (Oficial
 const estSearch=()=>"https://www.estrategiaconcursos.com.br/app/dashboard/cursos#:~:text="+encodeURIComponent(concQ());
 const usesEst=()=>{try{const PF=core().perfil||{},P=PF.plats||{},v=P["Estratégia Concursos"]||(PF.fromOb||obChose()?"":DEFP["Estratégia Concursos"]);return!!v&&v!=="nao"}catch(e){return false}};
 /* aluno sem curso nesta matéria: estuda pela lei seca (Planalto ou LexML, oficiais) e pelas questões do TEC do mesmo assunto */
-const LEI_KW=[[/constitui[çc][ãa]o|constitucional|\bCF\b|\bCF\/88/i,"Constituição Federal"],[/\bLRF\b|responsabilidade fiscal/i,"LC 101"],[/improbidade/i,"Lei 8.429"],[/licita[çc]|contratos administrativos/i,"Lei 14.133"],[/processo administrativo/i,"Lei 9.784"],[/\bICMS\b|kandir/i,"LC 87"],[/\bISS\b|\bISSQN\b/i,"LC 116"],[/sociedades? an[ôo]nimas?|sociedades por a[çc][õo]es/i,"Lei 6.404"],[/direito financeiro|\bLei 4\.?320/i,"Lei 4.320"],[/processo penal|processual penal|\bCPP\b/i,"Código de Processo Penal"],[/c[óo]digo penal|direito penal|\bCP\b/i,"Código Penal"],[/processo civil|processual civil|\bCPC\b/i,"Código de Processo Civil"],[/c[óo]digo civil|direito civil|\bCC\b/i,"Código Civil"],[/LINDB/i,"LINDB"],[/tribut[áa]rio nacional|direito tribut[áa]rio|\bCTN\b/i,"Código Tributário Nacional"],[/\bCLT\b|consolida[çc][ãa]o das leis do trabalho/i,"CLT"]];
+const LEI_KW=[[/processo administrativo fiscal|\bPAF\b/i,"Decreto 70.235"],[/defesa do contribuinte/i,"LC 225"],[/cons[óo]rcios? p[úu]blicos?/i,"Lei 11.107"],[/\bLGPD\b|prote[çc][ãa]o de dados pessoais/i,"Lei 13.709"],[/acesso [àa] informa[çc][ãa]o|\bLAI\b/i,"Lei 12.527"],[/crimes? contra a ordem tribut/i,"Lei 8.137"],[/cautelar fiscal/i,"Lei 8.397"],[/simples nacional|microempresa/i,"LC 123"],[/pre[çc]os? de transfer[êe]ncia/i,"Lei 14.596"],[/imposto (sobre a )?renda|\bIRP[FJ]\b/i,"Decreto 9.580"],[/\bCSLL\b|contribui[çc][ãa]o social sobre o lucro/i,"Lei 7.689"],[/\bIPI\b|produtos industrializados/i,"Decreto 7.212"],[/\bIOF\b/i,"Decreto 6.306"],[/\bITR\b|territorial rural/i,"Lei 9.393"],[/\bCIDE\b/i,"Lei 10.336"],[/\bCBS\b|\bIBS\b|imposto seletivo/i,"LC 214"],[/\bPIS\b|\bCofins\b/i,"Lei 10.833"],[/antidumping/i,"Lei 9.019"],[/\bAFRMM\b|marinha mercante/i,"Lei 10.893"],[/\bZPE\b|processamento de exporta/i,"Lei 11.508"],[/zona franca/i,"Decreto-Lei 288"],[/aduaneir|despacho aduaneiro|regimes? aduaneiros?/i,"Decreto 6.759"],[/sigilo banc[áa]rio|institui[çc][õo]es financeiras/i,"LC 105"],[/custeio da seguridade|seguridade social/i,"Lei 8.212"],[/previd[êe]ncia|previdenci[áa]rio|benef[íi]cios? previdenci/i,"Lei 8.213"],[/constitui[çc][ãa]o|constitucional|\bCF\b|\bCF\/88/i,"Constituição Federal"],[/\bLRF\b|responsabilidade fiscal/i,"LC 101"],[/improbidade/i,"Lei 8.429"],[/licita[çc]|contratos administrativos/i,"Lei 14.133"],[/processo administrativo/i,"Lei 9.784"],[/\bICMS\b|kandir/i,"LC 87"],[/\bISS\b|\bISSQN\b/i,"LC 116"],[/sociedades? an[ôo]nimas?|sociedades por a[çc][õo]es/i,"Lei 6.404"],[/direito financeiro|\bLei 4\.?320/i,"Lei 4.320"],[/processo penal|processual penal|\bCPP\b/i,"Código de Processo Penal"],[/c[óo]digo penal|direito penal|\bCP\b/i,"Código Penal"],[/processo civil|processual civil|\bCPC\b/i,"Código de Processo Civil"],[/c[óo]digo civil|direito civil|\bCC\b/i,"Código Civil"],[/LINDB/i,"LINDB"],[/tribut[áa]rio nacional|direito tribut[áa]rio|\bCTN\b/i,"Código Tributário Nacional"],[/\bCLT\b|consolida[çc][ãa]o das leis do trabalho/i,"CLT"]];
 function leiDoTema(sid,txt){txt=String(txt||"");const S=SUB(sid).n||"";if(typeof LEI_CAT==="undefined")return null;
   const nums=(txt.match(/\b\d{1,2}\.\d{3}\b|\b(?:LC|Lei Complementar)\s*n?º?\s*\d{2,3}\b/gi)||[]).map(x=>x.replace(/\D/g,""));
   let hit=LEI_CAT.find(L=>nums.some(n=>n.length>=2&&new RegExp("\\b"+n+"\\b").test(L[0].replace(/\./g,""))));
@@ -15445,9 +15552,16 @@ function auxCtx(t){const s=SUB(t.sid),au=t.aula?auOf(t.sid,t.aula):null,tps=uniq
 /* bizu sem IA: o que as questões do PDF cobram destas páginas, a incidência, as marcações do aluno e os assuntos */
 function bizuLocal(t,noTop){const M=mentorOf(t),p=t.pdf&&pdf(t.pdf);if(!M)return"";const out=[];
   const inc=M.att.filter(x=>/^Cai muito/.test(x)),qa=M.att.filter(x=>/\(cobrado /.test(x)),oth=M.att.filter(x=>!/^Cai muito|\(cobrado /.test(x));
-  out.push("## O que cai destas páginas");inc.forEach(x=>out.push("- ATENÇÃO: "+x));
+  out.push("## O que mais cai destas páginas");inc.forEach(x=>out.push("- ATENÇÃO: "+x));
   const L6=(qa.length?qa:oth).slice(0,6),cnt=x=>{const m=x.match(/em (\d+) questões/);return m?+m[1]:/\(cobrado/.test(x)?1:0},top=new Set(L6.map((x,i)=>[cnt(x),i]).filter(v=>v[0]>1||!qa.length).sort((a,b)=>b[0]-a[0]||a[1]-b[1]).slice(0,inc.length?1:2).map(v=>v[1]));
-  L6.forEach((x,i)=>{const m=x.match(/^p\. (\d+) – (.+?)(?: \((cobrado[^)]*)\))?$/);out.push("- "+(top.has(i)?"ATENÇÃO: ":"")+(m?"**p. "+m[1]+"** – "+m[2]+(m[3]?" ("+m[3]+")":""):x))});
+  /* 27/12: sem IA, o bizu mostra só a regra limpa de cada ponto, do que mais cai para o que menos cai:
+     tira enunciado de questão copiado do PDF, conectivos de abertura e corta numa frase curta */
+  const QZ=/\bquest[aã]o\s*\d|\b(cespe|cebraspe|fgv|vunesp|fcc|cesgranrio|quadrix|idecan|aocp)\b|\(\s*[A-Z]{2,}[^)]*\)\s*\d{4}|\b\d{4}\s+(cespe|fgv)|gabarito|alternativa|assinale|julgue o item|\b\d{7,}\b/i;
+  const limpa=x=>{let t=String(x).replace(/\s+/g," ").trim().replace(/^(assim|portanto|logo|ou seja|dessa forma|desse modo|nesse sentido|conforme (estudamos|vimos)|como (vimos|estudamos)|veja|note|observe)\s*,?\s*/i,"");
+    if(t.length>230){const c=t.slice(0,230),k=Math.max(c.lastIndexOf(". "),c.lastIndexOf("; "));t=(k>90?c.slice(0,k+1):c.replace(/\s+\S*$/,"")+"…")}
+    t=t.replace(/[;:,]\s*$/,"…");return t.charAt(0).toUpperCase()+t.slice(1)};
+  const pts=L6.map((x,i)=>{const m=x.match(/^p\. (\d+) – (.+?)(?: \((cobrado[^)]*)\))?$/);return m?{p:m[1],s:m[2],c:m[3]||"",n:cnt(x),i}:{p:"",s:x,c:"",n:cnt(x),i}}).filter(z=>z.s&&!QZ.test(z.s)).sort((a,b)=>b.n-a.n||a.i-b.i);
+  pts.forEach((z,j)=>{out.push("- "+(j===0&&z.n>1?"ATENÇÃO: ":"")+"**Regra"+(z.p?" (p. "+z.p+")":"")+":** "+limpa(z.s)+(z.n?" 🎯 "+(z.n>1?"Caiu em "+z.n+" questões do PDF":"Caiu numa questão do PDF")+".":""))});
   if(p){const own=hlIn(p.id,t.pa,t.pb).filter(h=>h.c!=="q");if(own.length){out.push("## Suas marcações");own.slice(0,6).forEach(h=>out.push("- **"+HLC[h.c][0]+"**: "+h.t))}}
   if(!noTop&&M.top.length){out.push("## Assuntos do trecho");out.push("- "+M.top.slice(0,7).map(x=>String(x).replace(/\s*\(p\. \d+\)/,"")).join(" · "))}
   return out.length>1?out.join("\n"):""}
@@ -16493,7 +16607,7 @@ function leiReg(){const now=Date.now();if(LEI_REG_C.v&&now-LEI_REG_C.t<2500)retu
   try{LEI_CAT.forEach(x=>{const k=leiChave(x[0])||("cat-"+norm(x[0]).replace(/[^a-z]+/g,"").slice(0,16));
     const nr=Object.keys(LEI_NOME_RE).find(n=>x[0].startsWith(n));const re=leiReDe(leiChave(x[0]))||(nr?LEI_NOME_RE[nr]:null);
     let sid="";try{sid=lzGuessSid(x[2])}catch(e){}
-    put({key:k,re,nome:x[0],url:x[1]},sid)})}catch(e){}
+    put({key:k,re,nome:x[0],url:lzPlan(x[1])?x[1]:""},sid)})}catch(e){}
   /* 3) leis que o edital cita, matéria por matéria */
   try{ED.forEach(S=>{const tx=[S.n,...(S.t||[]).map(t=>Array.isArray(t)?t[0]:t)].join(" ; ");
     for(const m of tx.matchAll(LEI_EDT_RE)){const tipo=/complementar|^LC$/i.test(m[1])?"lc":/decreto/i.test(m[1])?"dl":"l",num=m[2].replace(/\./g,"");
@@ -20927,8 +21041,8 @@ const A={
   pbOff(){const c=core();c.planB={};touch("core");render()},
   ckDone(){core().ck=today();touch("core");render();toast("Check-in da semana concluído")},
   ckMentor(){core().ck=today();touch("core");A.mtOpen()},
-  async lzCat(){const i=($("lzCat")||{}).value;if(i===""){toast("Escolha uma lei da lista");return}const x=LEI_CAT[+i];let sid=($("lzSid")||{}).value||"";
-    if(!sid){const KW={dc:/constitucional/,dt:/tribut[aá]rio/,dciv:/civil/,dpc:/processual civil|processo civil/,dp:/penal/,dpp:/processual penal|processo penal/,da:/administrativo/,lt:/legisla[cç][aã]o tribut/,adm:/financeira|or[cç]ament/,cont:/contabilidade/,dtrab:/trabalho/};const re=KW[x[2]];const S=re&&ED.find(s=>re.test(norm(s.n))&&!(x[2]==="dciv"&&/processual/.test(norm(s.n))));if(S)sid=S.id}
+  async lzCat(){const i=($("lzCat")||{}).value;if(i===""){toast("Escolha uma lei da lista");return}const x=LEI_CAT[+i];if(!x||!lzPlan(x[1]))return;let sid=($("lzSid")||{}).value||"";
+    if(!sid){const KW={dc:/constitucional/,dt:/tribut[aá]rio/,dciv:/civil/,dpc:/processual civil|processo civil/,dp:/penal/,dpp:/processual penal|processo penal/,da:/administrativo/,lt:/legisla[cç][aã]o tribut/,adm:/financeira|or[cç]ament/,cont:/contabilidade/,dtrab:/trabalho/,dprev:/previdenci/,la:/aduaneir/,aud:/auditoria/,dados:/dados|intelig[eê]ncia artificial/};const re=KW[x[2]];const S=re&&ED.find(s=>re.test(norm(s.n))&&!(x[2]==="dciv"&&/processual/.test(norm(s.n))));if(S)sid=S.id}
     await leiAdd(x[0],x[1],sid)},
   async lzFind(){const q=(($("lzQ")||{}).value||"").trim();if(q.length<3){toast("Escreva qual lei você quer");return}if(typeof window.jxFn!=="function"){toast("Atualize a página para usar a lei seca");return}
     toast("Procurando no site do Planalto…");try{const r=await window.jxFn({mode:"lei_busca",q});if(!r||!r.url){toast("Não achei essa lei no Planalto. Tente escrever o número, por exemplo: Lei 8.137/1990");return}
@@ -20957,7 +21071,7 @@ const A={
   lzAn(el){lzAnalise(+el.dataset.i)},
   lzFavT(el){const L=D["lei-"+el.dataset.id];if(!L)return;L.fav=!L.fav;touch("lei-"+L.id);render()},
   lzFavF(){UI.lzFav=!UI.lzFav;render()},
-  async lzCatI(el){const x=LEI_CAT[+el.dataset.i];if(!x)return;await leiAdd(x[0],x[1],lzGuessSid(x[2]))},
+  async lzCatI(el){const x=LEI_CAT[+el.dataset.i];if(!x||!lzPlan(x[1]))return;await leiAdd(x[0],x[1],lzGuessSid(x[2]))},
   ldGo(){const P=lzDiaPick();if(!P.length)return;const st=lzDiaSt();UI.ld={L:P,k:st&&!st.fim?(st.k||0):0,ok:st&&!st.fim?st.ok||0:0,er:st&&!st.fim?st.er||0:0,show:false};ldModal()},
   ldShow(){if(!UI.ld)return;UI.ld.show=true;ldModal()},
   ldAns(el){const X=UI.ld;if(!X)return;const ok=el.dataset.v==="1",[lid,i]=X.L[X.k],L=D["lei-"+lid];if(ok)X.ok++;else{X.er++}
@@ -21083,8 +21197,13 @@ const A={
   mpRedo(){A.mtOpen();if(UI.mt)A.mtAI()},
   mtOpen(){if(core().gj){toast("Com o planejamento do Guruja, as metas vêm de lá");return}const M=mentorStats();UI.mt={M,P:mentorAuto(M),busy:0};mentorModal()},
   mtClose(){UI.mt=null;$("layer3").innerHTML=""},
+  ajOk(){const md=metaDoc(core().cur);if(md&&md.aj){md.aj.ok=1;touch("m-"+md.n)}render()},
+  ajMeu(){if(mtdOn())A.mtdOpen();else apModal()},
+  ajUndo(){const c=core(),r=curMeta(),md=r&&metaDoc(r.n);if(!md||!md.aj||started(r.n))return;c.mw=md.aj.prev||undefined;if(!c.mw)delete c.mw;md.aj.undo=1;touch("m-"+r.n);touch("core");simCache.key="";
+    try{replanCurrent()}catch(e){console.error(e)}render();toast("Ajuste desfeito: a meta voltou ao plano anterior")},
+  ajLiga(){const c=core();c.ajAuto=ajOn()?0:1;touch("core");apModal();toast(ajOn()?"Ajuste automático ligado: a cada meta nova a Jornada confere o seu acerto":"Ajuste automático desligado: o plano só muda quando você pedir")},
   async mtAI(){const X=UI.mt;if(!X||!SAMPLE)return;X.busy=1;mentorModal();try{X.P=await (POS()?mentorPosPlan:mentorAIPlan)(X.M)}catch(e){toast("A IA não respondeu agora; ficou a análise automática")}X.busy=0;mentorModal()},
-  mtApply(){const X=UI.mt;if(!X||!X.P)return;const c=core();c.mw={w:X.P.w,why:X.P.why,resumo:X.P.resumo,src:X.P.src,at:today()};if(X.P.mp)c.mentorPos=X.P.mp;delete c.nextDraft;touch("core");simCache.key="";
+  mtApply(){const X=UI.mt;if(!X||!X.P)return;const c=core();c.mw={w:X.P.w,why:X.P.why,resumo:X.P.resumo,src:X.P.src,at:today()};if(X.P.src==="ia")c.mw.p0=ajP0(X.M);if(X.P.mp)c.mentorPos=X.P.mp;delete c.nextDraft;touch("core");simCache.key="";
     const re=replanCurrent();UI.mt=null;$("layer3").innerHTML="";render();toast(re?"Meta atual e próximas metas recalculadas":"Próximas metas recalculadas (a meta atual já começou e fica como está)")},
   qfSt(el){const f=UI[el.dataset.k];if(!f)return;f.st=el.dataset.v;UI[el.dataset.pk]=0;UI.qzKeep=null;rerenderQz()},
   rsAIv(el){UI.rsAIv=+el.dataset.v;render()},
