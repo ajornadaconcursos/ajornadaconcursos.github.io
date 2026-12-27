@@ -63,7 +63,9 @@
              Antes, toda abertura baixava a conta inteira (dezenas de MB) e passava do tempo limite do banco. */
           const meta = []; const N = 1000;
           for (let from = 0; ; from += N) {
-            const { data, error } = await T().select("path,updated_at").eq("parent", path).order("path").range(from, from + N - 1);
+            /* banco ocupado (muitos alunos abrindo juntos): tenta a mesma página de novo antes de desistir da abertura inteira */
+            let data, error;
+            for (let t = 0; t < 3; t++) { ({ data, error } = await T().select("path,updated_at").eq("parent", path).order("path").range(from, from + N - 1)); if (!error) break; if (t < 2) await new Promise(r => setTimeout(r, 1500 * (t + 1))); }
             if (error) throw pgErr(error);
             meta.push(...(data || []).filter(r => !(skip && skip.test(lastSeg(r.path)))));
             if (!data || data.length < N) break;
@@ -1099,7 +1101,8 @@
         localStorage.setItem("jx-owner", UID);
       } catch (e) { }
       if (await resetCheck(s.user, true)) return;
-      setInterval(() => { resetCheck(null, false); }, 45000);
+      /* a cada 5 min (antes 45 s): cada conferência é uma chamada ao servidor de login; ao voltar para a aba continua conferindo na hora */
+      setInterval(() => { resetCheck(null, false); }, 300000);
       document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") resetCheck(null, false); });
       const g = $("#jx-gate"); if (g) {
         /* a abertura aparece já inteira por baixo da tela de entrada e só então a entrada sai (antes ela surgia aos poucos e a tela ficava vazia por um instante) */
