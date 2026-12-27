@@ -244,6 +244,7 @@ html:root[data-lav="1"] body{background:transparent!important;min-height:100vh}
 .pl-pisca{--pl-c:var(--warn,#d08a1e);position:relative;border-color:color-mix(in srgb,var(--pl-c) 45%,transparent)!important}.pl-pisca::after{content:"";position:absolute;inset:-1px;border-radius:inherit;border:1px solid var(--pl-c);box-shadow:0 0 0 4px color-mix(in srgb,var(--pl-c) 28%,transparent),0 0 22px color-mix(in srgb,var(--pl-c) 35%,transparent);pointer-events:none;opacity:0;animation:plPisca 1.6s ease-in-out infinite;will-change:opacity}.pl-pisca.alta,.pl-alta.pl-pisca{--pl-c:var(--bad,#d0453a)}.pl-pisca .pl-dot{animation:plDot 1.6s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.pl-pisca::after,.pl-pisca .pl-dot{animation-duration:3.2s}}
 .pl-peso{display:inline-flex!important;width:auto!important;font-size:11px;font-weight:600;padding:1px 8px;margin-left:6px;vertical-align:2px}
+.qb-ofi{font-size:.86em;padding:6px 10px;border-radius:10px;border:1px solid color-mix(in srgb,var(--ok,#2e9e5b) 45%,transparent);background:color-mix(in srgb,var(--ok,#2e9e5b) 10%,transparent);margin:-4px 0 6px}.qb-ofi.aut{border-color:var(--line2,#555);background:transparent;opacity:.85}.qb-ofi a{text-decoration:underline}
 </style><script>try{if(localStorage.getItem("jx-lav")==="1"&&localStorage.getItem("jornada-skin")!=="classic"){document.documentElement.dataset.lav="1";document.documentElement.style.colorScheme="light"}}catch(e){}</script>
 <style id="ctp-css">/* Constelações do Edital em perspectiva */
 .ctp{--ctp-a:#8f5cff;--ctp-b:#ff5f8f;--ctp-hot:#ff5f8f;position:relative;border-radius:20px;border:1px solid color-mix(in srgb,var(--fg) 10%,transparent);background:radial-gradient(80% 90% at 50% 60%,rgba(123,60,255,.16),transparent 70%),linear-gradient(180deg,#0e0b26,#090719);padding:16px 18px 10px;margin:0 0 16px;overflow:hidden;color:#efeaff}
@@ -7845,7 +7846,48 @@ document.addEventListener("click",e=>{const el=e.target.closest&&e.target.closes
   const r=Array.isArray(rows)?qbDiscApply(rows,"coorte importada"):null;
   toast(r?("D calculado para "+r.questoes+" questões (coorte de "+r.coorte+", grupos de "+r.grupo+")"):"Cole o JSON da coorte com pelo menos 10 alunos");if(r)render()}});
 function qbStore(){const c=core();c.qbank=c.qbank||{imp:[],done:{},cad:{}};c.qbank.imp=c.qbank.imp||[];c.qbank.done=c.qbank.done||{};c.qbank.cad=c.qbank.cad||{};return c.qbank}
-function qbAll(){return QB_SEED.concat(qbStore().imp||[])}
+/* ===== Questões de provas oficiais =====
+   Questões reais de concursos (FGV, Cebraspe, Quadrix), tiradas do caderno oficial de cada banca e conferidas
+   com o gabarito definitivo. Ficam num arquivo à parte (provas/oficiais.json), baixado só depois que o app abriu,
+   então não pesam na abertura nem na conta do aluno: na conta só ficam os ids feitos, acertos e erros. */
+/* Por enquanto só contas de administrador (plano "dono") veem as provas oficiais: aluno não baixa o arquivo nem vê a área.
+   Para abrir a todos, troque PO_SO_EQUIPE para false. */
+const PO_SO_EQUIPE=true;const PO_VIS=()=>!PO_SO_EQUIPE||(window.JX_ACESSO||{}).st==="dono";
+let QB_OFI=[],QB_OFI_P=[],QB_OFI_PI={},QB_OFI_ST=0,QB_OFI_PR=null;
+function qbOfiLoad(){if(!PO_VIS())return Promise.resolve();if(QB_OFI_ST)return QB_OFI_PR||Promise.resolve();QB_OFI_ST=1;
+ QB_OFI_PR=fetch("provas/oficiais.json?v=20261227d").then(r=>r.ok?r.json():Promise.reject(new Error("HTTP "+r.status))).then(d=>{
+  QB_OFI_P=d.provas||[];QB_OFI_PI={};QB_OFI_P.forEach(p=>QB_OFI_PI[p.id]=p);
+  QB_OFI=(d.q||[]).map(x=>{const p=QB_OFI_PI[x.p]||{};return{id:x.id,materia:x.m,assunto:x.a||"",banca:(p.b||"")+" · prova oficial",fonte:x.l||"",q:x.q,alts:x.o,k:x.k,com:"",oficial:1,prova:x.p,num:x.n}});
+  QB_OFI_ST=2;try{render()}catch(e){}}).catch(e=>{QB_OFI_ST=0;QB_OFI_PR=null;console.warn("provas oficiais",e)});return QB_OFI_PR}
+(function poTry(n){setTimeout(()=>{if(!window.JX_ACESSO&&n<20)return poTry(n+1);(window.requestIdleCallback||(f=>setTimeout(f,1)))(()=>qbOfiLoad())},n?3000:6000)})(0);
+function qbOfiProva(q){return q&&q.oficial?QB_OFI_PI[q.prova]||null:null}
+/* matéria da prova oficial -> matéria do edital ativo (para Erradas, revisão e resumo caírem no lugar certo) */
+function qbOfiSid(q){const m=qbNorm(q&&q.materia);if(!m)return"";const E=(ED||[]).filter(S=>S&&S.id);
+ let S=E.find(S=>qbNorm(S.n)===m)||E.find(S=>{const n=qbNorm(S.n);return n&&(n.includes(m)||m.includes(n))});return S?S.id:""}
+function qbOfiReg(pid){const st=qbStore(),k="po|"+pid;return st.done[k]||(st.done[k]={ids:[],ok:[],err:[],lotes:0})}
+function qbOfiStats(pid){const all=QB_OFI.filter(q=>q.prova===pid),R=qbOfiReg(pid),ok=new Set(R.ok||[]),err=new Set(R.err||[]),ids=new Set(R.ids||[]);
+ return{total:all.length,feitas:all.filter(q=>ids.has(q.id)).length,ok:all.filter(q=>ok.has(q.id)).length,err:all.filter(q=>err.has(q.id)).length,faltam:all.filter(q=>!ids.has(q.id)).length,lote:(R.lotes||0)+1}}
+function qbOfiOpen(pid,mode){const all=QB_OFI.filter(q=>q.prova===pid),R=qbOfiReg(pid);
+ const list=(mode==="err"?all.filter(q=>(R.err||[]).includes(q.id)):all.filter(q=>!(R.ids||[]).includes(q.id))).slice(0,30);
+ if(list.length&&mode!=="err"){R.lotes=(R.lotes||0)+1;touch("core")}
+ UI.qb={sid:"",topic:pid,mode:mode||"",n:30,list,i:0,ans:{},sel:null,xs:{},started:Date.now(),cad:"",tid:"",ofi:pid};qbModal()}
+function qbOfiTag(q){const p=qbOfiProva(q);if(!p)return`<div class="qb-ofi aut"><b>Questão autoral</b> · escrita pela A Jornada no estilo da banca</div>`;
+ return`<div class="qb-ofi"><b>Prova oficial</b> · ${esc(p.b)} · ${esc(p.c)} · ${esc(String(p.g||"").replace(/\s*\(.*\)$/,""))} · questão ${q.num} · <a href="${esc(p.u)}" target="_blank" rel="noopener">caderno da banca</a></div>`}
+/* ordem: primeiro a área da carreira do aluno, depois a banca do edital, depois a mais recente */
+function qbOfiRel(p,b){const nm=qbNorm(((curPlan()||{}).name||"")+" "+((typeof CARGO!=="undefined"&&CARGO)||"")+" "+(document.title||""));
+ const ar=/oficial de justica|tribunal|judiciari|tecnico judic|analista judic/.test(nm)?"Tribunais e Magistratura":/policia|delegad|escrivao|agente de pol|papiloscop|\bprf\b|\bpf\b/.test(nm)?"Policial":/procurad/.test(nm)?"Procuradorias":/defensor/.test(nm)?"Defensorias":/fiscal|auditor|receita|sefaz|tribut|iss\b/.test(nm)?"Fiscal":"";
+ return (ar&&p.ar===ar?2:0)+(b&&qbNorm(p.b)===b?1:0)}
+function qbOfiHTML(){if(!PO_VIS())return"";if(QB_OFI_ST!==2){qbOfiLoad();return`<section class="card"><div class="card-b"><h2 style="margin:0">Provas oficiais</h2><p class="muted small" style="margin:6px 0 0"><span class="spin"></span> Carregando as questões de provas reais…</p></div></section>`}
+ const ar=UI.poArea||"",areas=[...new Set(QB_OFI_P.map(p=>p.ar||"Fiscal"))],b=qbNorm(bancaAtual());
+ const ps=QB_OFI_P.filter(p=>(!ar||p.ar===ar)).map(p=>({p,st:qbOfiStats(p.id)})).filter(x=>x.st.total).sort((x,y)=>(qbOfiRel(y.p,b)-qbOfiRel(x.p,b))||(y.p.a-x.p.a));
+ const tot=QB_OFI.length;
+ return`<section class="card po-card"><div class="card-b" style="display:grid;gap:10px">
+  <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><span class="qb-ic">${phIc("Q")}</span><h2 style="margin:0">Provas oficiais</h2><span class="chip">${tot} questões reais · ${QB_OFI_P.length} cadernos</span></div>
+  <p class="muted small" style="margin:0">Questões de provas que já caíram, tiradas do caderno oficial de cada banca, com a resposta do gabarito definitivo (as anuladas ficaram de fora). Cada uma mostra o selo <b>Prova oficial</b>; as que nós escrevemos aparecem como <b>Questão autoral</b>. Errou, entra em Erradas, na revisão e no resumo da matéria. Elas também entram nos cadernos de assunto quando a banca é a do seu edital.</p>
+  <div class="row" style="gap:6px;flex-wrap:wrap">${["",...areas].map(a=>`<button class="btn sm ${a===ar?"pri":"ghost"}" data-qb="poArea" data-ar="${esc(a)}">${a?esc(a):"Todas as áreas"}</button>`).join("")}</div>
+  ${ps.map(({p,st})=>`<div class="cad-row"><span class="cad-t"><b>${esc(p.c)}</b> · ${esc(p.b)} · ${esc(p.g)}<br><span class="muted small">${esc(p.ar||"Fiscal")} · ${qbCtl(st)}</span></span><span class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><button class="btn sm ${st.faltam?"pri":""}" data-qb="poOpen" data-p="${esc(p.id)}" ${st.faltam?"":"disabled"}>${st.feitas?"Continuar":"Resolver"} · lote de 30</button>${st.err?`<button class="btn sm ghost" data-qb="poErr" data-p="${esc(p.id)}">Refazer erradas (${st.err})</button>`:""}<a class="btn sm ghost" href="${esc(p.u)}" target="_blank" rel="noopener">Caderno</a></span></div>`).join("")}
+ </div></section>`}
+function qbAll(){return QB_SEED.concat(PO_VIS()?QB_OFI:[],qbStore().imp||[])}
 function qbKey(sid,topic){return sid+"|"+qbNorm(tShort(topic)).slice(0,60)}
 function qbReg(sid,topic,create){const st=qbStore(),k=qbKey(sid,topic);if(create&&!st.done[k])st.done[k]={ids:[],ok:[],err:[],lotes:0};return st.done[k]||{ids:[],ok:[],err:[],lotes:0}}
 function qbUnion(sid){const st=qbStore(),ids=new Set(),ok=new Set(),err=new Set();Object.keys(st.done||{}).forEach(k=>{if(k.indexOf(sid+"|")!==0)return;const R=st.done[k]||{};(R.ids||[]).forEach(id=>ids.add(id));(R.ok||[]).forEach(id=>ok.add(id));(R.err||[]).forEach(id=>err.add(id))});ok.forEach(id=>err.delete(id));return{ids,ok,err}}
@@ -7854,7 +7896,7 @@ function qbMatch(sid,topic){const S=SUB(sid)||{},b=qbNorm(bancaAtual()),tp=qbNor
  const base=jxMemo("qbm|"+sid+"|"+b,()=>qbAll().filter(q=>{const mat=qbNorm(q.materia),sameMat=q.sid===sid||mat===qbNorm(S.n)||mat.includes(qbNorm(S.n))||qbNorm(S.n).includes(mat);if(!sameMat)return false;
   const qb=qbNorm(q.banca);if(b&&qb&&!qb.includes(b)&&!qb.includes("autoral"))return false;return true}).map(q=>({q,as:qbNorm(q.assunto)})));
  const scored=base.map(({q,as})=>{let sc=as===tp?100:(tp&&(as.startsWith(tp)||tp.startsWith(as))&&Math.min(as.length,tp.length)>=12)?80:0;return{q,sc}}).sort((a,b)=>b.sc-a.sc);if(tp)return scored.filter(x=>x.sc>=80).map(x=>x.q);return scored.map(x=>x.q)}
-function qbStats(sid,topic){const R=qbReg(sid,topic),pool=qbMatch(sid,topic),U=qbUnion(sid),inPool=pool.map(q=>q.id);
+function qbStats(sid,topic){if(UI.qb&&UI.qb.ofi&&!sid&&topic===UI.qb.ofi)return qbOfiStats(topic);const R=qbReg(sid,topic),pool=qbMatch(sid,topic),U=qbUnion(sid),inPool=pool.map(q=>q.id);
  return{total:pool.length,feitas:inPool.filter(id=>U.ids.has(id)).length,ok:inPool.filter(id=>U.ok.has(id)).length,err:inPool.filter(id=>U.err.has(id)).length,faltam:pool.filter(q=>!U.ids.has(q.id)).length,lote:(R.lotes||0)+1}}
 function qbCtl(st,extra){return `${st.feitas} ${st.feitas===1?"feita":"feitas"} · ${st.ok} ${st.ok===1?"acerto":"acertos"} · ${st.err} ${st.err===1?"erro":"erros"} · faltam ${st.faltam} de ${st.total}${extra||""}`}
 function qbBtn(sid,topic){const S=qbStats(sid,topic);
@@ -7887,7 +7929,7 @@ function cadBtn(sid,topic,n){n=Math.max(20,Math.min(30,n||30));const{st}=cadStat
  const ctl=`<span class="chip qb-ctl${tot?"":" qb-vazio"}" title="Controle do caderno interno">${tot?qbCtl(st," no banco"):"Ainda sem questões no banco"}</span>`;
  return tec+cad+ctl}
 function jxSafeSec(fn,label){try{return fn()}catch(e){console.error(label||"secao",e);return`<section class="card"><div class="card-b"><b>${label||"Esta seção"}</b><p class="muted small" style="margin:6px 0 0">Não consegui montar esta parte agora, mas o resto da plataforma segue normal. Recarregue a página; se continuar, me avise.</p></div></section>`}}
-function vCadernos(){return`<div class="hello"><h1>Cadernos</h1><p>As questões de cada assunto num lugar só: o Caderno da Jornada, com o lote que falta resolver, e os cadernos do TEC ligados às suas matérias.</p></div>${cadernosHTML()}${jxSafeSec(()=>tcaMatHTML(),"Questões do TEC")}`}
+function vCadernos(){return`<div class="hello"><h1>Cadernos</h1><p>As questões de cada assunto num lugar só: o Caderno da Jornada, com o lote que falta resolver, e os cadernos do TEC ligados às suas matérias.</p></div>${jxSafeSec(()=>qbOfiHTML(),"Provas oficiais")}${cadernosHTML()}${jxSafeSec(()=>tcaMatHTML(),"Questões do TEC")}`}
 function cadernosHTML(){try{return cadernosHTML0()}catch(e){console.error("cadernosHTML",e);return jxSafeSec(()=>{throw e},"Cadernos da Jornada")}}
 function cadernosHTML0(){cadSync();const b=bancaAtual(),P=curPlan()||{};
  const seenSub=new Set(),EDU=(ED||[]).filter(S=>S&&S.id&&!seenSub.has(S.id)&&seenSub.add(S.id));
@@ -8167,16 +8209,17 @@ function qbComHTML(q,A){const L="ABCDE",ki=L.indexOf(q.k),alt=ki>=0?q.alts[ki]:"
   <div class="qb-com-gab"><span class="g">${ic("check")} Gabarito · letra ${esc(q.k)}</span>${!A.ok&&A.k?`<span class="w">${ic("close")} Você marcou · letra ${esc(A.k)}</span>`:""}</div>
   ${alt?`<div class="qb-com-sec"><h4>Por que a letra ${esc(q.k)} é a certa</h4><p class="qb-com-alt"><span>${esc(q.k)})</span> ${esc(alt)}</p></div>`:""}
   ${qbBaseHTML(q)}
-  ${q.com?`<div class="qb-com-sec"><h4>Análise</h4><div class="qb-com-b">${qzComFmt(q.com,q.k,A&&!A.ok?A.k:"")}</div></div>`:`<div class="qb-com-sec"><p class="muted" style="margin:0">Esta questão ainda não tem comentário cadastrado.</p></div>`}
+  ${q.com?`<div class="qb-com-sec"><h4>Análise</h4><div class="qb-com-b">${qzComFmt(q.com,q.k,A&&!A.ok?A.k:"")}</div></div>`:q.oficial?`<div class="qb-com-sec"><p class="muted" style="margin:0">Resposta conforme o gabarito definitivo publicado pela banca. O comentário da A Jornada para esta questão ainda vai ser escrito.</p></div>`:`<div class="qb-com-sec"><p class="muted" style="margin:0">Esta questão ainda não tem comentário cadastrado.</p></div>`}
   ${!A.ok?`<p class="qb-com-note">Ela entrou em Erradas, na revisão e no resumo do assunto — refaça depois de rever a teoria.</p>`:""}
  </section>`}
 function qbModal(){const X=UI.qb;if(!X)return;const S=SUB(X.sid)||{},st=qbStats(X.sid,X.topic),b=bancaAtual();
- const head=`<div class="vh"><h3><span class="tpc Q qb-hic">${phIc("Q")}<span class="qb-hic-txt">Questões</span></span> ${X.cad?"Caderno da Jornada":"Banco próprio"}</h3><button class="ibtn" data-qb="close" aria-label="Fechar">${ic("close")}</button></div>
- <div class="qb-meta"><span class="qb-chip qb-chip-mat">${esc(S.n||"")}</span><span class="qb-chip">${esc(X.topic?tShort(X.topic):"Matéria inteira")}</span>${b?`<span class="qb-chip">Banca do edital · ${esc(b)}</span>`:""}<span class="qb-chip">Lote de até ${X.n||20} · sem repetir</span><span class="qb-chip qb-chip-ctl">${qbCtl(st," no banco")}</span></div>`;
+ const head=`<div class="vh"><h3><span class="tpc Q qb-hic">${phIc("Q")}<span class="qb-hic-txt">Questões</span></span> ${X.ofi?"Prova oficial":X.cad?"Caderno da Jornada":"Banco próprio"}</h3><button class="ibtn" data-qb="close" aria-label="Fechar">${ic("close")}</button></div>
+ <div class="qb-meta">${X.ofi?`<span class="qb-chip qb-chip-mat">Prova oficial</span><span class="qb-chip">${esc((QB_OFI_PI[X.ofi]||{}).c||"")}</span>`:`<span class="qb-chip qb-chip-mat">${esc(S.n||"")}</span><span class="qb-chip">${esc(X.topic?tShort(X.topic):"Matéria inteira")}</span>`}${b?`<span class="qb-chip">Banca do edital · ${esc(b)}</span>`:""}<span class="qb-chip">Lote de até ${X.n||20} · sem repetir</span><span class="qb-chip qb-chip-ctl">${qbCtl(st," no banco")}</span></div>`;
  let body="";
  const genBanner=X.gen&&X.list.length?`<div class="qb-state" style="margin-bottom:10px"><p style="margin:0"><span class="spin"></span> <b>Montando o caderno…</b> ${X.list.length} de ${X.n} questões prontas — pode começar; as novas entram no lote conforme ficam prontas.</p></div>`:"";
  if(X.gen&&!X.list.length){body=`<div class="qb-state"><p style="margin:0"><span class="spin"></span> <b>Montando o caderno deste assunto…</b></p>
    <p class="muted small" style="margin:6px 0 0">A IA está escrevendo ${X.gen.faltam} questão(ões) inéditas no estilo ${esc(b||"FGV")}, só de ${esc(X.topic||S.n||"")}, em nível igual ou mais difícil — com gabarito, comentário de professor e embasamento. Elas ficam guardadas neste caderno: da próxima vez, ele abre direto nelas, sem gerar de novo. Bloco ${Math.min(X.gen.done+1,X.gen.tot)} de ${X.gen.tot}.</p></div>`}
+  else if(!X.list.length&&X.ofi){body=`<div class="qb-state"><p style="margin:0">${X.mode==="err"?"Nenhuma errada para refazer nesta prova.":"Você já resolveu todas as questões desta prova."}</p><div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn" data-qb="errs">Refazer erradas</button><button class="btn ghost" data-qb="close">Fechar</button></div></div>`}
   else if(!X.list.length){body=`<div class="qb-state"><p style="margin:0">${X.genErr?esc(X.genErr):st.total?"Você já fez todas as questões deste assunto no caderno. Gere um lote novo no estilo da banca ou refaça as erradas.":"Ainda não há questão neste caderno. Gere o lote agora, no estilo da banca, só deste assunto."}</p>
    <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn pri" data-qb="genRetry">Gerar as que faltam</button><button class="btn" data-qb="errs">Refazer erradas do assunto</button><button class="btn ghost" data-qb="reset">Recomeçar o assunto</button></div></div>`}
  else if(X.i>=X.list.length&&X.gen){body=genBanner+`<div class="qb-state"><p style="margin:0">Você já alcançou as questões prontas. As próximas entram aqui em instantes, sem sair desta janela.</p></div>`}
@@ -8184,7 +8227,7 @@ function qbModal(){const X=UI.qb;if(!X)return;const S=SUB(X.sid)||{},st=qbStats(
   body=`<div class="qb-state"><p style="margin:0"><b>Lote concluído: ${ac} de ${X.list.length} acertos.</b> As erradas já estão em Erradas, na revisão e no resumo do assunto.</p>
    <div class="row" style="gap:6px;flex-wrap:wrap">${X.tid?`<button class="btn pri" data-qb="finishTask">Finalizar a tarefa com este lote</button>`:""}<button class="btn ${X.tid?"":"pri"}" data-qb="next">Próximo lote de ${X.n||20}</button><button class="btn" data-qb="errs">Refazer erradas</button><button class="btn ghost" data-qb="close">Fechar</button></div></div>`}
  else{const q=X.list[X.i],A=X.ans[q.id],L="ABCDE",xs=(X.xs&&X.xs[q.id])||[];
-  body=genBanner+`${X.genErr?`<div class="qb-state" style="margin-bottom:10px"><p style="margin:0">${esc(X.genErr)}</p><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn sm pri" data-qb="genRetry">Gerar as que faltam</button></div></div>`:""}<div class="qb-kick"><span class="qb-kick-n">Questão ${X.i+1}<small> de ${X.list.length}</small></span><span class="qb-kick-s">${esc(q.assunto||"")}${q.banca?" · "+esc(q.banca):""}</span>${qbBaremaChip(q)}</div>
+  body=genBanner+`${X.genErr?`<div class="qb-state" style="margin-bottom:10px"><p style="margin:0">${esc(X.genErr)}</p><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn sm pri" data-qb="genRetry">Gerar as que faltam</button></div></div>`:""}<div class="qb-kick"><span class="qb-kick-n">Questão ${X.i+1}<small> de ${X.list.length}</small></span><span class="qb-kick-s">${esc(q.assunto||q.materia||"")}${q.banca?" · "+esc(q.banca):""}</span>${qbBaremaChip(q)}</div>${qbOfiTag(q)}
   <p class="qz-s" style="font-size:1.02em">${esc(q.q)}</p>
   <div class="qz-os">${q.alts.map((a,j)=>{const k=L[j],x=xs.includes(k),sel=!A&&X.sel===k;
    let cl="";if(A){if(q.k===k)cl="right";else if(A.k===k)cl="wrong"}
@@ -8199,7 +8242,11 @@ function qbModal(){const X=UI.qb;if(!X)return;const S=SUB(X.sid)||{},st=qbStats(
   <label class="btn sm ghost" style="cursor:pointer">Importar arquivo<input type="file" id="qbFile" accept=".json,.csv,.txt" hidden></label>
   <button class="btn sm ghost" data-qb="tpl">Copiar modelo JSON</button></div></details>`;
  const __qh=`<div class="modal" data-qbm="1" role="dialog" aria-modal="true" aria-label="Questões do banco próprio"><div class="box cs qbm" style="display:grid;gap:12px">${head}${qbBoard()}${body}${imp}</div></div>`;const __l3=$("layer3");if(!(__l3.__jxH===__qh&&__l3.querySelector("[data-qbm]"))){__l3.__jxH=__qh;__l3.innerHTML=__qh}}
-function qbRecord(q,ok){try{qbRecordBarema(q,ok,"caderno");qbEnqueueCaderno(q,ok,UI.qb&&UI.qb.ans&&UI.qb.ans[q.id]?UI.qb.ans[q.id].k:null)}catch(e){}const X=UI.qb,R=qbReg(X.sid,X.topic,1);
+function qbRecord(q,ok){try{qbRecordBarema(q,ok,"caderno");qbEnqueueCaderno(q,ok,UI.qb&&UI.qb.ans&&UI.qb.ans[q.id]?UI.qb.ans[q.id].k:null)}catch(e){}
+ if(UI.qb&&UI.qb.ofi){const R=qbOfiReg(UI.qb.ofi);if(!R.ids.includes(q.id))R.ids.push(q.id);R.ok=(R.ok||[]).filter(id=>id!==q.id);R.err=(R.err||[]).filter(id=>id!==q.id);(ok?R.ok:R.err).push(q.id);touch("core");
+  const sid=qbOfiSid(q);if(!sid)return;const X0=UI.qb;UI.qb=Object.assign({},X0,{sid,topic:q.assunto||"",ofi:""});try{qbRecord0(q,ok)}finally{UI.qb=X0}return}
+ qbRecord0(q,ok)}
+function qbRecord0(q,ok){const X=UI.qb,R=qbReg(X.sid,X.topic,1);
  if(!R.ids.includes(q.id))R.ids.push(q.id);
  Object.keys(qbStore().done||{}).forEach(k=>{if(k.indexOf(X.sid+"|")!==0)return;const R0=qbStore().done[k];if(R0){R0.ok=(R0.ok||[]).filter(id=>id!==q.id);R0.err=(R0.err||[]).filter(id=>id!==q.id)}});
  (ok?R.ok:R.err).push(q.id);if(X.cad){const c=cadEnsure(X.sid,X.topic,X.n);c.feitas=(R.ids||[]).length;c.ok=(R.ok||[]).length;c.err=(R.err||[]).length;c.ultimo=today()}touch("core");
@@ -8209,7 +8256,7 @@ function qbRecord(q,ok){try{qbRecordBarema(q,ok,"caderno");qbEnqueueCaderno(q,ok
  let aula="";try{const ft=X.tid?findTask(X.tid):null;if(ft){const L=aSet(ft.t);aula=L[L.length-1]||ft.t.aula||""}}catch(e){}
  const tm=/^Teste Aulas? (\d+)(?: a (\d+))?/.exec(String(X.topic||""));if(!aula&&tm)aula=tm[2]||tm[1];
  if(!aula)aula=tecAulaDoAssunto(X.sid,q.assunto||X.topic,"");
- const rid=uid();REV().push({id:rid,key,label:"Questão do banco próprio · "+(q.assunto||X.topic),sid:X.sid,d0:today(),step:0,done:false,tq:1,link:"",kind:"err",note:q.com||"",as:q.assunto||X.topic,aula,why:"",mass:1,qb:1});touch("rev");
+ const rid=uid();REV().push({id:rid,key,label:(q.oficial?"Questão de prova oficial · ":"Questão do banco próprio · ")+(q.assunto||q.materia||X.topic),sid:X.sid,d0:today(),step:0,done:false,tq:1,link:"",kind:"err",note:q.com||"",as:q.assunto||X.topic,aula,why:"",mass:1,qb:1});touch("rev");
  try{const ent={id:uid(),qk:key,tema:String(q.assunto||X.topic).slice(0,80),motivo:"",regra:("Gabarito: Letra "+q.k+". "+(q.com||"")).slice(0,800),base:(qbBaseInfo(q).fonte+" — "+qbBaseInfo(q).regra).slice(0,800),q:String(q.q||"").slice(0,240),link:"",at:Date.now()};
   if(aula){const R0=resGet(X.sid,aula);resErrAdd(R0,ent);touch(resKey(X.sid,aula))}
   else{const RM=resmGet(X.sid);RM.errTec=RM.errTec||[];if(!RM.errTec.some(e=>e.qk===key)){RM.errTec.push(ent);touch(resmKey(X.sid))}}}catch(e){}
@@ -8227,6 +8274,9 @@ function qbImport(tx){let arr=null;tx=String(tx||"").trim();if(!tx)return 0;
 document.addEventListener("click",e=>{const el=e.target.closest&&e.target.closest("[data-qb]");if(!el)return;const a=el.dataset.qb,X=UI.qb;
  if(a==="open"){qbOpen(el.dataset.s,el.dataset.topic||"",el.dataset.mode||"",+el.dataset.n||30);return}
  if(a==="cadOpen"){qbOpen(el.dataset.s,el.dataset.topic||"","",Math.max(20,Math.min(30,+el.dataset.n||30)),1);return}
+ if(a==="poOpen"){qbOfiOpen(el.dataset.p,"");return}
+ if(a==="poErr"){qbOfiOpen(el.dataset.p,"err");return}
+ if(a==="poArea"){UI.poArea=el.dataset.ar||"";render();return}
  if(a==="genOpen"){qbOpenGen(el.dataset.s,el.dataset.topic||"",Math.max(1,Math.min(30,+el.dataset.n||30)),el.dataset.cad?1:0,el.dataset.tid||"");return}
  if(a==="cadToggle"){e.preventDefault();UI.cadOpen=UI.cadOpen||{};UI.cadOpen[el.dataset.s]=!UI.cadOpen[el.dataset.s];render();return}
  if(!X)return;
@@ -8241,7 +8291,7 @@ document.addEventListener("click",e=>{const el=e.target.closest&&e.target.closes
  else if(a==="solve"){const q=X.list[X.i];if(!q||X.ans[q.id])return;if(!X.sel){toast("Selecione uma alternativa primeiro");return}const ok=X.sel===q.k;X.ans[q.id]={k:X.sel,ok};X.sel=null;qbRecord(q,ok);try{fxVib(ok?12:[20,40,20])}catch(err){}qbModal()}
  else if(a==="jump"){const j=+el.dataset.i;if(j>=0&&j<X.list.length){X.i=j;X.sel=null;qbModal()}}
  else if(a==="go"){X.i++;X.sel=null;qbModal()}
- else if(a==="next"){qbOpenGen(X.sid,X.topic,X.n,!!X.cad,X.tid||"")}
+ else if(a==="next"){if(X.ofi){qbOfiOpen(X.ofi);return}qbOpenGen(X.sid,X.topic,X.n,!!X.cad,X.tid||"")}
  else if(a==="genRetry"){qbOpenGen(X.sid,X.topic,X.n,!!X.cad,X.tid||"")}
  else if(a==="finishTask"){const f=X.tid&&typeof findTask==="function"?findTask(X.tid):null;
    if(!f){toast("Tarefa não encontrada para finalizar");return}
@@ -8251,7 +8301,7 @@ document.addEventListener("click",e=>{const el=e.target.closest&&e.target.closes
    if(pc<REF_T()&&!f.t.done){const r0=f.t.ref?null:makeRef(f.t,f.t.grau,pc),w=rvQuick(f.t,pc);
      setTimeout(()=>toast("Você acertou "+pc+"%. Esse assunto ganha "+(r0?"um reforço "+GRAU[r0.grau]+" (prazo de 30 dias) e ":"")+"uma revisão rápida "+(w==="meta"?"já nesta meta":"na próxima meta")),900)}
    finishTask(f.t);render()}
- else if(a==="errs"){qbOpen(X.sid,X.topic,"err",X.n,!!X.cad)}
+ else if(a==="errs"){if(X.ofi){qbOfiOpen(X.ofi,"err");return}qbOpen(X.sid,X.topic,"err",X.n,!!X.cad)}
  else if(a==="reset"){const st=qbStore();Object.keys(st.done||{}).forEach(k=>{if(k.indexOf(X.sid+"|")===0)delete st.done[k]});if(X.cad){const c=cadEnsure(X.sid,X.topic,X.n);c.feitas=0;c.ok=0;c.err=0}touch("core");qbOpen(X.sid,X.topic,"",X.n,!!X.cad)}
  else if(a==="import"){const n=qbImport(($("qbImp")||{}).value);toast(n?n+" questão(ões) importada(s) para o banco próprio":"Nada importado: confira o formato JSON/CSV");if(n)qbOpen(X.sid,X.topic,"",X.n,!!X.cad)}
  else if(a==="tpl"){try{navigator.clipboard.writeText(JSON.stringify([{materia:"Direito Constitucional",assunto:"Organização político-administrativa",banca:"FGV",enunciado:"...",alternativas:["...","...","...","...","..."],gabarito:"B",comentario:"...",fonte:"CF/88, art. 18",embasamento:"Trecho ou regra da norma que corrobora a assertiva...",dificuldade_estimada:"MEDIO"}],null,2))}catch(err){}toast("Modelo JSON copiado")}});
