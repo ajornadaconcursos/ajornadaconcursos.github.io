@@ -15484,9 +15484,16 @@ function auxCtx(t){const s=SUB(t.sid),au=t.aula?auOf(t.sid,t.aula):null,tps=uniq
 /* bizu sem IA: o que as questões do PDF cobram destas páginas, a incidência, as marcações do aluno e os assuntos */
 function bizuLocal(t,noTop){const M=mentorOf(t),p=t.pdf&&pdf(t.pdf);if(!M)return"";const out=[];
   const inc=M.att.filter(x=>/^Cai muito/.test(x)),qa=M.att.filter(x=>/\(cobrado /.test(x)),oth=M.att.filter(x=>!/^Cai muito|\(cobrado /.test(x));
-  out.push("## O que cai destas páginas");inc.forEach(x=>out.push("- ATENÇÃO: "+x));
+  out.push("## O que mais cai destas páginas");inc.forEach(x=>out.push("- ATENÇÃO: "+x));
   const L6=(qa.length?qa:oth).slice(0,6),cnt=x=>{const m=x.match(/em (\d+) questões/);return m?+m[1]:/\(cobrado/.test(x)?1:0},top=new Set(L6.map((x,i)=>[cnt(x),i]).filter(v=>v[0]>1||!qa.length).sort((a,b)=>b[0]-a[0]||a[1]-b[1]).slice(0,inc.length?1:2).map(v=>v[1]));
-  L6.forEach((x,i)=>{const m=x.match(/^p\. (\d+) – (.+?)(?: \((cobrado[^)]*)\))?$/);out.push("- "+(top.has(i)?"ATENÇÃO: ":"")+(m?"**p. "+m[1]+"** – "+m[2]+(m[3]?" ("+m[3]+")":""):x))});
+  /* 27/12: sem IA, o bizu mostra só a regra limpa de cada ponto, do que mais cai para o que menos cai:
+     tira enunciado de questão copiado do PDF, conectivos de abertura e corta numa frase curta */
+  const QZ=/\bquest[aã]o\s*\d|\b(cespe|cebraspe|fgv|vunesp|fcc|cesgranrio|quadrix|idecan|aocp)\b|\(\s*[A-Z]{2,}[^)]*\)\s*\d{4}|\b\d{4}\s+(cespe|fgv)|gabarito|alternativa|assinale|julgue o item|\b\d{7,}\b/i;
+  const limpa=x=>{let t=String(x).replace(/\s+/g," ").trim().replace(/^(assim|portanto|logo|ou seja|dessa forma|desse modo|nesse sentido|conforme (estudamos|vimos)|como (vimos|estudamos)|veja|note|observe)\s*,?\s*/i,"");
+    if(t.length>230){const c=t.slice(0,230),k=Math.max(c.lastIndexOf(". "),c.lastIndexOf("; "));t=(k>90?c.slice(0,k+1):c.replace(/\s+\S*$/,"")+"…")}
+    t=t.replace(/[;:,]\s*$/,"…");return t.charAt(0).toUpperCase()+t.slice(1)};
+  const pts=L6.map((x,i)=>{const m=x.match(/^p\. (\d+) – (.+?)(?: \((cobrado[^)]*)\))?$/);return m?{p:m[1],s:m[2],c:m[3]||"",n:cnt(x),i}:{p:"",s:x,c:"",n:cnt(x),i}}).filter(z=>z.s&&!QZ.test(z.s)).sort((a,b)=>b.n-a.n||a.i-b.i);
+  pts.forEach((z,j)=>{out.push("- "+(j===0&&z.n>1?"ATENÇÃO: ":"")+"**Regra"+(z.p?" (p. "+z.p+")":"")+":** "+limpa(z.s)+(z.n?" 🎯 "+(z.n>1?"Caiu em "+z.n+" questões do PDF":"Caiu numa questão do PDF")+".":""))});
   if(p){const own=hlIn(p.id,t.pa,t.pb).filter(h=>h.c!=="q");if(own.length){out.push("## Suas marcações");own.slice(0,6).forEach(h=>out.push("- **"+HLC[h.c][0]+"**: "+h.t))}}
   if(!noTop&&M.top.length){out.push("## Assuntos do trecho");out.push("- "+M.top.slice(0,7).map(x=>String(x).replace(/\s*\(p\. \d+\)/,"")).join(" · "))}
   return out.length>1?out.join("\n"):""}
