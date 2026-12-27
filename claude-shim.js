@@ -82,8 +82,11 @@
           await Promise.all([0, 1, 2, 3].map(async () => { while (Q.length) await one(Q.shift()); }));
           rows.sort((x, y) => x.path < y.path ? -1 : x.path > y.path ? 1 : 0);
           const gone = [...cached.keys()].filter(k => !(k in ver));
-          setTimeout(() => dcPut(path, fresh.map(r => ({ path: r.path, v: String(r.updated_at || ver[r.path] || ""), data: r.data })), gone), 0);
-          const docs = rows.map(r => snap(lastSeg(r.path), r.data));
+          /* a cópia local recebe um retrato tirado agora (antes de o app mexer nos objetos); o app recebe os objetos
+             sem uma segunda cópia (cada documento já é novo: veio da rede ou do IndexedDB) — ~1,5 s a menos na abertura */
+          const keep = fresh.map(r => ({ path: r.path, v: String(r.updated_at || ver[r.path] || ""), data: structuredClone(r.data) }));
+          setTimeout(() => dcPut(path, keep, gone), 0);
+          const docs = rows.map(r => ({ id: lastSeg(r.path), exists: r.data !== undefined && r.data !== null, data: () => r.data }));
           return { docs, size: docs.length, empty: !docs.length, forEach: f => docs.forEach(f) };
         }
       };
