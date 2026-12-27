@@ -1950,6 +1950,8 @@ header.top{display:flex;flex-direction:column}.fmrow2{display:contents}header.to
 .lz-err{background:color-mix(in srgb,#ff5a8a 18%,transparent)!important;color:#ff8fb0!important;border-color:color-mix(in srgb,#ff5a8a 45%,transparent)!important}
 .lz-errw{margin:6px 0 0;padding:8px 10px;border-left:3px solid #ff5a8a;border-radius:6px;background:color-mix(in srgb,#ff5a8a 8%,transparent);font-size:.9em}
 .lei-aula-sub{margin:-4px 0 8px;font-size:.9em;opacity:.8}
+.mine-lei{margin:6px 0 2px;font-size:.92em}.mine-lei>b{font-weight:600}.mine-lei blockquote.lei{margin:4px 0 6px;padding:6px 11px 6px 12px;border-left:4px solid var(--k1);background:color-mix(in srgb,var(--k1) 10%,transparent);border-radius:0 9px 9px 0;font-family:Georgia,"Source Serif 4",serif;line-height:1.45}
+.lei-esc{display:grid;gap:8px;margin:12px 0}.lei-esc .btn{justify-content:flex-start;text-align:left}
 .lei-aula{border-left:3px solid #ff8a3d;padding:8px 12px;margin:8px 0;border-radius:6px;background:color-mix(in srgb,#ff8a3d 7%,transparent)}
 .lei-aula .la-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
 .la-er{font-size:.75em;font-weight:800;text-transform:uppercase;color:#ff5a8a}.la-c{font-size:.75em;font-weight:700;opacity:.75}
@@ -9785,8 +9787,8 @@ function rsDevCmp(a,b){const x=rsDevOrd(a),y=rsDevOrd(b);return x[0]-y[0]||x[1]-
 function rsArtCmp(a,b){const pa=String(a.n||a).split("-"),pb=String(b.n||b).split("-");
   return(+pa[0]||0)-(+pb[0]||0)||String(pa[1]||"").localeCompare(String(pb[1]||""))}
 function rsFundRefs(txt,ctxHint){const t=String(txt||"");
-  let lei=RS_LEIS.find(x=>x.re.test(t))||null;
-  if(!lei&&ctxHint){const h=String(ctxHint);const hits=RS_LEIS.filter(x=>x.re.test(h));if(hits.length===1)lei=hits[0]}
+  let lei=null;try{lei=leiNaFrase(t)}catch(e){lei=RS_LEIS.find(x=>x.re.test(t))||null}
+  if(!lei&&ctxHint){const h=String(ctxHint);let R=RS_LEIS;try{R=leiReg()}catch(e){}const hits=R.filter(x=>x.re.test(h));if(hits.length===1)lei=hits[0]}
   const byArt=new Map();
   const add=(n,devs)=>{n=String(n).replace(/\./g,"").toUpperCase();if(!n||parseInt(n,10)>2000)return;
     let a=byArt.get(n);if(!a){a={n,devs:[]};byArt.set(n,a)}
@@ -10092,7 +10094,8 @@ function rsFundSchedule(texto,lei,ref){try{
 async function rsFundFetch(textos,sid){try{
   if(typeof window==="undefined"||typeof window.jxFn!=="function"||typeof leiParse!=="function")return 0;
   const t=(textos||[]).join(" \n ");let baixadas=0;
-  for(const lei of RS_LEIS){if(!lei.re.test(t))continue;
+  let REG=RS_LEIS;try{REG=leiReg().filter(x=>/^https:\/\/www\.planalto\.gov\.br\//.test(x.url||""))}catch(e){}
+  for(const lei of REG){if(!lei.re.test(t))continue;
     /* CF fora da base embutida, dispositivo que não recorta da base/estante
        ou lei ainda sem o artigo: busca o texto oficial no Planalto */
     if(!rsFundFalta(lei,t))continue;
@@ -10412,7 +10415,7 @@ Regras obrigatórias:
   - "  - **Como caiu:** " + a questão resumida em 1 frase e a resposta certa.
 - Logo abaixo, em outro item, "Pegadinha:" se houver, em 1 frase.
 - Mantenha "ATENÇÃO: você errou" nos pontos que têm essa marca, e "fora do material · TEC" onde houver.
-- Use SOMENTE o conteúdo abaixo (regras, questões, gabaritos e comentários). Não invente artigos, prazos ou números. Nos pontos do TEC, pode citar o artigo de lei que o próprio comentário citar.
+- Use SOMENTE o conteúdo abaixo (regras, questões, gabaritos e comentários). Não invente artigos, prazos ou números. Ao citar artigo, diga sempre de qual lei ele é, logo depois do número (ex.: "art. 37 da CF", "art. 3º da Lei 8.112/1990"), para o app trazer o texto oficial certo. Nos pontos do TEC, pode citar o artigo de lei que o próprio comentário citar.
 - Escreva cada ponto completo, do começo ao fim, sem reticências e sem cortar frase ou item de lista no meio. Enumeração de nomes ou itens vai numa frase completa só, nunca um bullet por fragmento nem bullet começando com vírgula. Nenhum símbolo estranho: nada de seta, caixa, marcador, emoji ou caractere quebrado.
 - Linhas "**Fundamento — ...**" e o dispositivo citado logo abaixo (linhas começando com ">") são transcrição da lei seca com Art. tal + caput e só o dispositivo cobrado, junto do ponto: copie EXATAMENTE como estão, no mesmo lugar, sem resumir, sem ampliar para o artigo inteiro, sem trocar por link e nunca escreva "já transcrito acima" — cada ponto repete o seu fundamento.
 - Mantenha as seções "Suas marcações" e "Assuntos da aula sem questões (ainda)" como estão, se existirem.
@@ -16452,11 +16455,137 @@ const RES_BUSY=new Set();
    ("você errou aqui"); 3) quadro "Lei seca desta aula" no resumo direcionado, com o texto exato e os grifos do aluno. */
 const leiArtBase=n=>String(n||"").split("-")[0].replace(/\./g,"");
 const leiLab=a=>/^[1-9]$/.test(String(a.n))?"Art. "+a.n+"º":lzLab(a);
-function leiDaRef(sid,txt){const t=String(txt||"");let L=null;
-  try{const ex=RS_LEIS.find(x=>x.re.test(t));if(ex){L=LEIS().find(x=>x.url===ex.url||ex.re.test(String(x.nome||"")))||null;if(!L)return{L:null,ex}}}catch(e){}
-  if(!L&&sid){const S=LEIS().filter(x=>x.sid===sid);L=S.find(x=>/constitui/i.test(x.nome)&&/constitucional/i.test((SUB(sid)||{}).n||""))||S[0]||null;
-    if(!L){const cat=LEI_CAT.find(c=>{try{return lzGuessSid(c[2])===sid}catch(e){return false}});if(cat)return{L:null,ex:{nome:cat[0],url:cat[1]}}}}
-  return{L,ex:null}}
+/* ===== Lei seca em todas as leis do edital (27/12, pedido do presidente) =====
+   Antes só 11 leis eram reconhecidas pelo nome e, quando o trecho não dizia a lei, o app usava
+   a primeira lei da matéria (podia abrir a errada). Agora: (1) reconhece as leis da base, do catálogo
+   da Lei seca, as que estão na estante do aluno e as que o edital cita; (2) sem a lei no trecho,
+   usa o título do assunto; (3) se a matéria tem mais de uma lei possível, PERGUNTA qual é, e lembra
+   a escolha neste aparelho. Nunca inventa artigo: o texto vem só da lei oficial baixada do Planalto. */
+const LEI_URL_EXTRA={
+ l8137:["Lei 8.137/1990 (crimes contra a ordem tributária)","https://www.planalto.gov.br/ccivil_03/leis/l8137.htm"],
+ l9613:["Lei 9.613/1998 (lavagem de dinheiro)","https://www.planalto.gov.br/ccivil_03/leis/l9613.htm"],
+ l11101:["Lei 11.101/2005 (recuperação judicial e falência)","https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2005/lei/l11101compilado.htm"],
+ lc24:["LC 24/1975 (convênios do ICMS)","https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp24.htm"],
+ lc214:["LC 214/2025 (IBS, CBS e Imposto Seletivo)","https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm"],
+ l6830:["Lei 6.830/1980 (execução fiscal)","https://www.planalto.gov.br/ccivil_03/leis/l6830.htm"]};
+const LEI_NOME_RE={"Código Civil":/c[oó]digo civil|\bCC\b/i,"LINDB":/\bLINDB\b|lei de introdu[çc][ãa]o [àa]s normas/i,"Código de Processo Penal":/c[oó]digo de processo penal|\bCPP\b/i,"Lei Kandir":/\bkandir\b/i,"Código de Processo Civil":/c[oó]digo de processo civil|\bCPC\b(?!\s*\d)/i};
+/* chave e regex a partir do nome: "Lei 8.137/1990" → l8137; "LC 87/1996" → lc87; "Decreto-Lei 2.848" → dl2848 */
+function leiChave(nome){const s=String(nome||"");let m;
+  if(m=s.match(/(?:\bLC\b|lei\s+complementar)\s*(?:n[ºo°.]*\s*)?(\d{1,3})(?!\d)/i))return"lc"+m[1];
+  if(m=s.match(/decreto-lei\s*(?:n[ºo°.]*\s*)?(\d{1,2}\.?\d{3})/i))return"dl"+m[1].replace(/\./g,"");
+  if(m=s.match(/\blei\s*(?:n[ºo°.]*\s*)?(\d{1,2}\.?\d{3})(?!\d)/i))return"l"+m[1].replace(/\./g,"");
+  return""}
+function leiReDe(k){if(!k)return null;const n=k.replace(/^\D+/,""),dot=n.length>3?n.slice(0,-3)+"\\.?"+n.slice(-3):n;
+  if(k.startsWith("lc"))return new RegExp("(?:\\bLC\\b|\\bLCP\\b|lei\\s+complementar)\\s*(?:n[ºo°.]*\\s*)?"+dot+"(?![\\d.])","i");
+  if(k.startsWith("dl"))return new RegExp("decreto-lei\\s*(?:n[ºo°.]*\\s*)?"+dot+"(?![\\d.])","i");
+  return new RegExp("\\blei\\s*(?:federal\\s*)?(?:n[ºo°.]*\\s*)?"+dot+"(?![\\d.])","i")}
+const LEI_EDT_RE=/\b(Lei Complementar|LC|Decreto-Lei|Lei)\s*(?:n[ºo°.]*\s*)?(\d{1,2}\.?\d{3}|\d{1,3})(?:\s*\/\s*(\d{2,4}))?/gi;
+let LEI_REG_C={t:0,v:null};
+function leiReg(){const now=Date.now();if(LEI_REG_C.v&&now-LEI_REG_C.t<2500)return LEI_REG_C.v;
+  const out=[],byK=new Map(),byUrl=new Map();
+  const put=(e,sid)=>{let x=(e.key&&byK.get(e.key))||(e.url&&byUrl.get(e.url))||null;
+    if(!x){x={key:e.key||("u"+out.length),id:e.id||e.key,re:e.re,nome:e.nome,url:e.url||"",sids:new Set()};out.push(x);if(x.key)byK.set(x.key,x);if(x.url)byUrl.set(x.url,x)}
+    else{if(!x.url&&e.url){x.url=e.url;byUrl.set(e.url,x)}if(!x.re&&e.re)x.re=e.re;if(e.key&&!byK.has(e.key))byK.set(e.key,x)}
+    if(sid)x.sids.add(sid);return x};
+  /* 1) base com texto pronto (mesma ordem de antes) */
+  RS_LEIS.forEach(L=>put({key:leiChave(L.nome)||L.id,id:L.id,re:L.re,nome:L.nome,url:L.url}));
+  /* 2) catálogo da Lei seca */
+  try{LEI_CAT.forEach(x=>{const k=leiChave(x[0])||("cat-"+norm(x[0]).replace(/[^a-z]+/g,"").slice(0,16));
+    const nr=Object.keys(LEI_NOME_RE).find(n=>x[0].startsWith(n));const re=leiReDe(leiChave(x[0]))||(nr?LEI_NOME_RE[nr]:null);
+    let sid="";try{sid=lzGuessSid(x[2])}catch(e){}
+    put({key:k,re,nome:x[0],url:x[1]},sid)})}catch(e){}
+  /* 3) leis que o edital cita, matéria por matéria */
+  try{ED.forEach(S=>{const tx=[S.n,...(S.t||[]).map(t=>Array.isArray(t)?t[0]:t)].join(" ; ");
+    for(const m of tx.matchAll(LEI_EDT_RE)){const tipo=/complementar|^LC$/i.test(m[1])?"lc":/decreto/i.test(m[1])?"dl":"l",num=m[2].replace(/\./g,"");
+      if(tipo!=="lc"&&num.length<4)continue;const k=tipo+num,ex=LEI_URL_EXTRA[k];
+      const nome=ex?ex[0]:(tipo==="lc"?"LC "+num:tipo==="dl"?"Decreto-Lei "+m[2]:"Lei "+m[2])+(m[3]?"/"+m[3]:"");
+      put({key:k,re:leiReDe(k),nome,url:ex?ex[1]:""},S.id)}})}catch(e){}
+  /* 3b) leis com endereço oficial conferido, mesmo fora do edital */
+  Object.entries(LEI_URL_EXTRA).forEach(([k,v])=>put({key:k,re:leiReDe(k),nome:v[0],url:v[1]}));
+  /* 4) leis já baixadas na estante do aluno */
+  try{LEIS().forEach(L=>{if(L.sum)return;const k=leiChave(L.nome);const known=(L.url&&byUrl.get(L.url))||(k&&byK.get(k))||out.find(x=>x.re&&x.re.test(String(L.nome||"")));
+    if(known){if(L.sid)known.sids.add(L.sid);return}
+    const nr=Object.keys(LEI_NOME_RE).find(n=>String(L.nome||"").startsWith(n));
+    put({key:k||("est-"+L.id),re:leiReDe(k)||(nr?LEI_NOME_RE[nr]:null),nome:L.nome,url:L.url||""},L.sid)})}catch(e){}
+  const cpc=out.find(x=>x.id==="cpc");if(cpc)cpc.re=/c[oó]digo de processo civil|\bCPC\b(?!\s*\d)|lei\s*(?:n[ºo.]?\s*)?13\.?105/i;
+  LEI_REG_C={t:now,v:out.filter(x=>x.re),k:byK};return LEI_REG_C.v}
+/* a lei que o próprio trecho nomeia (a primeira citada no texto); lei com número fora da lista também conta,
+   para nunca trocar uma lei citada por outra da matéria */
+const LEI_ADHOC=new Map();
+function leiNaFrase(t){t=String(t||"");if(!t)return null;let best=null,pos=1e9;
+  for(const x of leiReg()){const m=t.match(x.re);if(m&&m.index<pos){pos=m.index;best=x}}
+  for(const m of t.matchAll(LEI_EDT_RE)){if(m.index>=pos)break;const tipo=/complementar|^LC$/i.test(m[1])?"lc":/decreto/i.test(m[1])?"dl":"l",num=m[2].replace(/\./g,"");
+    if(tipo!=="lc"&&num.length<4)continue;const k=tipo+num;let x=(LEI_REG_C.k&&LEI_REG_C.k.get(k))||LEI_ADHOC.get(k);
+    if(!x){const ex=LEI_URL_EXTRA[k];x={key:k,id:k,re:leiReDe(k),nome:ex?ex[0]:(tipo==="lc"?"LC "+num:tipo==="dl"?"Decreto-Lei "+m[2]:"Lei "+m[2])+(m[3]?"/"+m[3]:""),url:ex?ex[1]:"",sids:new Set()};LEI_ADHOC.set(k,x)}
+    pos=m.index;best=x;break}
+  return best}
+function leiNaEstante(e){if(!e)return null;try{return LEIS().find(L=>!L.sum&&((e.url&&L.url===e.url)||(e.re&&e.re.test(String(L.nome||"")))))||null}catch(x){return null}}
+/* leis possíveis da matéria: estante, catálogo e edital */
+function leiCands(sid){if(!sid)return[];const R=leiReg(),S=SUB(sid)||{},sn=norm(S.n||"");
+  let C=R.filter(x=>x.sids.has(sid));
+  try{LEIS().forEach(L=>{if(L.sid!==sid||L.sum)return;if(!C.some(x=>(x.url&&x.url===L.url)||x.re.test(String(L.nome||"")))){const k=leiChave(L.nome);C.push({key:k||("est-"+L.id),id:k||L.id,re:leiReDe(k)||new RegExp(String(L.nome||"").replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"i"),nome:L.nome,url:L.url||"",sids:new Set([sid])})}})}catch(e){}
+  const cf=R.find(x=>x.id==="cf");
+  if(/constitucional/.test(sn)&&cf)return[cf];
+  return C.map(x=>Object.assign({},x,{L:leiNaEstante(x)}))}
+/* escolha do aluno quando houve dúvida (fica neste aparelho) */
+const LEI_ESC_K="jx-lei-escolha";let LEI_ESC_V=0;
+function leiEscolhas(){try{return JSON.parse(localStorage.getItem(LEI_ESC_K)||"{}")||{}}catch(e){return{}}}
+function leiEscolha(sid,c,n){const E=leiEscolhas();n=String(n||"");return E[sid+"|"+(c||"")+"|"+n]||E[sid+"||"+n]||""}
+function leiEscolher(sid,c,n,key){try{const E=leiEscolhas();E[sid+"|"+(c||"")+"|"+n]=key;if(!E[sid+"||"+n])E[sid+"||"+n]=key;
+  const ks=Object.keys(E);if(ks.length>400)ks.slice(0,ks.length-400).forEach(k=>delete E[k]);localStorage.setItem(LEI_ESC_K,JSON.stringify(E))}catch(e){}LEI_ESC_V++;try{RS_LP_CACHE.clear()}catch(e){}}
+/* qual lei é o artigo deste trecho: a do trecho, a do título do assunto, a escolhida pelo aluno, ou a única da matéria */
+function leiDoTrecho(sid,c,txt,head,n){const e=leiNaFrase(txt)||leiNaFrase(head);if(e)return{e};
+  if(n!=null){const k=leiEscolha(sid,c,n);if(k){const x=leiReg().find(y=>y.key===k)||leiCands(sid).find(y=>y.key===k);if(x)return{e:x}}}
+  const C=leiCands(sid);if(C.length===1)return{e:C[0]};return{e:null,cands:C}}
+function leiDaRef(sid,txt,n,c){const r=leiDoTrecho(sid,c,txt,"",n);
+  if(r.e){const L=r.e.L!==undefined?r.e.L:leiNaEstante(r.e);return L?{L,ex:null}:{L:null,ex:r.e}}
+  return{L:null,ex:null,cands:r.cands&&r.cands.length>1?r.cands:null}}
+/* ---- Lei seca junto de cada ponto do resumo pós-marcação (Resumo 1 e Resumo da minha leitura) ---- */
+const RS_LP_CACHE=new Map();
+function rsHash(s){let h=0;s=String(s||"");for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h}
+const LEI_TOK_C=new Map();
+function leiTokArts(L){const k=L.id+"|"+(L.at||0)+"|"+(L.arts||[]).length;let v=LEI_TOK_C.get(L.id);if(v&&v.k===k)return v.a;
+  const a=(L.arts||[]).filter(x=>x&&x.k!=="sum"&&x.t&&!/^\s*\(?revogad/i.test(x.t)).map(x=>({a:x,s:new Set(pvTok(leiAnn(x.t)))}));LEI_TOK_C.set(L.id,{k,a});return a}
+/* artigo da lei que trata do que o aluno marcou, pela semelhança com o texto oficial (só com sobra de certeza) */
+function leiArtSemelhante(L,txt){try{const M=[...new Set(pvTok(String(txt||"").replace(/\(p\.\s*\d+\)/g,"")))];if(M.length<6)return null;
+  let b1=null,s1=0,s2=0;for(const x of leiTokArts(L)){let v=0;for(const w of M)if(x.s.has(w))v++;if(v>s1){s2=s1;s1=v;b1=x.a}else if(v>s2)s2=v}
+  if(!b1||s1<5||s1/M.length<0.55||s1-s2<2)return null;return b1}catch(e){return null}}
+/* blocos de lei para um ponto: [{tipo:"cit"|"falta"|"sim", tit, lines}] */
+function leiBlocosPonto(sid,c,txt,head,sim){const out=[];txt=String(txt||"");
+  try{if(/\bart(?:igo)?s?\.?\s*\d/i.test(txt)){let arts=[];try{arts=rsFundRefs(txt,"").arts.slice(0,3)}catch(e){}
+      arts.forEach(ref=>{const ix=txt.search(new RegExp("\\bart(?:igo)?s?\\.?\\s*"+leiArtBase(ref.n)+"(?!\\d)","i")),loc=ix>=0?txt.slice(ix,ix+90):"";
+        const r=leiNaFrase(loc)?{e:leiNaFrase(loc)}:leiDoTrecho(sid,c,txt,head,leiArtBase(ref.n));const e=r.e;if(!e)return;
+        let rec=null;for(const cand of rsArtTextos(e,ref.n,[])){let x=null;try{x=rsArtRecorte(cand.txt,ref,txt)}catch(er){}if(x&&x.lines.length&&!x.faltou){rec=x;break}if(x&&x.lines.length&&!rec)rec=x}
+        if(rec)out.push({tipo:"cit",tit:"Fundamento — "+ref.rot+" da "+e.nome,lines:rec.lines});
+        else out.push({tipo:"falta",tit:ref.rot+" da "+e.nome})});
+      return out}
+    if(!sim)return out;
+    const r=leiDoTrecho(sid,c,txt,head,null),L=r.e&&(r.e.L!==undefined?r.e.L:leiNaEstante(r.e));if(!L)return out;
+    const a=leiArtSemelhante(L,txt);if(!a)return out;const ref={n:String(a.n),devs:[]};
+    const rec=rsArtRecorte("Art. "+a.n+". "+leiAnn(a.t),ref,txt);
+    if(rec&&rec.lines.length)out.push({tipo:"sim",tit:"Lei seca que trata disto — art. "+a.n+" da "+(r.e.nome||L.nome),lines:rec.lines})}catch(e){}
+  return out}
+function leiBlocosMd(B,pad){const o=[];B.forEach(b=>{
+  if(b.tipo==="cit"){o.push(pad+"- **"+b.tit+"** (texto oficial do Planalto, da sua lei seca; Art. + caput e só o dispositivo cobrado, escrito aqui):");b.lines.forEach(l=>o.push(pad+"> "+String(l).trim()))}
+  else if(b.tipo==="sim"){o.push(pad+"- **"+b.tit+"** (achado pela semelhança com o texto oficial; confira):");b.lines.forEach(l=>o.push(pad+"> "+String(l).trim()))}
+  else o.push(pad+"- **Lei seca:** "+b.tit+" ainda não está na sua Lei seca. Toque no artigo para baixar o texto oficial do Planalto.")});return o}
+function leiBlocosHTML(B){return B.map(b=>`<div class="mine-lei"><b>${esc(b.tipo==="falta"?"Lei seca: "+b.tit+" ainda não está na sua Lei seca. Toque no artigo para baixar do Planalto.":b.tit)}</b>${b.tipo==="sim"?`<small class="muted"> · achado pela semelhança com o texto oficial; confira</small>`:""}${b.lines?`<blockquote class="lei">${b.lines.map(q=>`<div class="lei-l">${esc(String(q).trim()).replace(/^(Art\.?\s*\d+(?:-[A-Za-z])?[ºo]?\.|§\s*\d+[ºo]?|Parágrafo único|inciso\s+[IVXLCDM]+\s*-|alínea\s+[a-z]\))/,(_,r)=>`<b class="lei-rot${/^Art/i.test(r)?" art":""}">${r}</b>`)}</div>`).join("")}</blockquote>`:""}</div>`).join("")}
+/* sim: "star" = só nos pontos que o aluno marcou (★); "all" = em todos (resumo só das marcações) */
+function rsLeiPontos(sid,c,md,sim){md=String(md||"");if(!md||!sid)return md;
+  const ck=sid+"|"+c+"|"+(sim||"")+"|"+md.length+"|"+rsHash(md)+"|"+leiReg().length+"|"+LEIS().length+"|"+LEI_ESC_V;
+  if(RS_LP_CACHE.has(ck))return RS_LP_CACHE.get(ck);
+  const L=md.split("\n"),out=[];let head="";
+  for(let i=0;i<L.length;i++){const l=L[i];out.push(l);
+    if(/^#{1,6}\s/.test(l)){head=l;continue}
+    const m=l.match(/^(\s*)[-•*]\s+(.*)$/);if(!m||/\*\*(Fundamento|Lei seca|Como caiu|Pegadinha)/.test(l))continue;
+    let j=i+1;while(j<L.length&&!L[j].trim())j++;
+    if(j<L.length&&(/^\s*>/.test(L[j])||/^\s*[-•*]\s+\*\*(Fundamento|Lei seca)/.test(L[j])))continue;
+    const sm=sim==="all"||(sim==="star"&&/★/.test(m[2]));
+    const B=leiBlocosPonto(sid,c,m[2],head,sm);if(B.length)out.push(...leiBlocosMd(B,m[1]+"  "))}
+  const r=out.join("\n");if(RS_LP_CACHE.size>80)RS_LP_CACHE.clear();RS_LP_CACHE.set(ck,r);return r}
+const LEI_MK_C=new Map();
+function leiMarcaHTML(sid,c,t){const k=sid+"|"+c+"|"+rsHash(t)+"|"+leiReg().length+"|"+LEIS().length+"|"+LEI_ESC_V;if(LEI_MK_C.has(k))return LEI_MK_C.get(k);
+  let h="";try{h=leiBlocosHTML(leiBlocosPonto(sid,c,t,"",true))}catch(e){}if(LEI_MK_C.size>400)LEI_MK_C.clear();LEI_MK_C.set(k,h);return h}
 function leiArtsDe(txt){const out=new Set();for(const m of String(txt||"").matchAll(/\bart(?:igo|s)?\.?\s*(\d{1,4})(?:\.\d{3})?\s*[ºo°]?/gi))out.add(m[1]);return[...out]}
 /* artigos do resumo da aula ligados a uma página: o título da seção ou as linhas que citam "(p. N)" */
 function leiArtsDaPagina(md,p){if(!p)return[];const secs=String(md||"").split(/\n(?=#{1,3}\s)/);
@@ -16464,7 +16593,7 @@ function leiArtsDaPagina(md,p){if(!p)return[];const secs=String(md||"").split(/\
   return leiArtsDe(String(md||"").split("\n").filter(l=>new RegExp("\\(p\\.\\s*"+p+"\\)").test(l)).join(" ")).slice(0,2)}
 /* onde o aluno errou, por artigo: questões do PDF, TEC, erros guardados e revisões, só da matéria desta lei */
 function leiErrou(L){const out={};if(!L)return out;const sid=L.sid,add=(txt,src,extra)=>{let ns=leiArtsDe(txt);if(!ns.length&&extra)ns=extra;
-    const ex=RS_LEIS.find(x=>x.re.test(String(txt||"")));if(ex&&!(ex.url===L.url||ex.re.test(String(L.nome||""))))return;
+    const ex=leiNaFrase(txt);if(ex&&!(ex.url===L.url||ex.re.test(String(L.nome||""))))return;
     ns.forEach(n=>{if(!L.arts.some(a=>leiArtBase(a.n)===n))return;(out[n]=out[n]||[]);if(!out[n].some(x=>x.txt===txt))out[n].push({src,txt:String(txt).replace(/\s+/g," ").trim().slice(0,220)})})};
   try{PDFS().forEach(p=>{if(sid&&p.sid!==sid)return;const Z=qzDoc(p.id);if(!Z||!Z.ans)return;const R=resDoc(p.sid,p.aula)||{},md=[(R.fin||{}).txt,(R.r2||{}).txt,(R.r1||{}).txt].filter(Boolean).join("\n");
     Z.L.forEach(q=>{const a=Z.ans[q.id];if(!a||a.ok)return;const m=(Z.map&&Z.map.q||{})[q.id];const tx=(q.s||"")+" "+(q.c||"");
@@ -16479,24 +16608,40 @@ function leiTxtGrifado(L,a){const w=document.createElement("div");w.innerHTML=le
 /* "art. N" vira link (fora das tags) */
 function artLinkify(h){return String(h).replace(/>([^<]*)</g,(m,tx)=>">"+tx.replace(/\b(art(?:igo)?\.?\s*(\d{1,4})(?:-[A-Z])?\s*[ºo°]?)/gi,(w,full,n)=>`<span class="art-lk" data-a="artGo" data-n="${n}" role="button" tabindex="0" title="Ver o texto oficial">${full}</span>`)+"<")}
 /* quadro "Lei seca desta aula": artigos citados no resumo que caíram nas questões ou em que o aluno errou */
-function leiAulaHTML(sid,c,md){try{const ns=leiArtsDe(md);if(!ns.length)return"";const{L}=leiDaRef(sid,"");if(!L)return"";
-  const E=leiErrou(L),C=leiCaiu(L)||{},lst=ns.map(n=>({n,a:L.arts.find(x=>leiArtBase(x.n)===n),e:E[n]||[],c:C[n]||0})).filter(x=>x.a&&(x.e.length||x.c||((L.mk||{})[x.a.i]||[]).length));
-  if(!lst.length)return"";
-  return`<h3 class="h-sp lei-aula-h" id="lei-seca-desta-aula">Lei seca desta aula</h3><p class="lei-aula-sub">Texto oficial (${esc(L.nome)}) só dos artigos que caíram nas suas questões ou em que você errou, com os seus grifos.</p>`+
-   lst.map(x=>`<div class="lei-aula"><div class="la-h"><b>${esc(leiLab(x.a))}</b>${x.e.length?`<span class="la-er">você errou aqui${x.e.length>1?" ("+x.e.length+")":""}</span>`:""}${x.c?`<span class="la-c">caiu em ${x.c} quest${x.c>1?"ões":"ão"} suas</span>`:""}</div><div class="la-t">${leiTxtGrifado(L,x.a)}</div>${x.e.length?`<p class="la-why"><b>Onde você errou:</b> ${x.e.slice(0,2).map(e=>esc(e.src)).join(" · ")}</p>`:""}</div>`).join("")}catch(e){return""}}
+/* artigos de um texto com a lei de cada um: a lei citada logo depois do artigo, a da linha, a do título do assunto,
+   a escolhida pelo aluno ou a única da matéria. Sem lei certa, o artigo fica "solto" (o app pergunta ao tocar). */
+function leiArtsComLei(sid,c,md){const grp=new Map(),solto=new Set();let head="";
+  String(md||"").split("\n").forEach(l=>{if(/^#{1,6}\s/.test(l))head=l;
+    for(const m of l.matchAll(/\bart(?:igo|s)?\.?\s*(\d{1,4})(?:\.\d{3})?\s*[ºo°]?/gi)){const n=m[1],loc=l.slice(m.index,m.index+90);
+      const r=leiNaFrase(loc)?{e:leiNaFrase(loc)}:leiDoTrecho(sid,c,l,head,n);const L=r.e&&(r.e.L!==undefined?r.e.L:leiNaEstante(r.e));
+      if(L){let g=grp.get(L.id);if(!g){g={L,ns:new Set()};grp.set(L.id,g)}g.ns.add(n)}else if(!r.e)solto.add(n)}});
+  return{grp:[...grp.values()],solto:[...solto]}}
+/* quadro "Lei seca desta aula": artigos citados no resumo que caíram nas questões ou em que o aluno errou, separados por lei */
+function leiAulaHTML(sid,c,md){try{if(!leiArtsDe(md).length)return"";const{grp,solto}=leiArtsComLei(sid,c,md);let h="";
+  grp.forEach(({L,ns})=>{const E=leiErrou(L),C=leiCaiu(L)||{},lst=[...ns].map(n=>({n,a:L.arts.find(x=>leiArtBase(x.n)===n),e:E[n]||[],c:C[n]||0})).filter(x=>x.a&&(x.e.length||x.c||((L.mk||{})[x.a.i]||[]).length));
+    if(!lst.length)return;
+    h+=`<p class="lei-aula-sub">Texto oficial (${esc(L.nome)}) só dos artigos que caíram nas suas questões ou em que você errou, com os seus grifos.</p>`+
+     lst.map(x=>`<div class="lei-aula"><div class="la-h"><b>${esc(leiLab(x.a))}</b>${x.e.length?`<span class="la-er">você errou aqui${x.e.length>1?" ("+x.e.length+")":""}</span>`:""}${x.c?`<span class="la-c">caiu em ${x.c} quest${x.c>1?"ões":"ão"} suas</span>`:""}</div><div class="la-t">${leiTxtGrifado(L,x.a)}</div>${x.e.length?`<p class="la-why"><b>Onde você errou:</b> ${x.e.slice(0,2).map(e=>esc(e.src)).join(" · ")}</p>`:""}</div>`).join("")});
+  const sl=solto.length&&leiCands(sid).length>1?`<p class="lei-aula-sub lei-solto">Citados sem dizer a lei: ${solto.slice(0,12).map(n=>`<span class="art-lk" data-a="artGo" data-n="${esc(n)}" role="button" tabindex="0" title="Escolher de qual lei é">art. ${esc(n)}</span>`).join(", ")}. Toque num deles para dizer de qual lei é; o app lembra a escolha.</p>`:"";
+  if(!h&&!sl)return"";
+  return`<h3 class="h-sp lei-aula-h" id="lei-seca-desta-aula">Lei seca desta aula</h3>`+h+sl}catch(e){return""}}
 /* modal do artigo: texto oficial, grifos, onde errou e botão para abrir na Lei seca */
-function artModal(sid,n,ctx){const r=leiDaRef(sid,ctx),L=r.L;UI.artCtx={sid,n,ctx};
-  if(!L){const ex=r.ex;$("layer3").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Art. ${esc(n)}"><div class="box"><h3>Art. ${esc(n)}${ex?" · "+esc(ex.nome):""}</h3><p class="muted" style="margin:0">${ex?"Esta lei ainda não está na sua estante. Baixe o texto oficial do Planalto para ler o artigo aqui e grifar.":"Não identifiquei de qual lei é este artigo."}</p><div class="row" style="justify-content:flex-end"><button class="btn" data-a="artX">Fechar</button>${ex?`<button class="btn pri" data-a="artBaixa" data-nome="${esc(ex.nome)}" data-url="${esc(ex.url)}">Baixar do Planalto</button>`:""}</div></div></div>`;return}
-  const a=L.arts.find(x=>leiArtBase(x.n)===String(n));const E=(leiErrou(L)[String(n)]||[]),c=(leiCaiu(L)||{})[String(n)]||0;
+function artModal(sid,n,ctx,c){const r=leiDaRef(sid,ctx,n,c),L=r.L;UI.artCtx={sid,n,ctx,c};
+  if(!L&&r.cands){UI.artCands=r.cands;$("layer3").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Art. ${esc(n)}"><div class="box"><h3>De qual lei é o art. ${esc(n)}?</h3><p class="muted" style="margin:0">O trecho não diz a lei, e a sua matéria tem mais de uma no edital. Escolha para eu abrir o artigo certo. Eu lembro a escolha neste aparelho.</p><div class="lei-esc">${r.cands.map((x,i)=>`<button class="btn" data-a="artEsc" data-i="${i}">${esc(x.nome)}${x.L?"":` <small class="muted">· ainda não baixada</small>`}</button>`).join("")}</div><div class="row" style="justify-content:flex-end"><button class="btn" data-a="artX">Fechar</button></div></div></div>`;return}
+  if(!L){const ex=r.ex;$("layer3").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Art. ${esc(n)}"><div class="box"><h3>Art. ${esc(n)}${ex?" · "+esc(ex.nome):""}</h3><p class="muted" style="margin:0">${ex?(ex.url?"Esta lei ainda não está na sua estante. Baixe o texto oficial do Planalto para ler o artigo aqui e grifar.":"Esta lei ainda não está na sua estante. Adicione na aba Lei seca, pelo link oficial do Planalto, para ler o artigo aqui."):"Não identifiquei de qual lei é este artigo."}</p><div class="row" style="justify-content:flex-end"><button class="btn" data-a="artX">Fechar</button>${ex&&ex.url?`<button class="btn pri" data-a="artBaixa" data-nome="${esc(ex.nome)}" data-url="${esc(ex.url)}">Baixar do Planalto</button>`:""}</div></div></div>`;return}
+  const a=L.arts.find(x=>leiArtBase(x.n)===String(n));const E=(leiErrou(L)[String(n)]||[]),nc=(leiCaiu(L)||{})[String(n)]||0;
   $("layer3").innerHTML=`<div class="modal art-modal" role="dialog" aria-modal="true" aria-label="Art. ${esc(n)}"><div class="box"><h3>${a?esc(leiLab(a)):"Art. "+esc(n)}<small class="muted"> · ${esc(L.nome)}</small></h3>
    ${a?`<div class="la-t lz-t">${leiTxtGrifado(L,a)}</div>`:`<p class="muted">Este artigo não está no texto baixado desta lei.</p>`}
-   ${E.length?`<div class="dica" style="border-color:var(--rose,#ff5a8a)"><b>Você errou aqui</b><span>${E.slice(0,3).map(e=>esc(e.src)+": "+esc(e.txt)).join("<br>")}</span></div>`:""}${c?`<p class="muted small" style="margin:0">Caiu em ${c} quest${c>1?"ões":"ão"} suas.</p>`:""}
+   ${E.length?`<div class="dica" style="border-color:var(--rose,#ff5a8a)"><b>Você errou aqui</b><span>${E.slice(0,3).map(e=>esc(e.src)+": "+esc(e.txt)).join("<br>")}</span></div>`:""}${nc?`<p class="muted small" style="margin:0">Caiu em ${nc} quest${nc>1?"ões":"ão"} suas.</p>`:""}
    <div class="row" style="justify-content:flex-end"><button class="btn" data-a="artX">Fechar</button>${a?`<button class="btn pri" data-a="artLei" data-id="${esc(L.id)}" data-i="${a.i}">Abrir na Lei seca para grifar</button>`:""}</div></div></div>`}
 setTimeout(()=>Object.assign(A,{
   artGo(el){const box=el.closest("[data-ces]"),sid=(box&&box.dataset.ces||"").split("|")[0]||(el.closest("[data-s]")||{dataset:{}}).dataset.s||UI.rsSid||"";
-    const ctx=(el.closest("li,p,.cal,td,h3,blockquote")||el).textContent;artModal(sid,el.dataset.n,ctx)},
+    const c=(box&&box.dataset.ces||"").split("|").slice(1).join("|")||UI.rsAula||"";
+    const ctx=el.closest(".lei-solto")?"":(el.closest("li,p,.cal,td,h3,blockquote,.mine-it")||el).textContent;artModal(sid,el.dataset.n,ctx,c)},
+  artEsc(el){const k=UI.artCtx||{},x=(UI.artCands||[])[+el.dataset.i];if(!x)return;leiEscolher(k.sid,k.c,leiArtBase(k.n),x.key);
+    if(x.L)artModal(k.sid,k.n,x.nome,k.c);else{$("layer3").innerHTML="";artModal(k.sid,k.n,x.nome,k.c)}try{if(UI.openT&&typeof renderDrawer==="function")renderDrawer();else render()}catch(e){}},
   artX(){$("layer3").innerHTML=""},
-  async artBaixa(el){const c=UI.artCtx||{};el.disabled=true;el.textContent="Baixando…";const id=await leiAdd(el.dataset.nome,el.dataset.url,c.sid);if(id)artModal(c.sid,c.n,c.ctx);else{el.disabled=false;el.textContent="Baixar do Planalto"}},
+  async artBaixa(el){const c=UI.artCtx||{};el.disabled=true;el.textContent="Baixando…";const id=await leiAdd(el.dataset.nome,el.dataset.url,c.sid);if(id){LEI_REG_C.t=0;try{RS_LP_CACHE.clear();LEI_MK_C.clear()}catch(e){}artModal(c.sid,c.n,c.ctx,c.c)}else{el.disabled=false;el.textContent="Baixar do Planalto"}},
   artLei(el){$("layer3").innerHTML="";try{jxForgetOpenTask()}catch(e){}UI.openT=null;const ly=$("layer");if(ly)ly.innerHTML="";UI.lei=el.dataset.id;UI.lzF="all";UI.lzQ="";UI.lzLim=400;TAB="leiseca";render();setTimeout(()=>lzIrIdx(+el.dataset.i),120)}
 }),0);
 /* esquema em árvore: "Esquema: Raiz > Parte: explicação; Parte: explicação" vira caixa-mãe ligada às caixas-filhas */
@@ -16589,11 +16734,11 @@ function rsMineHTML(sid,c){const L=rsMineItems(sid,c),R0=resDoc(sid,c)||{},O=R0.
   setTimeout(rsEsqPaint,60);
   if(!L.length&&!O)return`<p class="muted small" style="margin:0">Ainda não há marcações nem esquemas seus nesta aula. Marque trechos no PDF (aqui ou no Scribax) e guarde os esquemas: eles aparecem aqui, na ordem da aula, com a página.</p>`;
   const nm=L.filter(x=>x.k==="m").length,ne=L.length-nm;
-  const ordem=`<div class="mine-l">${L.map(it=>{if(it.k==="e")return rsEsqFig(it.x);const h=it.h,col=(HLC[h.c]||["","#ffe14a"])[1];return`<div class="mine-it" style="--mc:${col}"><span class="mine-k">${esc((HLC[h.c]||["Marcação"])[0])}</span><p><span class="${h.st==="u"?"mine-u":h.st==="s"?"mine-s":""}">${esc(String(h.t).replace(/\s+/g," ").trim())}</span> <small class="muted">(p. ${esc(h.p)})</small></p>${h.nt?`<p class="mine-nt"><b>Sua nota:</b> ${esc(h.nt)}</p>`:""}</div>`}).join("")}</div>`;
-  const org=O?mdLite(rsCleanStored(O.txt)).replace(/<p>\[\[esq:([\w-]+)\]\]<\/p>/g,(m,id)=>{const x=ESQ().find(e=>e.id===id);return x?rsEsqFig(x):""}):"";
+  const ordem=`<div class="mine-l">${L.map(it=>{if(it.k==="e")return rsEsqFig(it.x);const h=it.h,col=(HLC[h.c]||["","#ffe14a"])[1];return`<div class="mine-it" style="--mc:${col}"><span class="mine-k">${esc((HLC[h.c]||["Marcação"])[0])}</span><p><span class="${h.st==="u"?"mine-u":h.st==="s"?"mine-s":""}">${esc(String(h.t).replace(/\s+/g," ").trim())}</span> <small class="muted">(p. ${esc(h.p)})</small></p>${h.nt?`<p class="mine-nt"><b>Sua nota:</b> ${esc(h.nt)}</p>`:""}${leiMarcaHTML(sid,c,String(h.t||"")+(h.nt?" "+h.nt:""))}</div>`}).join("")}</div>`;
+  const org=O?mdLite(rsLeiPontos(sid,c,rsCleanStored(O.txt),"all")).replace(/<p>\[\[esq:([\w-]+)\]\]<\/p>/g,(m,id)=>{const x=ESQ().find(e=>e.id===id);return x?rsEsqFig(x):""}):"";
   return`<p class="muted small" style="margin:0">${nm} marcaç${nm===1?"ão":"ões"} e ${ne} esquema${ne===1?"":"s"} seus, na ordem da aula. Só entra o que você marcou ou guardou.</p>
     ${busy?'<p class="muted small" style="margin:0"><span class="spin"></span> A IA está organizando as suas marcações…</p>':""}
-    ${O?`<div class="rsout" id="rsOut" data-k="${esc(resKey(sid,c))}:mine">${org}</div><details class="fc"><summary>Ver na ordem da leitura</summary>${ordem}</details>`:`<div class="rsout" id="rsOut" data-k="${esc(resKey(sid,c))}:mine">${ordem}</div>`}
+    ${O?`<div class="rsout" id="rsOut" data-k="${esc(resKey(sid,c))}:mine" data-ces="${esc(sid)}|${esc(c)}">${org}</div><details class="fc"><summary>Ver na ordem da leitura</summary>${ordem}</details>`:`<div class="rsout" id="rsOut" data-k="${esc(resKey(sid,c))}:mine" data-ces="${esc(sid)}|${esc(c)}">${artLinkify(ordem)}</div>`}
     <div class="row" style="gap:8px;flex-wrap:wrap">${SAMPLE&&L.length?`<button class="btn sm ${O?"ghost":"pri"}" data-a="rsMineGen" data-s="${esc(sid)}" data-c="${esc(c)}" ${busy?"disabled":""}>${ic("bulb")} ${O?"Organizar de novo com a IA":"Organizar com a IA"}</button>`:""}<button class="btn sm" data-a="rsMinePdf">${ic("dl")} PDF</button></div>
     ${SAMPLE&&L.length&&!O?`<p class="muted small" style="margin:0">A IA só arruma em assuntos, tabelas e listas o que você marcou. Ela não acrescenta conteúdo de fora.</p>`:""}`}
 async function rsMineGen(sid,c){const bk=r3Bk(sid,c,"mine");if(R3_BUSY.has(bk)||!SAMPLE)return;const src=rsMineSrc(sid,c);if(!src.trim()){toast("Marque trechos ou guarde esquemas desta aula primeiro.");return}
@@ -16823,7 +16968,7 @@ Organize TODA a teoria da aula para releitura: por assunto, na ordem da aula, co
 ${dirTxt(sid,c)}${marks?`
 O aluno marcou trechos no PDF: é o que ELE achou importante. Inclua todos, cada um no assunto certo, começando o item com "★ ".`:""}
 Escreva em português do Brasil, em texto simples: "## " para assuntos, "### " para subtítulos, "- " para itens e **negrito** nas palavras-chave, com a página no fim do item, ex.: "(p. 12)". Sem HTML.${MEMO(1)}${RS_CE_REQ}${leiUpdPrompt(sid,c,pts.join("\n"))}
-Use só o que está nas fontes abaixo; não invente artigos, prazos ou números. Nunca diga que o material está cortado ou incompleto.
+Use só o que está nas fontes abaixo; não invente artigos, prazos ou números. Ao citar artigo, diga sempre de qual lei ele é, logo depois do número (ex.: "art. 37 da CF", "art. 3º da Lei 8.112/1990"), para o app trazer o texto oficial certo. Nunca diga que o material está cortado ou incompleto.
 ${pts.length?"<pontos_da_teoria>\n"+pts.join("\n").slice(0,60000)+"\n</pontos_da_teoria>":""}
 ${marks?"<marcacoes_do_aluno>\n"+marks+"\n</marcacoes_do_aluno>":""}${(()=>{const e=esqTxt(sid,c,12000);return e?"\nOs ESQUEMAS do aluno desta aula também são base: use a estrutura e as comparações deles.\n<esquemas_do_aluno>\n"+e+"\n</esquemas_do_aluno>":""})()}${mmx?"\nOs MAPAS MENTAIS e ESQUEMAS em PDF que o aluno enviou desta aula também são base: aproveite as tabelas, comparações e mnemônicos deles.\n<mapas_e_esquemas_enviados>\n"+mmx+"\n</mapas_e_esquemas_enviados>":""}`;
     const r=await SAMPLE(prompt,{modelTier:IA_LEVE,onText:r3Live(bk)});
@@ -16845,7 +16990,7 @@ ${base?"- mantenha TUDO o que está no 1º resumo, com os mesmos assuntos e os �
 - logo abaixo do item cobrado, "  - **Como caiu:** " + a questão resumida em 1 frase e a resposta certa; e "  - **Pegadinha:** " se houver;
 - pontos do mapeamento que não estavam no 1º resumo entram no assunto certo.
 Escreva em português do Brasil, em texto simples: "## ", "### ", "- " e **negrito**. Sem HTML. Mantenha as tabelas, esquemas (↳) e mnemônicos (🧠) do 1º resumo, as linhas "Entenda:" e "Jurisprudência:".${MEMO(1)}${RS_CE_REQ}${leiUpdPrompt(sid,c,base+"\n"+md)}
-Use só as fontes; não invente artigos, prazos ou números.
+Use só as fontes; não invente artigos, prazos ou números. Ao citar artigo, diga sempre de qual lei ele é, logo depois do número (ex.: "art. 37 da CF", "art. 3º da Lei 8.112/1990"), para o app trazer o texto oficial certo.
 ${base?"<primeiro_resumo>\n"+base.slice(0,45000)+"\n</primeiro_resumo>":""}
 <mapeamento_das_questoes>
 ${md.slice(0,45000)}
@@ -16860,7 +17005,7 @@ function r3InlineOn(sid,c,src){return !!(UI.r3Inline&&UI.r3Inline.sid===sid&&UI.
 function r3InlineHTML(sid,c,n){
   const R0=resDoc(sid,c)||{},stg=rsStage(R0),sv=n&&n<=stg&&r3Of(R0,n)&&r3Of(R0,n).txt?n:stg,busy=[3,2,1].find(x=>r3Busy(sid,c,x))||0,closed=rsTheoryClosed(sid,c);
   let label="Resumo da aula",body="";
-  if(sv&&r3Of(R0,sv)&&r3Of(R0,sv).txt){label="Etapa "+sv+" de 3 · "+RS_ST[sv-1][1];body=`<div class="rsout" data-ces="${esc(sid)}|${esc(c)}">${leiUpdHTML(sid,r3Of(R0,sv).txt)}${mdLite(rsCleanStored(r3Of(R0,sv).txt))}${sv===3?leiAulaHTML(sid,c,r3Of(R0,sv).txt):""}</div>`}
+  if(sv&&r3Of(R0,sv)&&r3Of(R0,sv).txt){label="Etapa "+sv+" de 3 · "+RS_ST[sv-1][1];body=`<div class="rsout" data-ces="${esc(sid)}|${esc(c)}">${leiUpdHTML(sid,r3Of(R0,sv).txt)}${mdLite(sv===1?rsLeiPontos(sid,c,rsCleanStored(r3Of(R0,sv).txt),"star"):rsCleanStored(r3Of(R0,sv).txt))}${sv===3?leiAulaHTML(sid,c,r3Of(R0,sv).txt):""}</div>`}
   else if(closed&&R0.qai&&R0.qai.txt)body=`<div class="rsout">${mdLite(rsCleanStored(R0.qai.txt))}</div>`;
   else if(closed&&R0.txt)body=`<div class="rsout">${mdLite(rsCleanStored(R0.txt))}</div>`;
   else if(R0.pre&&R0.pre.txt){if((R0.pre.v||0)<28){try{const D=rsPreData(sid,c);if(D.n&&!D.wait){const RR=resGet(sid,c);RR.pre={txt:rsPreBaseMd(sid,c,D),at:Date.now(),v:28,src:"estudo-reverso-pdf",n:D.n,cats:D.cats,sig:D.sig,ia:0};R0.pre=RR.pre;touch(resKey(sid,c))}}catch(e){}}
@@ -16904,7 +17049,7 @@ Organize assim:
 ## Para memorizar: os mnemônicos (🧠) dos assuntos que mais caem e uma tabela com os prazos e números desta aula (| Ponto | Prazo/número | Base legal |).
 ## Checklist de véspera: 10 a 15 frases curtas para conferir antes da prova.${esq?`
 ## Esquema de revisão: um esquema novo, em itens e subitens ("- " e "  - "), que junta os esquemas que o aluno enviou com o que mais caiu nas questões dele. Corte o que se repete e mantenha os artigos e prazos como estão nos esquemas.`:""}
-Use só o que está nas fontes abaixo; não invente artigos, prazos ou números.
+Use só o que está nas fontes abaixo; não invente artigos, prazos ou números. Ao citar artigo, diga sempre de qual lei ele é, logo depois do número (ex.: "art. 37 da CF", "art. 3º da Lei 8.112/1990"), para o app trazer o texto oficial certo.
 <resumo_anterior>
 ${B0.slice(0,50000)}
 </resumo_anterior>
@@ -17080,7 +17225,7 @@ function vResumos(){
   if(fl==="minha")body=rsMineHTML(sid,c);
   else if(fl==="cai")body=`<p class="muted small" style="margin:0">Os pontos desta aula que já caíram nas questões, do que mais cai para o que menos cai, com a página da teoria.</p><div class="rsout" id="rsOut" data-k="${key}:cai">${qResHTML(sid,c,"cai")}</div>`;
   else if(fl==="err")body=`${resErrHTML(sid,c)}<div class="rsout" id="rsOut" data-k="${key}:err">${qResHTML(sid,c,"err")}</div>`;
-  else if(sv){const D0=r3Of(R0,sv);body=`${sv<stg?`<p class="muted small" style="margin:0">Você está vendo a etapa ${sv}, guardada em ${new Date(D0.at).toLocaleDateString("pt-BR")}. <button class="lnk" data-a="rsSt" data-v="${stg}">Voltar para a versão mais nova</button></p>`:""}<div class="rsout" id="rsOut" data-k="${r3Bk(sid,c,sv)}" data-ces="${esc(sid)}|${esc(c)}">${leiUpdHTML(sid,D0.txt)}${mdLite(rsCleanStored(D0.txt))}${sv===3?leiAulaHTML(sid,c,D0.txt):""}</div>`}
+  else if(sv){const D0=r3Of(R0,sv);body=`${sv<stg?`<p class="muted small" style="margin:0">Você está vendo a etapa ${sv}, guardada em ${new Date(D0.at).toLocaleDateString("pt-BR")}. <button class="lnk" data-a="rsSt" data-v="${stg}">Voltar para a versão mais nova</button></p>`:""}<div class="rsout" id="rsOut" data-k="${r3Bk(sid,c,sv)}" data-ces="${esc(sid)}|${esc(c)}">${leiUpdHTML(sid,D0.txt)}${mdLite(sv===1?rsLeiPontos(sid,c,rsCleanStored(D0.txt),"star"):rsCleanStored(D0.txt))}${sv===3?leiAulaHTML(sid,c,D0.txt):""}</div>`}
   else if(!closed)body=`<p class="muted small" style="margin:0">🔒 ${RS_GATE_MSG}</p>`;
   else body=`<p class="muted small" style="margin:0">${busyN?'<span class="spin"></span> A IA está montando a etapa '+busyN+" do resumo…":"Prévia montada das questões e do PDF desta aula. Para o resumo da IA, toque em Montar a etapa 1 agora."}</p><div class="rsout" id="rsOut" data-k="${key}:full">${busyQ&&!aiOk?'<p class="muted"><span class="spin"></span> A IA está escrevendo…</p>':aiOk?mdLite(rsCleanStored(R0.qai.txt)):qResHTML(sid,c,"full")}</div>`;
   const upd=closed&&SAMPLE?(stg?`<button class="btn sm ${nv?"pri":"ghost"}" data-a="r3Gen" data-s="${sid}" data-c="${esc(c)}" data-n="${stg}" ${busyN?"disabled":""}>${ic("bulb")} ${nv?"Atualizar o resumo":"Refazer esta etapa"}</button>`:`<button class="btn sm pri" data-a="r3Gen" data-s="${sid}" data-c="${esc(c)}" data-n="1" ${busyN?"disabled":""}>${ic("bulb")} Montar a etapa 1 agora</button>`):"";
