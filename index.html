@@ -5897,7 +5897,7 @@ function pdfStruct(pages,ol,oq){const n=pages.length;if(!n)return null;const st=
   const realHead=pg=>H.some(h=>h.p===pg.p&&!PS_PRES.test(PS_NORM(h.t))&&!PS_SOC.test(PS_NORM(h.t))&&!/apresentacao (personalizada|do curso|do professor)|estamos juntos/.test(PS_NORM(h.t))&&!/^(\d+[.)-]?\s*)?(sum[aá]rio|[ií]ndice)\b/.test(PS_NORM(h.t))&&!/denuncie a pirataria/.test(PS_NORM(h.t))&&h.y>.08);
   let p0=1,tocPrev=false;for(const pg of pages){if(pg.p>12)break;
     /* continuação do sumário: logo depois de uma página de sumário, página curta com linha pontilhada */
-    const tocCont=tocPrev&&txtLen(pg)<900&&pg.L.some(l=>/\.{5,}\s*\d{0,3}\s*$|\.{5,}/.test(l.t));
+    const tocCont=tocPrev&&txtLen(pg)<900&&pg.L.some(l=>/\.{5,}\s*\d{0,3}\s*$|\.{5,}|^\d{1,2}(\.\d{1,2})+\s+\d{1,3}(\s|$)/.test(l.t));
     const tp=isTocPg(pg)||tocCont;tocPrev=tp;
     if((pg.p===1&&txtLen(pg)<900)||tp||(isPresPg(pg)&&!realHead(pg))){p0=pg.p+1;continue}if(pg.p>=p0)break}
   let start=null,presLv=0,presH=0,presP=0;
