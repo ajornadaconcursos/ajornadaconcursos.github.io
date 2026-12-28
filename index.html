@@ -473,6 +473,32 @@ button.pc-c:hover{transform:translateY(-1px)}
 @media (max-width:1000px){.pc-mb2{grid-template-columns:1fr}}
 @media (max-width:760px){.pc-cal,.pc-12{padding:12px}.pc-cg{grid-auto-rows:minmax(36px,1fr)}.pc-c{min-height:36px}.pc-cg,.pc-cw{gap:4px}.pc-c>span{left:5px;top:4px;font-size:11px}.pc-c>svg{width:11px;height:11px;right:4px;bottom:4px}.pc-cn>b{min-width:0;flex:1}}
 </style>
+<style id="kp-css">/* Calendário de provas */
+.kp-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;align-items:start}
+.kp-cal .pc-c{cursor:pointer}.kp-cal .pc-c.kp-past{opacity:.45}
+.kp-cal .pc-c.kp-has{background:color-mix(in srgb,#c44fd2 26%,transparent)}
+.kp-cal .pc-c.kp-main{background:#ff5f8f;color:#fff}
+.kp-dot{position:absolute;right:5px;bottom:5px;min-width:9px;height:9px;border-radius:9px;background:#c44fd2;font:800 9px/9px inherit;color:#fff;font-style:normal;text-align:center;padding:0 2px}
+.kp-main .kp-dot{background:#fff;color:#ff5f8f}.kp-dot.m{background:#ff5f8f}
+.kp-tk{position:absolute;left:7px;right:7px;bottom:5px;height:3px;border-radius:3px;background:#ffb020;font-style:normal}
+.kp-leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11.5px;color:var(--mute,#aaa)}.kp-leg span{display:inline-flex;align-items:center;gap:6px}
+.kp-leg .kp-dot,.kp-leg .kp-tk{position:static;display:inline-block}.kp-leg .kp-tk{width:14px}
+.kp-side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.kp-f{display:grid;gap:10px;border:1px solid var(--line);border-radius:16px;padding:14px}.kp-ft{font:700 15px var(--f-display)}
+.kp-l{display:grid;gap:8px}
+.kp-r{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.kp-r.kp-main{border-color:color-mix(in srgb,#ff5f8f 55%,var(--line))}.kp-r.past{opacity:.6}
+.kp-dt{flex:none;width:48px;text-align:center;border-radius:10px;background:color-mix(in srgb,var(--fg) 6%,transparent);padding:6px 0}
+.kp-dt b{display:block;font:800 20px/1 "Barlow Semi Condensed",sans-serif}.kp-dt small{font-size:10.5px;color:var(--mute,#aaa);text-transform:lowercase}
+.kp-r.kp-main .kp-dt{background:#ff5f8f;color:#fff}.kp-r.kp-main .kp-dt small{color:#fff}
+.kp-nm{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.kp-nm>b{overflow-wrap:anywhere}.kp-nm small{flex-basis:100%;color:var(--fg2,#ccc);font-size:12.5px}
+.kp-warn{color:#ffb020}
+.kp-ac{flex:none;display:flex;gap:6px}
+.kp-old summary{cursor:pointer;padding:4px 0}.kp-old .kp-r{margin-top:8px}
+:root[data-pos="1"] .kp-cal .pc-c.kp-main,:root[data-pos="1"] .kp-dot.m,:root[data-pos="1"] .kp-r.kp-main .kp-dt{background:#ff7a1a}
+@media (max-width:1000px){.kp-g{grid-template-columns:1fr}}
+@media (max-width:560px){.kp-r{flex-wrap:wrap}.kp-ac{width:100%;justify-content:flex-end}}
+</style>
 <style id="onda3-css">
 .pc-fg{margin-top:4px;justify-self:start;font-size:11px;padding:3px 9px;border-radius:999px;border:1px dashed color-mix(in srgb,#c44fd2 60%,transparent);color:var(--fg2,#ddd)}.pc-fg.used{border-style:solid;opacity:.75}
 .pc-ch.fechou{border-color:#ff5f8f}.pc-badge{position:absolute;top:12px;right:12px;font:800 10.5px/1 var(--f-cond,"Barlow Semi Condensed");letter-spacing:.1em;text-transform:uppercase;padding:6px 10px;border-radius:999px;background:#ff5f8f;color:#fff}
@@ -19600,6 +19626,78 @@ function tecCard(){
     <p class="muted small" style="margin:0">Cada matéria abre as questões no TEC. Para ir direto ao seu filtro, monte no TEC um caderno da matéria (banca VUNESP, cargo Oficial de Justiça TJ SP) e cole o link ao lado: as atividades de mapeamento e de questões passam a abrir esse caderno.</p>
     <div class="tecl">${rows}</div></div></section>`;
 }
+/* ================= Calendário de provas: as provas que o aluno pretende fazer =================
+   Fica só em PLANS.ui.provas (lista do aluno). Não mexe no plano, nas metas nem na data da prova principal. */
+function pvList(){const L=(PLANS.ui&&Array.isArray(PLANS.ui.provas))?PLANS.ui.provas:[];return L.filter(x=>x&&x.n&&/^\d{4}-\d{2}-\d{2}$/.test(x.d||""))}
+function pvAll(){const out=[];
+ try{if(!provaTBD()){const d=prova();if(d)out.push({id:"_plan",n:IS_TJ?"Oficial de Justiça TJSP":planTitulo(),b:PLAN&&PLAN.banca||(IS_TJ?"VUNESP":""),d,src:"plan"})}}catch(e){}
+ try{allPlans().forEach(p=>{if(p.id!==ACTIVE&&p.prova&&!planTBD(p))out.push({id:"_p"+p.id,n:pName(p),b:p.banca||"",d:p.prova,src:"other"})})}catch(e){}
+ pvList().forEach(x=>out.push(Object.assign({src:"me"},x)));
+ return out.sort((a,b)=>a.d>b.d?1:a.d<b.d?-1:0)}
+function pvCalBody(){
+ const S=window.PVC||(window.PVC={}),td=today(),cur=td.slice(0,7),ym=S.ym||cur,[Y,M]=ym.split("-").map(Number);
+ const nD=new Date(Y,M,0).getDate(),lead=(new Date(Y,M-1,1).getDay()+6)%7,all=pvAll(),by={},ins={};
+ all.forEach(x=>{(by[x.d]=by[x.d]||[]).push(x);if(x.i)(ins[x.i]=ins[x.i]||[]).push(x)});
+ let cells="";for(let i=0;i<lead;i++)cells+=`<span class="pc-c x"></span>`;
+ for(let n=1;n<=nD;n++){const d=ym+"-"+pad(n),P=by[d]||[],I=ins[d]||[],past=d<td;
+  const lb=pd(d).toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"})+(P.length?": prova "+P.map(x=>x.n).join(", "):I.length?": fim das inscrições de "+I.map(x=>x.n).join(", "):"");
+  cells+=`<button type="button" class="pc-c kp-d${P.length?(P.some(x=>x.src==="plan")?" kp-main":" kp-has"):""}${I.length&&!P.length?" kp-ins":""}${past?" kp-past":""}${d===td?" t":""}${d===S.sel?" sel":""}" data-pv="d" data-d="${d}" title="${esc(lb)}" aria-label="${esc(lb)}"><span>${n}</span>${P.length?`<i class="kp-dot">${P.length>1?P.length:""}</i>`:I.length?`<i class="kp-tk"></i>`:""}</button>`}
+ for(let i=lead+nD;i%7;i++)cells+=`<span class="pc-c x"></span>`;
+ let det;if(S.sel){const P=by[S.sel]||[],I=ins[S.sel]||[],up=s=>s.charAt(0).toUpperCase()+s.slice(1);
+  det=`<b>${up(pd(S.sel).toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"}))}</b><span>${P.length?"Prova: "+P.map(x=>esc(x.n)).join(", "):I.length?"Último dia de inscrição: "+I.map(x=>esc(x.n)).join(", "):S.sel<td?"Nenhuma prova neste dia.":"Dia livre. A data já foi para o formulário ao lado."}</span>`}
+ else det=`<span>Toque em um dia para anotar uma prova nele.</span>`;
+ return`<div class="pc-cn"><button type="button" class="pc-nv" data-pv="p" aria-label="Mês anterior"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><b>${MESESL[M-1]} <span>${Y}</span></b><button type="button" class="pc-nv" data-pv="n" aria-label="Próximo mês"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>${ym!==cur?`<button type="button" class="pc-hj" data-pv="h">Voltar para hoje</button>`:""}</div>
+  <div class="pc-cw"><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span></div>
+  <div class="pc-cg">${cells}</div>
+  <div class="pc-cd">${det}</div>
+  <div class="kp-leg"><span><i class="kp-dot m"></i>prova principal</span><span><i class="kp-dot"></i>outras provas</span><span><i class="kp-tk"></i>fim das inscrições</span></div>`}
+function pvRow(x,td){const n=dbet(td,x.d),pass=n<0,tag=x.src==="plan"?`<span class="chip lime">Principal</span>`:x.src==="other"?`<span class="chip">Meus concursos</span>`:"";
+ const inf=[x.b?"banca "+esc(x.b):"",x.i&&x.i>=td?"inscrições até "+dm(x.i)+(dbet(td,x.i)<=7?` <b class="kp-warn">(faltam ${dias(dbet(td,x.i))})</b>`:""):"",x.o?esc(x.o):""].filter(Boolean).join(" · ");
+ return`<div class="kp-r${x.src==="plan"?" kp-main":""}${pass?" past":""}"><div class="kp-dt"><b>${pd(x.d).getDate()}</b><small>${MESES[pd(x.d).getMonth()]} ${String(pd(x.d).getFullYear()).slice(2)}</small></div>
+  <div class="kp-nm"><b>${esc(x.n)}</b>${tag}<small>${pass?"já passou":n===0?"é hoje":"faltam "+dias(n)}${inf?" · "+inf:""}</small></div>
+  <div class="kp-ac"><button type="button" class="btn sm" data-pv="ics" data-id="${esc(x.id)}" title="Baixar para a agenda do celular ou do computador">${ic("clock")} Agenda</button>${x.src==="me"?`<button type="button" class="btn sm ghost" data-pv="rm" data-id="${esc(x.id)}" aria-label="Remover ${esc(x.n)}">${ic("trash")}</button>`:""}</div></div>`}
+function provasCalCard(){try{
+ const td=today(),all=pvAll(),fut=all.filter(x=>x.d>=td),past=all.filter(x=>x.d<td).reverse(),S=window.PVC||(window.PVC={});
+ const nx=fut[0],ndays=nx?dbet(td,nx.d):null,sel=S.sel&&S.sel>=td?S.sel:"";
+ return`<section class="card kp-card" id="pvCard"><div class="card-h"><h2>Calendário de provas</h2><span class="r muted small">${fut.length?`${fut.length} ${fut.length===1?"prova marcada":"provas marcadas"} · a próxima em ${ndays===0?"hoje":dias(ndays)}`:"anote as provas que você vai fazer"}</span></div>
+ <div class="card-b kp-g">
+  <div class="pc-cal kp-cal">${pvCalBody()}</div>
+  <div class="kp-side">
+   <form class="kp-f" data-pvf="1" autocomplete="off"><b class="kp-ft">Anotar uma prova</b>
+    <div class="row"><div class="field" style="flex:2 1 200px"><label for="kpN">Concurso</label><input class="inp" id="kpN" maxlength="80" placeholder="Ex.: SEFAZ MS Auditor Fiscal" required></div>
+    <div class="field" style="flex:1 1 140px"><label for="kpD">Data da prova</label><input class="inp" id="kpD" type="date" min="${td}" value="${sel}" required></div></div>
+    <div class="row"><div class="field" style="flex:1 1 120px"><label for="kpB">Banca (opcional)</label><input class="inp" id="kpB" maxlength="40" placeholder="Ex.: FGV"></div>
+    <div class="field" style="flex:1 1 140px"><label for="kpI">Fim das inscrições (opcional)</label><input class="inp" id="kpI" type="date"></div></div>
+    <div class="row" style="justify-content:space-between;align-items:center;gap:8px"><span class="muted small" style="flex:1 1 220px">Só fica anotada aqui. Não muda o seu plano, as metas nem a data da prova principal.</span><button type="submit" class="btn pri">${ic("plus")} Anotar prova</button></div>
+   </form>
+   <div class="kp-l">${(()=>{try{return provaTBD()?`<div class="kp-r kp-main kp-tbd"><div class="kp-dt"><b>∞</b><small>a definir</small></div><div class="kp-nm"><b>${esc(IS_TJ?"Oficial de Justiça TJSP":planTitulo())}</b><span class="chip lime">Principal</span><small>prova ainda sem data · entra aqui sozinha quando o edital sair</small></div></div>`:""}catch(e){return""}})()}${fut.length?fut.map(x=>pvRow(x,td)).join(""):`<p class="muted small" style="margin:0">Nenhuma prova marcada ainda. Anote acima a primeira que você pretende fazer.</p>`}
+   ${past.length?`<details class="kp-old"><summary class="muted small">Provas que já passaram (${past.length})</summary>${past.map(x=>pvRow(x,td)).join("")}</details>`:""}</div>
+  </div>
+ </div></section>`}catch(e){return""}}
+function kpIcs(x){const d=x.d.replace(/-/g,""),e=addDays(x.d,1).replace(/-/g,""),st=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,""),cl=s=>String(s||"").replace(/[\\;,]/g,m=>"\\"+m).replace(/\r?\n/g," ");
+ const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//A Jornada//Calendario de provas//PT","CALSCALE:GREGORIAN","BEGIN:VEVENT","UID:prova-"+cl(x.id)+"-"+d+"@ajornada","DTSTAMP:"+st,"DTSTART;VALUE=DATE:"+d,"DTEND;VALUE=DATE:"+e,"SUMMARY:"+cl("Prova: "+x.n),"DESCRIPTION:"+cl((x.b?"Banca "+x.b+". ":"")+"Anotado no calendário de provas da A Jornada."),"BEGIN:VALARM","TRIGGER:-P7D","ACTION:DISPLAY","DESCRIPTION:"+cl("Falta uma semana para a prova: "+x.n),"END:VALARM","BEGIN:VALARM","TRIGGER:-P1D","ACTION:DISPLAY","DESCRIPTION:"+cl("Amanhã é a prova: "+x.n),"END:VALARM","END:VEVENT"];
+ if(x.i){const i=x.i.replace(/-/g,"");L.push("BEGIN:VEVENT","UID:insc-"+cl(x.id)+"-"+i+"@ajornada","DTSTAMP:"+st,"DTSTART;VALUE=DATE:"+i,"DTEND;VALUE=DATE:"+addDays(x.i,1).replace(/-/g,""),"SUMMARY:"+cl("Último dia de inscrição: "+x.n),"END:VEVENT")}
+ L.push("END:VCALENDAR");return L.join("\r\n")}
+function pvRedraw(){const c=document.getElementById("pvCard");if(!c)return;const h=provasCalCard();if(!h)return;const keep={};["kpN","kpB","kpI"].forEach(k=>{const e=document.getElementById(k);if(e)keep[k]=e.value});const t=document.createElement("div");t.innerHTML=h;c.replaceWith(t.firstElementChild);Object.keys(keep).forEach(k=>{const e=document.getElementById(k);if(e)e.value=keep[k]})}
+if(!window.PV_ON){window.PV_ON=1;
+ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-pv]");if(!b||b.disabled||!b.closest("#pvCard"))return;e.preventDefault();
+  const S=window.PVC||(window.PVC={}),td=today(),cur=td.slice(0,7),ym=S.ym||cur,[Y,M]=ym.split("-").map(Number),k=b.dataset.pv,sh=n=>{const d=new Date(Y,M-1+n,1);return d.getFullYear()+"-"+pad(d.getMonth()+1)};
+  if(k==="p")S.ym=sh(-1);else if(k==="n")S.ym=sh(1);else if(k==="h"){S.ym=cur;S.sel=null}
+  else if(k==="d"){S.sel=b.dataset.d;if(S.sel>=td){const i=document.getElementById("kpD");if(i)i.value=S.sel}const box=b.closest(".kp-cal");if(box)box.innerHTML=pvCalBody();if(S.sel>=td){const n=document.getElementById("kpN");if(n&&!n.value)n.focus()}return}
+  else if(k==="rm"){const id=b.dataset.id,L=pvList(),x=L.find(y=>y.id===id);if(!x)return;PLANS.ui=Object.assign({},PLANS.ui||{},{provas:L.filter(y=>y.id!==id)});try{savePlans()}catch(e2){}toast("Prova removida do calendário: "+x.n)}
+  else if(k==="ics"){const x=pvAll().find(y=>y.id===b.dataset.id);if(!x)return;const bl=new Blob([kpIcs(x)],{type:"text/calendar;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download="prova-"+(x.n.normalize("NFD").replace(/[^\w]+/g,"-").replace(/^-|-$/g,"").toLowerCase()||"concurso")+".ics";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast("Arquivo da prova baixado. Abra para pôr na sua agenda, com aviso uma semana e um dia antes");return}
+  pvRedraw()});
+ document.addEventListener("submit",e=>{const f=e.target;if(!f||!f.matches||!f.matches("form[data-pvf]"))return;e.preventDefault();
+  const v=id=>((document.getElementById(id)||{}).value||"").trim(),n=v("kpN").replace(/\s+/g," ").slice(0,80),d=v("kpD"),b=v("kpB").slice(0,40),i=v("kpI");
+  if(!n){toast("Escreva o nome do concurso");return}if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){toast("Escolha a data da prova");return}
+  if(i&&i>d){toast("O fim das inscrições precisa ser antes da prova");return}
+  const L=pvList();if(L.some(x=>x.d===d&&x.n.toLowerCase()===n.toLowerCase())){toast("Essa prova já está no calendário");return}
+  const x={id:"pv"+Date.now().toString(36),n,d};if(b)x.b=b;if(/^\d{4}-\d{2}-\d{2}$/.test(i))x.i=i;
+  PLANS.ui=Object.assign({},PLANS.ui||{},{provas:[...L,x]});try{savePlans()}catch(e2){}
+  const S=window.PVC||(window.PVC={});S.ym=d.slice(0,7);S.sel=d;["kpN","kpB","kpI"].forEach(k=>{const el=document.getElementById(k);if(el)el.value=""});pvRedraw();
+  toast("Prova anotada: "+n+" em "+dmy(d))});
+}
+
 /* a aba Concurso tem duas visões: o geral (cronograma, plano, níveis) e a Estrutura da prova */
 function vConcurso(){const t="geral",tb="";
   if(t==="prova")return`<div class="hello"><h1>Concurso</h1><p>${IS_TJ?"Oficial de Justiça do TJSP · Edital 01/2026 · Fundação VUNESP":esc([PLAN.name,PLAN.cargo,PLAN.orgao,PLAN.banca?"banca "+PLAN.banca:""].filter(Boolean).join(" · "))}</p></div>${tb}${vProva()}`;
@@ -19618,6 +19716,7 @@ function vConcurso0(){
   ${edCard()}
   <section class="card"><div class="hero-c"><div class="big">${provaTBD()?"∞":Math.max(0,dp)}<small>${provaTBD()?"prova sem data":"dias até a prova"}</small></div><div style="display:grid;gap:8px;min-width:0">${IS_TJ?`<b style="font:600 18px var(--f-display)">${dmy(pv)}, à tarde, 5 horas de prova</b><span class="muted">Prova objetiva com 70 questões e discursiva com 2 questões de conhecimentos específicos, no mesmo dia, nas sedes das 10 RAJs.</span>`:provaTBD()?`<b style="font:600 18px var(--f-display)">Prova ainda sem data</b><span class="muted">${ED.length} matérias e ${TOT_TOP} assuntos. Quando o edital sair, inclua o edital ou informe a data no cronograma abaixo: a contagem começa sozinha.</span>`:`<b style="font:600 18px var(--f-display)">Prova em ${dmy(pv)}</b><span class="muted">${ED.length} matérias e ${TOT_TOP} assuntos no seu edital. Ajuste a data no cronograma abaixo.</span>`}
   <div class="track" aria-hidden="true"><span class="ln"></span><span class="done" style="width:${X(td)}%"></span>${pts}<span class="today" style="left:${X(td)}%"></span></div></div></div></section>
+  ${provasCalCard()}
   ${pv24Card()}
   <div class="cc-grid"><section class="card"><div class="card-h"><h2>Cronograma</h2><span class="r muted small">confirme sempre no site da VUNESP</span></div>${rows}</section>
   <div class="cside">${IS_TJ?"":edCompCard()}<section class="card" ${IS_TJ?"":"hidden"}><div class="card-h"><h2>Prova</h2></div><div class="card-b" style="display:grid;gap:12px"><span class="muted">70 questões objetivas em 3 blocos e 2 discursivas. Quantas questões tem cada matéria, quanto vale e o que mais cai ficam na aba Incidência.</span><div class="row" style="gap:8px"><button class="btn pri" data-a="gtab" data-t="incidencia">${ic("prova")} Ver a incidência</button><a class="btn" href="#tecCard" data-a="goTec">${ic("ext")} Questões no TEC</a></div></div></section>
