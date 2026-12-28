@@ -1313,6 +1313,7 @@ textarea.inp{min-height:84px;resize:vertical}
 .arow.done{background:transparent;border-color:var(--line)}
 .arow.done .ttl{color:var(--mute)}
 .arow.lock{opacity:.55}
+.lk-tog{display:block;margin:10px auto 2px}
 .arow .cl,.arow .cl2{display:contents}
 .sdot{width:16px;height:16px;border-radius:50%;border:2px solid var(--line2);background:transparent}
 .arow.done .sdot{border-color:var(--ok);background:var(--ok);box-shadow:0 0 0 3px var(--ok-soft)}
@@ -12615,7 +12616,11 @@ const relMeter=(n,tip)=>{n=Math.max(1,Math.min(5,Math.round(n)||3));const lab=n>
  return `<span class="stars rel2 ${relCls(n)}" title="${esc(tip||"")}" aria-label="Relevância ${lab.toLowerCase()} (${n} de 5)"><span class="ticks" aria-hidden="true">${[1,2,3,4,5].map(i=>`<i class="${i<=n?"on":""}"></i>`).join("")}</span><span class="rlab">${lab}</span></span>`};
 function rowsHTML(ts,locks,mbt,preview,all){
   if(!ts.length)return`<div class="empty">Nenhuma atividade aqui.</div>`;
-  const F=UI.filter,list=(preview||all)?ts:ts.filter(t=>F==="todas"||(F==="pend"?!t.done:!!t.done));
+  const F=UI.filter,list0=(preview||all)?ts:ts.filter(t=>F==="todas"||(F==="pend"?!t.done:!!t.done));
+  /* tarefas bloqueadas (revisão antes da teoria, parte seguinte da aula etc.) ficam recolhidas: o aluno vê só o que dá para fazer agora */
+  const hid=(preview||all)?[]:list0.filter(t=>locks[t.id]&&!t.done),list=UI.lkAll?list0:list0.filter(t=>!hid.includes(t));
+  const lkBtn=hid.length?`<button type="button" class="btn sm ghost lk-tog" data-a="lkTog" aria-expanded="${!!UI.lkAll}">${UI.lkAll?"Esconder as "+hid.length+" atividades que ainda não foram liberadas":"Ver o resto da meta: "+hid.length+" atividade"+(hid.length>1?"s":"")+" liberada"+(hid.length>1?"s":"")+" depois ("+fmtM(sum(hid.map(t=>t.min)))+")"}</button>`:"";
+  if(!list.length&&hid.length)return`<div class="empty">Nada liberado agora. As próximas atividades abrem quando você terminar as anteriores.</div>${lkBtn}`;
   if(!list.length)return`<div class="empty">Nenhuma atividade ${F==="pend"?"pendente":"cumprida"}.</div>`;
   let h=`<div class="ahead" aria-hidden="true"><span></span><span>#</span><span>Disciplina</span><span>Tipo</span><span>Título</span><span title="Relevância do conteúdo desta atividade: quanto os assuntos destas páginas caem na prova (incidência), ou quantas questões do PDF cobram estas páginas. Verde: pouca · amarelo: média · vermelho: alta. Passe o mouse no medidor para ver os números.">Relevância <span class="ainfo">i</span></span><span>Tempo</span><span>Desempenho</span><span>Código</span></div>`,last="";
   list.forEach(t=>{
@@ -12631,7 +12636,7 @@ function rowsHTML(ts,locks,mbt,preview,all){
       <span class="pf">${t.skip?"-":pfx}</span>
       <span class="ac-cd">${preview?"—":esc(tcode(t))}</span></div>`;
   });
-  return`<div class="alist">${h}</div>`;
+  return`<div class="alist">${h}</div>${lkBtn}`;
 }
 /* ---------- Plano B: dia com pouco tempo ----------
    Não mexe na meta: mostra só o essencial do dia (o que protege o que já foi estudado e o que mais cai) */
@@ -21231,6 +21236,7 @@ const A={
   tutPlay(){TUTP.play=TUTP.play?0:1;const b=$("tuPlay");if(b)b.textContent=TUTP.play?"Pausar":"Assistir";if(TUTP.play){const ch=TUT.find(x=>x.id===(UI.tut||TUT[0].id))||TUT[0];tuShow(TUTP.s+1>=ch.st.length?0:TUTP.s+1,1);tuTick()}else clearTimeout(TUTP.t)},
   tutStep(el){TUTP.play=0;clearTimeout(TUTP.t);const b=$("tuPlay");if(b)b.textContent="Assistir";tuShow(TUTP.s+(+el.dataset.d),1)},
   tutJump(el){TUTP.play=0;clearTimeout(TUTP.t);const b=$("tuPlay");if(b)b.textContent="Assistir";tuShow(+el.dataset.s,1)},
+  lkTog(){UI.lkAll=!UI.lkAll;render()},
   pbOn(){const c=core();c.planB={[today()]:1};touch("core");render();toast("Plano B ligado só para hoje: o essencial em cerca de 1 hora")},
   pbOff(){const c=core();c.planB={};touch("core");render()},
   ckDone(){core().ck=today();touch("core");render();toast("Check-in da semana concluído")},
