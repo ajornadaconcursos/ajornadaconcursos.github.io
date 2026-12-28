@@ -5738,7 +5738,7 @@ function richLines(tc,H){const rows=[];let cur=null;
    Entrada: pages=[{p,L:[{t,y,h,f,fc,x}]}] (y = posição de 0 no topo a 1 no rodapé), ol = marcadores do PDF [{p,d,t}].
    Mesma função no painel e nos testes. */
 var PS_NORM=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
-var PS_PRES=/^(\d+(\.\d+)*[.)–-]?\s*)?(apresenta[cç][aã]o|sobre o (professor|curso|autor)|metodologia|cronograma|como (estudar|usar|aproveitar)|conhe[cç]a|boas[- ]vindas|nossa (metodologia|equipe)|o curso|do curso|estrutura do curso|informa[cç][oõ]es (sobre o curso|iniciais do curso)|redes sociais|contato|sum[aá]rio|[ií]ndice)\b/i;
+var PS_PRES=/^(\d+(\.\d+)*[.)–-]?\s*)?(apresenta[cç][aã]o|sobre o (professor|curso|autor)|metodologia|cronograma|como (estudar|usar|aproveitar)|conhe[cç]a|boas[- ]vindas|nossa (metodologia|equipe)|o curso|do curso|estrutura do curso|informa[cç][oõ]es (sobre o curso|iniciais do curso)|redes sociais|contato|considera[cç][oõ]es iniciais|sum[aá]rio|[ií]ndice)\b/i;
 var PS_QC=/^(\d+(\.\d+)*\s*[.)–-]?\s*)?(lista(s)? de quest|quest[aãoõ]{1,2}(es)? comentad|quest[oõ]es de (concursos|provas)|quest[oõ]es (cebraspe|cespe|fgv|fcc|vunesp|cesgranrio|diversas|objetivas|propostas|sem coment|para treinar|de fixa)|exerc[ií]cios (comentados|propostos|de fixa)|bateria de quest|gabaritos?\s*(das quest[oõ]es|oficial)?\s*$|quest[oõ]es\s*$)/i;
 var PS_CALL=/^(ex|exs|e\.g|anote|aten[cç][aã]o|importante|observa[cç][aã]o|obs|dica|cuidado|exemplo|exemplos|se liga|fique atento|esquematizando|esquema|resumindo|em resumo|para fixar|veja|note|nota|lembre-se|aprofundando|jurisprud[eê]ncia|caiu em prova|pegadinha|mnem[oô]nico|tome nota|hora de praticar|stj|stf|cf|cpc|cpp|cp|art|arts|lei|constitui[cç][aã]o federal|c[oó]digo (civil|penal|de processo)|decreto|s[uú]mula|tese|enunciado|quadro|tabela|figura|fonte|n[ií]vel|[oó]rg[aã]o|fun[cç][aã]o|por qu[eê]|gabarito|coment[aá]rios?|resposta|resolu[cç][aã]o|vamos l[aá])\b/i;
 var PS_END=/^(\d+[.)-]?\s*)?(e por hoje|considera[cç][oõ]es finais|encerramento|at[eé] a pr[oó]xima|bons estudos|finalizando|conclus[aã]o da aula|chegamos ao (fim|final))/i;
@@ -5924,7 +5924,7 @@ function pdfStruct(pages,ol,oq){const n=pages.length;if(!n)return null;const st=
   const isPir=pg=>/denuncie a pirataria|direitos autorais \(copyright\)|lei 9\.?610/.test(PS_NORM(pg.L.map(l=>l.t).join(" ")))&&txtLen(pg)<2500;
   const real=pages.filter(pg=>pg.p>=Math.max(start.p,p0)&&pg.p<=end.p&&!isPir(pg)&&!isTocPg(pg)&&!isPresPg(pg)).reduce((a,pg)=>a+txtLen(pg),0);
   const vazio=real<1200&&end.p-start.p<=6?1:0;
-  return{v:8,vazio,qconf:q?2:0,hl,ts:start.p,tsy:+(start.y||0).toFixed(3),te:end.y<=.18?end.p-1:end.p,tey:end.y<=.18?1:+end.y.toFixed(3),qc:q?q.p:0,hd:hd.slice(0,500),bh:st.bh}}
+  return{v:9,vazio,qconf:q?2:0,hl,ts:start.p,tsy:+(start.y||0).toFixed(3),te:end.y<=.18?end.p-1:end.p,tey:end.y<=.18?1:+end.y.toFixed(3),qc:q?q.p:0,hd:hd.slice(0,500),bh:st.bh}}
 /* ===== Divisão em sessões cheias de 16 páginas de conteúdo, em sequência a partir do início do conteúdo
    (ex.: conteúdo na p. 3 → 3 a 18, 19 a 34, e assim vai; sem buraco e sem repetir página).
    Corte na fronteira de assunto preferindo ESTENDER: assunto seguinte pequeno que termina logo
@@ -6114,7 +6114,8 @@ const pdfStructSuspect=p=>{if(!p||!(p.pages>=40)||!p.st)return false;const ts=p.
 const pdfQc0=p=>+((p&&p.qc)||(p&&p.st&&p.st.qc)||0);
 const stNeeds=p=>!(p&&p.st&&p.st.v>=6)||pdfStructSuspect(p)&&!p.st.chk||stTocOld(p);
 /* v7 (27/12): relê uma vez os PDFs cuja teoria começa nas 3 primeiras páginas, para tirar o sumário que não tinha a palavra "Sumário" */
-const stTocOld=p=>!!(p&&p.st&&p.st.v<8&&((p.st.ts||p.ts||1)<=3||p.pages<=12)); /* v6: relê PDFs com qc errado; estrutura suspeita (teoria na capa/sumário) relê mesmo já estando na v6 */
+const stTocOld=p=>!!(p&&p.st&&(p.st.v<8&&((p.st.ts||p.ts||1)<=3||p.pages<=12)||p.st.v<9&&(p.st.hd||[]).slice(0,4).some(h=>/considera[cç][oõ]es iniciais/i.test(h.t))));
+/* v9 (28/12): "Considerações iniciais" do professor também não é matéria; relê só os PDFs que começavam nela */ /* v6: relê PDFs com qc errado; estrutura suspeita (teoria na capa/sumário) relê mesmo já estando na v6 */
 /* estrutura antiga inválida: teoria de poucas páginas (só capa/sumário) num PDF grande com questões bem depois.
    Ex. ao vivo: 244 págs, teoria p. 2–3, questões p. 49 — buraco de 45 páginas. */
 const pdfQc=p=>+((p&&p.qc)||(p&&p.st&&p.st.qc)||0);
