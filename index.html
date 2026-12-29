@@ -11563,7 +11563,7 @@ const NAV=[["meta","Hoje"],["materiais","Estudar"],["revisoes","Revisar"],["aren
 const GROUPS={materiais:[["materiais","Aulas e PDFs","materiais"],["cadernos","Cadernos","list"],["resumos","Resumos","resumos"],["mapas","Mapas mentais","mapas"],["leiseca","Lei seca","edital"],["discursiva","Discursiva e redação","discursiva"]],
   revisoes:[["revisoes","Fila de hoje","revisoes"],["erradas","Erradas","erradas"],["reforcos","Reforços","target"],["simulados","Simulados","simulados"],["provas","Minhas provas","prova"],["mural","Mural de lembretes","list"]],
   desempenho:[["desempenho","Desempenho","desempenho"],["pontos","Pontos fracos","target"],["comparativo","Comparativo","compat"]],
-  rotina:[["rotina","Rotina","rotina"],["jornada","Caminho até a prova","jornada"],["edital","Edital e incidência","edital"],["concurso","Concurso e arquivo","concurso"]]};
+  rotina:[["rotina","Rotina","rotina"],["jornada","Caminho até a prova","jornada"],["edital","Edital e incidência","edital"],["concurso","Concurso e arquivo","concurso"],["compat","Compatibilidade","compat"]]};
 const GP={};Object.entries(GROUPS).forEach(([g,L])=>L.forEach(([k])=>{GP[k.split(":")[0]]=g}));GP.incidencia="rotina";GP.arquivo="rotina";GP.esquemas="materiais";
 /* Meu plano em 4 telas: Edital junta a incidência e Concurso junta o arquivo, cada um com duas abas internas */
 const GSEG={edital:[["edital","Tópicos do edital"],["incidencia","Incidência"]],incidencia:[["edital","Tópicos do edital"],["incidencia","Incidência"]],concurso:[["concurso","Concurso"],["arquivo","Arquivo de metas"]],arquivo:[["concurso","Concurso"],["arquivo","Arquivo de metas"]]};
@@ -11600,7 +11600,7 @@ const HOW={
   motivacao:"Aqui é o seu cantinho: guarde fotos de quem você ama, as frases que te levantam e as músicas que te dão força (cole o link do YouTube ou do Spotify). Escolha a legenda do topo ou deixe que ela mude sozinha.",
   provas:"Aqui você guarda as provas que já fez (de outros concursos ou simulados externos): envie o PDF ou o print do resultado, marque as suas respostas e o gabarito, e o painel mostra o acerto por matéria e manda os erros para Erradas.",
   pontos:"Aqui ficam os seus pontos fracos: as aulas e os assuntos em que você mais erra, juntando as questões das metas, dos PDFs, do TEC, dos simulados, das provas e da lei seca. Em cada um, Treinar abre as questões da aula, Cards gera flash cards para a Trilha e Próxima meta coloca as questões dele no começo da próxima meta. Resolveu? Marque como concluído.",
-  compat:"Aqui você compara dois concursos: o painel mostra as matérias e os assuntos em comum para o estudo de um servir ao outro."};
+  compat:"Aqui você compara o seu concurso base com os outros que faz: o painel mostra, matéria por matéria e assunto por assunto, quanto do estudo de um serve para o outro. O concurso base fica fixo, mesmo quando outro concurso está aberto; dá para trocá-lo no topo da tela."};
 /* tutorial animado de cada aba */
 const TUT_TAB={meta:"hoje",rotina:"rotina",jornada:"jornada",edital:"edital",incidencia:"incidencia",concurso:"concurso",arquivo:"arquivo",assinatura:"assinatura",materiais:"pdfs",resumos:"resumos",mapas:"mapas",esquemas:"esquemas",leiseca:"leiseca",discursiva:"discursiva",revisoes:"revisoes",erradas:"erradas",reforcos:"reforcos",simulados:"simulados",provas:"provas",mural:"mural",arena:"arena",desempenho:"desempenho",motivacao:"motivacao",comparativo:"desempenho"};
 function howAttach(){const v=$("view"),t=HOW[TAB];if(!v||!t||v.querySelector(".how"))return;const tc=TUT_TAB[TAB],p=document.createElement("div");p.className="how-w";p.innerHTML=`<details class="how"><summary>ⓘ Como usar esta tela</summary><span>${esc(t)}</span>${tc?`<button class="how-tu" data-a="tutTab" data-id="${tc}">▶ Ver o tutorial animado</button>`:""}</details>`;
@@ -20989,38 +20989,51 @@ function otherCore(id){UI.cmpC=UI.cmpC||{};UI.cmpF=UI.cmpF||{};
   if(DB&&!UI.cmpF[id]){UI.cmpF[id]=1;const b=id==="tjsp"?"data/users/"+UID+"/":"data/users/"+UID+"/plans/"+id+"/";
     DB.doc(b+"core").get().then(sn=>{if(sn.exists){const r=sn.data();if((r.upd||0)>(UI.cmpC[id].upd||0)){UI.cmpC[id]=JSON.parse(JSON.stringify(r));if(TAB==="compat")render()}}}).catch(()=>{})}
   return UI.cmpC[id]}
+/* concurso base da Compatibilidade: o escolhido pelo aluno; sem escolha, o primeiro concurso próprio da conta (o TJSP só quando é o único) */
+function cmpBaseId(){const L=allPlans();if(PLANS.base&&L.some(p=>p.id===PLANS.base))return PLANS.base;const f=L.find(p=>p.id!=="tjsp");return f?f.id:(L[0]?L[0].id:ACTIVE)}
+const cmpEd=id=>id===ACTIVE?ED:((planInfo(id)||{}).ed||[]);
+const cmpSt=id=>id===ACTIVE?core().ed:((otherCore(id).ed)||{});
 function cmpData(){
-  const others=allPlans().filter(p=>p.id!==ACTIVE);if(!others.length)return null;
-  const oid=others.some(p=>p.id===UI.cmpWith)?UI.cmpWith:others[0].id,O=planInfo(oid),EB=O.ed;
-  const C=compare(ED,EB,ACTIVE+">"+oid+":"+ED.map(x=>x.t.length).join(".")+":"+EB.map(x=>x.t.length).join("."));
-  const EA=core().ed,EO=(otherCore(oid).ed)||{};
-  const stA=(i,j)=>!!(EA[i+":"+j]&&EA[i+":"+j].stud),stB=(k,l)=>!!(EO[k+":"+l]&&EO[k+":"+l].stud);
-  let tA=0,mA=0,wS=0,wM=0,gain=[],give=0;
-  C.res.forEach(r=>{const S=ED[r.i];tA+=S.t.length;mA+=r.pairs.length;wS+=S.w;wM+=S.w*r.pct;
-    r.pairs.forEach(p=>{if(stB(p.k,p.l)&&!stA(r.i,p.j))gain.push(p.j>=0?[r.i,p.j]:null);if(stA(r.i,p.j)&&!stB(p.k,p.l))give++})});
-  return{others,oid,O,EB,C,stA,stB,tA,mA,wP:wS?wM/wS:0,gain:gain.filter(Boolean),give}}
+  const L=allPlans();if(L.length<2)return null;
+  const bid=cmpBaseId(),Bp=planInfo(bid),others=L.filter(p=>p.id!==bid);if(!Bp||!others.length)return null;
+  const oid=others.some(p=>p.id===UI.cmpWith)?UI.cmpWith:others.some(p=>p.id===ACTIVE)?ACTIVE:others[0].id,O=planInfo(oid);
+  const EA=cmpEd(bid),EB=cmpEd(oid);
+  const C=compare(EA,EB,bid+">"+oid+":"+EA.map(x=>x.t.length).join(".")+":"+EB.map(x=>x.t.length).join("."));
+  const SA=cmpSt(bid),SB=cmpSt(oid);
+  const stA=(i,j)=>!!(SA[i+":"+j]&&SA[i+":"+j].stud),stB=(k,l)=>!!(SB[k+":"+l]&&SB[k+":"+l].stud);
+  let tA=0,mA=0,wS=0,wM=0;const gainK=new Set(),giveK=new Set(),gain=[],give=[];
+  C.res.forEach(r=>{const S=EA[r.i];tA+=S.t.length;mA+=r.pairs.length;wS+=(S.w||1);wM+=(S.w||1)*r.pct;
+    r.pairs.forEach(p=>{const ka=r.i+":"+p.j,kb=p.k+":"+p.l;
+      if(stB(p.k,p.l)&&!stA(r.i,p.j)&&!gainK.has(ka)){gainK.add(ka);gain.push({i:r.i,key:ka})}
+      if(stA(r.i,p.j)&&!stB(p.k,p.l)&&!giveK.has(kb)){giveK.add(kb);give.push({i:r.i,key:kb})}})});
+  /* aproveitar só grava no concurso aberto: base aberto recebe o que foi estudado no outro; outro aberto recebe o que foi estudado no base */
+  const use=bid===ACTIVE?gain:oid===ACTIVE?give:[],useFrom=bid===ACTIVE?oid:oid===ACTIVE?bid:null;
+  return{L,bid,B:Bp,others,oid,O,EA,EB,C,stA,stB,tA,mA,wP:wS?wM/wS:0,gain,give,use,useFrom}}
 function vCompat(){
-  const X=cmpData(),me=curPlan(),meN=pName(me);
-  let h=`<div class="hello"><h1>Compatibilidade</h1><p>Veja quanto do que você estuda para um concurso também serve para o outro, matéria por matéria e assunto por assunto.</p></div>`;
-  if(!X)return h+`<section class="card"><div class="card-b" style="display:grid;gap:12px;justify-items:start"><b style="font:600 18px var(--f-display)">Cadastre o outro concurso que você faz em paralelo</b><span class="muted">Cole o conteúdo programático do edital. O painel monta as matérias e os assuntos, cria metas próprias para ele e compara com o ${esc(meN)}.</span><button class="btn pri" data-a="npOpen">${ic("plus")} Adicionar outro concurso</button></div></section>`;
-  const {O,EB,C,stA,stB}=X,oN=pName(O),P=v=>Math.round(v*100);
+  const X=cmpData();
+  let h=`<div class="hello"><h1>Compatibilidade</h1><p>Veja quanto do que você estuda para o seu concurso base também serve para os outros que você faz, matéria por matéria e assunto por assunto.</p></div>`;
+  if(!X)return h+`<section class="card"><div class="card-b" style="display:grid;gap:12px;justify-items:start"><b style="font:600 18px var(--f-display)">Cadastre o outro concurso que você faz em paralelo</b><span class="muted">Escolha o concurso na lista ou cole o conteúdo programático do edital. O painel monta as matérias e os assuntos, cria metas próprias para ele e compara com o ${esc(pName(curPlan()))}.</span><button class="btn pri" data-a="npOpen">${ic("plus")} Adicionar outro concurso</button></div></section>`;
+  const {B,O,EA,EB,C,stA,stB}=X,bN=pName(B),oN=pName(O),P=v=>Math.round(v*100);
   const col=v=>v>=.6?"var(--ok)":v>=.3?"var(--warn)":"var(--bad)";
+  const openN=pName(curPlan()),uN=X.useFrom?pName(planInfo(X.useFrom)):"";
   h+=`<section class="card"><div class="card-b" style="display:grid;gap:14px">
-   <div class="row" style="align-items:center"><span class="muted small">Comparando <b>${esc(meN)}</b> com</span>${X.others.length>1?`<div class="tabs2" role="group" aria-label="Concurso para comparar">${X.others.map(p=>`<button data-a="cmpWith" data-id="${p.id}" aria-pressed="${p.id===X.oid}">${esc(pName(p))}</button>`).join("")}</div>`:`<b>${esc(oN)}</b>`}</div>
-   <div class="cmp-k"><div class="kb"><b style="color:${col(X.mA/Math.max(1,X.tA))}">${P(X.mA/Math.max(1,X.tA))}%</b><span>dos assuntos deste edital também caem no outro (${X.mA} de ${X.tA})</span></div>
-    <div class="kb"><b style="color:${col(X.wP)}">${P(X.wP)}%</b><span>em comum pelo peso das matérias na prova</span></div>
-    <div class="kb"><b>${C.res.filter(r=>r.pct>=.3).length}<small style="font-size:15px;color:var(--mute)"> de ${ED.length}</small></b><span>matérias com boa parte em comum</span></div>
-    <div class="kb"><b>${X.gain.length}</b><span>assuntos já estudados no outro que valem aqui${X.give?` · ${X.give} estudados aqui valem lá`:""}</span></div></div>
-   ${X.gain.length?`<div class="row cmpu" style="align-items:center"><button class="btn pri" data-a="cmpUse">${ic("check")} Marcar aqui os ${X.gain.length} assuntos já estudados no outro</button><span class="muted small">As metas são recalculadas e esses assuntos deixam de ocupar espaço.</span></div>`:""}</div></section>`;
-  const rows=C.res.slice().sort((a,b)=>b.pct-a.pct).map(r=>{const S=ED[r.i],B=r.main>=0?EB[r.main]:null,pc=r.pct;
-    const mt=new Set(r.pairs.map(p=>p.j)),gainS=r.pairs.filter(p=>stB(p.k,p.l)&&!stA(r.i,p.j)).length;
-    const li=r.pairs.map(p=>{const T=EB[p.k];return`<li><span>${esc(tShort(S.t[p.j][0]))}</span><span class="o">${T!==B?`<b>${esc(T.c)}</b> · `:""}${esc(tShort(T.t[p.l][0]))}</span><span class="st">${stA(r.i,p.j)?`<span class="chip ok">${ic("check")} estudado aqui</span>`:""}${stB(p.k,p.l)?`<span class="chip lime">${ic("check")} estudado no outro</span>`:""}</span></li>`}).join("");
+   <div class="row" style="align-items:center;gap:8px"><span class="muted small">Concurso base</span><b>${esc(bN)}</b>${X.bid===ACTIVE?`<span class="chip ok">${ic("check")} aberto agora</span>`:""}
+    <details class="cmp-bsel" style="margin-left:auto"><summary class="muted small" style="cursor:pointer">Trocar o concurso base</summary><div class="tabs2" role="group" aria-label="Concurso base" style="margin-top:8px">${X.L.map(p=>`<button data-a="cmpBase" data-id="${p.id}" aria-pressed="${p.id===X.bid}">${esc(pName(p))}</button>`).join("")}</div></details></div>
+   <div class="row" style="align-items:center;gap:8px"><span class="muted small">comparado com</span>${X.others.length>1?`<div class="tabs2" role="group" aria-label="Concurso para comparar">${X.others.map(p=>`<button data-a="cmpWith" data-id="${p.id}" aria-pressed="${p.id===X.oid}">${esc(pName(p))}</button>`).join("")}</div>`:`<b>${esc(oN)}</b>`}</div>
+   <div class="cmp-k"><div class="kb"><b style="color:${col(X.mA/Math.max(1,X.tA))}">${P(X.mA/Math.max(1,X.tA))}%</b><span>dos assuntos do concurso base também caem no ${esc(oN)} (${X.mA} de ${X.tA})</span></div>
+    <div class="kb"><b style="color:${col(X.wP)}">${P(X.wP)}%</b><span>em comum pelo peso das matérias na prova base</span></div>
+    <div class="kb"><b>${C.res.filter(r=>r.pct>=.3).length}<small style="font-size:15px;color:var(--mute)"> de ${EA.length}</small></b><span>matérias do base com boa parte em comum</span></div>
+    <div class="kb"><b>${X.gain.length}</b><span>assuntos já estudados no outro que valem no base${X.give.length?` · ${X.give.length} estudados no base valem no outro`:""}</span></div></div>
+   ${X.use.length?`<div class="row cmpu" style="align-items:center"><button class="btn pri" data-a="cmpUse">${ic("check")} Marcar no ${esc(openN)} os ${X.use.length} assuntos já estudados no ${esc(uN)}</button><span class="muted small">As metas são recalculadas e esses assuntos deixam de ocupar espaço.</span></div>`:(X.gain.length||X.give.length)&&!X.useFrom?`<p class="muted small" style="margin:0">Para aproveitar os assuntos já estudados, abra o ${esc(bN)} ou o ${esc(oN)} em Trocar de concurso.</p>`:""}</div></section>`;
+  const rows=C.res.slice().sort((a,b)=>b.pct-a.pct).map(r=>{const S=EA[r.i],Bm=r.main>=0?EB[r.main]:null,pc=r.pct;
+    const mt=new Set(r.pairs.map(p=>p.j)),useS=X.use.filter(u=>u.i===r.i).length;
+    const li=r.pairs.map(p=>{const T=EB[p.k];return`<li><span>${esc(tShort(S.t[p.j][0]))}</span><span class="o">${T!==Bm?`<b>${esc(T.c)}</b> · `:""}${esc(tShort(T.t[p.l][0]))}</span><span class="st">${stA(r.i,p.j)?`<span class="chip ok">${ic("check")} estudado no base</span>`:""}${stB(p.k,p.l)?`<span class="chip lime">${ic("check")} estudado no outro</span>`:""}</span></li>`}).join("");
     const only=S.t.map((t,j)=>j).filter(j=>!mt.has(j));
-    return`<div class="cmpr"><div class="hd"><span class="code" style="border-color:${S.col}">${S.c}</span><div class="nm"><b>${esc(S.n)}</b><small>${B?"no outro: "+esc(B.n)+(r.also.length?" + "+r.also.slice(0,2).map(k=>EB[k].c).join(", "):""):r.also.length?"assuntos espalhados em "+r.also.slice(0,3).map(k=>EB[k].n).join(", "):"não cai no outro concurso"}</small></div>
+    return`<div class="cmpr"><div class="hd"><span class="code" style="border-color:${S.col}">${S.c}</span><div class="nm"><b>${esc(S.n)}</b><small>${Bm?"no "+esc(oN)+": "+esc(Bm.n)+(r.also.length?" + "+r.also.slice(0,2).map(k=>EB[k].c).join(", "):""):r.also.length?"assuntos espalhados em "+r.also.slice(0,3).map(k=>EB[k].n).join(", "):"não cai no "+esc(oN)}</small></div>
       <div class="cbar" aria-hidden="true"><i style="width:${P(pc)}%;background:${col(pc)}"></i></div><span class="pc" style="color:${col(pc)}">${P(pc)}%</span>
-      ${gainS?`<button class="btn sm" data-a="cmpUse" data-i="${r.i}">Aproveitar ${gainS}</button>`:""}</div>
-      ${r.pairs.length?`<details><summary>${r.pairs.length} assuntos em comum${only.length?" · "+only.length+" só deste concurso":""}</summary><ul class="ctl">${li}</ul>${only.length?`<p class="muted small" style="margin:10px 0 0"><b>Só neste concurso:</b> ${only.map(j=>esc(tShort(S.t[j][0]))).join("; ")}</p>`:""}</details>`:`<span class="muted small">${S.t.length} assuntos sem correspondência no outro edital.</span>`}</div>`}).join("");
-  h+=`<section class="card"><div class="card-h"><h2>Matéria por matéria</h2><span class="r muted small">verde: muito em comum · amarelo: parte · vermelho: pouco</span></div><div>${rows}</div></section>`;
+      ${useS?`<button class="btn sm" data-a="cmpUse" data-i="${r.i}">Aproveitar ${useS}</button>`:""}</div>
+      ${r.pairs.length?`<details><summary>${r.pairs.length} assuntos em comum${only.length?" · "+only.length+" só do concurso base":""}</summary><ul class="ctl">${li}</ul>${only.length?`<p class="muted small" style="margin:10px 0 0"><b>Só no concurso base:</b> ${only.map(j=>esc(tShort(S.t[j][0]))).join("; ")}</p>`:""}</details>`:`<span class="muted small">${S.t.length} assuntos sem correspondência no ${esc(oN)}.</span>`}</div>`}).join("");
+  h+=`<section class="card"><div class="card-h"><h2>Matérias do ${esc(bN)}</h2><span class="r muted small">verde: muito em comum · amarelo: parte · vermelho: pouco</span></div><div>${rows}</div></section>`;
   if(C.onlyB.length)h+=`<section class="card"><div class="card-h"><h2>Matérias que só caem no ${esc(oN)}</h2></div><div class="card-b" style="display:grid;gap:8px">${C.onlyB.map(k=>`<div class="row" style="justify-content:space-between"><span><span class="code" style="margin-right:8px;border-color:${EB[k].col}">${EB[k].c}</span>${esc(EB[k].n)}</span><span class="muted small">${EB[k].t.length} assuntos</span></div>`).join("")}</div></section>`;
   h+=`<p class="muted small">A comparação é feita pelos nomes das matérias, pelas palavras-chave e pelas leis citadas em cada assunto. Confira os pares antes de aproveitar: um mesmo nome pode ter recortes diferentes em cada edital.</p>`;
   return h}
@@ -21977,8 +21990,9 @@ Texto do edital:
       if(DB){try{const q=await DB.collection("data/users/"+UID+"/plans/"+id).get();await Promise.all(q.docs.map(d=>DB.doc("data/users/"+UID+"/plans/"+id+"/"+d.id).delete().catch(()=>{})))}catch(e){}}
       if(id===ACTIVE)switchPlan("tjsp");else{render();toast(p.name+" removido")}},"danger")},
   cmpWith(el){UI.cmpWith=el.dataset.id;render()},
-  cmpUse(el){const X=cmpData();if(!X)return;const only=el.dataset.i!==undefined?+el.dataset.i:null,E=core().ed;let n=0;
-    X.gain.forEach(([i,j])=>{if(only!==null&&i!==only)return;const k=i+":"+j,e=E[k]||{};if(!e.stud){e.stud=today();e.man=true;e.from=X.O.id;E[k]=e;n++}});
+  cmpBase(el){const id=el.dataset.id;if(!id||!planInfo(id))return;PLANS.base=id;UI.cmpWith=null;savePlans();render();toast(pName(planInfo(id))+" é agora o concurso base da comparação")},
+  cmpUse(el){const X=cmpData();if(!X||!X.useFrom)return;const only=el.dataset.i!==undefined?+el.dataset.i:null,E=core().ed;let n=0;
+    X.use.forEach(({i,key})=>{if(only!==null&&i!==only)return;const e=E[key]||{};if(!e.stud){e.stud=today();e.man=true;e.from=X.useFrom;E[key]=e;n++}});
     if(!n)return;touch("core");recalcMsg();render();toast(n+" assunto"+(n>1?"s":"")+" marcado"+(n>1?"s":"")+" como estudado"+(n>1?"s":"")+" a partir do outro concurso")}
 });
 
