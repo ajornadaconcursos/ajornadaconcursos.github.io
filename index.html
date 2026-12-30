@@ -6606,7 +6606,10 @@ function mtdVezes(ctx,ids,nt,W0,live){const falta=s=>Math.max(1,AU(s).length-((c
   /* padrão Gurujá (Meta 24, decisão de 27/12): a matéria-âncora fica com 1/3 da meta (até 6 atividades) antes das outras;
      as demais entram uma vez cada, das menos vistas para o peso delas, e quem não couber vem na meta seguinte (rodízio) */
   {const sp=new Set(apr.filter(s=>mtdSemPdf(ctx,s,live))),a0=apr.filter(s=>!sp.has(s)&&!mtdPin(s)).sort((a,b)=>W(b)-W(a))[0];
-   if(a0&&apr.length>2){const k=Math.min(MTD_MAXA,Math.max(2,Math.round(nt/3)),nt-n);if(k>0){v[a0]=k;n+=k}}
+   /* empate no topo do edital (ex.: Receita, Legislação Tributária e Aduaneira com 44 pontos cada): as duas são âncora e dividem a vaga,
+      como no Gurujá (âncora com 3 ou 4 de cada meta) */
+   const qa=a0?qOf(ED[EDI[a0]]):0,co=a0?apr.filter(s=>s!==a0&&!sp.has(s)&&!mtdPin(s)&&qa>0&&qOf(ED[EDI[s]])>=qa*.95):[];
+   if(a0&&apr.length>2){const kk=Math.max(2,Math.round(nt/(co.length?5:3)));[a0,...co.slice(0,1)].forEach(s=>{const k=Math.min(MTD_MAXA,kk,nt-n);if(k>0){v[s]=k;n+=k}})}
    /* as outras de peso alto na prova (25% acima da média) ficam com 2 antes de as leves entrarem */
    apr.filter(s=>s!==a0&&!sp.has(s)&&!mtdPin(s)&&v[s]==null&&mtdPesada(s)).forEach(s=>{if(n+2<=nt-2){v[s]=2;n+=2}})}
   apr.forEach(s=>{if(v[s]==null&&n<nt){v[s]=1;n++}});
@@ -15151,7 +15154,7 @@ function fixStaleTheory(){const c=core();let any=false;
     if(ch){touch(k);any=true}});
   gxPass(); /* de novo, já com as páginas recalculadas acima, para o texto salvo acompanhar na mesma abertura */
   if(any)simCache.key="";return any}
-function rmProgMig(){const c=core();if(c.gj||(c.rmProg||0)>=1)return;const r=curMeta();c.rmProg=1;if(r&&!r.done){try{replanCurrent()}catch(e){console.error(e)}}touch("core")}
+function rmProgMig(){const c=core();if(c.gj||(c.rmProg||0)>=2)return;const r=curMeta();c.rmProg=2;if(r&&!r.done){try{replanCurrent()}catch(e){console.error(e)}}touch("core")}
 function nqMig(){const c=core();if((c.nqMig||0)>=2)return;const logged=new Set(LOGS().map(l=>l.t));
   metaKeys().forEach(k=>{let ch=false;(D[k].tasks||[]).forEach(t=>{if(t.ph!=="Q"||t.done||t.rv||logged.has(t.id))return;const n=QNQ(t.nq||25);if(n!==t.nq){t.nq=n;t.min=n*MINQ;ch=true}});if(ch)touch(k)});
   REFS().forEach(t=>{if(!t.done&&!logged.has(t.id)){const n=QNQ(t.nq||25);if(n!==t.nq){t.nq=n;t.min=n*MINQ}}});
