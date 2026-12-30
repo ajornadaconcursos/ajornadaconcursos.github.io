@@ -6802,16 +6802,19 @@ function planMeta(ctx,sim){
       tapa[sid]=2;cnt[sid]=(cnt[sid]||0)+1;return true};
     const um=sid=>{const n0=out.length,ts=!out.some(t=>t.sid===sid&&t.tst)&&mtdTeste(ctx,sid,live);
       if(ts){mk(ts.t);mtdTesteOk(ctx,ts.t,ts.ate);cnt[sid]=(cnt[sid]||0)+1}
-      else{const k=live.findIndex(x=>x.sid===sid);
+      else{const k=live.findIndex(x=>x.sid===sid&&!x.nw);
         if(k>=0){const x=live.splice(k,1)[0];if(!auOf(sid,x.c))return um(sid);
           if(x.st==="X")mk({ph:"T",sid,aula:x.c,whole:1,xo:1,min:45});else cyclePlan(sid,[x.c],x.st).forEach(mk);
           const nx={R:"M",M:"Q",Q:"S"}[x.st];if(nx)live.splice(k,0,{sid,c:x.c,st:nx});cnt[sid]=(cnt[sid]||0)+1}
-        else if(left(sid)){const n1=out.length;takeT(sid);completed.splice(0).forEach(o=>pushPend(live,o.sid,o.au,ctx.xq));
+        else if(left(sid)){const n1=out.length;takeT(sid);completed.splice(0).forEach(o=>{const n0=live.length;pushPend(live,o.sid,o.au,ctx.xq);live.slice(n0).forEach(x=>{x.nw=1})});
           if(out.length===n1&&ctx.semPdf&&ctx.semPdf[sid]!=null)mtdTapa(sid)}
         else{const F=mtdTeste(ctx,sid,live);if(F){mk(F.t);mtdTesteOk(ctx,F.t,F.ate);cnt[sid]=(cnt[sid]||0)+1}}}
       const m=sum(out.slice(n0).map(t=>t.min||0));usado+=m;return out.length>n0};
     /* rodadas: uma de cada matéria por vez, até a quantidade dela, a meta encher ou acabarem as horas do aluno */
     for(let r=0;r<MTD_MAXA;r++)ids.slice().sort(byWeight()).forEach(sid=>{if((V[sid]||0)>r&&out.length<nMax&&(usado<B||!out.some(t=>t.sid===sid)))um(sid)});
+    /* método Gurujá: a meta só traz o que dá para fazer nela. Revisão, mapeamento e questões de uma aula
+       entram a partir da meta seguinte à que terminou a teoria (ex.: teoria nas Metas 1 e 2, mapeamento e questões na Meta 3) */
+    live.forEach(x=>{delete x.nw});
     if(!out.length)return null;
     ctx.pend=live;ctx.day=addDays(ctx.day||today(),Math.max(1,cfg.dias));
     const o=mtdSpread(out);o.forEach((t,i)=>{t.k=i+1});ctx.prevT=groupT(o);return o}
@@ -12165,7 +12168,7 @@ function render0(){
   if(READY&&!(DB&&!PULLED))try{obApplyCursos()}catch(e){}
   if(READY&&!(DB&&!PULLED)&&!core().metas.length&&createMeta())toast("Meta 01 liberada. Toque numa atividade para ver os comandos.");
   syncMeta();
-  applySkin();if(READY){const _ms=jxMigSig();if(_ms!==render.ms){render.ms=_ms;try{rv7Mig()}catch(e){console.error(e)}try{fixStalePdfs()}catch(e){console.error(e)}try{gjVidMig()}catch(e){console.error(e)}try{gjLinkAll()}catch(e){console.error(e)}try{fixMultiTopicPdfs()}catch(e){console.error(e)}try{alignTasks()}catch(e){console.error(e)}try{restdMeta()}catch(e){console.error(e)}try{flowMig()}catch(e){console.error(e)}try{fixStaleTheory()}catch(e){console.error(e)}try{nqMig()}catch(e){console.error(e)}if(!SCAN_BUSY&&!render.rsT)render.rsT=jxIdle(()=>{render.rsT=0;if(!SCAN_BUSY&&document.visibilityState==="visible")rescanPdfs()},10000)}}
+  applySkin();if(READY){const _ms=jxMigSig();if(_ms!==render.ms){render.ms=_ms;try{rv7Mig()}catch(e){console.error(e)}try{fixStalePdfs()}catch(e){console.error(e)}try{gjVidMig()}catch(e){console.error(e)}try{gjLinkAll()}catch(e){console.error(e)}try{fixMultiTopicPdfs()}catch(e){console.error(e)}try{alignTasks()}catch(e){console.error(e)}try{restdMeta()}catch(e){console.error(e)}try{flowMig()}catch(e){console.error(e)}try{fixStaleTheory()}catch(e){console.error(e)}try{nqMig()}catch(e){console.error(e)}try{rmProgMig()}catch(e){console.error(e)}if(!SCAN_BUSY&&!render.rsT)render.rsT=jxIdle(()=>{render.rsT=0;if(!SCAN_BUSY&&document.visibilityState==="visible")rescanPdfs()},10000)}}
   renderNav();renderTimerSel();drawClock();
   if(UI.lastTab!==TAB){if(UI.lastTab&&!UI.navBack){(window.NAVH=window.NAVH||[]).push(UI.lastTab);if(NAVH.length>30)NAVH.shift()}UI.navBack=0;UI.lastTab=TAB;const v=$("view");if(v&&!matchMedia("(prefers-reduced-motion: reduce)").matches){v.classList.remove("tabin","jx-sl","vt")}}
   const V={scribax:vScribax,meta:vMeta,jornada:vJornada,edital:vEdital,incidencia:vIncidencia,materiais:()=>vMateriais()+(VIS()?"":obSetupCard()),revisoes:vRevisoes,resumos:vResumos,fluxo:vFluxo,desempenho:vDesempenho,mural:vMural,motivacao:vMotivacao,comparativo:vComparativo,esquemas:vEsquemas,rotina:()=>{const h=vRotina(),k=afCardHTML()+actCardHTML();if(!k)return h;const i=h.indexOf("</div>",h.indexOf('class="hello"'));return i>0?h.slice(0,i+6)+k+h.slice(i+6):k+h},erradas:vErradas,compat:vCompat,concurso:vConcurso,discursiva:vDiscursiva,cadernos:()=>vCadernos(),mapas:vMapas,reforcos:vReforcos,simulados:vSimulados,tutorial:vTutorial,leiseca:vLeiseca,arquivo:vArquivo,arena:vArena,pontos:vPontos,assinatura:vAssinatura,provas:vProvas,gestao:vGestao}[TAB]||(TAB="meta",vMeta);
@@ -12620,7 +12623,7 @@ function rowsHTML(ts,locks,mbt,preview,all){
   if(!ts.length)return`<div class="empty">Nenhuma atividade aqui.</div>`;
   const F=UI.filter,list0=(preview||all)?ts:ts.filter(t=>F==="todas"||(F==="pend"?!t.done:!!t.done));
   /* tarefas bloqueadas (revisão antes da teoria, parte seguinte da aula etc.) ficam recolhidas: o aluno vê só o que dá para fazer agora */
-  const hid=(preview||all)?[]:list0.filter(t=>locks[t.id]&&!t.done),list=UI.lkAll?list0:list0.filter(t=>!hid.includes(t));
+  const hid=preview?[]:list0.filter(t=>locks[t.id]&&!t.done),list=UI.lkAll?list0:list0.filter(t=>!hid.includes(t));
   const lkBtn=hid.length?`<button type="button" class="btn sm ghost lk-tog" data-a="lkTog" aria-expanded="${!!UI.lkAll}">${UI.lkAll?"Esconder as "+hid.length+" atividades que ainda não foram liberadas":"Ver o resto da meta: "+hid.length+" atividade"+(hid.length>1?"s":"")+" liberada"+(hid.length>1?"s":"")+" depois ("+fmtM(sum(hid.map(t=>t.min)))+")"}</button>`:"";
   if(!list.length&&hid.length)return`<div class="empty">Nada liberado agora. As próximas atividades abrem quando você terminar as anteriores.</div>${lkBtn}`;
   if(!list.length)return`<div class="empty">Nenhuma atividade ${F==="pend"?"pendente":"cumprida"}.</div>`;
@@ -15148,6 +15151,7 @@ function fixStaleTheory(){const c=core();let any=false;
     if(ch){touch(k);any=true}});
   gxPass(); /* de novo, já com as páginas recalculadas acima, para o texto salvo acompanhar na mesma abertura */
   if(any)simCache.key="";return any}
+function rmProgMig(){const c=core();if(c.gj||(c.rmProg||0)>=1)return;const r=curMeta();c.rmProg=1;if(r&&!r.done){try{replanCurrent()}catch(e){console.error(e)}}touch("core")}
 function nqMig(){const c=core();if((c.nqMig||0)>=2)return;const logged=new Set(LOGS().map(l=>l.t));
   metaKeys().forEach(k=>{let ch=false;(D[k].tasks||[]).forEach(t=>{if(t.ph!=="Q"||t.done||t.rv||logged.has(t.id))return;const n=QNQ(t.nq||25);if(n!==t.nq){t.nq=n;t.min=n*MINQ;ch=true}});if(ch)touch(k)});
   REFS().forEach(t=>{if(!t.done&&!logged.has(t.id)){const n=QNQ(t.nq||25);if(n!==t.nq){t.nq=n;t.min=n*MINQ}}});
